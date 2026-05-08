@@ -5,6 +5,7 @@ Rate limiting: global per-IP cap and key function for per-route (per-user) limit
 """
 
 import logging
+import os
 import time
 from typing import Optional, Tuple
 
@@ -24,15 +25,56 @@ GLOBAL_EXEMPT_PATHS = {
     "/apiv1/openapi.json", "/apiv1/livekit/health",
 }
 
+# SEC: number of trusted reverse-proxy hops between client and this server.
+# Set to N when there are N proxies appending to X-Forwarded-For. Defaults
+# to 0 — the safe default that ignores XFF entirely. With 0, an attacker
+# cannot spoof their IP (the rate limiter uses request.client.host which
+# is the actual TCP connection peer). Set to 1 behind a single proxy
+# (Cloudflare, Vercel, Render, single ALB), 2 behind CDN+ALB, etc.
+TRUSTED_PROXY_HOPS = int(os.getenv("TRUSTED_PROXY_HOPS", "0"))
+
+# SEC: cap the in-memory rate-limit dict. Without this, an attacker spoofing
+# a fresh IP per request (when behind a misconfigured proxy) inflates the
+# dict unbounded → memory exhaustion. With the cap + LRU-style eviction,
+# the worst case is bounded memory.
+_STORE_MAX_SIZE = int(os.getenv("RATE_LIMIT_STORE_MAX_SIZE", "10000"))
+
 
 def _client_ip(request: Request) -> str:
-    """Client IP, respecting X-Forwarded-For when present (e.g. behind proxy)."""
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    if request.client:
-        return request.client.host or "127.0.0.1"
-    return "127.0.0.1"
+    """Resolve the client IP, defending against X-Forwarded-For spoofing.
+
+    Strategy: the IP that connected to *this* server is `request.client.host`
+    — that's the TCP peer and cannot be forged by the client. When behind
+    proxies, that peer is the proxy itself, not the client; we then read
+    the XFF chain to find the real client IP. The Nth-from-the-right entry
+    is the actual client when N proxies append to XFF (each hop appends
+    the IP it received from). Anything LEFT of position -N is
+    user-controlled and must not be trusted.
+
+    With TRUSTED_PROXY_HOPS=0 (default), XFF is ignored entirely — an
+    attacker setting `X-Forwarded-For: 1.2.3.4` cannot influence the
+    rate-limit bucket because we don't read the header.
+    """
+    direct = request.client.host if request.client and request.client.host else "127.0.0.1"
+    if TRUSTED_PROXY_HOPS <= 0:
+        return direct
+
+    forwarded = request.headers.get("x-forwarded-for", "")
+    chain = [ip.strip() for ip in forwarded.split(",") if ip.strip()]
+    if len(chain) >= TRUSTED_PROXY_HOPS:
+        # Nth-from-the-right is the IP supplied by the most-distant trusted
+        # proxy in the chain — that's the real client. Anything further
+        # left could be spoofed before reaching the trusted edge.
+        return chain[-TRUSTED_PROXY_HOPS]
+
+    # Chain is shorter than the configured trust depth — log once per
+    # incident and fall back to the direct peer rather than guessing.
+    logger.warning(
+        "XFF chain shorter than TRUSTED_PROXY_HOPS (got=%d, expected>=%d) — "
+        "using direct peer; check proxy configuration",
+        len(chain), TRUSTED_PROXY_HOPS,
+    )
+    return direct
 
 
 def get_user_or_ip(request: Request) -> str:
@@ -79,6 +121,25 @@ class GlobalRateLimitMiddleware(BaseHTTPMiddleware):
         for ip in expired:
             del self._store[ip]
 
+    def _enforce_store_cap(self, now: float):
+        """Cap _store so an attacker can't grow it unboundedly.
+
+        Order: drop expired entries first (cheap, always correct), then if
+        still over cap drop the entries with the oldest window_end (FIFO
+        approximation — the ones that have been idle longest). Without this
+        cap, a flood of distinct IPs (real or spoofed-via-misconfigured-proxy)
+        consumes process memory until OOM.
+        """
+        if len(self._store) <= _STORE_MAX_SIZE:
+            return
+        self._clean_old_windows(now)
+        if len(self._store) <= _STORE_MAX_SIZE:
+            return
+        sorted_items = sorted(self._store.items(), key=lambda kv: kv[1][1])
+        overflow = len(self._store) - _STORE_MAX_SIZE
+        for ip, _ in sorted_items[:overflow]:
+            del self._store[ip]
+
     async def dispatch(self, request: Request, call_next):
         path = request.url.path
         if path in GLOBAL_EXEMPT_PATHS:
@@ -91,6 +152,7 @@ class GlobalRateLimitMiddleware(BaseHTTPMiddleware):
 
         async with lock:
             self._clean_old_windows(now)
+            self._enforce_store_cap(now)
             if ip not in self._store:
                 self._store[ip] = (0, now + window_sec)
             count, window_end = self._store[ip]
