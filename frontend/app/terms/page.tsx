@@ -1,5 +1,22 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import BackToTopButton from '@/components/legal/BackToTopButton';
+
+export const metadata: Metadata = {
+  title: 'Terms of Service — Trajectry',
+  description: 'The terms and conditions that govern your use of the Trajectry platform, including acceptable use, account responsibilities, and limitations of liability.',
+  openGraph: {
+    title: 'Terms of Service — Trajectry',
+    description: 'The terms and conditions that govern your use of the Trajectry platform.',
+    siteName: 'Trajectry',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'Terms of Service — Trajectry',
+    description: 'The terms and conditions that govern your use of the Trajectry platform.',
+  },
+};
 
 interface Section {
   title: string;

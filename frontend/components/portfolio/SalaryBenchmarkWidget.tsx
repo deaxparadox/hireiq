@@ -57,7 +57,7 @@ const SalaryBenchmarkWidget: React.FC<SalaryBenchmarkWidgetProps> = ({
     const params = new URLSearchParams({ role: targetRole });
     if (targetLocation) params.set('location', targetLocation);
 
-    apiClient(`/salary/benchmark?${params}`, { signal: controller.signal })
+    apiClient(`/api/salary/benchmark?${params}`, { signal: controller.signal })
       .then((d: unknown) => setData(d as SalaryBenchmarkResponse))
       .catch((err) => {
         if (!isApiAbortError(err)) {
