@@ -50,6 +50,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Security audit (high/critical)
+        # Fail the build if any high or critical vulnerability is present.
+        # Moderate and below are allowed through — bumping them often forces
+        # major-version updates of Next/React that need their own PR. Run
+        # `npm audit fix` locally (without --force) to clear them; for major
+        # updates, prefer the Dependabot PRs configured in dependabot.yml.
+        run: npm audit --audit-level=high
+
       - name: Run unit tests with coverage
         run: npm run test:coverage
 
