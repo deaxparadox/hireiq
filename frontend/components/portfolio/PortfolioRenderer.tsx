@@ -728,7 +728,6 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
           >
             <SalaryBenchmarkWidget
               targetRole={salaryTargetRole}
-              targetLocation={salaryTargetLocation}
               targetSalary={salaryTargetValue}
             />
           </PersonaSectionRow>
