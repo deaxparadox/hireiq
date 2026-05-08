@@ -1005,6 +1005,15 @@ class PortfolioGeneratorService:
                 cache = get_ontology_cache()
                 normalized_role, role_meta = cache.normalize_term(target_role, "profession")
                 primary_key = role_meta.get("key", target_role)
+
+                # LLM fallback if static lookup missed
+                if not role_meta.get("key"):
+                    from graph.components.normalization.normalization_llm import llm_resolve_to_ontology
+                    resolved = await llm_resolve_to_ontology(target_role, cache, "profession", "persona")
+                    if resolved:
+                        normalized_role, role_meta = cache.normalize_term(target_role, "profession")
+                        primary_key = role_meta.get("key", target_role)
+
                 alt_key = normalized_role.lower().replace(" ", "_")
 
                 # Pick the key that produces more KG edges (same heuristic as _build_skill_plan)
@@ -1274,6 +1283,15 @@ class PortfolioGeneratorService:
             normalized_role, meta = cache.normalize_term(target_role, "profession")
             profession_key = meta.get("key", normalized_role)
             display_role = normalized_role
+
+            # LLM fallback if static lookup missed
+            if not meta.get("key"):
+                from graph.components.normalization.normalization_llm import llm_resolve_to_ontology
+                resolved = await llm_resolve_to_ontology(target_role, cache, "profession", "persona")
+                if resolved:
+                    normalized_role, meta = cache.normalize_term(target_role, "profession")
+                    profession_key = meta.get("key", normalized_role)
+                    display_role = normalized_role
 
             resume_skills = _sanitize_skills(profile_data.get("resume_skills"))
 
