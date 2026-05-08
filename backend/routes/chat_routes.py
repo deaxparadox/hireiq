@@ -1,13 +1,16 @@
 # backend/routes/chat_routes.py
 """
-Chat endpoint — invokes simplified LangGraph for state persistence.
+Chat endpoints — non-streaming JSON (/chat) for backward compat with internal
+test suites, and SSE streaming (/chat/stream) for the live frontend.
 """
 import asyncio
+import json
 import logging
 import uuid
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from middleware.auth import require_auth, AuthenticatedUser
@@ -17,6 +20,8 @@ from graph.workflow.graph import get_enhanced_workflow
 logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["chat"])
+
+CHAT_TIMEOUT_SECONDS = 30.0
 
 
 class ChatRequest(BaseModel):
@@ -94,3 +99,178 @@ async def chat(
         "panel_data": result_state.get("panel_data", {}),
         "thread_id": thread_id,
     }
+
+
+def _sse(event: str, data: dict) -> str:
+    """Encode an SSE event. Newlines in JSON payloads are safe — json.dumps
+    escapes them — so we don't need to split data lines manually."""
+    return f"event: {event}\ndata: {json.dumps(data, separators=(',', ':'))}\n\n"
+
+
+@router.post("/chat/stream")
+async def chat_stream(
+    request: Request,
+    body: ChatRequest,
+    current_user: AuthenticatedUser = Depends(require_auth),
+):
+    """
+    SSE streaming chat. Bypasses the LangGraph node (which is just a
+    state-persistence wrapper) and drives handle_chat_message_stream
+    directly so we can forward Gemini tokens to the client as they
+    arrive. State persistence happens once at end-of-stream so a
+    disconnect mid-stream doesn't corrupt thread history.
+
+    Event types:
+      thread_id  — first event; client uses this to track the session
+      text       — incremental text chunk(s)
+      text_reset — clear any text streamed before a tool call materialized
+      panel_data — single payload with company cards / action
+      done       — stream finished, full response_text in payload
+      error      — terminal failure; client should show a fallback message
+    """
+    user_id = current_user.id
+    thread_id = body.thread_id or str(uuid.uuid4())
+
+    profile = await get_user_profile(user_id) or {}
+    workflow = await get_enhanced_workflow()
+    config = {"configurable": {"thread_id": thread_id}}
+
+    existing_state = await workflow.aget_state(config)
+    existing_values = existing_state.values if existing_state and existing_state.values else {}
+    history = existing_values.get("messages", [])
+    shown_company_ids = existing_values.get("shown_company_ids", []) or []
+
+    async def event_source():
+        from services.chat.chat_agent import handle_chat_message_stream
+
+        accumulated_text = ""
+        final_panel_data: dict = {}
+        final_companies: list = []
+        final_search_context: dict = {}
+        text_was_reset = False
+
+        yield _sse("thread_id", {"thread_id": thread_id})
+
+        try:
+            stream = handle_chat_message_stream(
+                message=body.message,
+                history=history,
+                profile=profile,
+                thread_id=thread_id,
+                shown_company_ids=shown_company_ids,
+            )
+
+            # Total stream deadline. Per-chunk timeouts would be too aggressive
+            # since LLM token gaps can legitimately stall a few seconds.
+            async def _run_stream():
+                nonlocal accumulated_text, final_panel_data, final_companies
+                nonlocal final_search_context, text_was_reset
+                async for event in stream:
+                    etype = event.get("type")
+                    if etype == "text":
+                        chunk = event.get("chunk", "")
+                        accumulated_text += chunk
+                        yield _sse("text", {"chunk": chunk})
+                    elif etype == "text_reset":
+                        text_was_reset = True
+                        accumulated_text = ""
+                        yield _sse("text_reset", {})
+                    elif etype == "panel_data":
+                        final_panel_data = event.get("data") or {}
+                        final_companies = event.get("companies") or []
+                        final_search_context = event.get("search_context") or {}
+                        yield _sse("panel_data", {"data": final_panel_data})
+                    elif etype == "final":
+                        # Trust the generator's final accumulated text — it
+                        # may differ from the SSE-streamed chunks if the
+                        # generator restarted internally.
+                        accumulated_text = event.get("response", accumulated_text)
+
+            try:
+                async for sse_chunk in _aiter_with_timeout(_run_stream(), CHAT_TIMEOUT_SECONDS):
+                    yield sse_chunk
+            except asyncio.TimeoutError:
+                logger.warning("chat stream timed out for thread=%s", thread_id)
+                yield _sse("error", {"message": "Request took too long. Please try again."})
+                return
+
+            # Persist updated state once (atomic at stream end).
+            new_history = list(history) + [
+                {"role": "user", "content": body.message},
+                {"role": "assistant", "content": accumulated_text},
+            ]
+            new_shown = list(shown_company_ids)
+            for c in final_companies:
+                cid = c.get("id") or c.get("company_id")
+                if cid and cid not in new_shown:
+                    new_shown.append(cid)
+
+            try:
+                await workflow.aupdate_state(
+                    config,
+                    {
+                        "messages": new_history,
+                        "shown_company_ids": new_shown,
+                        "search_context": final_search_context,
+                        "panel_data": final_panel_data,
+                        "response": accumulated_text,
+                    },
+                )
+            except Exception as e:
+                # State persistence failure shouldn't break the user-visible response.
+                logger.warning("chat state persistence failed for thread=%s: %s", thread_id, e)
+
+            # Fire-and-forget interaction logging (same shape as JSON endpoint).
+            turn_number = len(history) // 2 + 1
+            asyncio.create_task(log_user_interaction(
+                thread_id,
+                user_id,
+                {
+                    "interaction_type": "chat_turn",
+                    "turn_number": turn_number,
+                    "user_message": body.message,
+                    "bot_response": accumulated_text,
+                    "companies_returned": len(final_companies),
+                    "streamed": True,
+                },
+            ))
+
+            yield _sse("done", {
+                "response": accumulated_text,
+                "thread_id": thread_id,
+                "panel_data": final_panel_data,
+            })
+
+        except Exception as e:
+            logger.exception("chat stream failed for thread=%s: %s", thread_id, e)
+            yield _sse("error", {"message": "Something went wrong processing that message."})
+
+    return StreamingResponse(
+        event_source(),
+        media_type="text/event-stream",
+        headers={
+            # Disable proxy buffering so chunks reach the browser as they're
+            # written. nginx + most CDNs honor X-Accel-Buffering: no.
+            "Cache-Control": "no-cache, no-transform",
+            "X-Accel-Buffering": "no",
+            "Connection": "keep-alive",
+        },
+    )
+
+
+async def _aiter_with_timeout(aiter, timeout: float):
+    """Yield from an async iterator with an overall timeout. Required because
+    asyncio.wait_for doesn't work directly on async generators (it cancels
+    the whole iterator on first wait, not after total elapsed time)."""
+    import time
+    start = time.monotonic()
+    iterator = aiter.__aiter__()
+    while True:
+        remaining = timeout - (time.monotonic() - start)
+        if remaining <= 0:
+            raise asyncio.TimeoutError()
+        try:
+            value = await asyncio.wait_for(iterator.__anext__(), timeout=remaining)
+        except StopAsyncIteration:
+            return
+        yield value
