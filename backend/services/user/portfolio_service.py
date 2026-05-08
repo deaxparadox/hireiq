@@ -1410,7 +1410,7 @@ class PortfolioGeneratorService:
             # ── Block 2: Critical Gaps (hard skill, NOT a proof gap) ──
             critical_gaps: List[CriticalGap] = []
             for item in unique_missing:
-                if len(critical_gaps) >= 3:
+                if len(critical_gaps) >= 5:
                     break
                 skill_name = item.get("name", item.get("skill_id", ""))
                 if not skill_name:

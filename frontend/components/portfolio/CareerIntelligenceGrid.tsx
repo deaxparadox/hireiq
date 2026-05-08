@@ -17,11 +17,25 @@ const PROVIDER_URLS: Record<string, string> = {
 
 interface CareerIntelligenceGridProps {
   data: CareerIntelligence;
+  resumeSkills?: unknown;
 }
 
-function CareerIntelligenceGrid({ data }: CareerIntelligenceGridProps) {
+function CareerIntelligenceGrid({ data, resumeSkills }: CareerIntelligenceGridProps) {
   const hasNoGaps = data.critical_gaps.length === 0 && data.proof_gaps.length === 0;
-  const primaryGaps = data.critical_gaps.slice(0, 3);
+  const primaryGaps = data.critical_gaps;
+
+  const topStrengths: string[] = (() => {
+    const matched = data.transferable_strengths.map(s => s.skill);
+    if (matched.length >= 3) return matched.slice(0, 3);
+    const raw: string[] = Array.isArray(resumeSkills)
+      ? resumeSkills.map((s: unknown) => String(s).trim()).filter(Boolean)
+      : typeof resumeSkills === 'string' && resumeSkills.trim()
+        ? resumeSkills.split(',').map((s: string) => s.trim()).filter(Boolean)
+        : [];
+    const matchedSet = new Set(matched.map(s => s.toLowerCase()));
+    const extra = raw.filter(s => !matchedSet.has(s.toLowerCase()));
+    return [...matched, ...extra].slice(0, 3);
+  })();
 
   return (
     <div className="space-y-3">
@@ -58,41 +72,31 @@ function CareerIntelligenceGrid({ data }: CareerIntelligenceGridProps) {
               style={{ width: `${Math.min(data.readiness_pct, 100)}%` }}
             />
           </div>
+          {(topStrengths.length > 0 || data.critical_gaps.length > 0) && (
+            <div className="mt-3 pt-3 border-t border-border/50 space-y-1.5">
+              {topStrengths.length > 0 && (
+                <p className="text-[12.5px] text-secondary-foreground">
+                  <span className="font-semibold text-foreground">Strengths: </span>
+                  {topStrengths.join('; ')}.
+                </p>
+              )}
+              {data.critical_gaps.length > 0 && (
+                <p className="text-[12.5px] text-secondary-foreground">
+                  <span className="font-semibold text-foreground">Currently developing: </span>
+                  {data.critical_gaps.slice(0, 3).map(g => g.skill).join('; ')}.
+                </p>
+              )}
+            </div>
+          )}
         </CardContent>
       </Card>
-
-      {data.transferable_strengths.length > 0 && (
-        <Card className="rounded-sm border-border/70 shadow-none">
-          <CardHeader className="p-4 pb-2">
-            <CardTitle className="flex items-center gap-2 text-[13px] font-medium text-foreground">
-              <BadgeCheck className="h-4 w-4 text-primary" />
-              Transferable strengths
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <div className="flex flex-wrap gap-1.5">
-              {data.transferable_strengths.map((s, i) => (
-                <span
-                  key={i}
-                  className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-[12px]"
-                >
-                  <span className="font-medium text-foreground">{s.skill}</span>
-                  {s.category && (
-                    <span className="text-[11px] text-muted-foreground">{s.category}</span>
-                  )}
-                </span>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
 
       {data.critical_gaps.length > 0 && (
         <Card className="rounded-sm border-border/70 shadow-none">
           <CardHeader className="p-4 pb-2">
             <CardTitle className="flex items-center gap-2 text-[13px] font-medium text-foreground">
               <TriangleAlert className="h-4 w-4 text-amber-600" />
-              Critical gaps
+              Learning priorities
             </CardTitle>
           </CardHeader>
           <CardContent className="p-4 pt-0">
