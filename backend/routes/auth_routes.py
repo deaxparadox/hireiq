@@ -139,7 +139,12 @@ async def delete_session(response: Response, request: Request):
         current_user = get_current_user(request)
         user_id = current_user.id if current_user else "anonymous"
 
-        # Revoke the JTI so the token can't be replayed even if the cookie is stolen
+        # Revoke the session so the token can't be replayed even if the cookie is stolen.
+        # Supabase Auth (gotrue) issues `session_id` in its JWTs, not `jti`. We check
+        # session_id first; jti is a fallback in case a non-Supabase JWT shows up here
+        # (custom SSO, legacy fixtures). Blacklisting session_id revokes the entire
+        # session including any refresh tokens issued under it — strictly safer than
+        # per-token jti revocation.
         token = request.cookies.get("session_token")
         if not token:
             auth_header = request.headers.get("Authorization", "")
@@ -150,12 +155,12 @@ async def delete_session(response: Response, request: Request):
                 import jwt as _jwt
                 import time
                 payload = _jwt.decode(token, options={"verify_signature": False})
-                jti = payload.get("jti")
+                revocation_id = payload.get("session_id") or payload.get("jti")
                 exp = payload.get("exp")
-                if jti and exp:
+                if revocation_id and exp:
                     ttl = max(int(exp - time.time()), 1)
                     from utils.redis_client import blacklist_jti
-                    await blacklist_jti(jti, ttl)
+                    await blacklist_jti(revocation_id, ttl)
             except Exception:
                 pass  # Best-effort; never block logout on Redis failure
 

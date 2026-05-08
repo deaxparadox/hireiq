@@ -268,14 +268,17 @@ class SupabaseJWTValidator:
         if user is None:
             return None
 
-        # Check JTI blacklist (token revocation after logout)
+        # Check the revocation list. Supabase JWTs carry session_id (not jti);
+        # we check session_id first and fall back to jti for non-Supabase tokens.
+        # If neither claim is present, the check no-ops — those tokens just
+        # stay valid until exp.
         try:
             raw_payload = jwt.decode(token, options={"verify_signature": False})
-            jti = raw_payload.get("jti")
-            if jti:
+            revocation_id = raw_payload.get("session_id") or raw_payload.get("jti")
+            if revocation_id:
                 from utils.redis_client import is_jti_revoked
-                if await is_jti_revoked(jti):
-                    logger.info("Token JTI %s is revoked (logged out)", jti[:8])
+                if await is_jti_revoked(revocation_id):
+                    logger.info("Token revoked (id=%s, logged out)", revocation_id[:8])
                     return None
         except Exception:
             pass  # Blacklist check is best-effort; never block on Redis failure
