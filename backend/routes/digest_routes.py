@@ -14,6 +14,7 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
 from middleware.auth import require_auth
+from utils.background_tasks import safe_create_task
 from utils.tokens import decode_digest_token
 
 logger = logging.getLogger(__name__)
@@ -84,7 +85,6 @@ async def run_digest(
         raise HTTPException(status_code=403, detail="Invalid cron key")
 
     from services.digest import get_digest_service
-    import asyncio
 
     svc = get_digest_service()
     due_users = svc.get_users_due_for_digest()
@@ -102,7 +102,7 @@ async def run_digest(
             except Exception as e:
                 logger.error("DIGEST_RUN_USER_ERROR user_id=%s error=%s", user_id, e)
 
-    asyncio.create_task(_run_all())
+    safe_create_task(_run_all(), name="digest_run_all")
     return {"queued": len(due_users)}
 
 

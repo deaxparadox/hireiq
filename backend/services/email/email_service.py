@@ -17,12 +17,13 @@ Following CODING_STANDARDS.md:
 - Structured logging
 """
 
+import asyncio
 import os
 import uuid
 import hashlib
 import logging
 from datetime import datetime
-from typing import Optional, List, Tuple
+from typing import Any, Dict, Optional, List, Tuple
 
 from utils.pii import mask_email
 
@@ -46,6 +47,60 @@ from utils.db_auth import get_shared_supabase_service_role
 from utils.tokens import generate_unsubscribe_token
 
 logger = logging.getLogger(__name__)
+
+# Resend SDK is synchronous and has no built-in timeout/retry. The audit
+# called out hangs on transient errors. We wrap the call in asyncio.to_thread
+# so we can apply a per-attempt timeout, and retry transient failures with
+# exponential backoff. Permanent errors (auth, validation) fail fast — those
+# raise on the first attempt and won't be retried because we only retry
+# the explicit transient bucket below.
+RESEND_PER_ATTEMPT_TIMEOUT_S = 10.0
+RESEND_MAX_ATTEMPTS = 3
+RESEND_BACKOFF_BASE_S = 0.5
+
+# Transient errors worth retrying. We deliberately DO NOT include broad
+# Exception here — auth failures, malformed payloads, etc. should surface
+# immediately rather than burn 3× the latency.
+_RESEND_TRANSIENT_ERRORS = (
+    asyncio.TimeoutError,
+    TimeoutError,
+    ConnectionError,
+    OSError,
+    httpx.TransportError,
+    httpx.TimeoutException,
+)
+
+
+async def _send_via_resend_with_retry(resend_module: Any, payload: Dict[str, Any]) -> Any:
+    """Run the synchronous resend.Emails.send in a worker thread with a
+    per-attempt timeout and bounded retries on transient errors.
+
+    The resend module is passed in (rather than imported here) so tests
+    can supply a mock; in production it's the lazy-loaded module returned
+    by EmailService._get_resend().
+
+    Raises the last transient exception if all attempts time out / fail
+    transiently. Re-raises any non-transient exception immediately.
+    """
+    last_exc: Optional[BaseException] = None
+    for attempt in range(1, RESEND_MAX_ATTEMPTS + 1):
+        try:
+            return await asyncio.wait_for(
+                asyncio.to_thread(resend_module.Emails.send, payload),
+                timeout=RESEND_PER_ATTEMPT_TIMEOUT_S,
+            )
+        except _RESEND_TRANSIENT_ERRORS as exc:
+            last_exc = exc
+            logger.warning(
+                "RESEND_TRANSIENT_ERROR attempt=%d/%d error=%s",
+                attempt, RESEND_MAX_ATTEMPTS, type(exc).__name__,
+            )
+            if attempt == RESEND_MAX_ATTEMPTS:
+                break
+            await asyncio.sleep(RESEND_BACKOFF_BASE_S * (2 ** (attempt - 1)))
+
+    assert last_exc is not None  # only path that breaks the loop
+    raise last_exc
 
 
 class EmailService:
@@ -324,8 +379,9 @@ class EmailService:
         )
 
         try:
-            # Send via Resend
-            response = resend.Emails.send({
+            # Send via Resend (with per-attempt timeout + bounded retries
+            # — see _send_via_resend_with_retry above)
+            response = await _send_via_resend_with_retry(resend, {
                 "from": from_email,
                 "to": to_email,
                 "subject": subject,
@@ -385,8 +441,10 @@ class EmailService:
                 external_id=external_id
             )
 
-        except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        except (httpx.HTTPError, asyncio.TimeoutError, TimeoutError, ConnectionError, OSError, RuntimeError, ValueError, TypeError, KeyError) as e:
             # TD1-2: Avoid blind exception handling; Resend call failures should be explicit.
+            # Includes transient errors that survived all retries, plus
+            # non-retryable errors (validation, auth) that fail-fast.
             logger.error(
                 "EMAIL_SEND_ERROR",
                 extra={"error": str(e), "to_email": mask_email(to_email)}

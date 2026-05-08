@@ -16,7 +16,8 @@ All cross-cutting concerns are inherited from BaseContactProvider:
 LITMUS TESTS - This file must NOT have:
 - _request_with_retry() method
 - _get_client() method
-- httpx import
+- direct httpx request calls (client.post / client.get / etc.)
+  — httpx exception types may be referenced for typed except blocks
 - search_people() override
 
 API Docs: https://apolloio.github.io/apollo-api-docs/
@@ -34,9 +35,12 @@ Usage:
             print(contact.full_name)
 """
 
+import asyncio
 import logging
 import os
 from typing import Any, Dict, List, Optional
+
+import httpx
 
 from .base_provider import BaseContactProvider
 from .provider_protocol import ProviderContact, SearchRequest
@@ -272,45 +276,51 @@ class ApolloProvider(BaseContactProvider):
         elif company_name:
             data["organization_name"] = company_name
 
+        # Audit fix: route enrichment through BaseContactProvider so it gets
+        # the same retry-with-backoff and connection-pool resilience as
+        # search_people(). The per-call 15s timeout is preserved as the
+        # tighter enrichment SLA. Non-retryable HTTP errors (4xx) and the
+        # final failure after retries return None to preserve the prior
+        # "best-effort enrichment" contract.
         try:
-            client = await self._get_client()
-            response = await client.post(
-                f"{self.base_url}/api/v1/people/match",
-                headers=self._get_headers(),
+            response = await self._request_with_retry(
+                method="POST",
+                url=f"{self.base_url}/api/v1/people/match",
                 json=data,
                 timeout=15.0,
             )
+        except httpx.HTTPStatusError as e:
+            logger.warning(f"APOLLO_ENRICH_HTTP_ERROR status={e.response.status_code}")
+            return None
+        except (httpx.HTTPError, asyncio.TimeoutError, TimeoutError, OSError) as e:
+            logger.warning(f"APOLLO_ENRICH_TRANSPORT_ERROR: {e}")
+            return None
 
-            if response.status_code == 200:
-                result = response.json()
-                person = result.get("person", {})
+        try:
+            result = response.json()
+            person = result.get("person", {})
 
-                if person and person.get("id"):
-                    enriched = {
-                        "first_name": person.get("first_name"),
-                        "last_name": person.get("last_name"),
-                        "full_name": person.get("name"),
-                        "email": person.get("email"),
-                        "linkedin_url": person.get("linkedin_url"),
-                        "headline": person.get("headline"),
-                        "city": person.get("city"),
-                        "country": person.get("country"),
-                    }
-                    logger.info(
-                        f"APOLLO_ENRICH_SUCCESS id={apollo_id or 'N/A'} "
-                        f"name={enriched.get('full_name', 'unknown')}"
-                    )
-                    return enriched
-                else:
-                    logger.debug("APOLLO_ENRICH: No match found")
-                    return None
-            else:
-                logger.warning(f"APOLLO_ENRICH_ERROR status={response.status_code}")
-                return None
-
+            if person and person.get("id"):
+                enriched = {
+                    "first_name": person.get("first_name"),
+                    "last_name": person.get("last_name"),
+                    "full_name": person.get("name"),
+                    "email": person.get("email"),
+                    "linkedin_url": person.get("linkedin_url"),
+                    "headline": person.get("headline"),
+                    "city": person.get("city"),
+                    "country": person.get("country"),
+                }
+                logger.info(
+                    f"APOLLO_ENRICH_SUCCESS id={apollo_id or 'N/A'} "
+                    f"name={enriched.get('full_name', 'unknown')}"
+                )
+                return enriched
+            logger.debug("APOLLO_ENRICH: No match found")
+            return None
         except (ValueError, TypeError, KeyError) as e:
             # TD1-2: Avoid blind exception handling; enrichment parsing can fail on expected shape errors.
-            logger.warning(f"APOLLO_ENRICH_EXCEPTION: {e}")
+            logger.warning(f"APOLLO_ENRICH_PARSE_ERROR: {e}")
             return None
 
 

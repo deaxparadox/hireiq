@@ -13,10 +13,11 @@ All cross-cutting concerns are inherited from BaseContactProvider:
 - Circuit breaker
 - Timeout handling
 
-LITMUS TESTS - This file must NOT have:
+LITMUS TESTS - This file must NOT have direct HTTP infrastructure:
 - _request_with_retry() method
 - _get_client() method
-- httpx import
+- direct httpx request calls (client.post / client.get / etc.)
+  — httpx exception types may be referenced for typed except blocks
 - search_people() override
 
 API Docs: https://prospeo.io/api-docs
@@ -40,9 +41,12 @@ Usage:
             print(contact.full_name)
 """
 
+import asyncio
 import logging
 import os
 from typing import Any, Dict, List, Optional
+
+import httpx
 
 from .base_provider import BaseContactProvider
 from .provider_protocol import ProviderContact, SearchRequest
@@ -331,34 +335,41 @@ class ProspeoProvider(BaseContactProvider):
                 "company_website": company_domain,
             }
 
+        # Audit fix: route enrichment through BaseContactProvider so it gets
+        # the same retry-with-backoff and connection-pool resilience as
+        # search_people(). The 10s per-call timeout is preserved as the
+        # tighter enrichment SLA. Non-2xx and post-retry transport errors
+        # return None to preserve the prior best-effort enrichment contract.
         try:
-            client = await self._get_client()
-            response = await client.post(
-                f"{self.base_url}/enrich-person",
-                headers=self._get_headers(),
+            response = await self._request_with_retry(
+                method="POST",
+                url=f"{self.base_url}/enrich-person",
                 json=data,
                 timeout=10.0,
             )
+        except httpx.HTTPStatusError as e:
+            logger.warning(f"PROSPEO_ENRICH_HTTP_ERROR status={e.response.status_code}")
+            return None
+        except (httpx.HTTPError, asyncio.TimeoutError, TimeoutError, OSError) as e:
+            logger.warning(f"PROSPEO_ENRICH_TRANSPORT_ERROR: {e}")
+            return None
 
-            if response.status_code == 200:
-                result = response.json()
-                if not result.get("error"):
-                    person = result.get("person", {})
-                    email_data = person.get("email", {})
-                    email = email_data.get("email") if isinstance(email_data, dict) else email_data
-                    if email and "@" in str(email) and "*" not in str(email):
-                        logger.info(f"PROSPEO_ENRICH_SUCCESS email={email[:3]}***")
-                        return email
-                    else:
-                        logger.debug(f"PROSPEO_ENRICH: Email still masked or not found")
-                        return None
-            else:
-                logger.warning(f"PROSPEO_ENRICH_ERROR status={response.status_code}")
+        try:
+            result = response.json()
+            if result.get("error"):
+                logger.warning(f"PROSPEO_ENRICH_API_ERROR: {result.get('message')}")
                 return None
-
+            person = result.get("person", {})
+            email_data = person.get("email", {})
+            email = email_data.get("email") if isinstance(email_data, dict) else email_data
+            if email and "@" in str(email) and "*" not in str(email):
+                logger.info(f"PROSPEO_ENRICH_SUCCESS email={email[:3]}***")
+                return email
+            logger.debug("PROSPEO_ENRICH: Email still masked or not found")
+            return None
         except (ValueError, TypeError, KeyError) as e:
             # TD1-2: Avoid blind exception handling; enrichment parsing can fail on expected shape errors.
-            logger.warning(f"PROSPEO_ENRICH_EXCEPTION: {e}")
+            logger.warning(f"PROSPEO_ENRICH_PARSE_ERROR: {e}")
             return None
 
 
