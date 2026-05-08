@@ -133,6 +133,7 @@ async def execute_core_search(
     limit: int = 10,
     thread_id: str = "unknown",
     exclude_ids: Optional[Set[str]] = None,
+    use_profile_fallback: bool = True,
 ) -> CoreSearchResult:
     """
     Unified search pipeline for both /chat and /browse.
@@ -162,7 +163,7 @@ async def execute_core_search(
     """
     try:
         return await asyncio.wait_for(
-            _execute_core_search_impl(search_input, mode, user_profile, user_preferences, limit, thread_id, exclude_ids=exclude_ids),
+            _execute_core_search_impl(search_input, mode, user_profile, user_preferences, limit, thread_id, exclude_ids=exclude_ids, use_profile_fallback=use_profile_fallback),
             timeout=_SEARCH_PIPELINE_TIMEOUT,
         )
     except asyncio.TimeoutError:
@@ -185,6 +186,7 @@ async def _execute_core_search_impl(
     limit: int = 10,
     thread_id: str = "unknown",
     exclude_ids: Optional[Set[str]] = None,
+    use_profile_fallback: bool = True,
 ) -> CoreSearchResult:
     """Inner implementation; wrapped by execute_core_search with 15s timeout (Story 9)."""
     start_time = time.time()
@@ -216,6 +218,7 @@ async def _execute_core_search_impl(
                 user_profile=user_profile or {},
                 explicit_fields=search_input.explicit_fields,
                 thread_id=thread_id,
+                use_profile_fallback=use_profile_fallback,
             )
             search_input.normalized_context = normalized_context
             normalized_fields = {
@@ -274,7 +277,7 @@ async def _execute_core_search_impl(
                         normalized_fields=normalized_fields,
                         normalized_keys=normalized_keys,
                         profile=user_profile,
-                        limit=limit * 2,
+                        limit=limit * 5,
                         thread_id=thread_id,
                         mode=mode,
                         transferable_industry_names=transferable_industry_names,

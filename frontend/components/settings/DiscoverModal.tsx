@@ -3,9 +3,10 @@
 
 "use client";
 
-import React, { useState, useEffect, useCallback } from 'react';
-import { X, Building2, Sparkles, Target, RefreshCw } from 'lucide-react';
+import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import { X, Building2, Sparkles, Target, RefreshCw, SlidersHorizontal, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useAuth } from '../../hooks/useAuth';
 import { useCompanySave } from '../../hooks/useCompanySave';
 import { useSavedCompanyIds } from '../../hooks/useSavedCompanyIds';
@@ -45,6 +46,10 @@ interface DiscoverModalProps {
 const MATCHES_CACHE_KEY = 'matches_cache';
 const MATCHES_HASH_KEY = 'matches_profile_hash';
 const DISCOVER_MATCHES_CACHE_VERSION = 'v1';
+
+type CompanySizeFilter = 'startup' | 'mid' | 'enterprise';
+type PostedDateFilter = '24h' | '7d' | '30d';
+type WorkModeFilter = 'remote' | 'hybrid' | 'onsite';
 
 function getProfileHash(profile: Record<string, unknown>): string {
   const key = [
@@ -98,6 +103,162 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
     "Ranking 2,000+ companies...",
     "Curating your personalized inbox..."
   ];
+
+  // Client-side filters (in-memory; no refetch)
+  const [industryFilters, setIndustryFilters] = useState<string[]>([]);
+  const [companySizeFilters, setCompanySizeFilters] = useState<CompanySizeFilter[]>([]);
+  const [minSalary, setMinSalary] = useState<number | ''>('');
+  const [maxSalary, setMaxSalary] = useState<number | ''>('');
+  const [postedDate, setPostedDate] = useState<PostedDateFilter | ''>('');
+  const [workModes, setWorkModes] = useState<WorkModeFilter[]>([]);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const hasActiveFilters =
+    industryFilters.length > 0 ||
+    companySizeFilters.length > 0 ||
+    workModes.length > 0 ||
+    postedDate !== '' ||
+    minSalary !== '' ||
+    maxSalary !== '';
+
+  const toggleWorkMode = useCallback((mode: WorkModeFilter) => {
+    setWorkModes((prev) => (prev.includes(mode) ? prev.filter((m) => m !== mode) : [...prev, mode]));
+  }, []);
+
+  const toggleCompanySize = useCallback((size: CompanySizeFilter) => {
+    setCompanySizeFilters((prev) => (prev.includes(size) ? prev.filter((s) => s !== size) : [...prev, size]));
+  }, []);
+
+  const clearAllFilters = useCallback(() => {
+    setIndustryFilters([]);
+    setCompanySizeFilters([]);
+    setMinSalary('');
+    setMaxSalary('');
+    setPostedDate('');
+    setWorkModes([]);
+  }, []);
+
+  const industriesInResults = useMemo(() => {
+    const values = new Set<string>();
+    companies.forEach((c) => {
+      const industry = (c.industry || 'Unknown').trim();
+      if (industry) values.add(industry);
+    });
+    return Array.from(values).sort((a, b) => a.localeCompare(b));
+  }, [companies]);
+
+  const inferCompanySize = useCallback((company: Company): CompanySizeFilter | null => {
+    const min = company.employees_min;
+    const max = company.employees_max;
+    const upper = max ?? min;
+    if (upper == null) return null;
+    if (upper < 50) return 'startup';
+    if (upper < 1000) return 'mid';
+    return 'enterprise';
+  }, []);
+
+  const getBestJob = useCallback((company: Company) => {
+    return company.matching_jobs?.[0] ?? null;
+  }, []);
+
+  const getJobSalaryRange = useCallback((company: Company): { min?: number; max?: number } => {
+    const job = getBestJob(company);
+    return { min: job?.salary_min_usd, max: job?.salary_max_usd };
+  }, [getBestJob]);
+
+  const getJobDate = useCallback((company: Company): Date | null => {
+    const job = getBestJob(company);
+    const raw = job?.posted_at || job?.last_seen_at || job?.first_seen_at;
+    if (!raw) return null;
+    const d = new Date(raw);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }, [getBestJob]);
+
+  const inferWorkMode = useCallback((company: Company): WorkModeFilter | null => {
+    const job = getBestJob(company);
+    const haystack = [
+      job?.location,
+      job?.title,
+      ...(job?.tags ?? []),
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+
+    if (!haystack) return null;
+    if (haystack.includes('remote')) return 'remote';
+    if (haystack.includes('hybrid')) return 'hybrid';
+    if (haystack.includes('onsite') || haystack.includes('on-site') || haystack.includes('on site')) return 'onsite';
+    return null;
+  }, [getBestJob]);
+
+  const filteredCompanies = useMemo(() => {
+    const now = Date.now();
+    const salaryMin = typeof minSalary === 'number' ? minSalary : undefined;
+    const salaryMax = typeof maxSalary === 'number' ? maxSalary : undefined;
+
+    const postedCutoffMs =
+      postedDate === '24h' ? 24 * 60 * 60 * 1000 :
+      postedDate === '7d' ? 7 * 24 * 60 * 60 * 1000 :
+      postedDate === '30d' ? 30 * 24 * 60 * 60 * 1000 :
+      null;
+
+    return companies.filter((company) => {
+      // 1) Industry
+      if (industryFilters.length > 0) {
+        const industry = (company.industry || 'Unknown').trim();
+        if (!industryFilters.includes(industry)) return false;
+      }
+
+      // 2) Company size
+      if (companySizeFilters.length > 0) {
+        const size = inferCompanySize(company);
+        if (size && !companySizeFilters.includes(size)) return false;
+        // If unknown size, keep it (don’t hide by default)
+      }
+
+      // 3) Salary (keep companies with no salary data)
+      if (salaryMin != null || salaryMax != null) {
+        const { min: sMin, max: sMax } = getJobSalaryRange(company);
+        if (sMin == null && sMax == null) {
+          // show by default
+        } else {
+          const effectiveMin = sMin ?? sMax;
+          const effectiveMax = sMax ?? sMin;
+          if (salaryMin != null && effectiveMax != null && effectiveMax < salaryMin) return false;
+          if (salaryMax != null && effectiveMin != null && effectiveMin > salaryMax) return false;
+        }
+      }
+
+      // 4) Posted date (keep companies with no date data)
+      if (postedCutoffMs != null) {
+        const d = getJobDate(company);
+        if (d) {
+          if (now - d.getTime() > postedCutoffMs) return false;
+        }
+      }
+
+      // 5) Work mode (keep companies with unknown work mode)
+      if (workModes.length > 0) {
+        const mode = inferWorkMode(company);
+        if (mode && !workModes.includes(mode)) return false;
+      }
+
+      return true;
+    });
+  }, [
+    companies,
+    companySizeFilters,
+    getJobDate,
+    getJobSalaryRange,
+    industryFilters,
+    inferCompanySize,
+    inferWorkMode,
+    maxSalary,
+    minSalary,
+    postedDate,
+    workModes,
+  ]);
 
   useEffect(() => {
     if (loading) {
@@ -189,7 +350,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
         signal,
       });
       // TD1-7: List endpoints return {data, count}.
-      const companies = data.data || [];
+      const companies = data?.data || [];
       setCompanies(companies);
       try {
         sessionStorage.setItem(MATCHES_CACHE_KEY, JSON.stringify(companies));
@@ -265,16 +426,19 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
           <p className="section-header-subtitle">Companies that match your profile and goals.</p>
         </div>
         {session?.access_token && (
-          <Button
-            variant="ghost"
-            size="icon"
-            type="button"
-            onClick={() => fetchCompanies(true)}
-            aria-label="Refresh matches"
-            className="text-muted-foreground hover:text-foreground [&_svg]:size-auto"
-          >
-            <RefreshCw className="w-4 h-4" />
-          </Button>
+          <div className="flex items-center gap-1.5">
+            
+            <Button
+              variant="ghost"
+              size="icon"
+              type="button"
+              onClick={() => fetchCompanies(true)}
+              aria-label="Refresh matches"
+              className="text-muted-foreground hover:text-foreground [&_svg]:size-auto"
+            >
+              <RefreshCw className="w-4 h-4" />
+            </Button>
+          </div>
         )}
         {!embedInPage && (
           <Button variant="ghost" size="icon" type="button" onClick={onClose} aria-label="Close" className="section-header-close [&_svg]:size-auto">
@@ -314,8 +478,171 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
         {session?.access_token && (
           <div className="h-full flex flex-col bg-landing-bg">
             {/* Companies Grid — horizontal inset matches Shortlist (SavedCompaniesKanban); full width, no max-w so cards align with pipeline pages */}
-            <div className="flex-1 overflow-y-auto px-16 md:px-12 py-5">
+            <div className="flex-1 overflow-y-auto px-16 md:px-12 py-2">
               <div className="w-full min-w-0">
+                {/* Filters Modal */}
+                <Dialog open={filtersOpen} onOpenChange={setFiltersOpen}>
+                  <DialogContent className="max-w-4xl">
+                    <DialogHeader className="pr-10">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2">
+                          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border-light bg-background">
+                            <SlidersHorizontal className="h-4 w-4 text-muted-foreground" />
+                          </div>
+                          <div className="leading-tight">
+                            <DialogTitle className="font-card">Filters</DialogTitle>
+                            <div className="text-[13px] font-semibold text-secondary-foreground font-card">
+                              {filteredCompanies.length} results
+                            </div>
+                          </div>
+                        </div>
+
+                        <Button
+                          variant="ghost"
+                          onClick={clearAllFilters}
+                          disabled={!hasActiveFilters}
+                          className="h-9 px-3 text-[12px] font-medium hover:bg-transparent hover:opacity-80 text-muted-foreground disabled:opacity-40"
+                        >
+                          Clear all
+                        </Button>
+                      </div>
+                    </DialogHeader>
+
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12">
+                      {/* Industry */}
+                      <div className="lg:col-span-4">
+                        <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-muted-foreground font-card">
+                          Industry
+                        </label>
+                        <div className="relative">
+                          <select
+                            className="h-10 w-full appearance-none rounded-lg border border-border bg-background pl-3 pr-10 text-[13px] text-foreground"
+                            value={industryFilters[0] ?? ''}
+                            onChange={(e) => setIndustryFilters(e.target.value ? [e.target.value] : [])}
+                          >
+                            <option value="">All</option>
+                            {industriesInResults.map((ind) => (
+                              <option key={ind} value={ind}>{ind}</option>
+                            ))}
+                          </select>
+                          <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                        </div>
+                      </div>
+
+                      {/* Posted date */}
+                      <div className="lg:col-span-3">
+                        <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-muted-foreground font-card">
+                          Posted
+                        </label>
+                        <div className="relative">
+                          <select
+                            className="h-10 w-full appearance-none rounded-lg border border-border bg-background pl-3 pr-10 text-[13px] text-foreground"
+                            value={postedDate}
+                            onChange={(e) => setPostedDate((e.target.value as PostedDateFilter) || '')}
+                          >
+                            <option value="">Any</option>
+                            <option value="24h">Last 24h</option>
+                            <option value="7d">Last 7 days</option>
+                            <option value="30d">Last 30 days</option>
+                          </select>
+                          <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                        </div>
+                      </div>
+
+                      {/* Salary */}
+                      <div className="lg:col-span-5">
+                        <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-muted-foreground font-card">
+                          Salary (USD)
+                        </label>
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            placeholder="Min"
+                            className="h-10 w-full rounded-lg border border-border bg-background px-3 text-[13px] text-foreground"
+                            value={minSalary}
+                            onChange={(e) => setMinSalary(e.target.value ? Number(e.target.value) : '')}
+                          />
+                          <span className="text-muted-foreground text-[12px]">–</span>
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            placeholder="Max"
+                            className="h-10 w-full rounded-lg border border-border bg-background px-3 text-[13px] text-foreground"
+                            value={maxSalary}
+                            onChange={(e) => setMaxSalary(e.target.value ? Number(e.target.value) : '')}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Company size pills */}
+                      <div className="lg:col-span-6">
+                        <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-muted-foreground font-card">
+                          Company size
+                        </label>
+                        <div className="flex flex-wrap gap-2">
+                          {([
+                            { key: 'startup', label: 'Startup (<50)' },
+                            { key: 'mid', label: 'Mid-market (50–1000)' },
+                            { key: 'enterprise', label: 'Enterprise (1000+)' },
+                          ] as const).map((opt) => {
+                            const active = companySizeFilters.includes(opt.key);
+                            return (
+                              <button
+                                key={opt.key}
+                                type="button"
+                                onClick={() => toggleCompanySize(opt.key)}
+                                className={`h-10 rounded-full border px-3 text-[12px] font-semibold transition-colors font-card ${
+                                  active
+                                    ? 'border-primary/25 bg-primary/10 text-primary'
+                                    : 'border-border bg-background text-secondary-foreground hover:border-primary/25'
+                                }`}
+                              >
+                                {opt.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Work mode pills */}
+                      <div className="lg:col-span-6">
+                        <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-muted-foreground font-card">
+                          Work mode
+                        </label>
+                        <div className="flex flex-wrap gap-2">
+                          {([
+                            { key: 'remote', label: 'Remote' },
+                            { key: 'hybrid', label: 'Hybrid' },
+                            { key: 'onsite', label: 'Onsite' },
+                          ] as const).map((opt) => {
+                            const active = workModes.includes(opt.key);
+                            return (
+                              <button
+                                key={opt.key}
+                                type="button"
+                                onClick={() => toggleWorkMode(opt.key)}
+                                className={`h-10 rounded-full border px-3 text-[12px] font-semibold transition-colors font-card ${
+                                  active
+                                    ? 'border-primary/25 bg-primary/10 text-primary'
+                                    : 'border-border bg-background text-secondary-foreground hover:border-primary/25'
+                                }`}
+                              >
+                                {opt.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between border-t pt-3 text-[12px] text-muted-foreground font-card">
+                      <span>Filters apply locally (no refetch).</span>
+                      <span>Result update: ± {filteredCompanies.length}</span>
+                    </div>
+                  </DialogContent>
+                </Dialog>
+
                 {/* Loading State with Skeleton */}
                 {matchesShowsLoading && (
                   <div className="space-y-8 animate-fade-in">
@@ -373,11 +700,39 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                     <p className="text-muted-foreground">No companies found</p>
                   </div>
                 )}
+                
+                {/* Filters toolbar (open modal) */}
+                {!matchesShowsLoading && !error && companies.length > 0 && (
+                  <div className="mb-3 flex items-center justify-between">
+                    <div className="text-[13px] font-semibold text-secondary-foreground font-card">
+                      {filteredCompanies.length} results
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {hasActiveFilters && (
+                        <Button
+                          variant="ghost"
+                          onClick={clearAllFilters}
+                          className="h-9 px-3 text-[12px] font-medium hover:bg-transparent hover:opacity-80 text-muted-foreground"
+                        >
+                          Clear
+                        </Button>
+                      )}
+                      <Button
+                        variant="ghost"
+                        onClick={() => setFiltersOpen(true)}
+                        className="h-7 px-3 text-[12px] font-semibold hover:bg-transparent"
+                      >
+                        <SlidersHorizontal className="mr-2 h-4 w-4" />
+                        Filters
+                      </Button>
+                    </div>
+                  </div>
+                )}
 
                 {/* Companies Grid with OpportunityCard - prominent match reasons */}
-                {!matchesShowsLoading && companies.length > 0 && (
+                {!matchesShowsLoading && filteredCompanies.length > 0 && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
-                    {companies.map((company, index) => {
+                    {filteredCompanies.map((company, index) => {
                       const companyId = company.company_id || company.id || company.name;
                       return (
                         <OpportunityCard
@@ -412,13 +767,13 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                 )}
 
                 {/* Results count - Premium Badge Design */}
-                {!matchesShowsLoading && companies.length > 0 && (
+                {!matchesShowsLoading && filteredCompanies.length > 0 && (
                   <div className="mt-8 flex justify-center">
                     <div
                       className="inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 shadow-[0_10px_24px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.85)] transition-all font-card border-border bg-card/95 backdrop-blur-sm"
                     >
                       <span className="text-sm font-semibold text-secondary-foreground">
-                        {companies.length} Matches Found
+                        {filteredCompanies.length} Matches Found
                       </span>
                       <div className="w-px h-4 bg-border-light"></div>
                       <div className="flex items-center gap-1.5 text-primary font-bold text-xs uppercase tracking-tight">

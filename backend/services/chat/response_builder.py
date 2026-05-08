@@ -66,15 +66,22 @@ def _build_response_prompt(
     industry = search_context.get("target_industry")
     location = search_context.get("target_location")
 
-    context_parts = []
-    if industry:
-        context_parts.append(f"industry: {industry}")
-    if role:
-        context_parts.append(f"role: {role}")
-    if location:
-        context_parts.append(f"location: {location}")
+    # Build company context for the LLM
+    company_summaries = []
+    for c in companies[:5]:
+        name = c.get("name", "")
+        c_industry = c.get("industry", "")
+        c_location = c.get("location", "")
+        tier = c.get("tier", "C")
+        tier_reason = c.get("tier_reason", "")
+        jobs = c.get("matching_jobs") or []
+        job_titles = [j.get("title", "") for j in jobs[:3] if j.get("title")]
+        summary = f"- {name} ({c_industry}, {c_location}) [Tier {tier}: {tier_reason}]"
+        if job_titles:
+            summary += f" Jobs: {', '.join(job_titles)}"
+        company_summaries.append(summary)
 
-    top_names = [c.get("name", "") for c in companies[:3] if c.get("name")]
+    is_industry_only = bool(industry) and not role
 
     return (
         f"User asked: \"{message}\"\n"

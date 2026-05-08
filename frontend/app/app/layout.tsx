@@ -6,6 +6,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import Sidebar from '@/components/sidebar/Sidebar';
 import { useAuth } from '@/hooks/useAuth';
+import { apiClient, isApiAbortError } from '@/lib/apiClient';
 import { STORAGE_KEYS } from '@/hooks/useChat';
 import { AppShellProvider } from '@/contexts/AppShellContext';
 import { ProfileProvider } from '@/contexts/ProfileContext';
@@ -64,6 +65,16 @@ function AppLayout({ children }: { children: React.ReactNode }) {
     chatRemountKey,
     onNewChat: handleNewChat,
   }), [sessionId, fileUploadTrigger, chatRemountKey, handleNewChat]);
+
+  // Fire referral conversion once per signup — reads code stored by LandingPage on ?ref=
+  useEffect(() => {
+    if (!user) return;
+    const code = localStorage.getItem('referral_code');
+    if (!code) return;
+    apiClient('/referral/convert', { method: 'POST', body: JSON.stringify({ code }) })
+      .then(() => localStorage.removeItem('referral_code'))
+      .catch((err) => { if (!isApiAbortError(err)) { /* best-effort, silent */ } });
+  }, [user?.id]);
 
   // Redirect /app?view=profile: authenticated -> /app/profile; else -> login with returnUrl
   useEffect(() => {

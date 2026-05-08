@@ -166,7 +166,13 @@
         "extraction",
         "quarrying",
         "Oil, Gas, and Mining",
-        "Oil and Gas"
+        "Oil and Gas",
+        "natural gas",
+        "upstream",
+        "downstream",
+        "midstream",
+        "LNG",
+        "liquefied natural gas"
       ],
       "subcategories": {
         "oil_gas_extraction": {
@@ -234,7 +240,16 @@
         "energy",
         "nuclear",
         "nuclear energy",
-        "nuclear power"
+        "nuclear power",
+        "cleantech",
+        "clean technology",
+        "clean tech",
+        "climate tech",
+        "climatetech",
+        "sustainability",
+        "green tech",
+        "green technology",
+        "green energy"
       ],
       "subcategories": {
         "electric_power": {
@@ -315,7 +330,11 @@
         "Building Construction",
         "Building Materials",
         "Highway, Street, and Bridge Construction",
-        "Civil Engineering"
+        "Civil Engineering",
+        "contech",
+        "construction technology",
+        "construction tech",
+        "building technology"
       ],
       "subcategories": {
         "building_construction": {
@@ -451,7 +470,11 @@
         "Commercial and Industrial Machinery Maintenance",
         "3D printing",
         "nanotechnology",
-        "additive manufacturing"
+        "additive manufacturing",
+        "factory",
+        "factories",
+        "fab",
+        "fabrication"
       ],
       "subcategories": {
         "food_manufacturing": {
@@ -1056,7 +1079,16 @@
         "Retail Motor Vehicles",
         "Retail Office Equipment",
         "Retail Pharmacies",
-        "Consumer Electronics"
+        "Consumer Electronics",
+        "ecommerce",
+        "e-commerce",
+        "marketplace",
+        "online marketplace",
+        "direct-to-consumer",
+        "d2c",
+        "dtc",
+        "online retail",
+        "online shopping"
       ],
       "subcategories": {
         "motor_vehicle_dealers": {
@@ -1265,7 +1297,12 @@
         "Transportation Programs",
         "Warehousing and Storage",
         "Shuttles and Special Needs Transportation Services",
-        "Taxi and Limousine Services"
+        "Taxi and Limousine Services",
+        "last mile",
+        "last-mile delivery",
+        "last mile delivery",
+        "fulfillment",
+        "fulfilment"
       ],
       "subcategories": {
         "air_transportation": {
@@ -1500,7 +1537,26 @@
         "big tech",
         "MANGA",
         "tech giants",
-        "silicon valley companies"
+        "silicon valley companies",
+        "cybersecurity",
+        "cyber security",
+        "devops",
+        "web development",
+        "mobile apps",
+        "mobile development",
+        "data science",
+        "machine learning",
+        "deep learning",
+        "artificial intelligence",
+        "SaaS",
+        "cloud computing",
+        "big data",
+        "internet of things",
+        "IoT",
+        "computer vision",
+        "NLP",
+        "natural language processing",
+        "robotics software"
       ],
       "subcategories": {
         "publishing": {
@@ -1737,7 +1793,21 @@
         "kpmg",
         "Accounting",
         "Capital Markets",
-        "Investment Management"
+        "Investment Management",
+        "fintech",
+        "financial technology",
+        "neobank",
+        "wealthtech",
+        "regtech",
+        "cryptocurrency",
+        "blockchain",
+        "defi",
+        "payments",
+        "digital banking",
+        "insurtech",
+        "lending",
+        "payment processing",
+        "digital payments"
       ],
       "subcategories": {
         "monetary_authorities": {
@@ -1897,7 +1967,12 @@
         "rental",
         "leasing",
         "Leasing Non-residential Real Estate",
-        "Leasing Residential Real Estate"
+        "Leasing Residential Real Estate",
+        "proptech",
+        "property technology",
+        "real estate tech",
+        "real estate technology",
+        "retech"
       ],
       "subcategories": {
         "real_estate_services": {
@@ -2580,7 +2655,11 @@
         "Higher Education",
         "Language Schools",
         "Libraries",
-        "Primary and Secondary Education"
+        "Primary and Secondary Education",
+        "lms",
+        "learning management system",
+        "learning management",
+        "courseware"
       ],
       "subcategories": {
         "elementary_secondary": {
@@ -2759,7 +2838,21 @@
         "Services for the Elderly and Disabled",
         "Child Day Care Services",
         "Wellness and Fitness Services",
-        "Public Health"
+        "Public Health",
+        "biotech",
+        "life sciences",
+        "pharma",
+        "pharmaceutical",
+        "pharmaceuticals",
+        "healthtech",
+        "health tech",
+        "medtech",
+        "med tech",
+        "digital health",
+        "telemedicine",
+        "telehealth",
+        "clinical trials",
+        "medical devices"
       ],
       "subcategories": {
         "ambulatory_healthcare": {
@@ -2893,7 +2986,18 @@
         "Sports Teams and Clubs",
         "Artists and Writers",
         "Media Production",
-        "sports tech"
+        "sports tech",
+        "gaming",
+        "game development",
+        "game dev",
+        "esports",
+        "e-sports",
+        "streaming",
+        "content creation",
+        "game studio",
+        "video games",
+        "game design",
+        "interactive entertainment"
       ],
       "subcategories": {
         "performing_arts": {
@@ -3001,7 +3105,13 @@
         "Food Production",
         "Food and Beverage Services",
         "Leisure, Travel & Tourism",
-        "Travel Arrangements"
+        "Travel Arrangements",
+        "foodtech",
+        "food technology",
+        "food tech",
+        "ghost kitchen",
+        "dark kitchen",
+        "meal delivery"
       ],
       "subcategories": {
         "accommodation": {

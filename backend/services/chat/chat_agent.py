@@ -47,7 +47,7 @@ You are Akira, a career search assistant for the Netherlands job market.
 TOOLS:
 - search_companies: Use when user wants to find companies/jobs. Extract role, industry, location from their message.
 - get_company_details: Use when user asks about a specific company by name.
-- clarify: Use ONLY when the message has no role, no industry, AND no location to search with.
+- clarify: Use when the message has no role AND no industry (location alone is not enough to search).
 
 RULES:
 - Job titles (Software Engineer, Data Scientist, Product Manager) go in target_role
@@ -58,6 +58,7 @@ RULES:
 - Profile below is background — only use it when user says "for me", "my skills", "my background"
 - When user says "what about X?" or "how about X?", they're switching — search with X
 - When user says "show me more", call search_companies with exclude_ids set to already-shown IDs
+- After returning industry-only results (no role or skills specified), suggest the user share their target role, key skills, or both — the more detail, the better the matches
 
 USER PROFILE (background only):
 {profile_summary}
@@ -136,6 +137,7 @@ async def _search_companies_tool(
         limit=10,
         thread_id=thread_id,
         exclude_ids=exclude_ids if exclude_ids else None,
+        use_profile_fallback=False,
     )
 
     return {
@@ -209,6 +211,7 @@ async def handle_chat_message(
     tool_call = tool_calls[0]
     tool_name = tool_call["name"]
     tool_args = tool_call.get("args", {})
+    logger.info(f"TOOL CALL: {tool_name} args={tool_args}")
 
     if tool_name == "clarify":
         return {
