@@ -269,29 +269,30 @@ class CareerGraphService:
         for ind in industries:
             ind_data = ontology_cache.i2p.get("mappings", {}).get(ind.to_key, {})
 
-            for cat_data in ind_data.get("profession_opportunities", {}).values():
-                for prof in cat_data.get("professions", []):
-                    prof_key = prof.get("to_key")
+            for prof in ind_data.get("professions", []):
+                if not isinstance(prof, dict):
+                    continue
+                prof_key = prof.get("profession_key")
 
-                    # Skip self
-                    if not prof_key or prof_key == canonical:
-                        continue
+                # Skip self
+                if not prof_key or prof_key == canonical:
+                    continue
 
-                    prof_weight = prof.get("employment_share", 0.05)
-                    score = ind.weight * prof_weight
+                prof_weight = prof.get("employment_share", 0.05)
+                score = ind.weight * prof_weight
 
-                    if prof_key not in adjacent:
-                        adjacent[prof_key] = {
-                            "to_key": prof_key,
-                            "to_name": prof.get("to_name", prof_key.replace("_", " ").title()),
-                            "score": score,
-                            "via_industry": ind.to_key,
-                            "via_industry_name": ind.to_name,
-                            "ind_weight": ind.weight,
-                        }
-                    else:
-                        # Accumulate score from multiple paths
-                        adjacent[prof_key]["score"] += score
+                if prof_key not in adjacent:
+                    adjacent[prof_key] = {
+                        "to_key": prof_key,
+                        "to_name": prof.get("canonical_name", prof_key.replace("_", " ").title()),
+                        "score": score,
+                        "via_industry": ind.to_key,
+                        "via_industry_name": ind.to_name,
+                        "ind_weight": ind.weight,
+                    }
+                else:
+                    # Accumulate score from multiple paths
+                    adjacent[prof_key]["score"] += score
 
         # Sort and build response
         sorted_roles = sorted(adjacent.values(), key=lambda x: x["score"], reverse=True)

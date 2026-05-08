@@ -1,9 +1,9 @@
 {
   "schema_metadata": {
-    "version": "1.0.0",
-    "last_updated": "2026-04-22T00:42:03.579167+00:00",
-    "total_industries": 250,
-    "total_edges": 2271,
+    "version": "2.0.0",
+    "last_updated": "2026-05-08T17:51:18.664893+00:00",
+    "total_industries": 232,
+    "total_edges": 1692,
     "description": "Inverse mapping from industries to professions (auto-generated from profession_to_industries.json)",
     "source": "profession_to_industries.json"
   },
@@ -22,90 +22,6 @@
           "canonical_name": "Hospitality, Retail & Other Services Managers",
           "employment_share": 0.2,
           "role_type": "specialist"
-        },
-        {
-          "profession_key": "web_developers",
-          "canonical_name": "Web & Multimedia Developers",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "digital_marketers",
-          "canonical_name": "Digital Marketing Specialists",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "marketing_specialists",
-          "canonical_name": "Marketing & Sales Professionals",
-          "employment_share": 0.06,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "elementary_occupations",
-          "canonical_name": "Elementary Occupations",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "service_sales",
-          "canonical_name": "Service & Sales Workers",
-          "employment_share": 0.2358,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "quality_engineer",
-          "canonical_name": "Quality Engineer",
-          "employment_share": 0.04,
-          "role_type": "quality"
-        },
-        {
-          "profession_key": "personal_service",
-          "canonical_name": "Personal Service Workers",
-          "employment_share": 0.1111,
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "market_researchers",
-          "canonical_name": "Market Research Analysts",
-          "employment_share": 0.06,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "bartenders",
-          "canonical_name": "Bartenders",
-          "employment_share": 0.3333,
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "bakers",
-          "canonical_name": "Bakers & Pastry Chefs",
-          "employment_share": 0.3333,
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "chefs",
-          "canonical_name": "Chefs and Head Cooks",
-          "employment_share": 0.7912,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
-          "employment_share": 0.7386,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "musicians",
-          "canonical_name": "Musicians and Singers",
-          "employment_share": 0.5914,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "social_media_manager",
-          "canonical_name": "Social Media Manager",
-          "employment_share": 0.08,
-          "role_type": "support"
         }
       ]
     },
@@ -167,8 +83,20 @@
           "role_type": "support"
         },
         {
+          "profession_key": "social_media_manager",
+          "canonical_name": "Social Media Manager",
+          "employment_share": 0.08,
+          "role_type": "support"
+        },
+        {
           "profession_key": "marketing_specialists",
           "canonical_name": "Marketing & Sales Professionals",
+          "employment_share": 0.06,
+          "role_type": "support"
+        },
+        {
+          "profession_key": "market_researchers",
+          "canonical_name": "Market Research Analysts",
           "employment_share": 0.06,
           "role_type": "support"
         },
@@ -363,18 +291,6 @@
           "canonical_name": "Clerical Support Workers",
           "employment_share": 0.0189,
           "role_type": "specialist"
-        },
-        {
-          "profession_key": "cleaners",
-          "canonical_name": "Cleaners & Helpers",
-          "employment_share": 0.25,
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "firefighters",
-          "canonical_name": "Firefighters",
-          "employment_share": 0.5,
-          "role_type": "specialist"
         }
       ]
     },
@@ -436,7 +352,7 @@
       "professions": [
         {
           "profession_key": "marketing_managers",
-          "canonical_name": "Marketing Manager",
+          "canonical_name": "Marketing Managers",
           "employment_share": 0.3333,
           "role_type": "specialist"
         },
@@ -453,18 +369,6 @@
           "role_type": "core"
         },
         {
-          "profession_key": "trend_forecasters",
-          "canonical_name": "Fashion Trend Forecasters & Analysts",
-          "employment_share": 0.15,
-          "role_type": ""
-        },
-        {
-          "profession_key": "fashion_designers",
-          "canonical_name": "Fashion Designers",
-          "employment_share": 0.05,
-          "role_type": ""
-        },
-        {
           "profession_key": "market_researchers",
           "canonical_name": "Market Research Analysts",
           "employment_share": 0.25,
@@ -475,6 +379,18 @@
           "canonical_name": "Social Media Manager",
           "employment_share": 0.25,
           "role_type": "core"
+        },
+        {
+          "profession_key": "trend_forecasters",
+          "canonical_name": "Fashion Trend Forecasters & Analysts",
+          "employment_share": 0.15,
+          "role_type": "general"
+        },
+        {
+          "profession_key": "fashion_designers",
+          "canonical_name": "Fashion Designers",
+          "employment_share": 0.05,
+          "role_type": "general"
         }
       ]
     },
@@ -534,12 +450,6 @@
           "canonical_name": "Cybersecurity Specialists",
           "employment_share": 0.0182,
           "role_type": "specialist"
-        },
-        {
-          "profession_key": "penetration_tester",
-          "canonical_name": "Penetration Tester",
-          "employment_share": 0.05,
-          "role_type": "support"
         }
       ]
     },
@@ -753,828 +663,6 @@
           "canonical_name": "Fashion Designers",
           "employment_share": 0.02,
           "role_type": "specialist"
-        },
-        {
-          "profession_key": "chief_executives",
-          "canonical_name": "Chief Executives, Senior Officials & Legislators",
-          "employment_share": 0.18,
-          "role_type": "executive"
-        },
-        {
-          "profession_key": "administrative_managers",
-          "canonical_name": "Administrative & Commercial Managers",
-          "employment_share": 0.1364,
-          "role_type": "management"
-        },
-        {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
-          "employment_share": 0.0762,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "cybersecurity_specialists",
-          "canonical_name": "Cybersecurity Specialists",
-          "employment_share": 0.0636,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "ai_specialists",
-          "canonical_name": "Artificial Intelligence & Machine Learning Specialists",
-          "employment_share": 0.0755,
-          "role_type": "specialized"
-        },
-        {
-          "profession_key": "product_designers",
-          "canonical_name": "Product Designers",
-          "employment_share": 0.2358,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "industrial_designers",
-          "canonical_name": "Industrial Designers",
-          "employment_share": 0.3241,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "legal_professionals",
-          "canonical_name": "Legal, Social & Cultural Professionals",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "engineers",
-          "canonical_name": "Science & Engineering Professionals",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "sales_workers",
-          "canonical_name": "Sales Workers",
-          "employment_share": 0.12,
-          "role_type": "specialized"
-        },
-        {
-          "profession_key": "accountants",
-          "canonical_name": "Accountants & Auditors",
-          "employment_share": 0.12,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "human_resources_specialists",
-          "canonical_name": "Human Resources Professionals",
-          "employment_share": 0.18,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "marketing_specialists",
-          "canonical_name": "Marketing & Sales Professionals",
-          "employment_share": 0.12,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "sales_managers",
-          "canonical_name": "Sales Managers",
-          "employment_share": 0.18,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "civil_engineers",
-          "canonical_name": "Civil Engineers",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "mechanical_engineers",
-          "canonical_name": "Mechanical Engineers",
-          "employment_share": 0.5,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "electrical_engineers",
-          "canonical_name": "Electrical Engineers",
-          "employment_share": 0.3182,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "nurses",
-          "canonical_name": "Professional Nurses",
-          "employment_share": 0.01,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "pharmacists",
-          "canonical_name": "Pharmacists",
-          "employment_share": 0.05,
-          "role_type": "specialized"
-        },
-        {
-          "profession_key": "architects",
-          "canonical_name": "Architects",
-          "employment_share": 0.01,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "clerical_support",
-          "canonical_name": "Clerical Support Workers",
-          "employment_share": 0.0943,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "craft_trades",
-          "canonical_name": "Craft & Related Trades Workers",
-          "employment_share": 0.2,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "elementary_occupations",
-          "canonical_name": "Elementary Occupations",
-          "employment_share": 0.15,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "managers",
-          "canonical_name": "Managers",
-          "employment_share": 0.15,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "plant_operators",
-          "canonical_name": "Plant & Machine Operators & Assemblers",
-          "employment_share": 0.7273,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
-          "employment_share": 0.0762,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "skilled_agriculture",
-          "canonical_name": "Skilled Agricultural, Forestry & Fishery Workers",
-          "employment_share": 0.03,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "technicians",
-          "canonical_name": "Technicians & Associate Professionals",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "business_development_manager",
-          "canonical_name": "Business Development Manager",
-          "employment_share": 0.1613,
-          "role_type": "business_development"
-        },
-        {
-          "profession_key": "operations_managers",
-          "canonical_name": "Operations Manager",
-          "employment_share": 0.5,
-          "role_type": "operations"
-        },
-        {
-          "profession_key": "fpa_manager",
-          "canonical_name": "FP&A Manager",
-          "employment_share": 0.1667,
-          "role_type": "corporate_finance"
-        },
-        {
-          "profession_key": "treasury_manager",
-          "canonical_name": "Treasury Manager",
-          "employment_share": 0.3846,
-          "role_type": "corporate_finance"
-        },
-        {
-          "profession_key": "hr_business_partner",
-          "canonical_name": "HR Business Partner",
-          "employment_share": 0.1667,
-          "role_type": "human_resources"
-        },
-        {
-          "profession_key": "brand_manager",
-          "canonical_name": "Brand Manager",
-          "employment_share": 0.1562,
-          "role_type": "marketing"
-        },
-        {
-          "profession_key": "product_marketing_manager",
-          "canonical_name": "Product Marketing Manager",
-          "employment_share": 0.4,
-          "role_type": "marketing"
-        },
-        {
-          "profession_key": "research_scientists",
-          "canonical_name": "Research Scientist",
-          "employment_share": 0.1613,
-          "role_type": "research"
-        },
-        {
-          "profession_key": "regulatory_affairs_specialist",
-          "canonical_name": "Regulatory Affairs Specialist",
-          "employment_share": 0.3704,
-          "role_type": "regulatory"
-        },
-        {
-          "profession_key": "quality_assurance_manager",
-          "canonical_name": "Quality Assurance Manager",
-          "employment_share": 0.4,
-          "role_type": "quality"
-        },
-        {
-          "profession_key": "quality_engineer",
-          "canonical_name": "Quality Engineer",
-          "employment_share": 0.35,
-          "role_type": "quality"
-        },
-        {
-          "profession_key": "industrial_engineer",
-          "canonical_name": "Industrial Engineer",
-          "employment_share": 0.6,
-          "role_type": "engineering"
-        },
-        {
-          "profession_key": "supply_chain_managers",
-          "canonical_name": "Supply Chain Manager",
-          "employment_share": 0.5,
-          "role_type": "supply_chain"
-        },
-        {
-          "profession_key": "supply_chain_planner",
-          "canonical_name": "Supply Chain Planner",
-          "employment_share": 0.5769,
-          "role_type": "supply_chain"
-        },
-        {
-          "profession_key": "procurement_manager",
-          "canonical_name": "Procurement Manager",
-          "employment_share": 0.4839,
-          "role_type": "procurement"
-        },
-        {
-          "profession_key": "backend_developer",
-          "canonical_name": "Backend Developer",
-          "employment_share": 0.09,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "cloud_architects",
-          "canonical_name": "Cloud Architect",
-          "employment_share": 0.06,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "solutions_architect",
-          "canonical_name": "Solutions Architect",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "enterprise_architect",
-          "canonical_name": "Enterprise Architect",
-          "employment_share": 0.07,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "ai_engineer",
-          "canonical_name": "AI Engineer",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "qa_engineer",
-          "canonical_name": "QA Engineer",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "automation_engineer",
-          "canonical_name": "Automation Engineer",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "dentists",
-          "canonical_name": "Dentists",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "optometrists",
-          "canonical_name": "Optometrists",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "physical_therapists",
-          "canonical_name": "Physical Therapists",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "occupational_therapists",
-          "canonical_name": "Occupational Therapists",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "speech_pathologists",
-          "canonical_name": "Speech-Language Pathologists",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "radiologists",
-          "canonical_name": "Radiologists",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "anesthesiologists",
-          "canonical_name": "Anesthesiologists",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "pathologists",
-          "canonical_name": "Pathologists",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "psychiatrists",
-          "canonical_name": "Psychiatrists",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "surgeons",
-          "canonical_name": "Surgeons",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "medical_technologists",
-          "canonical_name": "Medical Laboratory Scientists",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "health_informatics",
-          "canonical_name": "Health Informatics Specialists",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "medical_coders",
-          "canonical_name": "Medical Coders",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "electricians",
-          "canonical_name": "Electricians",
-          "employment_share": 0.2358,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "plumbers",
-          "canonical_name": "Plumbers",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "hvac_technicians",
-          "canonical_name": "HVAC Technicians",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "carpenters",
-          "canonical_name": "Carpenters",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "welders",
-          "canonical_name": "Welders",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "machinists",
-          "canonical_name": "Machinists",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "automotive_technicians",
-          "canonical_name": "Automotive Service Technicians",
-          "employment_share": 0.2193,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "industrial_maintenance",
-          "canonical_name": "Industrial Maintenance Technicians",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "animators",
-          "canonical_name": "Animators",
-          "employment_share": 0.07,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "game_designers",
-          "canonical_name": "Game Designers",
-          "employment_share": 0.07,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "sound_engineers",
-          "canonical_name": "Sound Engineers",
-          "employment_share": 0.066,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "video_editors",
-          "canonical_name": "Video Editors",
-          "employment_share": 0.07,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "music_producers",
-          "canonical_name": "Music Producers",
-          "employment_share": 0.07,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "photographers",
-          "canonical_name": "Photographers",
-          "employment_share": 0.07,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "copywriters",
-          "canonical_name": "Copywriters",
-          "employment_share": 0.07,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "ai_ethics_officers",
-          "canonical_name": "AI Ethics Officers",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "sustainability_managers",
-          "canonical_name": "Sustainability Managers",
-          "employment_share": 0.0943,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "blockchain_developers",
-          "canonical_name": "Blockchain Developers",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "vr_ar_developers",
-          "canonical_name": "VR/AR Developers",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "robotics_engineers",
-          "canonical_name": "Robotics Engineers",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "iot_engineers",
-          "canonical_name": "IoT Engineers",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "quantum_computing",
-          "canonical_name": "Quantum Computing Scientists",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "geologists",
-          "canonical_name": "Geologists",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "meteorologists",
-          "canonical_name": "Meteorologists",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "marine_biologists",
-          "canonical_name": "Marine Biologists",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "environmental_scientists",
-          "canonical_name": "Environmental Scientists",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "biostatisticians",
-          "canonical_name": "Biostatisticians",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "bioinformatics",
-          "canonical_name": "Bioinformatics Scientists",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "litigation_attorneys",
-          "canonical_name": "Litigation Attorneys",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "patent_attorneys",
-          "canonical_name": "Patent Attorneys",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "paralegals",
-          "canonical_name": "Paralegals",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "compliance_officers",
-          "canonical_name": "Compliance Officers",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "contract_managers",
-          "canonical_name": "Contract Managers",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "structural_engineers",
-          "canonical_name": "Structural Engineers",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "chemical_engineers",
-          "canonical_name": "Chemical Engineers",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "environmental_engineers",
-          "canonical_name": "Environmental Engineers",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "petroleum_engineers",
-          "canonical_name": "Petroleum Engineers",
-          "employment_share": 0.3302,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "materials_engineers",
-          "canonical_name": "Materials Engineers",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "nuclear_engineers",
-          "canonical_name": "Nuclear Engineers",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "aerospace_engineers",
-          "canonical_name": "Aerospace Engineers",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "systems_engineers",
-          "canonical_name": "Systems Engineers",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "controls_engineers",
-          "canonical_name": "Controls Engineers",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "manufacturing_engineers",
-          "canonical_name": "Manufacturing Engineers",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "motion_graphics_designers",
-          "canonical_name": "Motion Graphics Designers",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "landscape_architects",
-          "canonical_name": "Landscape Architects",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "art_directors",
-          "canonical_name": "Art Directors",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "illustrators",
-          "canonical_name": "Illustrators",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "technical_writers",
-          "canonical_name": "Technical Writers",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "astronomers",
-          "canonical_name": "Astronomers",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "chemists",
-          "canonical_name": "Chemists",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "physicists",
-          "canonical_name": "Physicists",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "microbiologists",
-          "canonical_name": "Microbiologists",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "geneticists",
-          "canonical_name": "Geneticists",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "epidemiologists",
-          "canonical_name": "Epidemiologists",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "food_scientists",
-          "canonical_name": "Food Scientists",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "purchasing_managers",
-          "canonical_name": "Purchasing Managers",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "business_analysts",
-          "canonical_name": "Business Analysts",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "customer_success_managers",
-          "canonical_name": "Customer Success Managers",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "real_estate_agents",
-          "canonical_name": "Real Estate Agents",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "cnc_operators",
-          "canonical_name": "CNC Operators",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "sheet_metal_workers",
-          "canonical_name": "Sheet Metal Workers",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "construction_managers",
-          "canonical_name": "Construction Managers",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "heavy_equipment_operators",
-          "canonical_name": "Heavy Equipment Operators",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "solar_installers",
-          "canonical_name": "Solar Panel Installers",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "wind_turbine_technicians",
-          "canonical_name": "Wind Turbine Technicians",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "product_managers",
-          "canonical_name": "Product Managers",
-          "employment_share": 0.2,
-          "role_type": "specialized"
-        },
-        {
-          "profession_key": "software_engineer",
-          "canonical_name": "Software & Applications Developers",
-          "employment_share": 0.0762,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "precision_handicraft",
-          "canonical_name": "Handicraft & Printing Workers",
-          "employment_share": 0.1429,
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "market_researchers",
-          "canonical_name": "Market Research Analysts",
-          "employment_share": 0.12,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "principal_software_engineer",
-          "canonical_name": "Principal Software Engineer",
-          "employment_share": 0.0762,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "staff_software_engineer",
-          "canonical_name": "Staff Software Engineer",
-          "employment_share": 0.0762,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "biomedical_engineers",
-          "canonical_name": "Biomedical Engineers",
-          "employment_share": 0.4,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "financial_analysts",
-          "canonical_name": "Financial Analysts",
-          "employment_share": 0.07,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "policy_analyst",
-          "canonical_name": "Policy Analyst",
-          "employment_share": 0.18,
-          "role_type": "executive"
         }
       ]
     },
@@ -1742,7 +830,7 @@
         },
         {
           "profession_key": "interaction_designers",
-          "canonical_name": "Interaction Designer",
+          "canonical_name": "Interaction Designers",
           "employment_share": 0.12,
           "role_type": "core"
         },
@@ -1850,24 +938,6 @@
           "canonical_name": "Machine Learning Engineer",
           "employment_share": 0.05,
           "role_type": "support"
-        },
-        {
-          "profession_key": "automotive_technicians",
-          "canonical_name": "Automotive Service Technicians",
-          "employment_share": 0.0175,
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "automotive_engineers",
-          "canonical_name": "Automotive Engineers",
-          "employment_share": 0.3333,
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "assemblers",
-          "canonical_name": "Assemblers",
-          "employment_share": 0.1111,
-          "role_type": "specialist"
         }
       ]
     },
@@ -2021,10 +1091,6 @@
         }
       ]
     },
-    "broadcasting": {
-      "canonical_name": "Broadcasting (except Internet)",
-      "professions": []
-    },
     "building_construction": {
       "canonical_name": "Construction of Buildings",
       "professions": [
@@ -2039,222 +1105,6 @@
           "canonical_name": "Civil Engineers",
           "employment_share": 0.02,
           "role_type": "specialist"
-        },
-        {
-          "profession_key": "industrial_designers",
-          "canonical_name": "Industrial Designers",
-          "employment_share": 0.0278,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "engineers",
-          "canonical_name": "Science & Engineering Professionals",
-          "employment_share": 0.18,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "accountants",
-          "canonical_name": "Accountants & Auditors",
-          "employment_share": 0.01,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "mechanical_engineers",
-          "canonical_name": "Mechanical Engineers",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "electrical_engineers",
-          "canonical_name": "Electrical Engineers",
-          "employment_share": 0.0727,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "architects",
-          "canonical_name": "Architects",
-          "employment_share": 0.3,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "craft_trades",
-          "canonical_name": "Craft & Related Trades Workers",
-          "employment_share": 0.7,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "elementary_occupations",
-          "canonical_name": "Elementary Occupations",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "managers",
-          "canonical_name": "Managers",
-          "employment_share": 0.08,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "technicians",
-          "canonical_name": "Technicians & Associate Professionals",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "project_managers",
-          "canonical_name": "Project Manager",
-          "employment_share": 0.1667,
-          "role_type": "project_management"
-        },
-        {
-          "profession_key": "contracts_manager",
-          "canonical_name": "Contracts Manager",
-          "employment_share": 0.4,
-          "role_type": "legal"
-        },
-        {
-          "profession_key": "electricians",
-          "canonical_name": "Electricians",
-          "employment_share": 0.3302,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "plumbers",
-          "canonical_name": "Plumbers",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "hvac_technicians",
-          "canonical_name": "HVAC Technicians",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "carpenters",
-          "canonical_name": "Carpenters",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "welders",
-          "canonical_name": "Welders",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "machinists",
-          "canonical_name": "Machinists",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "automotive_technicians",
-          "canonical_name": "Automotive Service Technicians",
-          "employment_share": 0.307,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "industrial_maintenance",
-          "canonical_name": "Industrial Maintenance Technicians",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "structural_engineers",
-          "canonical_name": "Structural Engineers",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "chemical_engineers",
-          "canonical_name": "Chemical Engineers",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "environmental_engineers",
-          "canonical_name": "Environmental Engineers",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "petroleum_engineers",
-          "canonical_name": "Petroleum Engineers",
-          "employment_share": 0.1415,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "materials_engineers",
-          "canonical_name": "Materials Engineers",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "nuclear_engineers",
-          "canonical_name": "Nuclear Engineers",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "aerospace_engineers",
-          "canonical_name": "Aerospace Engineers",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "systems_engineers",
-          "canonical_name": "Systems Engineers",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "controls_engineers",
-          "canonical_name": "Controls Engineers",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "manufacturing_engineers",
-          "canonical_name": "Manufacturing Engineers",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "cnc_operators",
-          "canonical_name": "CNC Operators",
-          "employment_share": 0.4,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "sheet_metal_workers",
-          "canonical_name": "Sheet Metal Workers",
-          "employment_share": 0.4,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "construction_managers",
-          "canonical_name": "Construction Managers",
-          "employment_share": 0.4,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "heavy_equipment_operators",
-          "canonical_name": "Heavy Equipment Operators",
-          "employment_share": 0.4,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "solar_installers",
-          "canonical_name": "Solar Panel Installers",
-          "employment_share": 0.4,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "wind_turbine_technicians",
-          "canonical_name": "Wind Turbine Technicians",
-          "employment_share": 0.4,
-          "role_type": "core"
         }
       ]
     },
@@ -2326,10 +1176,6 @@
         }
       ]
     },
-    "chartering": {
-      "canonical_name": "Chartering & Shipbroking",
-      "professions": []
-    },
     "civil_engineering": {
       "canonical_name": "Heavy & Civil Engineering Construction",
       "professions": [
@@ -2359,7 +1205,7 @@
           "profession_key": "fashion_merchandisers",
           "canonical_name": "Fashion Merchandisers & Buyers",
           "employment_share": 0.5909,
-          "role_type": ""
+          "role_type": "general"
         },
         {
           "profession_key": "hairdressers",
@@ -2383,13 +1229,13 @@
           "profession_key": "trend_forecasters",
           "canonical_name": "Fashion Trend Forecasters & Analysts",
           "employment_share": 0.15,
-          "role_type": ""
+          "role_type": "general"
         },
         {
           "profession_key": "fashion_designers",
           "canonical_name": "Fashion Designers",
           "employment_share": 0.1,
-          "role_type": ""
+          "role_type": "general"
         }
       ]
     },
@@ -2518,6 +1364,12 @@
           "role_type": "core"
         },
         {
+          "profession_key": "prompt_engineers",
+          "canonical_name": "Prompt Engineers & AI Specialists",
+          "employment_share": 0.2381,
+          "role_type": "core"
+        },
+        {
           "profession_key": "software_engineer",
           "canonical_name": "Software & Applications Developers",
           "employment_share": 0.2381,
@@ -2526,12 +1378,6 @@
         {
           "profession_key": "principal_software_engineer",
           "canonical_name": "Principal Software Engineer",
-          "employment_share": 0.2381,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineer",
           "employment_share": 0.2381,
           "role_type": "core"
         },
@@ -2820,15 +1666,15 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "administrative_managers",
-          "canonical_name": "Administrative & Commercial Managers",
-          "employment_share": 0.0182,
-          "role_type": "specialist"
-        },
-        {
           "profession_key": "policy_analyst",
           "canonical_name": "Policy Analyst",
           "employment_share": 0.02,
+          "role_type": "specialist"
+        },
+        {
+          "profession_key": "administrative_managers",
+          "canonical_name": "Administrative & Commercial Managers",
+          "employment_share": 0.0182,
           "role_type": "specialist"
         }
       ]
@@ -2992,738 +1838,6 @@
           "canonical_name": "Cybersecurity Specialists",
           "employment_share": 0.0182,
           "role_type": "specialist"
-        },
-        {
-          "profession_key": "chief_executives",
-          "canonical_name": "Chief Executives, Senior Officials & Legislators",
-          "employment_share": 0.15,
-          "role_type": "executive"
-        },
-        {
-          "profession_key": "administrative_managers",
-          "canonical_name": "Administrative & Commercial Managers",
-          "employment_share": 0.1,
-          "role_type": "management"
-        },
-        {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
-          "employment_share": 0.3333,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "web_developers",
-          "canonical_name": "Web & Multimedia Developers",
-          "employment_share": 0.3,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "ai_specialists",
-          "canonical_name": "Artificial Intelligence & Machine Learning Specialists",
-          "employment_share": 0.3774,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "product_designers",
-          "canonical_name": "Product Designers",
-          "employment_share": 0.1887,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "industrial_designers",
-          "canonical_name": "Industrial Designers",
-          "employment_share": 0.0463,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "digital_marketers",
-          "canonical_name": "Digital Marketing Specialists",
-          "employment_share": 0.2,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "health_professionals",
-          "canonical_name": "Health Professionals",
-          "employment_share": 0.01,
-          "role_type": "emerging"
-        },
-        {
-          "profession_key": "teaching_professionals",
-          "canonical_name": "Teaching Professionals",
-          "employment_share": 0.01,
-          "role_type": "emerging"
-        },
-        {
-          "profession_key": "legal_professionals",
-          "canonical_name": "Legal, Social & Cultural Professionals",
-          "employment_share": 0.04,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "engineers",
-          "canonical_name": "Science & Engineering Professionals",
-          "employment_share": 0.12,
-          "role_type": "specialized"
-        },
-        {
-          "profession_key": "sales_workers",
-          "canonical_name": "Sales Workers",
-          "employment_share": 0.08,
-          "role_type": "specialized"
-        },
-        {
-          "profession_key": "accountants",
-          "canonical_name": "Accountants & Auditors",
-          "employment_share": 0.03,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "human_resources_specialists",
-          "canonical_name": "Human Resources Professionals",
-          "employment_share": 0.12,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "marketing_specialists",
-          "canonical_name": "Marketing & Sales Professionals",
-          "employment_share": 0.15,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "sales_managers",
-          "canonical_name": "Sales Managers",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "mechanical_engineers",
-          "canonical_name": "Mechanical Engineers",
-          "employment_share": 0.03,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "electrical_engineers",
-          "canonical_name": "Electrical Engineers",
-          "employment_share": 0.1091,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "growth_hackers",
-          "canonical_name": "Growth Hackers & Performance Marketers",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "managers",
-          "canonical_name": "Managers",
-          "employment_share": 0.1,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "professionals",
-          "canonical_name": "Professionals",
-          "employment_share": 0.1,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
-          "employment_share": 0.6,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "technicians",
-          "canonical_name": "Technicians & Associate Professionals",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "corporate_strategy_manager",
-          "canonical_name": "Corporate Strategy Manager",
-          "employment_share": 0.1515,
-          "role_type": "strategy_consulting"
-        },
-        {
-          "profession_key": "business_development_manager",
-          "canonical_name": "Business Development Manager",
-          "employment_share": 0.3226,
-          "role_type": "business_development"
-        },
-        {
-          "profession_key": "project_managers",
-          "canonical_name": "Project Manager",
-          "employment_share": 0.3333,
-          "role_type": "project_management"
-        },
-        {
-          "profession_key": "credit_risk_analyst",
-          "canonical_name": "Credit Risk Analyst",
-          "employment_share": 0.05,
-          "role_type": "fintech"
-        },
-        {
-          "profession_key": "talent_acquisition_specialist",
-          "canonical_name": "Talent Acquisition Specialist",
-          "employment_share": 0.4,
-          "role_type": "human_resources"
-        },
-        {
-          "profession_key": "product_marketing_manager",
-          "canonical_name": "Product Marketing Manager",
-          "employment_share": 0.6,
-          "role_type": "marketing"
-        },
-        {
-          "profession_key": "digital_marketing_manager",
-          "canonical_name": "Digital Marketing Manager",
-          "employment_share": 0.3333,
-          "role_type": "marketing"
-        },
-        {
-          "profession_key": "content_strategists",
-          "canonical_name": "Content Strategist",
-          "employment_share": 0.4,
-          "role_type": "marketing"
-        },
-        {
-          "profession_key": "health_informatics_specialist",
-          "canonical_name": "Health Informatics Specialist",
-          "employment_share": 0.3846,
-          "role_type": "health_it"
-        },
-        {
-          "profession_key": "quality_engineer",
-          "canonical_name": "Quality Engineer",
-          "employment_share": 0.08,
-          "role_type": "quality"
-        },
-        {
-          "profession_key": "ux_researcher",
-          "canonical_name": "UX Researcher",
-          "employment_share": 0.6,
-          "role_type": "ux_design"
-        },
-        {
-          "profession_key": "ux_designers",
-          "canonical_name": "UX Designer",
-          "employment_share": 0.5769,
-          "role_type": "ux_design"
-        },
-        {
-          "profession_key": "instructional_designers",
-          "canonical_name": "Instructional Designer",
-          "employment_share": 0.4,
-          "role_type": "learning_development"
-        },
-        {
-          "profession_key": "edtech_specialist",
-          "canonical_name": "EdTech Specialist",
-          "employment_share": 0.3846,
-          "role_type": "learning_development"
-        },
-        {
-          "profession_key": "data_analyst",
-          "canonical_name": "Data Analyst",
-          "employment_share": 0.5,
-          "role_type": "data_analytics"
-        },
-        {
-          "profession_key": "data_scientists",
-          "canonical_name": "Data Scientist",
-          "employment_share": 0.6,
-          "role_type": "data_science"
-        },
-        {
-          "profession_key": "bi_analyst",
-          "canonical_name": "Business Intelligence Analyst",
-          "employment_share": 0.5,
-          "role_type": "data_analytics"
-        },
-        {
-          "profession_key": "data_engineer",
-          "canonical_name": "Data Engineer",
-          "employment_share": 1.0,
-          "role_type": "data_engineering"
-        },
-        {
-          "profession_key": "ml_engineer",
-          "canonical_name": "Machine Learning Engineer",
-          "employment_share": 1.0,
-          "role_type": "ai_ml"
-        },
-        {
-          "profession_key": "frontend_developer",
-          "canonical_name": "Frontend Developer",
-          "employment_share": 0.5,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "backend_developer",
-          "canonical_name": "Backend Developer",
-          "employment_share": 0.5,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "full_stack_developer",
-          "canonical_name": "Full Stack Developer",
-          "employment_share": 0.48,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "devops_engineers",
-          "canonical_name": "DevOps Engineer",
-          "employment_share": 0.55,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "site_reliability_engineer",
-          "canonical_name": "Site Reliability Engineer",
-          "employment_share": 0.6,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "platform_engineer",
-          "canonical_name": "Platform Engineer",
-          "employment_share": 0.58,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "cloud_engineer",
-          "canonical_name": "Cloud Engineer",
-          "employment_share": 0.52,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "cloud_architects",
-          "canonical_name": "Cloud Architect",
-          "employment_share": 0.5,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "solutions_architect",
-          "canonical_name": "Solutions Architect",
-          "employment_share": 0.45,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "enterprise_architect",
-          "canonical_name": "Enterprise Architect",
-          "employment_share": 0.4,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "database_administrator",
-          "canonical_name": "Database Administrator",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "network_engineer",
-          "canonical_name": "Network Engineer",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "penetration_tester",
-          "canonical_name": "Penetration Tester",
-          "employment_share": 0.45,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "machine_learning_engineer",
-          "canonical_name": "Machine Learning Engineer",
-          "employment_share": 0.5,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "ai_engineer",
-          "canonical_name": "AI Engineer",
-          "employment_share": 0.52,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "qa_engineer",
-          "canonical_name": "QA Engineer",
-          "employment_share": 0.5,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "automation_engineer",
-          "canonical_name": "Automation Engineer",
-          "employment_share": 0.4,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "animators",
-          "canonical_name": "Animators",
-          "employment_share": 0.3,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "game_designers",
-          "canonical_name": "Game Designers",
-          "employment_share": 0.3,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "sound_engineers",
-          "canonical_name": "Sound Engineers",
-          "employment_share": 0.283,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "video_editors",
-          "canonical_name": "Video Editors",
-          "employment_share": 0.3,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "music_producers",
-          "canonical_name": "Music Producers",
-          "employment_share": 0.3,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "photographers",
-          "canonical_name": "Photographers",
-          "employment_share": 0.3,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "copywriters",
-          "canonical_name": "Copywriters",
-          "employment_share": 0.3,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "ai_ethics_officers",
-          "canonical_name": "AI Ethics Officers",
-          "employment_share": 0.4,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "sustainability_managers",
-          "canonical_name": "Sustainability Managers",
-          "employment_share": 0.3774,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "blockchain_developers",
-          "canonical_name": "Blockchain Developers",
-          "employment_share": 0.4,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "vr_ar_developers",
-          "canonical_name": "VR/AR Developers",
-          "employment_share": 0.4,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "robotics_engineers",
-          "canonical_name": "Robotics Engineers",
-          "employment_share": 0.4,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "iot_engineers",
-          "canonical_name": "IoT Engineers",
-          "employment_share": 0.4,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "quantum_computing",
-          "canonical_name": "Quantum Computing Scientists",
-          "employment_share": 0.4,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "litigation_attorneys",
-          "canonical_name": "Litigation Attorneys",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "patent_attorneys",
-          "canonical_name": "Patent Attorneys",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "paralegals",
-          "canonical_name": "Paralegals",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "compliance_officers",
-          "canonical_name": "Compliance Officers",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "contract_managers",
-          "canonical_name": "Contract Managers",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "investment_bankers",
-          "canonical_name": "Investment Bankers",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "portfolio_managers",
-          "canonical_name": "Portfolio Managers",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "risk_analysts",
-          "canonical_name": "Risk Analysts",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "auditors",
-          "canonical_name": "Auditors",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "tax_specialists",
-          "canonical_name": "Tax Specialists",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "financial_planners",
-          "canonical_name": "Financial Planners",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "treasury_analysts",
-          "canonical_name": "Treasury Analysts",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "structural_engineers",
-          "canonical_name": "Structural Engineers",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "chemical_engineers",
-          "canonical_name": "Chemical Engineers",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "environmental_engineers",
-          "canonical_name": "Environmental Engineers",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "petroleum_engineers",
-          "canonical_name": "Petroleum Engineers",
-          "employment_share": 0.0189,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "materials_engineers",
-          "canonical_name": "Materials Engineers",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "nuclear_engineers",
-          "canonical_name": "Nuclear Engineers",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "aerospace_engineers",
-          "canonical_name": "Aerospace Engineers",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "systems_engineers",
-          "canonical_name": "Systems Engineers",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "controls_engineers",
-          "canonical_name": "Controls Engineers",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "manufacturing_engineers",
-          "canonical_name": "Manufacturing Engineers",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "motion_graphics_designers",
-          "canonical_name": "Motion Graphics Designers",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "landscape_architects",
-          "canonical_name": "Landscape Architects",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "art_directors",
-          "canonical_name": "Art Directors",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "illustrators",
-          "canonical_name": "Illustrators",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "technical_writers",
-          "canonical_name": "Technical Writers",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "purchasing_managers",
-          "canonical_name": "Purchasing Managers",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "business_analysts",
-          "canonical_name": "Business Analysts",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "customer_success_managers",
-          "canonical_name": "Customer Success Managers",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "real_estate_agents",
-          "canonical_name": "Real Estate Agents",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "training_specialists",
-          "canonical_name": "Training Specialists",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "school_administrators",
-          "canonical_name": "School Administrators",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "product_managers",
-          "canonical_name": "Product Managers",
-          "employment_share": 0.45,
-          "role_type": "specialized"
-        },
-        {
-          "profession_key": "software_engineer",
-          "canonical_name": "Software & Applications Developers",
-          "employment_share": 0.3333,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "veterinary_technicians",
-          "canonical_name": "Veterinary Technicians",
-          "employment_share": 0.01,
-          "role_type": "emerging"
-        },
-        {
-          "profession_key": "ict_technicians",
-          "canonical_name": "Information & Communications Technicians",
-          "employment_share": 0.25,
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "ict_professionals",
-          "canonical_name": "Information & Communications Technology Professionals",
-          "employment_share": 0.3333,
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "market_researchers",
-          "canonical_name": "Market Research Analysts",
-          "employment_share": 0.15,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "statisticians",
-          "canonical_name": "Statisticians & Mathematical Scientists",
-          "employment_share": 0.6,
-          "role_type": "data_science"
-        },
-        {
-          "profession_key": "mle",
-          "canonical_name": "Machine Learning Engineer",
-          "employment_share": 0.5,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "principal_software_engineer",
-          "canonical_name": "Principal Software Engineer",
-          "employment_share": 0.3333,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "staff_software_engineer",
-          "canonical_name": "Staff Software Engineer",
-          "employment_share": 0.3333,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "financial_analysts",
-          "canonical_name": "Financial Analysts",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "interaction_designers",
-          "canonical_name": "Interaction Designers",
-          "employment_share": 0.5,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "policy_analyst",
-          "canonical_name": "Policy Analyst",
-          "employment_share": 0.15,
-          "role_type": "executive"
-        },
-        {
-          "profession_key": "social_media_manager",
-          "canonical_name": "Social Media Manager",
-          "employment_share": 0.2,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "mlops_engineers",
-          "canonical_name": "MLOps Engineers",
-          "employment_share": 0.55,
-          "role_type": "core"
         }
       ]
     },
@@ -3830,10 +1944,6 @@
         }
       ]
     },
-    "distribution_rights": {
-      "canonical_name": "Distribution & Rights Management",
-      "professions": []
-    },
     "downstream_retail": {
       "canonical_name": "Downstream Retail & Trading",
       "professions": [
@@ -3864,7 +1974,7 @@
           "profession_key": "fashion_merchandisers",
           "canonical_name": "Fashion Merchandisers & Buyers",
           "employment_share": 0.0455,
-          "role_type": ""
+          "role_type": "general"
         }
       ]
     },
@@ -4249,6 +2359,12 @@
           "role_type": "support"
         },
         {
+          "profession_key": "veterinary_technicians",
+          "canonical_name": "Veterinary Technicians",
+          "employment_share": 0.08,
+          "role_type": "specialized"
+        },
+        {
           "profession_key": "sound_engineers",
           "canonical_name": "Sound Engineers",
           "employment_share": 0.0755,
@@ -4264,12 +2380,6 @@
           "profession_key": "chefs",
           "canonical_name": "Chefs and Head Cooks",
           "employment_share": 0.0659,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "biomedical_engineers",
-          "canonical_name": "Biomedical Engineer",
-          "employment_share": 0.05,
           "role_type": "support"
         },
         {
@@ -4309,6 +2419,12 @@
           "role_type": "support"
         },
         {
+          "profession_key": "biomedical_engineers",
+          "canonical_name": "Biomedical Engineers",
+          "employment_share": 0.05,
+          "role_type": "support"
+        },
+        {
           "profession_key": "sustainability_managers",
           "canonical_name": "Sustainability Managers",
           "employment_share": 0.0472,
@@ -4333,6 +2449,18 @@
           "role_type": "support"
         },
         {
+          "profession_key": "market_researchers",
+          "canonical_name": "Market Research Analysts",
+          "employment_share": 0.04,
+          "role_type": "support"
+        },
+        {
+          "profession_key": "social_media_manager",
+          "canonical_name": "Social Media Manager",
+          "employment_share": 0.04,
+          "role_type": "support"
+        },
+        {
           "profession_key": "human_resources_specialists",
           "canonical_name": "Human Resources Professionals",
           "employment_share": 0.03,
@@ -4351,6 +2479,12 @@
           "role_type": "support"
         },
         {
+          "profession_key": "prompt_engineers",
+          "canonical_name": "Prompt Engineers & AI Specialists",
+          "employment_share": 0.0286,
+          "role_type": "support"
+        },
+        {
           "profession_key": "software_engineer",
           "canonical_name": "Software & Applications Developers",
           "employment_share": 0.0286,
@@ -4359,12 +2493,6 @@
         {
           "profession_key": "principal_software_engineer",
           "canonical_name": "Principal Software Engineer",
-          "employment_share": 0.0286,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineer",
           "employment_share": 0.0286,
           "role_type": "support"
         },
@@ -4397,24 +2525,6 @@
           "canonical_name": "Artificial Intelligence & Machine Learning Specialists",
           "employment_share": 0.0094,
           "role_type": "emerging"
-        },
-        {
-          "profession_key": "veterinary_technicians",
-          "canonical_name": "Veterinary Technicians",
-          "employment_share": 0.08,
-          "role_type": "specialized"
-        },
-        {
-          "profession_key": "market_researchers",
-          "canonical_name": "Market Research Analysts",
-          "employment_share": 0.04,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "social_media_manager",
-          "canonical_name": "Social Media Manager",
-          "employment_share": 0.04,
-          "role_type": "support"
         }
       ]
     },
@@ -4522,14 +2632,6 @@
         }
       ]
     },
-    "electronic_markets": {
-      "canonical_name": "Wholesale Electronic Markets & Agents/Brokers",
-      "professions": []
-    },
-    "electronics_appliances": {
-      "canonical_name": "Consumer Electronics",
-      "professions": []
-    },
     "elementary_secondary": {
       "canonical_name": "Elementary & Secondary Schools",
       "professions": [
@@ -4605,6 +2707,17 @@
         }
       ]
     },
+    "engineering_services": {
+      "canonical_name": "Engineering Services",
+      "professions": [
+        {
+          "profession_key": "mechanical_engineers",
+          "canonical_name": "Mechanical Engineers",
+          "employment_share": 0.15,
+          "role_type": "core"
+        }
+      ]
+    },
     "entertainment_media": {
       "canonical_name": "Entertainment, Media Production & Film Business",
       "professions": [
@@ -4668,10 +2781,6 @@
         }
       ]
     },
-    "event_management": {
-      "canonical_name": "Event & Tournament Management",
-      "professions": []
-    },
     "executive_legislative": {
       "canonical_name": "Executive, Legislative & Other General Government Support",
       "professions": [
@@ -4688,15 +2797,15 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "administrative_managers",
-          "canonical_name": "Administrative & Commercial Managers",
-          "employment_share": 0.0182,
-          "role_type": "specialist"
-        },
-        {
           "profession_key": "policy_analyst",
           "canonical_name": "Policy Analyst",
           "employment_share": 0.02,
+          "role_type": "specialist"
+        },
+        {
+          "profession_key": "administrative_managers",
+          "canonical_name": "Administrative & Commercial Managers",
+          "employment_share": 0.0182,
           "role_type": "specialist"
         }
       ]
@@ -4724,10 +2833,6 @@
         }
       ]
     },
-    "faith_ngo": {
-      "canonical_name": "Faith-based NGO Operations & Fundraising",
-      "professions": []
-    },
     "farmer_services": {
       "canonical_name": "Farmer Services & Rural Marketing",
       "professions": [
@@ -4752,13 +2857,13 @@
           "profession_key": "fashion_designers",
           "canonical_name": "Fashion Designers",
           "employment_share": 0.6,
-          "role_type": ""
+          "role_type": "general"
         },
         {
           "profession_key": "trend_forecasters",
           "canonical_name": "Fashion Trend Forecasters & Analysts",
           "employment_share": 0.4,
-          "role_type": ""
+          "role_type": "general"
         },
         {
           "profession_key": "hairdressers",
@@ -4770,7 +2875,7 @@
           "profession_key": "fashion_merchandisers",
           "canonical_name": "Fashion Merchandisers & Buyers",
           "employment_share": 0.1818,
-          "role_type": ""
+          "role_type": "general"
         }
       ]
     },
@@ -4920,7 +3025,7 @@
         },
         {
           "profession_key": "financial_analysts",
-          "canonical_name": "Financial Analyst",
+          "canonical_name": "Financial Analysts",
           "employment_share": 0.55,
           "role_type": "core"
         },
@@ -4957,6 +3062,12 @@
         {
           "profession_key": "data_scientists",
           "canonical_name": "Data Scientist",
+          "employment_share": 0.4,
+          "role_type": "data_science"
+        },
+        {
+          "profession_key": "statisticians",
+          "canonical_name": "Statisticians & Mathematical Scientists",
           "employment_share": 0.4,
           "role_type": "data_science"
         },
@@ -5045,6 +3156,12 @@
           "role_type": "support"
         },
         {
+          "profession_key": "policy_analyst",
+          "canonical_name": "Policy Analyst",
+          "employment_share": 0.2,
+          "role_type": "executive"
+        },
+        {
           "profession_key": "cybersecurity_specialists",
           "canonical_name": "Cybersecurity Specialists",
           "employment_share": 0.1818,
@@ -5089,6 +3206,12 @@
         {
           "profession_key": "mle",
           "canonical_name": "Machine Learning Engineer",
+          "employment_share": 0.18,
+          "role_type": "core"
+        },
+        {
+          "profession_key": "mlops_engineers",
+          "canonical_name": "MLOps Engineers",
           "employment_share": 0.18,
           "role_type": "core"
         },
@@ -5243,6 +3366,12 @@
           "role_type": "support"
         },
         {
+          "profession_key": "prompt_engineers",
+          "canonical_name": "Prompt Engineers & AI Specialists",
+          "employment_share": 0.1429,
+          "role_type": "support"
+        },
+        {
           "profession_key": "software_engineer",
           "canonical_name": "Software & Applications Developers",
           "employment_share": 0.1429,
@@ -5251,12 +3380,6 @@
         {
           "profession_key": "principal_software_engineer",
           "canonical_name": "Principal Software Engineer",
-          "employment_share": 0.1429,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineer",
           "employment_share": 0.1429,
           "role_type": "support"
         },
@@ -5339,40 +3462,10 @@
           "role_type": "support"
         },
         {
-          "profession_key": "service_sales",
-          "canonical_name": "Service & Sales Workers",
-          "employment_share": 0.0943,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "interaction_designers",
-          "canonical_name": "Interaction Designer",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "web_developers",
-          "canonical_name": "Web & Multimedia Developers",
-          "employment_share": 0.06,
-          "role_type": "support"
-        },
-        {
           "profession_key": "market_researchers",
           "canonical_name": "Market Research Analysts",
           "employment_share": 0.1,
           "role_type": "support"
-        },
-        {
-          "profession_key": "statisticians",
-          "canonical_name": "Statisticians & Mathematical Scientists",
-          "employment_share": 0.4,
-          "role_type": "data_science"
-        },
-        {
-          "profession_key": "policy_analyst",
-          "canonical_name": "Policy Analyst",
-          "employment_share": 0.2,
-          "role_type": "executive"
         },
         {
           "profession_key": "social_media_manager",
@@ -5381,10 +3474,22 @@
           "role_type": "support"
         },
         {
-          "profession_key": "mlops_engineers",
-          "canonical_name": "MLOps Engineers",
-          "employment_share": 0.18,
-          "role_type": "core"
+          "profession_key": "service_sales",
+          "canonical_name": "Service & Sales Workers",
+          "employment_share": 0.0943,
+          "role_type": "support"
+        },
+        {
+          "profession_key": "interaction_designers",
+          "canonical_name": "Interaction Designers",
+          "employment_share": 0.08,
+          "role_type": "support"
+        },
+        {
+          "profession_key": "web_developers",
+          "canonical_name": "Web & Multimedia Developers",
+          "employment_share": 0.06,
+          "role_type": "support"
         }
       ]
     },
@@ -5816,6 +3921,12 @@
           "role_type": "core"
         },
         {
+          "profession_key": "veterinary_technicians",
+          "canonical_name": "Veterinary Technicians",
+          "employment_share": 0.85,
+          "role_type": "core"
+        },
+        {
           "profession_key": "cardiologists",
           "canonical_name": "Cardiologists",
           "employment_share": 0.8,
@@ -6009,7 +4120,7 @@
         },
         {
           "profession_key": "biomedical_engineers",
-          "canonical_name": "Biomedical Engineer",
+          "canonical_name": "Biomedical Engineers",
           "employment_share": 0.25,
           "role_type": "core"
         },
@@ -6042,12 +4153,6 @@
           "canonical_name": "Database Administrator",
           "employment_share": 0.15,
           "role_type": "core"
-        },
-        {
-          "profession_key": "biomedical_engineers",
-          "canonical_name": "Biomedical Engineer",
-          "employment_share": 0.15,
-          "role_type": "support"
         },
         {
           "profession_key": "geologists",
@@ -6128,6 +4233,12 @@
           "role_type": "support"
         },
         {
+          "profession_key": "biomedical_engineers",
+          "canonical_name": "Biomedical Engineers",
+          "employment_share": 0.15,
+          "role_type": "support"
+        },
+        {
           "profession_key": "personal_care",
           "canonical_name": "Personal Care Workers",
           "employment_share": 0.1429,
@@ -6194,6 +4305,12 @@
           "role_type": "support"
         },
         {
+          "profession_key": "policy_analyst",
+          "canonical_name": "Policy Analyst",
+          "employment_share": 0.1,
+          "role_type": "executive"
+        },
+        {
           "profession_key": "ai_specialists",
           "canonical_name": "Artificial Intelligence & Machine Learning Specialists",
           "employment_share": 0.0943,
@@ -6254,6 +4371,12 @@
           "role_type": "support"
         },
         {
+          "profession_key": "market_researchers",
+          "canonical_name": "Market Research Analysts",
+          "employment_share": 0.08,
+          "role_type": "support"
+        },
+        {
           "profession_key": "cybersecurity_specialists",
           "canonical_name": "Cybersecurity Specialists",
           "employment_share": 0.0727,
@@ -6302,6 +4425,18 @@
           "role_type": "emerging"
         },
         {
+          "profession_key": "social_media_manager",
+          "canonical_name": "Social Media Manager",
+          "employment_share": 0.07,
+          "role_type": "support"
+        },
+        {
+          "profession_key": "mlops_engineers",
+          "canonical_name": "MLOps Engineers",
+          "employment_share": 0.07,
+          "role_type": "support"
+        },
+        {
           "profession_key": "platform_engineer",
           "canonical_name": "Platform Engineer",
           "employment_share": 0.06,
@@ -6310,6 +4445,12 @@
         {
           "profession_key": "software_developers",
           "canonical_name": "Software & Applications Developers",
+          "employment_share": 0.0571,
+          "role_type": "support"
+        },
+        {
+          "profession_key": "prompt_engineers",
+          "canonical_name": "Prompt Engineers & AI Specialists",
           "employment_share": 0.0571,
           "role_type": "support"
         },
@@ -6326,12 +4467,6 @@
           "role_type": "support"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineer",
-          "employment_share": 0.0571,
-          "role_type": "support"
-        },
-        {
           "profession_key": "staff_software_engineer",
           "canonical_name": "Staff Software Engineer",
           "employment_share": 0.0571,
@@ -6342,12 +4477,6 @@
           "canonical_name": "Quality Engineer",
           "employment_share": 0.05,
           "role_type": "quality"
-        },
-        {
-          "profession_key": "financial_analysts",
-          "canonical_name": "Financial Analyst",
-          "employment_share": 0.05,
-          "role_type": "support"
         },
         {
           "profession_key": "ai_ethics_officers",
@@ -6382,6 +4511,12 @@
         {
           "profession_key": "quantum_computing",
           "canonical_name": "Quantum Computing Scientists",
+          "employment_share": 0.05,
+          "role_type": "support"
+        },
+        {
+          "profession_key": "financial_analysts",
+          "canonical_name": "Financial Analysts",
           "employment_share": 0.05,
           "role_type": "support"
         },
@@ -6426,42 +4561,6 @@
           "canonical_name": "Electrical Engineers",
           "employment_share": 0.0091,
           "role_type": "specialized"
-        },
-        {
-          "profession_key": "veterinary_technicians",
-          "canonical_name": "Veterinary Technicians",
-          "employment_share": 0.85,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "personal_service",
-          "canonical_name": "Personal Service Workers",
-          "employment_share": 0.1111,
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "market_researchers",
-          "canonical_name": "Market Research Analysts",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "policy_analyst",
-          "canonical_name": "Policy Analyst",
-          "employment_share": 0.1,
-          "role_type": "executive"
-        },
-        {
-          "profession_key": "social_media_manager",
-          "canonical_name": "Social Media Manager",
-          "employment_share": 0.07,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "mlops_engineers",
-          "canonical_name": "MLOps Engineers",
-          "employment_share": 0.07,
-          "role_type": "support"
         }
       ]
     },
@@ -6534,14 +4633,6 @@
         }
       ]
     },
-    "hotel_revenue": {
-      "canonical_name": "Revenue Management (Hotels, Resorts, Cruises)",
-      "professions": []
-    },
-    "hse_management": {
-      "canonical_name": "HSE Management",
-      "professions": []
-    },
     "industrial_design": {
       "canonical_name": "Industrial Design",
       "professions": [
@@ -6605,6 +4696,12 @@
           "role_type": "core"
         },
         {
+          "profession_key": "statisticians",
+          "canonical_name": "Statisticians & Mathematical Scientists",
+          "employment_share": 0.6,
+          "role_type": "data_science"
+        },
+        {
           "profession_key": "platform_engineer",
           "canonical_name": "Platform Engineer",
           "employment_share": 0.58,
@@ -6619,6 +4716,12 @@
         {
           "profession_key": "devops_engineers",
           "canonical_name": "DevOps Engineer",
+          "employment_share": 0.55,
+          "role_type": "core"
+        },
+        {
+          "profession_key": "mlops_engineers",
+          "canonical_name": "MLOps Engineers",
           "employment_share": 0.55,
           "role_type": "core"
         },
@@ -6677,14 +4780,14 @@
           "role_type": "core"
         },
         {
-          "profession_key": "interaction_designers",
-          "canonical_name": "Interaction Designer",
+          "profession_key": "mle",
+          "canonical_name": "Machine Learning Engineer",
           "employment_share": 0.5,
           "role_type": "core"
         },
         {
-          "profession_key": "mle",
-          "canonical_name": "Machine Learning Engineer",
+          "profession_key": "interaction_designers",
+          "canonical_name": "Interaction Designers",
           "employment_share": 0.5,
           "role_type": "core"
         },
@@ -6863,12 +4966,6 @@
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineer",
-          "employment_share": 0.3333,
-          "role_type": "core"
-        },
-        {
           "profession_key": "staff_software_engineer",
           "canonical_name": "Staff Software Engineer",
           "employment_share": 0.3333,
@@ -6977,6 +5074,12 @@
           "role_type": "core"
         },
         {
+          "profession_key": "social_media_manager",
+          "canonical_name": "Social Media Manager",
+          "employment_share": 0.2,
+          "role_type": "core"
+        },
+        {
           "profession_key": "product_designers",
           "canonical_name": "Product Designers",
           "employment_share": 0.1887,
@@ -7023,6 +5126,18 @@
           "canonical_name": "Real Estate Agents",
           "employment_share": 0.15,
           "role_type": "support"
+        },
+        {
+          "profession_key": "market_researchers",
+          "canonical_name": "Market Research Analysts",
+          "employment_share": 0.15,
+          "role_type": "core"
+        },
+        {
+          "profession_key": "policy_analyst",
+          "canonical_name": "Policy Analyst",
+          "employment_share": 0.15,
+          "role_type": "executive"
         },
         {
           "profession_key": "engineers",
@@ -7182,7 +5297,7 @@
         },
         {
           "profession_key": "financial_analysts",
-          "canonical_name": "Financial Analyst",
+          "canonical_name": "Financial Analysts",
           "employment_share": 0.05,
           "role_type": "support"
         },
@@ -7283,22 +5398,10 @@
           "role_type": "emerging"
         },
         {
-          "profession_key": "content_acquisition_manager",
-          "canonical_name": "Content Acquisition Manager",
-          "employment_share": 0.0455,
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "personal_service",
-          "canonical_name": "Personal Service Workers",
-          "employment_share": 0.1111,
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "protective_services",
-          "canonical_name": "Protective Services Workers",
-          "employment_share": 0.25,
-          "role_type": "specialist"
+          "profession_key": "veterinary_technicians",
+          "canonical_name": "Veterinary Technicians",
+          "employment_share": 0.01,
+          "role_type": "emerging"
         }
       ]
     },
@@ -7314,18 +5417,12 @@
       ]
     },
     "insurance_carriers": {
-      "canonical_name": "Insurance",
+      "canonical_name": "Insurance Carriers & Related Activities",
       "professions": [
         {
           "profession_key": "insurance_agents",
           "canonical_name": "Insurance Representatives",
           "employment_share": 0.3333,
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "maritime",
-          "canonical_name": "Maritime & Shipping Professionals",
-          "employment_share": 0.5,
           "role_type": "specialist"
         }
       ]
@@ -7539,7 +5636,7 @@
         },
         {
           "profession_key": "marketing_managers",
-          "canonical_name": "Marketing Manager",
+          "canonical_name": "Marketing Managers",
           "employment_share": 0.3333,
           "role_type": "specialist"
         },
@@ -7552,7 +5649,7 @@
       ]
     },
     "machinery_manufacturing": {
-      "canonical_name": "Industrial Equipment",
+      "canonical_name": "Machinery Manufacturing",
       "professions": [
         {
           "profession_key": "stationary_operators",
@@ -7646,7 +5743,7 @@
           "profession_key": "trend_forecasters",
           "canonical_name": "Fashion Trend Forecasters & Analysts",
           "employment_share": 0.3,
-          "role_type": ""
+          "role_type": "general"
         },
         {
           "profession_key": "design_strategists",
@@ -7670,7 +5767,7 @@
           "profession_key": "fashion_merchandisers",
           "canonical_name": "Fashion Merchandisers & Buyers",
           "employment_share": 0.0909,
-          "role_type": ""
+          "role_type": "general"
         }
       ]
     },
@@ -7733,7 +5830,7 @@
         },
         {
           "profession_key": "biomedical_engineers",
-          "canonical_name": "Biomedical Engineer",
+          "canonical_name": "Biomedical Engineers",
           "employment_share": 0.4,
           "role_type": "core"
         },
@@ -7972,6 +6069,12 @@
           "role_type": "core"
         },
         {
+          "profession_key": "policy_analyst",
+          "canonical_name": "Policy Analyst",
+          "employment_share": 0.18,
+          "role_type": "executive"
+        },
+        {
           "profession_key": "fpa_manager",
           "canonical_name": "FP&A Manager",
           "employment_share": 0.1667,
@@ -8064,6 +6167,12 @@
         {
           "profession_key": "marketing_specialists",
           "canonical_name": "Marketing & Sales Professionals",
+          "employment_share": 0.12,
+          "role_type": "support"
+        },
+        {
+          "profession_key": "market_researchers",
+          "canonical_name": "Market Research Analysts",
           "employment_share": 0.12,
           "role_type": "support"
         },
@@ -8242,6 +6351,12 @@
           "role_type": "support"
         },
         {
+          "profession_key": "prompt_engineers",
+          "canonical_name": "Prompt Engineers & AI Specialists",
+          "employment_share": 0.0762,
+          "role_type": "support"
+        },
+        {
           "profession_key": "software_engineer",
           "canonical_name": "Software & Applications Developers",
           "employment_share": 0.0762,
@@ -8250,12 +6365,6 @@
         {
           "profession_key": "principal_software_engineer",
           "canonical_name": "Principal Software Engineer",
-          "employment_share": 0.0762,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineer",
           "employment_share": 0.0762,
           "role_type": "support"
         },
@@ -8274,12 +6383,6 @@
         {
           "profession_key": "enterprise_architect",
           "canonical_name": "Enterprise Architect",
-          "employment_share": 0.07,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "financial_analysts",
-          "canonical_name": "Financial Analyst",
           "employment_share": 0.07,
           "role_type": "support"
         },
@@ -8316,6 +6419,12 @@
         {
           "profession_key": "copywriters",
           "canonical_name": "Copywriters",
+          "employment_share": 0.07,
+          "role_type": "support"
+        },
+        {
+          "profession_key": "financial_analysts",
+          "canonical_name": "Financial Analysts",
           "employment_share": 0.07,
           "role_type": "support"
         },
@@ -8492,54 +6601,6 @@
           "canonical_name": "Architects",
           "employment_share": 0.01,
           "role_type": "support"
-        },
-        {
-          "profession_key": "energy_trader",
-          "canonical_name": "Energy Trader",
-          "employment_share": 0.0435,
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "other_craft",
-          "canonical_name": "Other Craft & Related Trades Workers",
-          "employment_share": 0.3333,
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "metal_machinery",
-          "canonical_name": "Metal, Machinery & Related Trades Workers",
-          "employment_share": 0.2,
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "food_processing",
-          "canonical_name": "Food Processing, Wood Working & Garment Trades Workers",
-          "employment_share": 0.1429,
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "assemblers",
-          "canonical_name": "Assemblers",
-          "employment_share": 0.1111,
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "electrical_electronic",
-          "canonical_name": "Electrical & Electronic Trades Workers",
-          "employment_share": 0.25,
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "mechatronics_engineers",
-          "canonical_name": "Mechatronics Engineers",
-          "employment_share": 0.3333,
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "stationary_operators",
-          "canonical_name": "Stationary Plant & Machine Operators",
-          "employment_share": 0.5,
-          "role_type": "specialist"
         }
       ]
     },
@@ -8593,10 +6654,6 @@
         }
       ]
     },
-    "mice_events": {
-      "canonical_name": "MICE & Corporate Events",
-      "professions": []
-    },
     "midstream_pipelines": {
       "canonical_name": "Midstream & Pipelines",
       "professions": [
@@ -8619,10 +6676,6 @@
           "role_type": "specialist"
         }
       ]
-    },
-    "mine_planning": {
-      "canonical_name": "Mine Planning & Optimization",
-      "professions": []
     },
     "mining": {
       "canonical_name": "Mining (except Oil & Gas)",
@@ -9056,24 +7109,6 @@
           "canonical_name": "Penetration Tester",
           "employment_share": 0.05,
           "role_type": "support"
-        },
-        {
-          "profession_key": "cybersecurity_specialists",
-          "canonical_name": "Cybersecurity Specialists",
-          "employment_share": 0.0182,
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "quality_engineer",
-          "canonical_name": "Quality Engineer",
-          "employment_share": 0.08,
-          "role_type": "quality"
-        },
-        {
-          "profession_key": "security_guards",
-          "canonical_name": "Security Guards",
-          "employment_share": 0.1667,
-          "role_type": "specialist"
         }
       ]
     },
@@ -9204,7 +7239,7 @@
         },
         {
           "profession_key": "interaction_designers",
-          "canonical_name": "Interaction Designer",
+          "canonical_name": "Interaction Designers",
           "employment_share": 0.22,
           "role_type": "core"
         },
@@ -9216,7 +7251,7 @@
         },
         {
           "profession_key": "financial_analysts",
-          "canonical_name": "Financial Analyst",
+          "canonical_name": "Financial Analysts",
           "employment_share": 0.2,
           "role_type": "core"
         },
@@ -9263,6 +7298,12 @@
           "role_type": "core"
         },
         {
+          "profession_key": "mlops_engineers",
+          "canonical_name": "MLOps Engineers",
+          "employment_share": 0.12,
+          "role_type": "core"
+        },
+        {
           "profession_key": "platform_engineer",
           "canonical_name": "Platform Engineer",
           "employment_share": 0.1,
@@ -9270,39 +7311,9 @@
         },
         {
           "profession_key": "biomedical_engineers",
-          "canonical_name": "Biomedical Engineer",
+          "canonical_name": "Biomedical Engineers",
           "employment_share": 0.1,
           "role_type": "support"
-        },
-        {
-          "profession_key": "investment_banking_associate",
-          "canonical_name": "Investment Banking Associate",
-          "employment_share": 0.1,
-          "role_type": "advisory"
-        },
-        {
-          "profession_key": "private_equity_associate",
-          "canonical_name": "Private Equity Associate",
-          "employment_share": 0.08,
-          "role_type": "advisory"
-        },
-        {
-          "profession_key": "equity_research_analyst",
-          "canonical_name": "Equity Research Analyst",
-          "employment_share": 0.1277,
-          "role_type": "advisory"
-        },
-        {
-          "profession_key": "credit_risk_analyst",
-          "canonical_name": "Credit Risk Analyst",
-          "employment_share": 0.12,
-          "role_type": "consulting"
-        },
-        {
-          "profession_key": "mlops_engineers",
-          "canonical_name": "MLOps Engineers",
-          "employment_share": 0.12,
-          "role_type": "core"
         }
       ]
     },
@@ -9318,7 +7329,7 @@
       ]
     },
     "other_services": {
-      "canonical_name": "Other Services (Except Public Administration)",
+      "canonical_name": "Other Services (except Public Administration)",
       "professions": [
         {
           "profession_key": "personal_care",
@@ -9331,468 +7342,6 @@
           "canonical_name": "Personal Service Workers",
           "employment_share": 0.1111,
           "role_type": "specialist"
-        },
-        {
-          "profession_key": "administrative_managers",
-          "canonical_name": "Administrative & Commercial Managers",
-          "employment_share": 0.0727,
-          "role_type": "management"
-        },
-        {
-          "profession_key": "cybersecurity_specialists",
-          "canonical_name": "Cybersecurity Specialists",
-          "employment_share": 0.1364,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "health_professionals",
-          "canonical_name": "Health Professionals",
-          "employment_share": 0.02,
-          "role_type": "specialized"
-        },
-        {
-          "profession_key": "teaching_professionals",
-          "canonical_name": "Teaching Professionals",
-          "employment_share": 0.08,
-          "role_type": "specialized"
-        },
-        {
-          "profession_key": "legal_professionals",
-          "canonical_name": "Legal, Social & Cultural Professionals",
-          "employment_share": 0.2,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "engineers",
-          "canonical_name": "Science & Engineering Professionals",
-          "employment_share": 0.05,
-          "role_type": "specialized"
-        },
-        {
-          "profession_key": "accountants",
-          "canonical_name": "Accountants & Auditors",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "human_resources_specialists",
-          "canonical_name": "Human Resources Professionals",
-          "employment_share": 0.06,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "civil_engineers",
-          "canonical_name": "Civil Engineers",
-          "employment_share": 0.15,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "electrical_engineers",
-          "canonical_name": "Electrical Engineers",
-          "employment_share": 0.0182,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "nurses",
-          "canonical_name": "Professional Nurses",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "pharmacists",
-          "canonical_name": "Pharmacists",
-          "employment_share": 0.01,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "architects",
-          "canonical_name": "Architects",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "armed_forces",
-          "canonical_name": "Armed Forces Occupations",
-          "employment_share": 1.0,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "clerical_support",
-          "canonical_name": "Clerical Support Workers",
-          "employment_share": 0.1415,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "managers",
-          "canonical_name": "Managers",
-          "employment_share": 0.08,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "professionals",
-          "canonical_name": "Professionals",
-          "employment_share": 0.05,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "government_relations_manager",
-          "canonical_name": "Government Relations Manager",
-          "employment_share": 0.4839,
-          "role_type": "policy"
-        },
-        {
-          "profession_key": "economist",
-          "canonical_name": "Economist",
-          "employment_share": 0.4839,
-          "role_type": "economics"
-        },
-        {
-          "profession_key": "procurement_manager",
-          "canonical_name": "Procurement Manager",
-          "employment_share": 0.1613,
-          "role_type": "procurement"
-        },
-        {
-          "profession_key": "urban_planner",
-          "canonical_name": "Urban Planner",
-          "employment_share": 0.5172,
-          "role_type": "planning"
-        },
-        {
-          "profession_key": "social_worker",
-          "canonical_name": "Social Worker",
-          "employment_share": 0.4,
-          "role_type": "social_services"
-        },
-        {
-          "profession_key": "destination_marketing_manager",
-          "canonical_name": "Destination Marketing Manager",
-          "employment_share": 0.3704,
-          "role_type": "tourism_marketing"
-        },
-        {
-          "profession_key": "database_administrator",
-          "canonical_name": "Database Administrator",
-          "employment_share": 0.12,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "network_engineer",
-          "canonical_name": "Network Engineer",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "security_engineer",
-          "canonical_name": "Security Engineer",
-          "employment_share": 0.1415,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "penetration_tester",
-          "canonical_name": "Penetration Tester",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "dentists",
-          "canonical_name": "Dentists",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "optometrists",
-          "canonical_name": "Optometrists",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "physical_therapists",
-          "canonical_name": "Physical Therapists",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "occupational_therapists",
-          "canonical_name": "Occupational Therapists",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "speech_pathologists",
-          "canonical_name": "Speech-Language Pathologists",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "radiologists",
-          "canonical_name": "Radiologists",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "anesthesiologists",
-          "canonical_name": "Anesthesiologists",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "pathologists",
-          "canonical_name": "Pathologists",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "psychiatrists",
-          "canonical_name": "Psychiatrists",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "surgeons",
-          "canonical_name": "Surgeons",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "medical_technologists",
-          "canonical_name": "Medical Laboratory Scientists",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "health_informatics",
-          "canonical_name": "Health Informatics Specialists",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "medical_coders",
-          "canonical_name": "Medical Coders",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "geologists",
-          "canonical_name": "Geologists",
-          "employment_share": 0.12,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "meteorologists",
-          "canonical_name": "Meteorologists",
-          "employment_share": 0.12,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "marine_biologists",
-          "canonical_name": "Marine Biologists",
-          "employment_share": 0.12,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "environmental_scientists",
-          "canonical_name": "Environmental Scientists",
-          "employment_share": 0.12,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "biostatisticians",
-          "canonical_name": "Biostatisticians",
-          "employment_share": 0.12,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "bioinformatics",
-          "canonical_name": "Bioinformatics Scientists",
-          "employment_share": 0.12,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "cardiologists",
-          "canonical_name": "Cardiologists",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "dermatologists",
-          "canonical_name": "Dermatologists",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "neurologists",
-          "canonical_name": "Neurologists",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "oncologists",
-          "canonical_name": "Oncologists",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "pediatricians",
-          "canonical_name": "Pediatricians",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "obstetricians",
-          "canonical_name": "Obstetricians & Gynecologists",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "nurse_practitioners",
-          "canonical_name": "Nurse Practitioners",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "physician_assistants",
-          "canonical_name": "Physician Assistants",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "clinical_psychologists",
-          "canonical_name": "Clinical Psychologists",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "veterinarians",
-          "canonical_name": "Veterinarians",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "litigation_attorneys",
-          "canonical_name": "Litigation Attorneys",
-          "employment_share": 0.12,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "patent_attorneys",
-          "canonical_name": "Patent Attorneys",
-          "employment_share": 0.12,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "paralegals",
-          "canonical_name": "Paralegals",
-          "employment_share": 0.12,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "compliance_officers",
-          "canonical_name": "Compliance Officers",
-          "employment_share": 0.12,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "contract_managers",
-          "canonical_name": "Contract Managers",
-          "employment_share": 0.12,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "investment_bankers",
-          "canonical_name": "Investment Bankers",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "portfolio_managers",
-          "canonical_name": "Portfolio Managers",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "risk_analysts",
-          "canonical_name": "Risk Analysts",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "auditors",
-          "canonical_name": "Auditors",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "tax_specialists",
-          "canonical_name": "Tax Specialists",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "financial_planners",
-          "canonical_name": "Financial Planners",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "treasury_analysts",
-          "canonical_name": "Treasury Analysts",
-          "employment_share": 0.02,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "astronomers",
-          "canonical_name": "Astronomers",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "chemists",
-          "canonical_name": "Chemists",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "physicists",
-          "canonical_name": "Physicists",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "microbiologists",
-          "canonical_name": "Microbiologists",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "geneticists",
-          "canonical_name": "Geneticists",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "epidemiologists",
-          "canonical_name": "Epidemiologists",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "food_scientists",
-          "canonical_name": "Food Scientists",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "veterinary_technicians",
-          "canonical_name": "Veterinary Technicians",
-          "employment_share": 0.02,
-          "role_type": "specialized"
-        },
-        {
-          "profession_key": "biomedical_engineers",
-          "canonical_name": "Biomedical Engineers",
-          "employment_share": 0.05,
-          "role_type": "support"
         }
       ]
     },
@@ -9950,10 +7499,6 @@
           "role_type": "specialist"
         }
       ]
-    },
-    "port_operations": {
-      "canonical_name": "Port & Terminal Operations",
-      "professions": []
     },
     "postal_courier": {
       "canonical_name": "Postal Service & Couriers",
@@ -10130,48 +7675,6 @@
           "canonical_name": "Petroleum Engineers",
           "employment_share": 0.0755,
           "role_type": "support"
-        },
-        {
-          "profession_key": "cybersecurity_specialists",
-          "canonical_name": "Cybersecurity Specialists",
-          "employment_share": 0.0455,
-          "role_type": "critical"
-        },
-        {
-          "profession_key": "engineers",
-          "canonical_name": "Science & Engineering Professionals",
-          "employment_share": 0.1,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "civil_engineers",
-          "canonical_name": "Civil Engineers",
-          "employment_share": 0.03,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "mechanical_engineers",
-          "canonical_name": "Mechanical Engineers",
-          "employment_share": 0.07,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "electrical_engineers",
-          "canonical_name": "Electrical Engineers",
-          "employment_share": 0.1818,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "plant_operators",
-          "canonical_name": "Plant & Machine Operators & Assemblers",
-          "employment_share": 0.0909,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "technicians",
-          "canonical_name": "Technicians & Associate Professionals",
-          "employment_share": 0.05,
-          "role_type": "specialized"
         }
       ]
     },
@@ -10489,948 +7992,6 @@
           "canonical_name": "Energy, Oil & Gas Professionals",
           "employment_share": 0.25,
           "role_type": "specialist"
-        },
-        {
-          "profession_key": "chief_executives",
-          "canonical_name": "Chief Executives, Senior Officials & Legislators",
-          "employment_share": 0.25,
-          "role_type": "executive"
-        },
-        {
-          "profession_key": "administrative_managers",
-          "canonical_name": "Administrative & Commercial Managers",
-          "employment_share": 0.2,
-          "role_type": "management"
-        },
-        {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
-          "employment_share": 0.0476,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "ai_specialists",
-          "canonical_name": "Artificial Intelligence & Machine Learning Specialists",
-          "employment_share": 0.0566,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "health_professionals",
-          "canonical_name": "Health Professionals",
-          "employment_share": 0.04,
-          "role_type": "consulting"
-        },
-        {
-          "profession_key": "teaching_professionals",
-          "canonical_name": "Teaching Professionals",
-          "employment_share": 0.02,
-          "role_type": "consulting"
-        },
-        {
-          "profession_key": "sales_workers",
-          "canonical_name": "Sales Workers",
-          "employment_share": 0.03,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "human_resources_specialists",
-          "canonical_name": "Human Resources Professionals",
-          "employment_share": 0.22,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "sales_managers",
-          "canonical_name": "Sales Managers",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "electrical_engineers",
-          "canonical_name": "Electrical Engineers",
-          "employment_share": 0.1636,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "nurses",
-          "canonical_name": "Professional Nurses",
-          "employment_share": 0.01,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "pharmacists",
-          "canonical_name": "Pharmacists",
-          "employment_share": 0.03,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "clerical_support",
-          "canonical_name": "Clerical Support Workers",
-          "employment_share": 0.283,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "growth_hackers",
-          "canonical_name": "Growth Hackers & Performance Marketers",
-          "employment_share": 0.5,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "managers",
-          "canonical_name": "Managers",
-          "employment_share": 0.2,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "professionals",
-          "canonical_name": "Professionals",
-          "employment_share": 0.4,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
-          "employment_share": 0.3,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "service_sales",
-          "canonical_name": "Service & Sales Workers",
-          "employment_share": 0.1415,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "technicians",
-          "canonical_name": "Technicians & Associate Professionals",
-          "employment_share": 0.3,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "corporate_strategy_manager",
-          "canonical_name": "Corporate Strategy Manager",
-          "employment_share": 0.4545,
-          "role_type": "strategy_consulting"
-        },
-        {
-          "profession_key": "management_consultants",
-          "canonical_name": "Management Consultant",
-          "employment_share": 0.2941,
-          "role_type": "strategy_consulting"
-        },
-        {
-          "profession_key": "business_development_manager",
-          "canonical_name": "Business Development Manager",
-          "employment_share": 0.4839,
-          "role_type": "business_development"
-        },
-        {
-          "profession_key": "project_managers",
-          "canonical_name": "Project Manager",
-          "employment_share": 0.5,
-          "role_type": "project_management"
-        },
-        {
-          "profession_key": "fpa_manager",
-          "canonical_name": "FP&A Manager",
-          "employment_share": 0.3333,
-          "role_type": "corporate_finance"
-        },
-        {
-          "profession_key": "tax_manager",
-          "canonical_name": "Tax Manager",
-          "employment_share": 0.6,
-          "role_type": "accounting"
-        },
-        {
-          "profession_key": "hr_business_partner",
-          "canonical_name": "HR Business Partner",
-          "employment_share": 0.5,
-          "role_type": "human_resources"
-        },
-        {
-          "profession_key": "talent_acquisition_specialist",
-          "canonical_name": "Talent Acquisition Specialist",
-          "employment_share": 0.6,
-          "role_type": "human_resources"
-        },
-        {
-          "profession_key": "compensation_benefits_manager",
-          "canonical_name": "Compensation & Benefits Manager",
-          "employment_share": 0.6,
-          "role_type": "human_resources"
-        },
-        {
-          "profession_key": "learning_development_specialist",
-          "canonical_name": "L&D Specialist",
-          "employment_share": 0.6,
-          "role_type": "learning_development"
-        },
-        {
-          "profession_key": "organizational_development_consultant",
-          "canonical_name": "Organizational Development Consultant",
-          "employment_share": 1.0,
-          "role_type": "human_resources"
-        },
-        {
-          "profession_key": "brand_manager",
-          "canonical_name": "Brand Manager",
-          "employment_share": 0.4688,
-          "role_type": "marketing"
-        },
-        {
-          "profession_key": "digital_marketing_manager",
-          "canonical_name": "Digital Marketing Manager",
-          "employment_share": 0.5,
-          "role_type": "marketing"
-        },
-        {
-          "profession_key": "content_strategists",
-          "canonical_name": "Content Strategist",
-          "employment_share": 0.6,
-          "role_type": "marketing"
-        },
-        {
-          "profession_key": "public_relations_manager",
-          "canonical_name": "Public Relations Manager",
-          "employment_share": 1.0,
-          "role_type": "communications"
-        },
-        {
-          "profession_key": "corporate_communications_manager",
-          "canonical_name": "Corporate Communications Manager",
-          "employment_share": 0.6,
-          "role_type": "communications"
-        },
-        {
-          "profession_key": "market_research_analyst",
-          "canonical_name": "Market Research Analyst",
-          "employment_share": 1.0,
-          "role_type": "marketing"
-        },
-        {
-          "profession_key": "corporate_lawyers",
-          "canonical_name": "Corporate Lawyer",
-          "employment_share": 0.6,
-          "role_type": "legal"
-        },
-        {
-          "profession_key": "contracts_manager",
-          "canonical_name": "Contracts Manager",
-          "employment_share": 0.6,
-          "role_type": "legal"
-        },
-        {
-          "profession_key": "government_relations_manager",
-          "canonical_name": "Government Relations Manager",
-          "employment_share": 0.3226,
-          "role_type": "policy"
-        },
-        {
-          "profession_key": "esg_manager",
-          "canonical_name": "ESG Manager",
-          "employment_share": 0.5769,
-          "role_type": "sustainability"
-        },
-        {
-          "profession_key": "research_scientists",
-          "canonical_name": "Research Scientist",
-          "employment_share": 0.4839,
-          "role_type": "research"
-        },
-        {
-          "profession_key": "clinical_research_associate",
-          "canonical_name": "Clinical Research Associate",
-          "employment_share": 0.4,
-          "role_type": "clinical_research"
-        },
-        {
-          "profession_key": "economist",
-          "canonical_name": "Economist",
-          "employment_share": 0.1613,
-          "role_type": "economics"
-        },
-        {
-          "profession_key": "industrial_engineer",
-          "canonical_name": "Industrial Engineer",
-          "employment_share": 0.4,
-          "role_type": "engineering"
-        },
-        {
-          "profession_key": "urban_planner",
-          "canonical_name": "Urban Planner",
-          "employment_share": 0.3448,
-          "role_type": "planning"
-        },
-        {
-          "profession_key": "interior_designers",
-          "canonical_name": "Interior Designer",
-          "employment_share": 0.9375,
-          "role_type": "design"
-        },
-        {
-          "profession_key": "ux_researcher",
-          "canonical_name": "UX Researcher",
-          "employment_share": 0.4,
-          "role_type": "ux_design"
-        },
-        {
-          "profession_key": "ux_designers",
-          "canonical_name": "UX Designer",
-          "employment_share": 0.3846,
-          "role_type": "ux_design"
-        },
-        {
-          "profession_key": "corporate_trainer",
-          "canonical_name": "Corporate Trainer",
-          "employment_share": 0.3846,
-          "role_type": "training"
-        },
-        {
-          "profession_key": "education_consultant",
-          "canonical_name": "Education Consultant",
-          "employment_share": 0.3846,
-          "role_type": "education"
-        },
-        {
-          "profession_key": "io_psychologist",
-          "canonical_name": "Industrial-Organizational Psychologist",
-          "employment_share": 1.0,
-          "role_type": "psychology"
-        },
-        {
-          "profession_key": "data_analyst",
-          "canonical_name": "Data Analyst",
-          "employment_share": 0.3333,
-          "role_type": "data_analytics"
-        },
-        {
-          "profession_key": "bi_analyst",
-          "canonical_name": "Business Intelligence Analyst",
-          "employment_share": 0.3333,
-          "role_type": "data_analytics"
-        },
-        {
-          "profession_key": "carbon_ghg_analyst",
-          "canonical_name": "Carbon & GHG Analyst",
-          "employment_share": 0.1667,
-          "role_type": "sustainability"
-        },
-        {
-          "profession_key": "dentists",
-          "canonical_name": "Dentists",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "optometrists",
-          "canonical_name": "Optometrists",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "physical_therapists",
-          "canonical_name": "Physical Therapists",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "occupational_therapists",
-          "canonical_name": "Occupational Therapists",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "speech_pathologists",
-          "canonical_name": "Speech-Language Pathologists",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "radiologists",
-          "canonical_name": "Radiologists",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "anesthesiologists",
-          "canonical_name": "Anesthesiologists",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "pathologists",
-          "canonical_name": "Pathologists",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "psychiatrists",
-          "canonical_name": "Psychiatrists",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "surgeons",
-          "canonical_name": "Surgeons",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "medical_technologists",
-          "canonical_name": "Medical Laboratory Scientists",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "health_informatics",
-          "canonical_name": "Health Informatics Specialists",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "medical_coders",
-          "canonical_name": "Medical Coders",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "electricians",
-          "canonical_name": "Electricians",
-          "employment_share": 0.0755,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "plumbers",
-          "canonical_name": "Plumbers",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "hvac_technicians",
-          "canonical_name": "HVAC Technicians",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "carpenters",
-          "canonical_name": "Carpenters",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "welders",
-          "canonical_name": "Welders",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "machinists",
-          "canonical_name": "Machinists",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "automotive_technicians",
-          "canonical_name": "Automotive Service Technicians",
-          "employment_share": 0.0702,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "industrial_maintenance",
-          "canonical_name": "Industrial Maintenance Technicians",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "animators",
-          "canonical_name": "Animators",
-          "employment_share": 0.2,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "game_designers",
-          "canonical_name": "Game Designers",
-          "employment_share": 0.2,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "sound_engineers",
-          "canonical_name": "Sound Engineers",
-          "employment_share": 0.1887,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "video_editors",
-          "canonical_name": "Video Editors",
-          "employment_share": 0.2,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "music_producers",
-          "canonical_name": "Music Producers",
-          "employment_share": 0.2,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "photographers",
-          "canonical_name": "Photographers",
-          "employment_share": 0.2,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "copywriters",
-          "canonical_name": "Copywriters",
-          "employment_share": 0.2,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "ai_ethics_officers",
-          "canonical_name": "AI Ethics Officers",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "sustainability_managers",
-          "canonical_name": "Sustainability Managers",
-          "employment_share": 0.2358,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "blockchain_developers",
-          "canonical_name": "Blockchain Developers",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "vr_ar_developers",
-          "canonical_name": "VR/AR Developers",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "robotics_engineers",
-          "canonical_name": "Robotics Engineers",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "iot_engineers",
-          "canonical_name": "IoT Engineers",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "quantum_computing",
-          "canonical_name": "Quantum Computing Scientists",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "geologists",
-          "canonical_name": "Geologists",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "meteorologists",
-          "canonical_name": "Meteorologists",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "marine_biologists",
-          "canonical_name": "Marine Biologists",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "environmental_scientists",
-          "canonical_name": "Environmental Scientists",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "biostatisticians",
-          "canonical_name": "Biostatisticians",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "bioinformatics",
-          "canonical_name": "Bioinformatics Scientists",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "cardiologists",
-          "canonical_name": "Cardiologists",
-          "employment_share": 0.07,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "dermatologists",
-          "canonical_name": "Dermatologists",
-          "employment_share": 0.07,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "neurologists",
-          "canonical_name": "Neurologists",
-          "employment_share": 0.07,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "oncologists",
-          "canonical_name": "Oncologists",
-          "employment_share": 0.07,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "pediatricians",
-          "canonical_name": "Pediatricians",
-          "employment_share": 0.07,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "obstetricians",
-          "canonical_name": "Obstetricians & Gynecologists",
-          "employment_share": 0.07,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "nurse_practitioners",
-          "canonical_name": "Nurse Practitioners",
-          "employment_share": 0.07,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "physician_assistants",
-          "canonical_name": "Physician Assistants",
-          "employment_share": 0.07,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "clinical_psychologists",
-          "canonical_name": "Clinical Psychologists",
-          "employment_share": 0.07,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "veterinarians",
-          "canonical_name": "Veterinarians",
-          "employment_share": 0.07,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "litigation_attorneys",
-          "canonical_name": "Litigation Attorneys",
-          "employment_share": 0.6,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "patent_attorneys",
-          "canonical_name": "Patent Attorneys",
-          "employment_share": 0.6,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "paralegals",
-          "canonical_name": "Paralegals",
-          "employment_share": 0.6,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "compliance_officers",
-          "canonical_name": "Compliance Officers",
-          "employment_share": 0.6,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "contract_managers",
-          "canonical_name": "Contract Managers",
-          "employment_share": 0.6,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "investment_bankers",
-          "canonical_name": "Investment Bankers",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "portfolio_managers",
-          "canonical_name": "Portfolio Managers",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "risk_analysts",
-          "canonical_name": "Risk Analysts",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "auditors",
-          "canonical_name": "Auditors",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "tax_specialists",
-          "canonical_name": "Tax Specialists",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "financial_planners",
-          "canonical_name": "Financial Planners",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "treasury_analysts",
-          "canonical_name": "Treasury Analysts",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "structural_engineers",
-          "canonical_name": "Structural Engineers",
-          "employment_share": 0.3,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "chemical_engineers",
-          "canonical_name": "Chemical Engineers",
-          "employment_share": 0.3,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "environmental_engineers",
-          "canonical_name": "Environmental Engineers",
-          "employment_share": 0.3,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "petroleum_engineers",
-          "canonical_name": "Petroleum Engineers",
-          "employment_share": 0.283,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "materials_engineers",
-          "canonical_name": "Materials Engineers",
-          "employment_share": 0.3,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "nuclear_engineers",
-          "canonical_name": "Nuclear Engineers",
-          "employment_share": 0.3,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "aerospace_engineers",
-          "canonical_name": "Aerospace Engineers",
-          "employment_share": 0.3,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "systems_engineers",
-          "canonical_name": "Systems Engineers",
-          "employment_share": 0.3,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "controls_engineers",
-          "canonical_name": "Controls Engineers",
-          "employment_share": 0.3,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "manufacturing_engineers",
-          "canonical_name": "Manufacturing Engineers",
-          "employment_share": 0.3,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "motion_graphics_designers",
-          "canonical_name": "Motion Graphics Designers",
-          "employment_share": 0.25,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "landscape_architects",
-          "canonical_name": "Landscape Architects",
-          "employment_share": 0.25,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "art_directors",
-          "canonical_name": "Art Directors",
-          "employment_share": 0.25,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "illustrators",
-          "canonical_name": "Illustrators",
-          "employment_share": 0.25,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "technical_writers",
-          "canonical_name": "Technical Writers",
-          "employment_share": 0.25,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "astronomers",
-          "canonical_name": "Astronomers",
-          "employment_share": 0.4,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "chemists",
-          "canonical_name": "Chemists",
-          "employment_share": 0.4,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "physicists",
-          "canonical_name": "Physicists",
-          "employment_share": 0.4,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "microbiologists",
-          "canonical_name": "Microbiologists",
-          "employment_share": 0.4,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "geneticists",
-          "canonical_name": "Geneticists",
-          "employment_share": 0.4,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "epidemiologists",
-          "canonical_name": "Epidemiologists",
-          "employment_share": 0.4,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "food_scientists",
-          "canonical_name": "Food Scientists",
-          "employment_share": 0.4,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "purchasing_managers",
-          "canonical_name": "Purchasing Managers",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "business_analysts",
-          "canonical_name": "Business Analysts",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "customer_success_managers",
-          "canonical_name": "Customer Success Managers",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "real_estate_agents",
-          "canonical_name": "Real Estate Agents",
-          "employment_share": 0.35,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "training_specialists",
-          "canonical_name": "Training Specialists",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "school_administrators",
-          "canonical_name": "School Administrators",
-          "employment_share": 0.15,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "cnc_operators",
-          "canonical_name": "CNC Operators",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "sheet_metal_workers",
-          "canonical_name": "Sheet Metal Workers",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "construction_managers",
-          "canonical_name": "Construction Managers",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "heavy_equipment_operators",
-          "canonical_name": "Heavy Equipment Operators",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "solar_installers",
-          "canonical_name": "Solar Panel Installers",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "wind_turbine_technicians",
-          "canonical_name": "Wind Turbine Technicians",
-          "employment_share": 0.1,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "software_engineer",
-          "canonical_name": "Software & Applications Developers",
-          "employment_share": 0.0476,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "veterinary_technicians",
-          "canonical_name": "Veterinary Technicians",
-          "employment_share": 0.04,
-          "role_type": "consulting"
-        },
-        {
-          "profession_key": "technical_product_manager",
-          "canonical_name": "Technical Product Manager",
-          "employment_share": 0.3333,
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "principal_software_engineer",
-          "canonical_name": "Principal Software Engineer",
-          "employment_share": 0.0476,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "staff_software_engineer",
-          "canonical_name": "Staff Software Engineer",
-          "employment_share": 0.0476,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "policy_analyst",
-          "canonical_name": "Policy Analyst",
-          "employment_share": 0.25,
-          "role_type": "executive"
         }
       ]
     },
@@ -11948,6 +8509,12 @@
           "role_type": "support"
         },
         {
+          "profession_key": "policy_analyst",
+          "canonical_name": "Policy Analyst",
+          "employment_share": 0.25,
+          "role_type": "executive"
+        },
+        {
           "profession_key": "sustainability_managers",
           "canonical_name": "Sustainability Managers",
           "employment_share": 0.2358,
@@ -12380,12 +8947,6 @@
           "role_type": "support"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineer",
-          "employment_share": 0.0476,
-          "role_type": "support"
-        },
-        {
           "profession_key": "staff_software_engineer",
           "canonical_name": "Staff Software Engineer",
           "employment_share": 0.0476,
@@ -12394,6 +8955,12 @@
         {
           "profession_key": "health_professionals",
           "canonical_name": "Health Professionals",
+          "employment_share": 0.04,
+          "role_type": "consulting"
+        },
+        {
+          "profession_key": "veterinary_technicians",
+          "canonical_name": "Veterinary Technicians",
           "employment_share": 0.04,
           "role_type": "consulting"
         },
@@ -12484,12 +9051,6 @@
           "canonical_name": "Construction Managers",
           "employment_share": 0.02,
           "role_type": "specialist"
-        },
-        {
-          "profession_key": "financial_analysts",
-          "canonical_name": "Financial Analysts",
-          "employment_share": 0.08,
-          "role_type": "support"
         }
       ]
     },
@@ -12749,12 +9310,6 @@
           "role_type": "core"
         },
         {
-          "profession_key": "biomedical_engineers",
-          "canonical_name": "Biomedical Engineer",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
           "profession_key": "dentists",
           "canonical_name": "Dentists",
           "employment_share": 0.05,
@@ -12893,6 +9448,12 @@
           "role_type": "support"
         },
         {
+          "profession_key": "biomedical_engineers",
+          "canonical_name": "Biomedical Engineers",
+          "employment_share": 0.05,
+          "role_type": "support"
+        },
+        {
           "profession_key": "health_professionals",
           "canonical_name": "Health Professionals",
           "employment_share": 0.02,
@@ -12939,6 +9500,12 @@
           "canonical_name": "Treasury Analysts",
           "employment_share": 0.02,
           "role_type": "support"
+        },
+        {
+          "profession_key": "veterinary_technicians",
+          "canonical_name": "Veterinary Technicians",
+          "employment_share": 0.02,
+          "role_type": "specialized"
         },
         {
           "profession_key": "electrical_engineers",
@@ -13047,7 +9614,7 @@
         },
         {
           "profession_key": "financial_analysts",
-          "canonical_name": "Financial Analyst",
+          "canonical_name": "Financial Analysts",
           "employment_share": 0.08,
           "role_type": "support"
         },
@@ -13062,6 +9629,12 @@
           "canonical_name": "Sales Workers",
           "employment_share": 0.06,
           "role_type": "specialized"
+        },
+        {
+          "profession_key": "social_media_manager",
+          "canonical_name": "Social Media Manager",
+          "employment_share": 0.06,
+          "role_type": "support"
         },
         {
           "profession_key": "sales_managers",
@@ -13148,22 +9721,16 @@
           "role_type": "support"
         },
         {
-          "profession_key": "legal_professionals",
-          "canonical_name": "Legal, Social & Cultural Professionals",
-          "employment_share": 0.03,
-          "role_type": "specialized"
-        },
-        {
           "profession_key": "policy_analyst",
           "canonical_name": "Policy Analyst",
           "employment_share": 0.04,
           "role_type": "executive"
         },
         {
-          "profession_key": "social_media_manager",
-          "canonical_name": "Social Media Manager",
-          "employment_share": 0.06,
-          "role_type": "support"
+          "profession_key": "legal_professionals",
+          "canonical_name": "Legal, Social & Cultural Professionals",
+          "employment_share": 0.03,
+          "role_type": "specialized"
         }
       ]
     },
@@ -13206,14 +9773,6 @@
           "role_type": "specialist"
         }
       ]
-    },
-    "religious_admin": {
-      "canonical_name": "Religious Institution Administration",
-      "professions": []
-    },
-    "religious_cultural": {
-      "canonical_name": "Religious / Cultural Institutions Administration",
-      "professions": []
     },
     "religious_organizations": {
       "canonical_name": "Religious, Grantmaking, Civic, Professional & Similar Organizations",
@@ -13439,8 +9998,20 @@
           "role_type": "core"
         },
         {
+          "profession_key": "market_researchers",
+          "canonical_name": "Market Research Analysts",
+          "employment_share": 0.2,
+          "role_type": "core"
+        },
+        {
           "profession_key": "digital_marketers",
           "canonical_name": "Digital Marketing Specialists",
+          "employment_share": 0.18,
+          "role_type": "core"
+        },
+        {
+          "profession_key": "social_media_manager",
+          "canonical_name": "Social Media Manager",
           "employment_share": 0.18,
           "role_type": "core"
         },
@@ -13607,16 +10178,22 @@
           "role_type": "support"
         },
         {
-          "profession_key": "interaction_designers",
-          "canonical_name": "Interaction Designer",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
           "profession_key": "product_managers",
           "canonical_name": "Product Managers",
           "employment_share": 0.08,
           "role_type": "emerging"
+        },
+        {
+          "profession_key": "interaction_designers",
+          "canonical_name": "Interaction Designers",
+          "employment_share": 0.08,
+          "role_type": "support"
+        },
+        {
+          "profession_key": "policy_analyst",
+          "canonical_name": "Policy Analyst",
+          "employment_share": 0.08,
+          "role_type": "executive"
         },
         {
           "profession_key": "site_reliability_engineer",
@@ -13697,6 +10274,12 @@
           "role_type": "support"
         },
         {
+          "profession_key": "prompt_engineers",
+          "canonical_name": "Prompt Engineers & AI Specialists",
+          "employment_share": 0.0476,
+          "role_type": "support"
+        },
+        {
           "profession_key": "software_engineer",
           "canonical_name": "Software & Applications Developers",
           "employment_share": 0.0476,
@@ -13705,12 +10288,6 @@
         {
           "profession_key": "principal_software_engineer",
           "canonical_name": "Principal Software Engineer",
-          "employment_share": 0.0476,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineer",
           "employment_share": 0.0476,
           "role_type": "support"
         },
@@ -13725,24 +10302,6 @@
           "canonical_name": "Artificial Intelligence & Machine Learning Specialists",
           "employment_share": 0.0189,
           "role_type": "emerging"
-        },
-        {
-          "profession_key": "market_researchers",
-          "canonical_name": "Market Research Analysts",
-          "employment_share": 0.2,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "policy_analyst",
-          "canonical_name": "Policy Analyst",
-          "employment_share": 0.08,
-          "role_type": "executive"
-        },
-        {
-          "profession_key": "social_media_manager",
-          "canonical_name": "Social Media Manager",
-          "employment_share": 0.18,
-          "role_type": "core"
         }
       ]
     },
@@ -13894,22 +10453,6 @@
         }
       ]
     },
-    "social_media": {
-      "canonical_name": "Social Media & Digital Platforms",
-      "professions": []
-    },
-    "social_media_influencers": {
-      "canonical_name": "Social Media Influencers & Brand Partnerships",
-      "professions": []
-    },
-    "social_media_platforms": {
-      "canonical_name": "Social Media & Digital Platforms",
-      "professions": []
-    },
-    "social_networks": {
-      "canonical_name": "Social Networking Platforms",
-      "professions": []
-    },
     "space_research": {
       "canonical_name": "Space Research & Technology",
       "professions": [
@@ -13946,7 +10489,7 @@
           "profession_key": "fashion_designers",
           "canonical_name": "Fashion Designers",
           "employment_share": 0.25,
-          "role_type": ""
+          "role_type": "general"
         },
         {
           "profession_key": "industrial_designers",
@@ -14163,7 +10706,7 @@
         },
         {
           "profession_key": "marketing_managers",
-          "canonical_name": "Marketing Manager",
+          "canonical_name": "Marketing Managers",
           "employment_share": 0.3333,
           "role_type": "specialist"
         }
@@ -14267,6 +10810,12 @@
           "role_type": "support"
         },
         {
+          "profession_key": "mlops_engineers",
+          "canonical_name": "MLOps Engineers",
+          "employment_share": 0.08,
+          "role_type": "support"
+        },
+        {
           "profession_key": "qa_engineer",
           "canonical_name": "QA Engineer",
           "employment_share": 0.05,
@@ -14282,42 +10831,6 @@
           "canonical_name": "Telecom & Connectivity Professionals",
           "employment_share": 0.25,
           "role_type": "specialist"
-        },
-        {
-          "profession_key": "devops_engineers",
-          "canonical_name": "DevOps Engineer",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "site_reliability_engineer",
-          "canonical_name": "Site Reliability Engineer",
-          "employment_share": 0.1,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "platform_engineer",
-          "canonical_name": "Platform Engineer",
-          "employment_share": 0.08,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "network_engineer",
-          "canonical_name": "Network Engineer",
-          "employment_share": 0.25,
-          "role_type": "core"
-        },
-        {
-          "profession_key": "qa_engineer",
-          "canonical_name": "QA Engineer",
-          "employment_share": 0.05,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "mlops_engineers",
-          "canonical_name": "MLOps Engineers",
-          "employment_share": 0.08,
-          "role_type": "support"
         }
       ]
     },
@@ -14478,6 +10991,12 @@
           "role_type": "support"
         },
         {
+          "profession_key": "prompt_engineers",
+          "canonical_name": "Prompt Engineers & AI Specialists",
+          "employment_share": 0.0286,
+          "role_type": "support"
+        },
+        {
           "profession_key": "software_engineer",
           "canonical_name": "Software & Applications Developers",
           "employment_share": 0.0286,
@@ -14486,12 +11005,6 @@
         {
           "profession_key": "principal_software_engineer",
           "canonical_name": "Principal Software Engineer",
-          "employment_share": 0.0286,
-          "role_type": "support"
-        },
-        {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineer",
           "employment_share": 0.0286,
           "role_type": "support"
         },
@@ -14806,10 +11319,6 @@
           "role_type": "specialist"
         }
       ]
-    },
-    "youtube_creators": {
-      "canonical_name": "YouTube & Video Content Creation",
-      "professions": []
     }
   }
 }

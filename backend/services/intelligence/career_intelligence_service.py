@@ -1355,38 +1355,29 @@ def _calculate_industry_opportunity(
         if not industry_data:
             return {"score": 0.5, "found": False, "match_type": "no_industry_match"}
 
-        # Look for this role in profession_opportunities
-        profession_opps = industry_data.get("profession_opportunities", {})
-
-        for category_data in profession_opps.values():
-            if not isinstance(category_data, dict):
+        # Look for this role in flat professions list
+        professions = industry_data.get("professions", [])
+        for prof in professions:
+            if not isinstance(prof, dict):
                 continue
-            professions = category_data.get("professions", [])
-            for prof in professions:
-                prof_name = prof.get("profession", "")
-                prof_normalized_key = _normalize_key(prof_name)
+            prof_key = prof.get("profession_key", "")
 
-                # FIXED: Exact key match only - no substring matching
-                # This prevents "data" from matching "data_scientist", "database_admin", etc.
-                if prof_normalized_key == role_key:
-                    # Found the role in this industry
-                    employment_share = prof.get("employment_share", 0.1)
-                    demand_level = prof.get("demand_level", "medium")
+            if prof_key == role_key:
+                employment_share = prof.get("employment_share", 0.1)
+                role_type = prof.get("role_type", "general")
 
-                    # Convert demand level to score
-                    demand_scores = {"very_high": 0.95, "high": 0.8, "moderate": 0.6, "low": 0.3}
-                    demand_score = demand_scores.get(demand_level, 0.5)
+                role_type_scores = {"core": 0.95, "specialist": 0.8, "support": 0.6, "general": 0.5}
+                type_score = role_type_scores.get(role_type, 0.5)
 
-                    # Composite: employment share + demand level
-                    score = (employment_share * 2) + (demand_score * 0.5)  # Weight employment share more
-                    return {
-                        "score": min(1.0, score),
-                        "found": True,
-                        "demand_level": demand_level,
-                        "match_type": "exact_key"
-                    }
+                score = (employment_share * 2) + (type_score * 0.5)
+                return {
+                    "score": min(1.0, score),
+                    "found": True,
+                    "role_type": role_type,
+                    "match_type": "exact_key"
+                }
 
-        return {"score": 0.3, "found": False, "match_type": "no_role_match"}  # Role not found in this industry
+        return {"score": 0.3, "found": False, "match_type": "no_role_match"}
 
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; degrade gracefully on expected transport/shape errors.

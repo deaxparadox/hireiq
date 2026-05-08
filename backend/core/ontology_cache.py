@@ -2022,8 +2022,9 @@ class OntologyCache:
                 if syn.lower() not in self._profession_synonyms:
                     self._profession_synonyms[syn.lower()] = {**entry, 'method': 'synonym'}
 
-        # NEW: Index cross_sector_themes from industry_to_professions.json
-        # These are themes like "sustainability", "digital_transformation", etc.
+        # Index cross_sector_themes (sustainability, digital_transformation, etc.)
+        # Note: these live in industries.json and are already indexed via industry_taxonomy.
+        # This block indexes any themes from i2p as well (currently empty).
         self._theme_synonyms: Dict[str, Any] = {}
         cross_sector_themes = self.industry_to_profession.get('cross_sector_themes', {})
         for theme_key, theme_data in cross_sector_themes.items():
@@ -3141,11 +3142,11 @@ class OntologyCache:
         - Education → related professions
         - Education → related industries
 
-        Architecture audit (2024-11-29): Fixed to use correct paths in mapping files:
-        - profession_to_industries.json: mappings[key].industry_distribution.primary_industries
-        - industry_to_professions.json: mappings[key].profession_opportunities.{category}.professions
-        - education_to_professions.json: mappings[key].pathways.{category}.professions
-        - education_to_industries.json: mappings[key].industry_pathways.{category}.industries
+        Data paths (verified 2026-05-08):
+        - industry_to_professions.json: mappings[key].professions[] (flat list, profession_key/canonical_name)
+        - profession_to_industries.json: mappings[key].industry_distribution.{tier}[] (to_key/to_name)
+        - education_to_professions.json: mappings[key].pathways.{cat}.professions[] (to_key/to_name)
+        - education_to_industries.json: mappings[key].industry_pathways.{cat}.industries[] (to_key/to_name)
 
         Args:
             term: The term to look up
@@ -3172,28 +3173,22 @@ class OntologyCache:
         relationships = []
 
         # Industry → Profession relationships
-        # Path: industry_to_profession['mappings'][key]['profession_opportunities'][category]['professions']
+        # Path: industry_to_profession['mappings'][key]['professions'] (flat list)
         if entry_type == 'industry':
             mappings = self.industry_to_profession.get('mappings', {})
             mapping = mappings.get(key)
             if mapping:
-                profession_opportunities = mapping.get('profession_opportunities', {})
-                for category_key, category_data in profession_opportunities.items():
-                    if not isinstance(category_data, dict):
-                        continue
-                    professions = category_data.get('professions', [])
-                    for prof in professions:
-                        if isinstance(prof, dict):
-                            relationships.append({
-                                'type': 'COMMON_ROLE',
-                                'target': prof.get('profession', ''),
-                                'target_key': prof.get('profession', '').lower().replace(' ', '_'),
-                                'weight': prof.get('employment_share', 0.5),
-                                'demand_level': prof.get('demand_level', 'unknown'),
-                                'growth_trend': prof.get('growth_trend', 'unknown'),
-                                'category': category_data.get('category_name', category_key),
-                                'source': 'industry_to_professions.json'
-                            })
+                professions = mapping.get('professions', [])
+                for prof in professions:
+                    if isinstance(prof, dict):
+                        relationships.append({
+                            'type': 'COMMON_ROLE',
+                            'target': prof.get('canonical_name', ''),
+                            'target_key': prof.get('profession_key', ''),
+                            'weight': prof.get('employment_share', 0.5),
+                            'role_type': prof.get('role_type', 'general'),
+                            'source': 'industry_to_professions.json'
+                        })
 
         # Profession → Industry relationships
         # Path: profession_to_industry['mappings'][key]['industry_distribution']['primary_industries']
@@ -3202,15 +3197,14 @@ class OntologyCache:
             mapping = mappings.get(key)
             if mapping:
                 industry_distribution = mapping.get('industry_distribution', {})
-                # Include both primary and secondary industries
-                for industry_tier in ['primary_industries', 'secondary_industries']:
+                for industry_tier in ['primary_industries', 'secondary_industries', 'emerging_industries']:
                     industries = industry_distribution.get(industry_tier, [])
                     for ind in industries:
                         if isinstance(ind, dict):
                             relationships.append({
                                 'type': 'WORKS_IN_INDUSTRY',
-                                'target': ind.get('industry', ''),
-                                'target_key': ind.get('industry', '').lower().replace(' ', '_'),
+                                'target': ind.get('to_name', ind.get('industry', '')),
+                                'target_key': ind.get('to_key', ''),
                                 'weight': ind.get('employment_share', 0.5),
                                 'confidence': ind.get('confidence', 0.8),
                                 'tier': industry_tier.replace('_industries', ''),
@@ -3232,8 +3226,8 @@ class OntologyCache:
                         if isinstance(prof, dict):
                             relationships.append({
                                 'type': 'LEADS_TO_PROFESSION',
-                                'target': prof.get('profession', ''),
-                                'target_key': prof.get('profession', '').lower().replace(' ', '_'),
+                                'target': prof.get('to_name', prof.get('profession', '')),
+                                'target_key': prof.get('to_key', ''),
                                 'weight': prof.get('confidence', 0.8),
                                 'pathway_type': prof.get('pathway_type', 'direct'),
                                 'entry_level': prof.get('entry_level', 'unknown'),
@@ -3241,7 +3235,7 @@ class OntologyCache:
                                 'source': 'education_to_professions.json'
                             })
 
-        # Education → Industry relationships (NEW)
+        # Education → Industry relationships
         # Path: education_to_industry['mappings'][key]['industry_pathways'][category]['industries']
         if entry_type == 'education':
             mappings = self.education_to_industry.get('mappings', {})
@@ -3256,8 +3250,8 @@ class OntologyCache:
                         if isinstance(ind, dict):
                             relationships.append({
                                 'type': 'LEADS_TO_INDUSTRY',
-                                'target': ind.get('industry', ''),
-                                'target_key': ind.get('industry', '').lower().replace(' ', '_'),
+                                'target': ind.get('to_name', ind.get('industry', '')),
+                                'target_key': ind.get('to_key', ''),
                                 'weight': ind.get('relevance', 0.7),
                                 'entry_level': ind.get('entry_level', 'unknown'),
                                 'typical_roles': ind.get('typical_roles', []),

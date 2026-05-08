@@ -194,12 +194,11 @@ def _extract_to_keys_industry_prof() -> List[Tuple[str, str, str]]:
     data = _load_raw_json("industry_to_professions.json")
     results = []
     for ind_key, ind_data in data.get("mappings", {}).items():
-        for cat_key, cat_data in ind_data.get("profession_opportunities", {}).items():
-            for prof in cat_data.get("professions", []):
-                to_key = prof.get("to_key", "")
-                to_name = prof.get("to_name", "")
-                if to_key:
-                    results.append((ind_key, to_key, to_name))
+        for prof in ind_data.get("professions", []):
+            to_key = prof.get("profession_key", "")
+            to_name = prof.get("canonical_name", "")
+            if to_key:
+                results.append((ind_key, to_key, to_name))
     return results
 
 

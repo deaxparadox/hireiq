@@ -733,21 +733,20 @@ def _create_industry_profession_edges(
     mappings = cache.industry_to_profession.get("mappings", {})
 
     # Pre-scan for max employment_share
+    # Structure: mappings[key].professions[] (flat list with profession_key, employment_share, role_type)
     max_share = 0.0
     for ind_data in mappings.values():
         if not isinstance(ind_data, dict):
             continue
-        opps = ind_data.get("profession_opportunities", {})
-        for _cat_key, cat_data in opps.items():
-            if not isinstance(cat_data, dict):
-                continue
-            for prof in cat_data.get("professions", []):
-                if isinstance(prof, dict):
-                    share = float(prof.get("employment_share", 0))
-                    if share > max_share:
-                        max_share = share
+        for prof in ind_data.get("professions", []):
+            if isinstance(prof, dict):
+                share = float(prof.get("employment_share", 0))
+                if share > max_share:
+                    max_share = share
     if max_share == 0.0:
         max_share = 1.0
+
+    role_type_weight = {"core": 0.9, "specialist": 0.75, "support": 0.5, "general": 0.5}
 
     for ind_key, ind_data in mappings.items():
         if not isinstance(ind_data, dict):
@@ -757,42 +756,32 @@ def _create_industry_profession_edges(
             skipped += 1
             continue
 
-        opps = ind_data.get("profession_opportunities", {})
-        for _cat_key, cat_data in opps.items():
-            if not isinstance(cat_data, dict):
+        for prof in ind_data.get("professions", []):
+            if not isinstance(prof, dict):
                 continue
-            for prof in cat_data.get("professions", []):
-                if not isinstance(prof, dict):
-                    continue
-                prof_key = prof.get("to_key", "")
-                dst = f"profession:{prof_key}"
-                if not graph.has_node(dst):
-                    skipped += 1
-                    continue
+            prof_key = prof.get("profession_key", "")
+            dst = f"profession:{prof_key}"
+            if not graph.has_node(dst):
+                skipped += 1
+                continue
 
-                demand_num = DEMAND_LEVEL_MAP.get(
-                    prof.get("demand_level", ""), 0.5
-                )
-                growth_num = GROWTH_TREND_MAP.get(
-                    prof.get("growth_trend", ""), 0.5
-                )
-                share = float(prof.get("employment_share", 0))
+            rt = prof.get("role_type", "general")
+            rt_num = role_type_weight.get(rt, 0.5)
+            share = float(prof.get("employment_share", 0))
 
-                weight = _clamp(
-                    0.4 * demand_num
-                    + 0.3 * growth_num
-                    + 0.3 * (share / max_share)
-                )
+            weight = _clamp(
+                0.5 * rt_num
+                + 0.5 * (share / max_share)
+            )
 
-                graph.add_edge(Edge(
-                    src=src, dst=dst,
-                    edge_type=EdgeType.INDUSTRY_PROFESSION,
-                    weight=weight,
-                    attrs={
-                        "demand_level": prof.get("demand_level", ""),
-                        "growth_trend": prof.get("growth_trend", ""),
-                    },
-                ))
+            graph.add_edge(Edge(
+                src=src, dst=dst,
+                edge_type=EdgeType.INDUSTRY_PROFESSION,
+                weight=weight,
+                attrs={
+                    "role_type": rt,
+                },
+            ))
 
     return skipped
 
