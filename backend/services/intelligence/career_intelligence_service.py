@@ -119,7 +119,7 @@ def compute_skill_gap(
             return default_response
 
         # Get profession skill requirements
-        profession_requirements = mappings.get("profession_skill_requirements", {})
+        profession_requirements = mappings.get("mappings", {})
 
         # Normalize role for lookup
         role_key = _normalize_key(target_role)
@@ -206,7 +206,7 @@ def _extract_skill_names(skill_list: List) -> List[str]:
     names = []
     for skill in skill_list:
         if isinstance(skill, dict):
-            names.append(skill.get("skill_name", skill.get("name", "")))
+            names.append(skill.get("to_name", skill.get("skill_name", skill.get("name", ""))))
         elif isinstance(skill, str):
             names.append(skill)
     return [n for n in names if n]
@@ -1187,7 +1187,7 @@ def compute_career_transitions(
 
         # Get required data from ontology
         skill_mappings = ontology.get_skill_profession_mappings()
-        profession_requirements = skill_mappings.get("profession_skill_requirements", {}) if skill_mappings else {}
+        profession_requirements = skill_mappings.get("mappings", {}) if skill_mappings else {}
 
         industry_to_prof = ontology.industry_to_profession
         # REMOVED (2025-12): prof_to_industry was declared but never used (dead code)

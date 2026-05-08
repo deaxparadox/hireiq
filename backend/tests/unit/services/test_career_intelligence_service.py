@@ -27,24 +27,24 @@ def mock_ontology_cache():
     # Mock get_skill_profession_mappings() - matches service's expected structure
     # NOTE: canonical_name is required to prevent fuzzy matching bugs (empty string matches all)
     cache.get_skill_profession_mappings.return_value = {
-        'profession_skill_requirements': {
+        'mappings': {
             'product_manager': {
                 'canonical_name': 'Product Manager',  # Required for fuzzy matching
                 'career_levels': {
                     'IC2': {
                         'required_skills': [
-                            {'name': 'Product Discovery'},
-                            {'name': 'User Research'},
-                            {'name': 'Roadmapping'},
-                            {'name': 'Product Strategy'},
-                            {'name': 'Prioritization Frameworks'},
-                            {'name': 'Stakeholder Management'},
-                            {'name': 'Data Analysis'}
+                            {'to_name': 'Product Discovery', 'to_key': 'SK901'},
+                            {'to_name': 'User Research', 'to_key': 'SK902'},
+                            {'to_name': 'Roadmapping', 'to_key': 'SK903'},
+                            {'to_name': 'Product Strategy', 'to_key': 'SK904'},
+                            {'to_name': 'Prioritization Frameworks', 'to_key': 'SK905'},
+                            {'to_name': 'Stakeholder Management', 'to_key': 'SK906'},
+                            {'to_name': 'Data Analysis', 'to_key': 'SK907'}
                         ],
                         'preferred_skills': [
-                            {'name': 'A/B Testing'},
-                            {'name': 'UX Design'},
-                            {'name': 'SQL'}
+                            {'to_name': 'A/B Testing', 'to_key': 'SK908'},
+                            {'to_name': 'UX Design', 'to_key': 'SK909'},
+                            {'to_name': 'SQL', 'to_key': 'SK100'}
                         ]
                     }
                 }
