@@ -161,6 +161,7 @@ interface PersonaMetadata {
   profile_completion: number;
   llm_calls: number;
   generation_time_ms: number;
+  resolved_profession_key?: string | null;
 }
 
 interface PersonaSummaryResponse {
@@ -549,8 +550,9 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
   // SUCCESS STATE — profile-style persona layout
   // ═══════════════════════════════════════════════════════════════════════
 
-  const { persona, interview_profile, career_intelligence, market_view } = personaData;
+  const { persona, interview_profile, career_intelligence, market_view, metadata } = personaData;
 
+  const resolvedProfessionKey = metadata?.resolved_profession_key ?? null;
   const salaryTargetRole = typeof profileData.target_role === 'string' ? profileData.target_role : '';
   const salaryTargetLocation = typeof profileData.target_location === 'string' ? profileData.target_location : null;
   const rawSalary = profileData.target_salary ?? profileData.min_salary_fulltime;
@@ -729,6 +731,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
             <SalaryBenchmarkWidget
               targetRole={salaryTargetRole}
               targetSalary={salaryTargetValue}
+              professionKey={resolvedProfessionKey}
             />
           </PersonaSectionRow>
         )}

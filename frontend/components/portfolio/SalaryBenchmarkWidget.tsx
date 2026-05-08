@@ -24,6 +24,7 @@ interface SalaryBenchmarkWidgetProps {
   targetRole: string;
   targetLocation?: string | null;
   targetSalary?: number | null;
+  professionKey?: string | null;
 }
 
 function fmt(n: number, currency: string) {
@@ -38,6 +39,7 @@ const SalaryBenchmarkWidget: React.FC<SalaryBenchmarkWidgetProps> = ({
   targetRole,
   targetLocation,
   targetSalary,
+  professionKey,
 }) => {
   const [data, setData] = useState<SalaryBenchmarkResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -55,6 +57,7 @@ const SalaryBenchmarkWidget: React.FC<SalaryBenchmarkWidgetProps> = ({
     setFailed(false);
 
     const params = new URLSearchParams({ role: targetRole });
+    if (professionKey) params.set('profession_key', professionKey);
     if (targetLocation) params.set('location', targetLocation);
 
     apiClient(`/api/salary/benchmark?${params}`, { signal: controller.signal })
@@ -68,7 +71,7 @@ const SalaryBenchmarkWidget: React.FC<SalaryBenchmarkWidgetProps> = ({
       .finally(() => setLoading(false));
 
     return () => controller.abort();
-  }, [targetRole, targetLocation]);
+  }, [targetRole, targetLocation, professionKey]);
 
   if (!targetRole || failed) return null;
 

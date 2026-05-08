@@ -1162,6 +1162,7 @@ class PortfolioGeneratorService:
                 profile_completion=completion,
                 llm_calls=llm_call_count,
                 generation_time_ms=elapsed_ms,
+                resolved_profession_key=resolved_profession_key,
             ),
         )
 

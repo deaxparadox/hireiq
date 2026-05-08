@@ -161,6 +161,7 @@ class PersonaMetadata(BaseModel):
     profile_completion: float              # 0.0-1.0
     llm_calls: int                         # Should always be 1
     generation_time_ms: int
+    resolved_profession_key: Optional[str] = None  # ontology key for salary benchmark
 
 class PersonaSummaryResponse(BaseModel):
     """Persona summary response for the Persona tab"""

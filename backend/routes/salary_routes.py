@@ -26,10 +26,16 @@ _MIN_SAMPLE = 3  # Return 422 if fewer data points than this
 async def salary_benchmark(
     role: str = Query(..., min_length=2, description="Job title / role to benchmark"),
     location: Optional[str] = Query(None, description="Location filter (optional)"),
+    profession_key: Optional[str] = Query(None, description="Ontology profession key for synonym expansion"),
     _current_user=Depends(require_auth),
 ):
     """
     Return salary statistics for jobs matching role + optional location.
+
+    When profession_key is provided, expands the search to all ontology
+    synonyms for that profession (e.g. "sales_managers" → Sales Manager,
+    Sales Director, Head of Sales, etc.) so we hit enough job rows even
+    when the user's raw role string is niche.
 
     Stats are in USD (salary_min_usd / salary_max_usd columns).
     Percentiles and median computed server-side from raw job rows.
@@ -39,21 +45,38 @@ async def salary_benchmark(
     if not db_auth_manager.is_available():
         raise HTTPException(status_code=503, detail="Database unavailable")
 
-    # SEC: escape ILIKE wildcards in user-provided role/location so e.g.
-    # role="%" doesn't pull every row. PostgREST parameterizes the value
-    # so this isn't SQLi — purely a result-set-blowup / timing guard.
     from utils.sql import escape_ilike
-    safe_role = escape_ilike(role.strip())
+
     safe_location = escape_ilike(location.strip()) if location else ""
+
+    # Build search terms: ontology synonyms when available, else raw role
+    search_terms: List[str] = []
+    if profession_key:
+        try:
+            from core.ontology_cache import get_ontology_cache
+            cache = get_ontology_cache()
+            synonyms = cache.get_synonyms_for_term(profession_key, "profession")
+            search_terms = [escape_ilike(s.strip()) for s in synonyms if s.strip()]
+        except Exception:
+            logger.debug("SALARY_BENCHMARK ontology lookup failed for key=%s, falling back to role", profession_key)
+
+    if not search_terms:
+        search_terms = [escape_ilike(role.strip())]
 
     try:
         query = (
             db_auth_manager.supabase.table("jobs")
             .select("salary_min_usd, salary_max_usd, salary_min, salary_max, salary_currency, location")
-            .ilike("title", f"%{safe_role}%")
             .not_.is_("salary_max_usd", "null")
             .limit(_MAX_ROWS)
         )
+
+        if len(search_terms) == 1:
+            query = query.ilike("title", f"%{search_terms[0]}%")
+        else:
+            or_clauses = ",".join(f"title.ilike.%{t}%" for t in search_terms)
+            query = query.or_(or_clauses)
+
         if safe_location:
             query = query.ilike("location", f"%{safe_location}%")
 
