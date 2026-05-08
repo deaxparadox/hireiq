@@ -107,7 +107,8 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
   const [showClearAllConfirm, setShowClearAllConfirm] = useState(false);
   const [applicationModalContext, setApplicationModalContext] = useState<ApplicationModalContext | null>(null);
 
-  const { session } = useAuth();
+  const { session, loading: authLoading } = useAuth();
+  const isAuthenticated = !authLoading && Boolean(session?.access_token);
   const toast = useToast();
   const router = useRouter();
   const activeRequestsRef = useRef<Set<AbortController>>(new Set());
@@ -759,8 +760,9 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
   // Fetch on open — gate UI with shortlistDataReady so the first authenticated paint isn’t an empty grid
   useEffect(() => {
     if (!isOpen) return;
+    if (authLoading) return;
 
-    if (!session?.access_token) {
+    if (!isAuthenticated) {
       setShortlistDataReady(true);
       return;
     }
@@ -769,7 +771,7 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
     const controller = new AbortController();
     void fetchSavedCompanies(controller.signal);
     return () => controller.abort();
-  }, [isOpen, session?.access_token]);
+  }, [isOpen, isAuthenticated, authLoading]);
 
   const shortlistShowsSkeleton =
     Boolean(session?.access_token) && (!shortlistDataReady || loading);
