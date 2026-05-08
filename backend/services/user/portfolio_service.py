@@ -1084,32 +1084,41 @@ class PortfolioGeneratorService:
                 profile_summary = profile_summary + "\n\n" + "\n".join(augment)
 
             if len(profile_summary) >= 50:
-                # Base prompt
+                # Elevator pitch prompt — structured like a real 60-second pitch
                 prompt_parts = [
-                    "Write a 4-6 sentence professional pitch in the voice of a strong recruiter "
-                    "briefing a hiring manager before an interview.",
+                    "Write a concise elevator pitch (100-150 words, 4-6 sentences) in third person. "
+                    "Structure it as a real elevator pitch a candidate would deliver:\n"
+                    "1. HOOK — one punchy opening sentence that captures what makes this person "
+                    "distinctive (a defining achievement, a unique combination, or a bold claim). "
+                    "Never open with just a job title.\n"
+                    "2. VALUE — weave together their core strengths, key skills, and 1-2 concrete "
+                    "achievements with metrics where available. Use strong action verbs "
+                    "(built, led, reduced, launched, scaled). No bare skill lists.\n"
+                    "3. GOAL — state what they are targeting and why their background makes them "
+                    "a strong fit for that direction.\n"
+                    "4. DIFFERENTIATOR — end with what sets them apart: a unique skill combination, "
+                    "a cross-domain perspective, or a validated personal quality.",
                 ]
                 # Transition-specific guidance
                 if transition_type == "pivot":
                     prompt_parts.append(
-                        "This candidate is making a deliberate career pivot across domains. "
-                        "Frame the transition as intentional and strategic. Explain which skills "
-                        "and experiences transfer to the new domain and why this background is "
-                        "an advantage, not a gap."
+                        "This candidate is making a deliberate career pivot. Frame the transition "
+                        "as intentional and strategic — their cross-domain background is an "
+                        "advantage. Bridge the old and new domains through transferable skills "
+                        "and achievements."
                     )
                 elif transition_type == "lateral":
                     prompt_parts.append(
-                        "This candidate is progressing within their domain. Emphasize depth of "
-                        "expertise, growth trajectory, and readiness for the next level."
+                        "This candidate is progressing within their domain. Emphasize depth, "
+                        "growth trajectory, and readiness for the next level."
                     )
                 # Rules (always)
                 prompt_parts.append(
-                    "Be specific and forward-looking; no generic filler. "
-                    "Weave technical and role skills into flowing sentences — never output a bare "
-                    "comma-separated skill list. "
-                    "Make clear what level they operate at and how their track record supports "
-                    "their stated target role. "
-                    "Do not use first person. Do not include the person's name or email."
+                    "Tone: confident, conversational, high information density. "
+                    "Every sentence must carry weight — no filler, no cliches like "
+                    "'passionate about' or 'proven track record'. "
+                    "Do not use first person. Do not include the person's name or email. "
+                    "Do not start sentences with 'With' repeatedly."
                 )
                 prompt = (
                     " ".join(prompt_parts) + f"\n\nProfile:\n{profile_summary}\n\nPitch:"

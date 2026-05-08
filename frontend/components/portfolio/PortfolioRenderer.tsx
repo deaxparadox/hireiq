@@ -675,15 +675,41 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
           ) : (
             <div className="space-y-3">
               <div className="rounded-sm border border-border bg-background p-4">
-                <p className="text-[13px] leading-relaxed text-secondary-foreground">
+                <p className="text-[13.5px] font-medium text-foreground">
                   {persona.ai_verified
-                    ? "Your interview-backed signal is still building. One more voice session can sharpen strengths and improvement guidance."
-                    : "Complete a quick voice session to unlock stronger proof points, one improvement area, and recruiter-oriented notes."}
+                    ? "Your voice session is in progress — one more round to complete your interview signal."
+                    : "Complete a voice session to unlock your full interview signal."}
                 </p>
+                <p className="mt-2 text-[12.5px] leading-relaxed text-muted-foreground">
+                  The AI voice interview assesses you across 8 dimensions. Once complete, this section will show
+                  your top strengths, a growth area with actionable advice, and a recruiter-ready summary.
+                </p>
+              </div>
+
+              <div className="rounded-sm border border-border bg-muted/30 p-4">
+                <p className="mb-2.5 text-[11.5px] font-semibold uppercase tracking-wide text-muted-foreground">Dimensions assessed</p>
+                <div className="grid grid-cols-2 gap-x-6 gap-y-1.5">
+                  {[
+                    'Technical depth',
+                    'Domain expertise',
+                    'Problem-solving rigor',
+                    'Ownership & accountability',
+                    'Experience consistency',
+                    'Impact evidence',
+                    'Communication clarity',
+                    'Overall credibility',
+                  ].map((dim) => (
+                    <div key={dim} className="flex items-center gap-2 text-[12.5px] text-muted-foreground">
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-border" aria-hidden />
+                      {dim}
+                    </div>
+                  ))}
+                </div>
               </div>
 
               {personaData.interview_profile_hints && personaData.interview_profile_hints.length > 0 && (
                 <div className="rounded-sm border border-border bg-background p-4">
+                  <p className="mb-2 text-[11.5px] font-semibold uppercase tracking-wide text-muted-foreground">Preparation tips</p>
                   <ul className="space-y-2">
                     {personaData.interview_profile_hints.slice(0, 3).map((hint, index) => (
                       <li key={index} className="flex items-start gap-2 text-[13px] text-secondary-foreground">
