@@ -161,33 +161,78 @@ class TestWebhookEventType:
 # ============================================
 
 class TestSignatureVerification:
-    """Tests for webhook signature verification."""
+    """Tests for webhook signature verification (Svix format).
 
-    def test_verify_signature_no_secret_returns_true(self, webhook_service):
-        """Without secret configured, all signatures pass (dev mode)."""
-        result = webhook_service.verify_signature(b"payload", "any-signature")
-        assert result is True
+    Resend webhooks are signed using the Svix format:
+      svix-id: <message_id>
+      svix-timestamp: <unix_seconds>
+      svix-signature: v1,<base64(HMAC-SHA256(msg_id.timestamp.body))>
+    """
+
+    def _make_svix_signed_request(self, secret: str, body: bytes, msg_id: str = "msg_test", ts: str | None = None):
+        """Build the headers Resend would send for `body` signed with `secret`."""
+        import base64
+        import hashlib
+        import hmac
+        import time
+
+        ts = ts or str(int(time.time()))
+        # Strip the whsec_ prefix and base64-decode to get the raw signing key
+        raw_key = base64.b64decode(secret.removeprefix("whsec_"))
+        to_sign = f"{msg_id}.{ts}.{body.decode()}".encode()
+        sig_bytes = hmac.new(raw_key, to_sign, hashlib.sha256).digest()
+        sig_b64 = base64.b64encode(sig_bytes).decode()
+        return {
+            "svix-id": msg_id,
+            "svix-timestamp": ts,
+            "svix-signature": f"v1,{sig_b64}",
+        }
+
+    def test_verify_signature_no_secret_returns_false(self, webhook_service):
+        """SEC-2: missing secret rejects everything (fail-safe). Was previously
+        documented as 'fail-open in dev mode' but the impl was hardened to
+        fail-closed; this test now reflects reality."""
+        result = webhook_service.verify_signature(b"payload", {"svix-signature": "anything"})
+        assert result is False
 
     def test_verify_signature_with_secret_validates(self):
-        """With secret configured, signature is validated."""
-        import hmac
-        import hashlib
+        """With a Svix-format secret, a properly-signed payload verifies."""
+        import base64
 
         service = WebhookService()
-        service.webhook_secret = "test-secret"
+        # whsec_ + base64(>=32 raw bytes) is the Resend/Svix secret format.
+        raw_key = b"test-secret-bytes-aaaaaaaaaaaaaaa"
+        service.webhook_secret = f"whsec_{base64.b64encode(raw_key).decode()}"
 
         payload = b'{"test": "data"}'
-        expected_sig = hmac.new(
-            b"test-secret",
-            payload,
-            hashlib.sha256
-        ).hexdigest()
+        good_headers = self._make_svix_signed_request(service.webhook_secret, payload)
 
         # Valid signature
-        assert service.verify_signature(payload, expected_sig) is True
+        assert service.verify_signature(payload, good_headers) is True
 
-        # Invalid signature
-        assert service.verify_signature(payload, "wrong-signature") is False
+        # Tampered body — signature was over the original
+        assert service.verify_signature(b'{"test": "tampered"}', good_headers) is False
+
+        # Wrong signature value
+        bad_headers = {**good_headers, "svix-signature": "v1,AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}
+        assert service.verify_signature(payload, bad_headers) is False
+
+        # Missing headers entirely
+        assert service.verify_signature(payload, {}) is False
+
+    def test_verify_signature_rejects_old_timestamp(self):
+        """Svix has built-in replay protection (~5min window)."""
+        import base64
+
+        service = WebhookService()
+        raw_key = b"test-secret-bytes-aaaaaaaaaaaaaaa"
+        service.webhook_secret = f"whsec_{base64.b64encode(raw_key).decode()}"
+
+        payload = b'{"test": "data"}'
+        # 1 hour ago — well past Svix's tolerance
+        old_ts = str(int(__import__("time").time()) - 3600)
+        old_headers = self._make_svix_signed_request(service.webhook_secret, payload, ts=old_ts)
+        assert service.verify_signature(payload, old_headers) is False
 
 
 # ============================================

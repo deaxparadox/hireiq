@@ -52,15 +52,16 @@ async def resend_webhook(request: Request):
         Processing errors are logged but don't cause HTTP errors.
     """
     try:
-        # Get raw body for signature verification
+        # Get raw body for signature verification — must be the exact bytes
+        # Resend signed (no JSON re-encoding).
         body = await request.body()
-        signature = request.headers.get(WEBHOOK_SIGNATURE_HEADER, "")
 
-        # Verify signature
-        if not webhook_service.verify_signature(body, signature):
+        # Pass the full headers Mapping. Svix needs svix-id, svix-timestamp,
+        # and svix-signature; the service extracts them itself.
+        if not webhook_service.verify_signature(body, request.headers):
             logger.warning(
                 "WEBHOOK_SIGNATURE_INVALID",
-                extra={"signature_present": bool(signature)}
+                extra={"signature_present": bool(request.headers.get(WEBHOOK_SIGNATURE_HEADER))}
             )
             # Return 401 for invalid signature
             # This tells Resend not to retry (bad signature won't fix itself)

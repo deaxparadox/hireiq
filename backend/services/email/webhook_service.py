@@ -22,11 +22,13 @@ import os
 import hmac
 import hashlib
 import logging
+from collections.abc import Mapping
 from datetime import datetime
 from typing import Optional, Dict, Any, Tuple
 
 import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
+from svix.webhooks import Webhook, WebhookVerificationError
 
 from .constants import (
     EmailStatus,
@@ -93,20 +95,29 @@ class WebhookService:
         client, _ = get_shared_supabase_service_role()
         return client
 
-    def verify_signature(self, payload: bytes, signature: str) -> bool:
+    def verify_signature(self, payload: bytes, headers: Mapping[str, str]) -> bool:
         """
-        Verify Resend webhook signature.
+        Verify Resend (Svix) webhook signature.
+
+        Resend rides on Svix for webhook delivery. The Svix signature format
+        is `v1,<base64(HMAC-SHA256(msg_id.timestamp.body))>` — NOT plain
+        HMAC-SHA256-hex of the body. The previous implementation hashed only
+        the body and hex-encoded the result, which never matched Svix's
+        actual signatures, so verification silently failed for every real
+        webhook callback. This now uses the official svix library which
+        handles the canonical signed-string construction, base64 decoding,
+        constant-time comparison, AND replay protection (timestamp window).
 
         Args:
-            payload: Raw request body bytes
-            signature: Signature from svix-signature header
+            payload: Raw request body bytes (NOT JSON-decoded — the signed
+                bytes must be exactly what Resend sent).
+            headers: Request headers. Svix needs `svix-id`,
+                `svix-timestamp`, and `svix-signature`. Pass
+                `request.headers` directly — Starlette's Headers object is
+                case-insensitive and Mapping-compatible.
 
         Returns:
-            True if signature is valid, False otherwise
-
-        Note:
-            If RESEND_WEBHOOK_SECRET is not configured, this returns True
-            to allow development/testing without signatures.
+            True if signature is valid, False otherwise.
         """
         if not self.webhook_secret:
             # SEC-2: Reject webhooks when secret is not configured (security fail-safe)
@@ -116,16 +127,30 @@ class WebhookService:
             )
             return False
 
-        try:
-            expected = hmac.new(
-                self.webhook_secret.encode(),
-                payload,
-                hashlib.sha256
-            ).hexdigest()
+        # Svix expects exactly these three headers in the dict it receives.
+        # Build a small dict so we work with both Starlette Headers and
+        # plain dicts (case-insensitive lookup either way).
+        svix_headers = {
+            "svix-id": headers.get("svix-id", ""),
+            "svix-timestamp": headers.get("svix-timestamp", ""),
+            "svix-signature": headers.get("svix-signature", ""),
+        }
 
-            return hmac.compare_digest(expected, signature)
+        try:
+            wh = Webhook(self.webhook_secret)
+            wh.verify(payload, svix_headers)
+            return True
+        except WebhookVerificationError as e:
+            # Bad signature, expired timestamp (>5min), or missing headers.
+            # Logged at WARNING — operationally interesting but expected for
+            # forged or replayed requests.
+            logger.warning(
+                "WEBHOOK_SIGNATURE_INVALID",
+                extra={"error": str(e)}
+            )
+            return False
         except (ValueError, TypeError) as e:
-            # TD1-2: Avoid blind exception handling; signature computation can fail for expected input/shape errors.
+            # Malformed secret format etc. ERROR-level — points at config bug.
             logger.error(
                 "WEBHOOK_SIGNATURE_ERROR",
                 extra={"error": str(e)}
