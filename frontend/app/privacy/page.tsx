@@ -1,5 +1,22 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import BackToTopButton from '@/components/legal/BackToTopButton';
+
+export const metadata: Metadata = {
+  title: 'Privacy Policy — Trajectry',
+  description: 'How Trajectry collects, uses, and protects your personal data, including account information, usage data, and your rights under applicable privacy laws.',
+  openGraph: {
+    title: 'Privacy Policy — Trajectry',
+    description: 'How Trajectry collects, uses, and protects your personal data.',
+    siteName: 'Trajectry',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'Privacy Policy — Trajectry',
+    description: 'How Trajectry collects, uses, and protects your personal data.',
+  },
+};
 
 interface Section {
   title: string;

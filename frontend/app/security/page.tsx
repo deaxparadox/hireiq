@@ -1,5 +1,22 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import BackToTopButton from '@/components/legal/BackToTopButton';
+
+export const metadata: Metadata = {
+  title: 'Security — Trajectry',
+  description: 'How Trajectry protects your data with encryption in transit and at rest, secure authentication, infrastructure hardening, and responsible disclosure practices.',
+  openGraph: {
+    title: 'Security — Trajectry',
+    description: 'How Trajectry protects your data with encryption, secure authentication, and infrastructure hardening.',
+    siteName: 'Trajectry',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'Security — Trajectry',
+    description: 'How Trajectry protects your data with encryption, secure authentication, and infrastructure hardening.',
+  },
+};
 
 interface Section {
   title: string;
