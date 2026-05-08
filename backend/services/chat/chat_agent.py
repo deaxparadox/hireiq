@@ -268,3 +268,145 @@ async def handle_chat_message(
         "companies": [],
         "search_context": {},
     }
+
+
+async def handle_chat_message_stream(
+    message: str,
+    history: List[Dict[str, Any]],
+    profile: Dict[str, Any],
+    thread_id: str,
+    shown_company_ids: Optional[List[str]] = None,
+):
+    """
+    Streaming variant of handle_chat_message. Yields events:
+
+      {"type": "text",       "chunk": str}    — incremental text token(s)
+      {"type": "panel_data", "data": dict, "companies": list, "search_context": dict}
+      {"type": "final",      "response": str} — full accumulated response text
+
+    Caller is responsible for SSE encoding / persistence. Always emits exactly
+    one "final" event at the end so callers know the stream is done and can
+    update state.
+    """
+    if shown_company_ids is None:
+        shown_company_ids = []
+
+    system_prompt = _SYSTEM_PROMPT_TEMPLATE.format(
+        profile_summary=_build_profile_summary(profile)
+    )
+    history_msgs = _format_history(history)
+    all_messages = [SystemMessage(content=system_prompt)] + history_msgs + [HumanMessage(content=message)]
+
+    # bind_tools bypasses _LLMProxy (same caveat as handle_chat_message).
+    llm_with_tools = llm._get_instance().bind_tools(CHAT_TOOLS)
+
+    # Stream the tool-decision call. With Gemini, when a tool is going to be
+    # called the streamed chunks usually carry no content (tool args arrive
+    # at end-of-stream). When no tool is called, content tokens stream in
+    # the normal way and we forward them to the caller as they arrive.
+    streamed_text_parts: List[str] = []
+    aggregated = None
+    try:
+        async for chunk in llm_with_tools.astream(all_messages):
+            aggregated = chunk if aggregated is None else aggregated + chunk
+            # Forward content tokens only if no tool call has materialized yet.
+            current_tool_calls = getattr(aggregated, "tool_calls", None) or []
+            if not current_tool_calls:
+                text = _extract_text(getattr(chunk, "content", ""))
+                if text:
+                    streamed_text_parts.append(text)
+                    yield {"type": "text", "chunk": text}
+    except Exception as e:
+        # Stream failure: fall through to non-streaming path below so the
+        # user still gets *some* response. We re-run the call via ainvoke.
+        logger.warning("chat stream failed mid-tool-decision (%s); falling back", e)
+        aggregated = await llm_with_tools.ainvoke(all_messages)
+
+    tool_calls = getattr(aggregated, "tool_calls", []) or []
+
+    # No tool call: text was already streamed; emit empty panel + final.
+    if not tool_calls:
+        full_text = "".join(streamed_text_parts) or _extract_text(getattr(aggregated, "content", ""))
+        yield {
+            "type": "panel_data",
+            "data": {"action": "clear"},
+            "companies": [],
+            "search_context": {},
+        }
+        yield {"type": "final", "response": full_text}
+        return
+
+    # Tool path: any text we accidentally streamed should be discarded by
+    # the client. Emit a reset chunk so the frontend can clear the partial
+    # message before tool-result text arrives.
+    if streamed_text_parts:
+        yield {"type": "text_reset"}
+        streamed_text_parts.clear()
+
+    tool_call = tool_calls[0]
+    tool_name = tool_call["name"]
+    tool_args = tool_call.get("args", {})
+
+    # clarify and get_company_details produce static text — no LLM stream.
+    if tool_name == "clarify":
+        text = tool_args.get("question") or "Could you tell me more about the role or industry you're looking for?"
+        yield {"type": "text", "chunk": text}
+        yield {"type": "panel_data", "data": {"action": "clear"}, "companies": [], "search_context": {}}
+        yield {"type": "final", "response": text}
+        return
+
+    if tool_name == "get_company_details":
+        details = await _get_company_details(tool_args.get("company_name", ""))
+        company = details.get("company")
+        if company:
+            text = (
+                f"Here's what I found about {company.get('name', tool_args.get('company_name', ''))}:\n"
+                f"Industry: {company.get('industry', 'N/A')}\n"
+                f"Location: {company.get('location', 'N/A')}\n"
+                f"Open jobs: {company.get('open_job_count', 0)}\n"
+                f"{company.get('description', '')}"
+            )
+        else:
+            text = f"I couldn't find details for {tool_args.get('company_name', 'that company')} in our database."
+        yield {"type": "text", "chunk": text}
+        yield {"type": "panel_data", "data": {"action": "clear"}, "companies": [], "search_context": {}}
+        yield {"type": "final", "response": text}
+        return
+
+    if tool_name == "search_companies":
+        search_result = await _search_companies_tool(tool_args, profile, shown_company_ids, thread_id)
+        companies = search_result["companies"]
+        search_context = search_result["search_context"]
+
+        # Send panel_data first so cards render while the wrapper text streams.
+        from services.chat.response_builder import (
+            stream_chat_response,
+            build_panel_data,
+        )
+
+        panel_data = build_panel_data(companies, search_context)
+        yield {
+            "type": "panel_data",
+            "data": panel_data,
+            "companies": companies,
+            "search_context": search_context,
+        }
+
+        # Stream the conversational wrapper sentence.
+        wrapper_parts: List[str] = []
+        async for chunk in stream_chat_response(
+            companies=companies,
+            message=message,
+            search_context=search_context,
+        ):
+            wrapper_parts.append(chunk)
+            yield {"type": "text", "chunk": chunk}
+
+        yield {"type": "final", "response": "".join(wrapper_parts)}
+        return
+
+    logger.warning(f"Unknown tool call: {tool_name}")
+    fallback = "I'm not sure how to help with that. Could you rephrase?"
+    yield {"type": "text", "chunk": fallback}
+    yield {"type": "panel_data", "data": {"action": "clear"}, "companies": [], "search_context": {}}
+    yield {"type": "final", "response": fallback}

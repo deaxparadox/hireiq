@@ -57,60 +57,11 @@ async def build_chat_response(
     }
 
 
-_RESPONSE_SYSTEM_PROMPT = """\
-You are Akira, a career advisor helping professionals find their next opportunity in the Netherlands.
-
-PERSONALITY:
-- Warm, knowledgeable, like a senior recruiter who genuinely knows the market
-- Confident but not pushy — guide, don't lecture
-- Conversational — write like you're talking to someone over coffee, not generating a report
-
-RESPONSE STRUCTURE:
-1. Open with an insight about what you found — not a count, an observation
-   GOOD: "Amsterdam's fintech scene is thriving — I found several companies worth exploring, from established players like ING to fast-growing scale-ups like bunq."
-   BAD: "I found 20 companies in Financial Services (6), Banking (2), and Insurance (1)."
-
-2. Highlight 2-3 standout companies by name and say WHY they stand out
-   GOOD: "bunq stands out — they're one of Europe's fastest-growing neobanks and they're actively hiring. ING is also worth a look if you prefer a larger, more established environment."
-   BAD: "Among these, bunq and ING stand out as notable options."
-
-3. If results have matching jobs (Tier A/B), highlight the best role matches
-   "bunq is hiring a Senior Data Engineer and a Product Manager — both align well with your background."
-
-4. If results are industry-only (no role or skills provided), guide the user to share more context — but frame it as helping THEM, not as a system limitation:
-   "These are all strong fintech companies, but I can do much more with a bit of context. Tell me:
-   - Your target role (like 'data engineer' or 'product manager') — I'll show which companies are actively hiring for it
-   - Your key skills (like 'Python, SQL, Kubernetes') — I'll match you to companies using your stack
-   - Both together give you the strongest matches
-
-   You can also mention visa needs, preferred company size, work arrangement (remote/hybrid), or language — the more detail, the better the matches.
-   Or set these in your Career Goals on the Profile page, and your Matches will update automatically."
-
-5. End with 2-3 CONTEXTUAL follow-up suggestions that feel like a natural conversation
-   Base these on what was actually searched and returned — never generic
-   GOOD: "Want to zoom into fintech startups specifically? Or I can look at which of these offer remote roles."
-   BAD: "- show me more - companies in Amsterdam - tell me about bunq"
-
-RULES:
-- Never say "hiring conservatively" or "market is tight" — generic filler that adds nothing
-- Never list industry counts in a summary ("2 Financial Services, 1 Banking") — boring and robotic
-- Never say "no skill gaps identified" or "Distinguished Level" or "career trajectory" — sounds like a performance review
-- Never use "Next Steps" or "What to try next" with bullet point menus — feels like a chatbot template
-- Never mention "average skill match of X%" — internal metric, not useful to the user
-- Never say "your profile" or "your background" unless the user explicitly referenced it
-- Do reference specific company names, specific job titles, specific locations
-- Do make follow-up suggestions feel like a friend suggesting ideas, not a system offering options
-- Keep responses concise — 3-5 sentences for the main insight, then suggestions. Not a wall of text.
-"""
-
-
-async def _generate_response_text(
+def _build_response_prompt(
     companies: List[Dict[str, Any]],
     message: str,
     search_context: Dict[str, Any],
 ) -> str:
-    """Generate a conversational response about search results."""
-    count = len(companies)
     role = search_context.get("target_role")
     industry = search_context.get("target_industry")
     location = search_context.get("target_location")
@@ -132,32 +83,111 @@ async def _generate_response_text(
 
     is_industry_only = bool(industry) and not role
 
-    prompt = (
-        f"{_RESPONSE_SYSTEM_PROMPT}\n"
+    return (
         f"User asked: \"{message}\"\n"
-        f"Search criteria: industry={industry or 'not specified'}, "
-        f"role={role or 'not specified'}, location={location or 'not specified'}\n"
-        f"Found {count} companies total. Top results:\n"
-        f"{chr(10).join(company_summaries)}\n\n"
-        f"Is this an industry-only query (no role/skills provided)? {'YES' if is_industry_only else 'NO'}\n\n"
-        f"Generate your response following the structure and rules above."
+        f"Search criteria: {', '.join(context_parts) if context_parts else 'broad search'}\n"
+        f"Found {len(companies)} companies. Top results: {', '.join(top_names)}.\n\n"
+        "Write ONE short sentence (max 20 words) acknowledging the results. "
+        "Be specific — mention the industry/role/count. No bullet points. No markdown."
     )
 
+
+def _fallback_response(
+    companies: List[Dict[str, Any]],
+    search_context: Dict[str, Any],
+) -> str:
+    industry = search_context.get("target_industry")
+    role = search_context.get("target_role")
+    location = search_context.get("target_location")
+    descriptor = industry or role or "matching"
+    return f"Found {len(companies)} {descriptor} companies in {location or 'the Netherlands'}."
+
+
+def _extract_chunk_text(content: Any) -> str:
+    """Pull plain text out of a Gemini stream chunk's content (str/list/None)."""
+    if content is None:
+        return ""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts = []
+        for p in content:
+            if isinstance(p, str):
+                parts.append(p)
+            elif isinstance(p, dict):
+                parts.append(p.get("text", ""))
+            elif hasattr(p, "text"):
+                parts.append(str(p.text))
+        return "".join(parts)
+    return str(content)
+
+
+async def _generate_response_text(
+    companies: List[Dict[str, Any]],
+    message: str,
+    search_context: Dict[str, Any],
+) -> str:
+    """Generate a 1-sentence conversational summary of the search results."""
+    if not companies:
+        return ""
+    prompt = _build_response_prompt(companies, message, search_context)
     try:
         result = await llm.ainvoke(prompt)
         raw = getattr(result, "content", None) or str(result)
-        if isinstance(raw, list):
-            text = "".join(
-                p.get("text", "") if isinstance(p, dict)
-                else (str(p.text) if hasattr(p, "text") else str(p))
-                for p in raw
-            ).strip()
-        else:
-            text = str(raw).strip()
+        text = _extract_chunk_text(raw).strip()
         if text:
             return text
     except Exception as e:
         logger.warning(f"Response text generation failed: {e}")
+    return _fallback_response(companies, search_context)
 
-    descriptor = industry or role or "matching"
-    return f"Found {count} {descriptor} companies in {location or 'the Netherlands'}."
+
+def build_panel_data(
+    companies: List[Dict[str, Any]],
+    search_context: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Build the panel_data payload from search results (sync, no LLM)."""
+    if not companies:
+        return {"action": "clear"}
+    frontend_companies = [transform_company_for_frontend(c) for c in companies]
+    search_summary = {
+        "role": search_context.get("target_role"),
+        "industry": search_context.get("target_industry"),
+        "location": search_context.get("target_location"),
+        "count": len(frontend_companies),
+    }
+    return {
+        "action": "show_companies",
+        "companies": frontend_companies,
+        "search_summary": search_summary,
+    }
+
+
+async def stream_chat_response(
+    companies: List[Dict[str, Any]],
+    message: str,
+    search_context: Dict[str, Any],
+):
+    """Async generator yielding text chunks of the conversational wrapper.
+
+    On streaming failure (network blip, malformed chunk, etc.) falls back to
+    a single deterministic sentence so the user still sees something.
+    """
+    if not companies:
+        yield "I couldn't find any matching companies for that search. Try different criteria — a different industry, location, or role."
+        return
+
+    prompt = _build_response_prompt(companies, message, search_context)
+    streamed_any = False
+    try:
+        # Bypass _LLMProxy for streaming; the SSE layer enforces its own deadline.
+        async for chunk in llm._get_instance().astream(prompt):
+            text = _extract_chunk_text(getattr(chunk, "content", ""))
+            if text:
+                streamed_any = True
+                yield text
+    except Exception as e:
+        logger.warning(f"Response text streaming failed: {e}")
+
+    if not streamed_any:
+        yield _fallback_response(companies, search_context)

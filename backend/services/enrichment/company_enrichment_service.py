@@ -283,9 +283,12 @@ class CompanyEnrichmentService:
         company_id = company.get("id")
         company_name = company.get("name", "Unknown")
 
-        # Step 1: Check cache if available
+        # Step 1: Check cache if available. Uses aget so the lookup hits
+        # Redis (shared across uvicorn workers) before falling back to the
+        # in-memory dict; previously cache.get() only consulted the
+        # per-process dict, which made hit rate scale ~1/N with worker count.
         if cache and user_id and company_id:
-            cached_enrichment = cache.get(
+            cached_enrichment = await cache.aget(
                 user_id=user_id,
                 company_id=str(company_id),
                 user_profile=user_profile
@@ -343,9 +346,9 @@ class CompanyEnrichmentService:
                 "career_intelligence": career_intelligence
             }
 
-            # Step 3: Store in cache for future requests
+            # Step 3: Store in cache for future requests (Redis + in-memory).
             if cache and user_id and company_id:
-                cache.set(
+                await cache.aset(
                     user_id=user_id,
                     company_id=str(company_id),
                     user_profile=user_profile,

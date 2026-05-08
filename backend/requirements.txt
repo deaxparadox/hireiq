@@ -107,7 +107,14 @@ livekit
 livekit-agents
 livekit-api
 livekit-plugins-openai
+livekit-plugins-cartesia
 livekit-plugins-noise-cancellation
+
+# Redis (optional — distributed cache and token blacklist; graceful fallback if absent)
+redis>=5.0.0
+
+# Svix webhook signature verification (Resend webhooks ride on Svix)
+svix>=1.0.0
 
 # ========================================
 # Error Tracking (Sentry)

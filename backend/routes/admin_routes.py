@@ -6,7 +6,7 @@ metrics, and debug. Extracted from main.py for better separation of concerns.
 
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from typing import Optional
 import json
@@ -44,16 +44,28 @@ def _get_current_user_role(request: Request) -> tuple:
         return current_user, role
     except HTTPException:
         raise
-    except (ImportError, AttributeError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
-        # TD1-2: Avoid blind exception handling; role resolution can fail for expected dependency/transport issues.
-        logger.warning("Failed to resolve role: %s", e)
+    except Exception as e:
+        # gotrue raises AuthApiError("User not found") for orphan JWTs (sub
+        # UUID present in token but no row in auth.users), and various other
+        # transport / shape errors can bubble up from the SDK. None of those
+        # should leak as 500 — they're "this user has no proven admin role"
+        # which the caller must treat as plain `user`. require_admin then
+        # returns 403, not 500. The catch is broad on purpose: failing
+        # closed (returning role="user") is the safe default.
+        logger.warning("Failed to resolve role for user=%s: %s", current_user.id[:8], e)
         return current_user, "user"
 
 
 def require_admin(request: Request) -> AuthenticatedUser:
-    """Require authenticated admin. Raises 401/403 if not. Returns current_user."""
+    """Require authenticated admin. Raises 401/403 if not. Returns current_user.
+
+    Previously bypassed the role check when settings.debug was true — every
+    user got admin in dev. Removed: even in DEBUG, you must have role=admin
+    on your account (set it via SQL once during local setup). Auto-grant in
+    DEBUG is too easy to leak to prod where the JWT bypass is also active.
+    """
     current_user, role = _get_current_user_role(request)
-    if role != "admin" and not settings.debug:
+    if role != "admin":
         raise HTTPException(status_code=403, detail="Admin access required")
     return current_user
 
@@ -73,8 +85,11 @@ class SetRoleRequest(BaseModel):
 # ============================================
 
 @router.get("/admin/migration-status")
-async def get_migration_status(request: Request):
-    """Get database migration status (debug mode only)"""
+async def get_migration_status(
+    request: Request,
+    _admin: AuthenticatedUser = Depends(require_admin),
+):
+    """Get database migration status (admin + debug mode only)"""
     if not settings.debug:
         raise HTTPException(status_code=404, detail="Not found")
 
@@ -97,9 +112,12 @@ async def get_migration_status(request: Request):
 
 
 @router.get("/admin/deprecation-report")
-async def get_deprecation_report_endpoint(request: Request):
+async def get_deprecation_report_endpoint(
+    request: Request,
+    _admin: AuthenticatedUser = Depends(require_admin),
+):
     """
-    Get report of deprecated state access patterns (debug mode only).
+    Get report of deprecated state access patterns (admin + debug mode only).
 
     This endpoint exposes the deprecation tracker from core/search_context.py,
     showing which files are still using legacy state access patterns and need
@@ -531,8 +549,16 @@ async def test_db_connection(request: Request):
 # ============================================
 
 @router.get("/debug/context/{thread_id}")
-async def debug_get_context(thread_id: str):
-    """Debug endpoint to get conversation context for testing. Requires debug mode."""
+async def debug_get_context(
+    thread_id: str,
+    _admin: AuthenticatedUser = Depends(require_admin),
+):
+    """Debug endpoint to get conversation context. Admin + debug mode only.
+
+    Conversation state can include extracted profile fields and chat history;
+    require_admin enforces role=admin so a leaked DEBUG=true doesn't expose
+    every user's chat history to every authenticated user.
+    """
     if not settings.debug:
         raise HTTPException(status_code=404, detail="Debug endpoints disabled")
     try:

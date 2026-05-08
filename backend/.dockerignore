@@ -1,0 +1,49 @@
+# Keep the build context small. Anything listed here is excluded from
+# `docker build` so it can't end up in image layers and can't trigger
+# spurious cache busts.
+
+# Python artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual envs (root venv lives one level up; this is defense in depth)
+venv/
+.venv/
+env/
+
+# Local secrets and dev DBs
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite3
+*.db
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Tests and docs aren't needed in the runtime image
+tests/
+docs/
+*.md
+README*
+CLAUDE.md
+
+# Build/log output
+build/
+dist/
+*.log
+htmlcov/
+.coverage
+
+# Dockerfile itself doesn't need to ship inside the image
+Dockerfile
+.dockerignore

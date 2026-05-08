@@ -38,6 +38,27 @@ class SubscriptionMiddleware(BaseHTTPMiddleware):
         if access.access_allowed:
             return await call_next(request)
 
+        # Transient denials (DB outage, lookup failure) are not subscription
+        # decisions — the user's status is unknown. Return 503 so clients
+        # retry with backoff instead of pushing a "you must subscribe"
+        # message in front of paying customers.
+        if getattr(access, "transient", False):
+            logger.error(
+                "SUBSCRIPTION: transient denial user=%s path=%s reason=%s",
+                current_user.id[:8],
+                request.url.path,
+                access.reason,
+            )
+            return JSONResponse(
+                status_code=503,
+                content={
+                    "error": "subscription_status_unavailable",
+                    "message": "We can't verify your subscription right now. Please try again in a moment.",
+                    "reason": access.reason,
+                },
+                headers={"Retry-After": "30"},
+            )
+
         logger.info(
             "SUBSCRIPTION: blocked user=%s path=%s status=%s reason=%s",
             current_user.id[:8],

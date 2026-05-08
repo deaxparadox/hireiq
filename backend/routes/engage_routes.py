@@ -17,6 +17,7 @@ import httpx
 
 from services.engage.email_draft_service import EmailDraftService
 from middleware.auth import get_current_user
+from middleware.rate_limit import limiter
 from models.apply_now import MatchQualityPublic
 from services.search.apply_now_contract import internal_tier_from_public_match_quality
 
@@ -92,9 +93,10 @@ class EmailDraftResponse(BaseModel):
 # ============================================
 
 @router.post("/email-draft", response_model=EmailDraftResponse)
+@limiter.limit("5/minute")
 async def generate_email_draft(
-    request: EmailDraftRequest,
-    http_request: Request,
+    request: Request,
+    body: EmailDraftRequest,
 ):
     """
     Generate personalized email draft for outreach.
@@ -106,15 +108,17 @@ async def generate_email_draft(
     - User's background
 
     Returns subject line (max 60 chars) and body (70-120 words).
+
+    Rate limit: 5/minute per IP — Gemini call cost guard.
     """
     # SEC-08: Require authentication — prevents anonymous LLM token abuse
-    current_user = get_current_user(http_request)
+    current_user = get_current_user(request)
     if not current_user:
         raise HTTPException(status_code=401, detail="Authentication required")
 
     user_email = getattr(current_user, 'email', 'unknown')
     user_id = str(current_user.id)
-    logger.info(f"EMAIL_DRAFT_REQUEST user={user_email} match_quality={request.match_quality}")
+    logger.info(f"EMAIL_DRAFT_REQUEST user={user_email} match_quality={body.match_quality}")
 
     # Load full profile from DB — JWT only carries id/email/full_name, not resume data
     from utils.db_auth import db_auth_manager  # per-function import — project pattern
@@ -148,31 +152,31 @@ async def generate_email_draft(
     try:
         service = EmailDraftService()
 
-        internal_tier = internal_tier_from_public_match_quality(request.match_quality)
+        internal_tier = internal_tier_from_public_match_quality(body.match_quality)
 
         result = await service.generate_draft(
             tier=internal_tier,
-            contact=request.contact.model_dump(),
-            company=request.company.model_dump(),
+            contact=body.contact.model_dump(),
+            company=body.company.model_dump(),
             user=user_context,
-            job=request.job.model_dump() if request.job else None,
-            tone=request.tone,
+            job=body.job.model_dump() if body.job else None,
+            tone=body.tone,
         )
 
         # Replace [Sender first name] placeholder with actual first name.
         # The LLM never sees the real name (GDPR); substitution happens here.
         sender_first_name = (user_context.get("name") or "").split()[0] if user_context.get("name") else ""
-        body = result["body"]
+        email_body = result["body"]
         if sender_first_name:
-            body = body.replace("[Sender first name]", sender_first_name)
+            email_body = email_body.replace("[Sender first name]", sender_first_name)
 
         meta = dict(result["metadata"])
         return EmailDraftResponse(
             subject=result["subject"],
-            body=body,
+            body=email_body,
             metadata=EmailDraftMetadata(
-                match_quality=request.match_quality,
-                tone=meta.get("tone", request.tone),
+                match_quality=body.match_quality,
+                tone=meta.get("tone", body.tone),
                 word_count=meta.get("word_count", 0),
                 used_signals=meta.get("used_signals", []),
                 fallback=meta.get("fallback", False),

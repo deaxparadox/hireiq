@@ -7,6 +7,7 @@ from postgrest.exceptions import APIError as PostgrestAPIError
 from pydantic import BaseModel, Field
 
 from middleware.auth import get_current_user
+from middleware.rate_limit import limiter
 from services.engage.cover_letter_service import cover_letter_service
 from services.engage.tailored_resume_service import tailored_resume_service
 
@@ -58,7 +59,8 @@ class TailoredResumeResponse(BaseModel):
 
 
 @router.post("/api/application-materials/cover-letter", response_model=CoverLetterResponse)
-async def generate_cover_letter(body: CoverLetterGenerateRequest, request: Request):
+@limiter.limit("5/minute")
+async def generate_cover_letter(request: Request, body: CoverLetterGenerateRequest):
     """Generate a tailored cover letter from canonical DB records."""
     current_user = get_current_user(request)
     if not current_user:
@@ -85,7 +87,8 @@ async def generate_cover_letter(body: CoverLetterGenerateRequest, request: Reque
 
 
 @router.post("/api/application-materials/resume", response_model=TailoredResumeResponse)
-async def generate_tailored_resume(body: TailoredResumeRequest, request: Request):
+@limiter.limit("5/minute")
+async def generate_tailored_resume(request: Request, body: TailoredResumeRequest):
     """Generate a role-tailored resume from canonical DB records."""
     current_user = get_current_user(request)
     if not current_user:

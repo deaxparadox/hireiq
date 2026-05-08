@@ -42,3 +42,8 @@ Thumbs.db
 .now/
 .vercel
 .env*.local
+
+# Playwright e2e artifacts (browsers cached globally; runs are local-only)
+test-results/
+playwright-report/
+playwright/.cache/

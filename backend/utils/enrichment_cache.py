@@ -1,20 +1,22 @@
 """
 Enrichment Cache
 
-In-memory cache for enriched company data to avoid redundant LLM calls.
-Particularly effective for browse/matches section where users repeatedly view same companies.
+Two-layer cache: Redis (distributed, shared across workers) backed by an
+in-memory dict (process-local fallback when Redis is unavailable).
 
 Cache Strategy:
 - 24-hour TTL (configurable)
 - Profile-aware cache keys (invalidates when user updates skills/role)
-- Cache key format: user_id:company_id:profile_hash
+- Cache key format: enrich:{user_id}:{company_id}:{profile_hash}
 
 Performance Impact:
-- Cache hit: <10ms (vs 500-800ms for LLM call)
+- Redis hit: ~1-5ms (vs 500-800ms for LLM call)
+- In-memory hit: <1ms
 - Expected hit rate: >60% after 24 hours of usage
 """
 
 import hashlib
+import json
 import logging
 from datetime import datetime, timedelta
 from typing import Dict, Optional
@@ -67,20 +69,7 @@ class EnrichmentCache:
         company_id: str,
         profile_hash: str
     ) -> str:
-        """
-        Generate cache key from user, company, and profile state.
-
-        Profile hash ensures cache invalidation when user updates their profile.
-
-        Args:
-            user_id: User identifier
-            company_id: Company identifier
-            profile_hash: MD5 hash of relevant profile fields
-
-        Returns:
-            Cache key string (format: user_id:company_id:profile_hash)
-        """
-        return f"{user_id}:{company_id}:{profile_hash}"
+        return f"enrich:{user_id}:{company_id}:{profile_hash}"
 
     def _hash_profile(self, user_profile: Dict) -> str:
         """
@@ -114,37 +103,24 @@ class EnrichmentCache:
         hash_str = hashlib.md5(str(relevant).encode()).hexdigest()[:8]
         return hash_str
 
+    # ── Sync (in-memory only) ────────────────────────────────────────────────
+
     def get(
         self,
         user_id: str,
         company_id: str,
         user_profile: Dict
     ) -> Optional[Dict]:
-        """
-        Get cached enrichment if not expired.
-
-        Args:
-            user_id: User identifier
-            company_id: Company identifier
-            user_profile: User profile (for hash generation)
-
-        Returns:
-            Cached enriched company data, or None if cache miss/expired
-        """
         profile_hash = self._hash_profile(user_profile)
         cache_key = self._get_cache_key(user_id, company_id, profile_hash)
 
         if cache_key in self.cache:
             data, expiry = self.cache[cache_key]
-
-            # Check if cache entry is still valid
             if datetime.now() < expiry:
                 logger.info(f"✅ Cache HIT for {company_id} (key: {cache_key})")
                 return data
-            else:
-                # Expired - remove from cache
-                logger.info(f"⏰ Cache EXPIRED for {company_id} (key: {cache_key})")
-                del self.cache[cache_key]
+            logger.info(f"⏰ Cache EXPIRED for {company_id} (key: {cache_key})")
+            del self.cache[cache_key]
 
         logger.info(f"❌ Cache MISS for {company_id} (key: {cache_key})")
         return None
@@ -156,22 +132,54 @@ class EnrichmentCache:
         user_profile: Dict,
         enriched_data: Dict
     ):
-        """
-        Store enriched company data in cache.
-
-        Args:
-            user_id: User identifier
-            company_id: Company identifier
-            user_profile: User profile (for hash generation)
-            enriched_data: Enriched company data to cache
-        """
         profile_hash = self._hash_profile(user_profile)
         cache_key = self._get_cache_key(user_id, company_id, profile_hash)
         expiry = datetime.now() + self.ttl
-
         self.cache[cache_key] = (enriched_data, expiry)
         self._evict_if_over_capacity()
         logger.info(f"💾 Cached enrichment for {company_id} (key: {cache_key}, expires: {expiry.strftime('%Y-%m-%d %H:%M')})")
+
+    # ── Async (Redis → in-memory fallback) ───────────────────────────────────
+
+    async def aget(
+        self,
+        user_id: str,
+        company_id: str,
+        user_profile: Dict,
+    ) -> Optional[Dict]:
+        """Get from Redis first, fall back to in-memory."""
+        profile_hash = self._hash_profile(user_profile)
+        cache_key = self._get_cache_key(user_id, company_id, profile_hash)
+        try:
+            from utils.redis_client import cache_get
+            raw = await cache_get(cache_key)
+            if raw is not None:
+                logger.info("✅ Redis cache HIT for %s", company_id)
+                data = json.loads(raw)
+                # Also warm local memory so next sync get() is instant
+                self.cache[cache_key] = (data, datetime.now() + self.ttl)
+                return data
+        except Exception as e:
+            logger.debug("Redis aget error (falling back): %s", e)
+        return self.get(user_id, company_id, user_profile)
+
+    async def aset(
+        self,
+        user_id: str,
+        company_id: str,
+        user_profile: Dict,
+        enriched_data: Dict,
+    ):
+        """Store in Redis and in-memory."""
+        profile_hash = self._hash_profile(user_profile)
+        cache_key = self._get_cache_key(user_id, company_id, profile_hash)
+        ttl_seconds = int(self.ttl.total_seconds())
+        try:
+            from utils.redis_client import cache_set
+            await cache_set(cache_key, json.dumps(enriched_data), ttl_seconds)
+        except Exception as e:
+            logger.debug("Redis aset error (falling back): %s", e)
+        self.set(user_id, company_id, user_profile, enriched_data)
 
     def clear(self):
         """Clear all cache entries (useful for testing)"""

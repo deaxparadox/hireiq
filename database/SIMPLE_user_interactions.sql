@@ -146,35 +146,38 @@ ALTER TABLE user_bookmarks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_reports ENABLE ROW LEVEL SECURITY;
 
 -- ============================================
--- SIMPLIFIED RLS POLICIES (no UUID casting)
+-- RLS POLICIES — owner-only, no anonymous bypass
 -- ============================================
+-- HISTORY: an earlier version of this file shipped policies whose USING
+-- clause included `(user_id IS NULL) OR ...`, which let the anon role
+-- read every row that had a NULL user_id (anonymous-session rows).
+-- That leak was discovered 2026-05-08 via a curl probe with the public
+-- anon key returning 6 bookmark rows + 14 feedback rows, and the broken
+-- policies were dropped from production. This file is kept patched so
+-- a re-run on a fresh DB doesn't re-introduce the leak.
+--
+-- Service-role bypass is NOT needed in the policy: the Supabase
+-- service_role has the BYPASSRLS attribute at the role level, so it
+-- ignores all per-table RLS regardless of what we write here.
+--
+-- The strict pattern below mirrors backend/database/016_rls_enforcement.sql.
+-- Rows with NULL user_id are unreachable to authenticated users — that
+-- is intentional. Backfill or delete those rows out-of-band if needed.
 
 -- USER_FEEDBACK POLICIES
-CREATE POLICY "feedback_policy" ON user_feedback FOR ALL USING (
-    -- Service role has full access
-    current_setting('role') = 'service_role' OR
-    -- Users can access their own records or anonymous records
-    (user_id IS NULL) OR 
-    (user_id = current_setting('request.jwt.claims', true)::json->>'sub')
-);
+CREATE POLICY "users_own_feedback" ON user_feedback FOR ALL
+  USING (auth.uid()::text = user_id::text);
 
--- USER_BOOKMARKS POLICIES  
-CREATE POLICY "bookmarks_policy" ON user_bookmarks FOR ALL USING (
-    -- Service role has full access
-    current_setting('role') = 'service_role' OR
-    -- Users can access their own non-deleted records or anonymous records
-    ((user_id IS NULL) OR (user_id = current_setting('request.jwt.claims', true)::json->>'sub'))
+-- USER_BOOKMARKS POLICIES
+CREATE POLICY "users_own_bookmarks" ON user_bookmarks FOR ALL
+  USING (
+    auth.uid()::text = user_id::text
     AND is_deleted = FALSE
-);
+  );
 
 -- USER_REPORTS POLICIES
-CREATE POLICY "reports_policy" ON user_reports FOR ALL USING (
-    -- Service role has full access
-    current_setting('role') = 'service_role' OR
-    -- Users can access their own records or anonymous records
-    (user_id IS NULL) OR 
-    (user_id = current_setting('request.jwt.claims', true)::json->>'sub')
-);
+CREATE POLICY "users_own_reports" ON user_reports FOR ALL
+  USING (auth.uid()::text = user_id::text);
 
 -- ============================================
 -- CREATE PERFORMANCE INDEXES

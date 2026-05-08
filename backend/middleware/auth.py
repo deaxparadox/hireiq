@@ -35,7 +35,21 @@ PUBLIC_ROUTES = {
     "/apiv1/ready",
     "/apiv1/livekit/health",
     "/apiv1/api/billing/webhook",
-    # SEC-7: API docs removed - disabled in production (return 404 when DEBUG=False)
+    # Resend delivery / bounce / complaint webhooks. Authenticated in-handler
+    # via HMAC signature against WEBHOOK_SIGNATURE_HEADER (email_webhooks.py:60).
+    # Without this exemption, every Resend callback returns 401 from the
+    # middleware before the signature check runs and we get zero delivery
+    # telemetry. Same pattern as /apiv1/api/billing/webhook (Stripe HMAC).
+    "/apiv1/webhooks/resend",
+    "/apiv1/webhooks/resend/health",
+    # One-click unsubscribe. Authenticated in-handler via a signed itsdangerous
+    # token (unsubscribe_routes.py:22). Required to be reachable without a
+    # session cookie or bearer token — recipients click the link from their
+    # mail client. CAN-SPAM and GDPR both require this to actually work.
+    "/apiv1/api/unsubscribe",
+    "/apiv1/docs",
+    "/apiv1/redoc",
+    "/apiv1/openapi.json",
 }
 
 # SEC-9: Cleaned up optional-auth routes - chat now requires auth to prevent LLM abuse
@@ -256,13 +270,37 @@ class SupabaseJWTValidator:
             return None
 
         if settings.debug:
-            return self._validate_token_debug(token)
-
-        if not self.jwt_secret and not self.supabase_url:
+            # SECURITY: signature verification BYPASSED. The startup guard
+            # in main.py refuses to boot if DEBUG=true with any prod signal,
+            # but log every bypass so it shows up in any monitoring that
+            # accidentally finds itself reading dev logs.
+            logger.warning("AUTH_BYPASS: JWT decoded without signature check (DEBUG=true)")
+            user = self._validate_token_debug(token)
+        elif not self.jwt_secret and not self.supabase_url:
             logger.warning("Neither SUPABASE_JWT_SECRET nor SUPABASE_URL set; cannot verify JWT in production mode")
             return None
+        else:
+            user = self._validate_token_production(token)
 
-        return self._validate_token_production(token)
+        if user is None:
+            return None
+
+        # Check the revocation list. Supabase JWTs carry session_id (not jti);
+        # we check session_id first and fall back to jti for non-Supabase tokens.
+        # If neither claim is present, the check no-ops — those tokens just
+        # stay valid until exp.
+        try:
+            raw_payload = jwt.decode(token, options={"verify_signature": False})
+            revocation_id = raw_payload.get("session_id") or raw_payload.get("jti")
+            if revocation_id:
+                from utils.redis_client import is_jti_revoked
+                if await is_jti_revoked(revocation_id):
+                    logger.info("Token revoked (id=%s, logged out)", revocation_id[:8])
+                    return None
+        except Exception:
+            pass  # Blacklist check is best-effort; never block on Redis failure
+
+        return user
 
 
 # Global validator instance

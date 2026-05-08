@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { debugLog, debugError, debugWarn } from '../lib/debugLog';
 import { trackEvent } from '@/lib/analytics';
 import { apiClient, ApiError, isApiAbortError } from '@/lib/apiClient';
+import { streamChat, ChatStreamError, isAbortError as isSseAbortError } from '@/lib/sseChat';
 import { useAuth } from './useAuth';
 import type {
   Message,
@@ -264,75 +265,109 @@ export const useChat = (options?: UseChatOptions) => {
     setIsTyping(true);
     const controller = createTrackedRequest();
 
+    // SSE-streamed chat. We pre-allocate an empty bot message and append
+    // chunks as they arrive so the user sees text materialize in real time.
+    // Once the `done` event lands we stamp the final panel_data on the same
+    // message and stop the typing indicator.
+    const botMessageId = nextMessageId.current++;
+    let botMessageAdded = false;
+    let accumulatedText = '';
+    let panelData: PanelData | undefined = undefined;
+    let companiesShown = false;
+    let streamErrorMessage: string | null = null;
+
+    const ensureBotMessage = () => {
+      if (botMessageAdded) return;
+      botMessageAdded = true;
+      setMessages(prev => [
+        ...prev,
+        { id: botMessageId, type: 'bot', content: '' },
+      ]);
+    };
+
+    const updateBotMessage = (next: { content?: string; panel_data?: PanelData }) => {
+      setMessages(prev =>
+        prev.map(m => (m.id === botMessageId ? { ...m, ...next } : m)),
+      );
+    };
+
     try {
-      debugLog('Sending message');
-      const data = await apiClient<{
-        message: string;
-        panel_data?: PanelData;
-        extracted_fields?: Record<string, unknown>;
-      }>('/chat', {
-        method: 'POST',
+      debugLog('Streaming message via /chat/stream');
+      ensureBotMessage();
+
+      for await (const event of streamChat({
+        message: userMessage.content,
+        thread_id: sessionId,
         signal: controller.signal,
-        body: JSON.stringify({
-          message: userMessage.content,
-          thread_id: sessionId,
-        }),
-      });
-      if (!mountedRef.current || controller.signal.aborted) return;
-      debugLog('Response from backend');
+      })) {
+        if (!mountedRef.current || controller.signal.aborted) return;
 
-      // Ensure message content is always a plain string — Gemini may return
-      // content as a list of parts [{type, text, extras}] on non-tool responses.
-      const safeMessage = typeof data.message === 'string'
-        ? data.message
-        : Array.isArray(data.message)
-          ? (data.message as unknown[]).map((p) =>
-              typeof p === 'string' ? p :
-              (p && typeof p === 'object' && 'text' in p) ? String((p as Record<string, unknown>).text) : ''
-            ).join('')
-          : String(data.message ?? '');
-
-      // Create bot message with panel_data for inline display
-      let botMessage: Message = {
-        id: nextMessageId.current++,
-        type: 'bot',
-        content: safeMessage,
-        panel_data: data.panel_data // Attach panel_data directly to message
-      };
-
-      // Log if companies are included for inline display
-      if (data.panel_data && data.panel_data.action === 'show_companies') {
-        debugLog('Companies will display inline:', data.panel_data.companies?.length);
+        switch (event.type) {
+          case 'thread_id':
+            // Server may have minted a new thread_id; we don't reassign
+            // sessionId here because the existing session storage flow
+            // handles continuity. The first chat after sign-in uses the
+            // anonymous session id and the server creates the thread.
+            break;
+          case 'text':
+            accumulatedText += event.chunk;
+            updateBotMessage({ content: accumulatedText });
+            break;
+          case 'text_reset':
+            // A tool call materialized after some text streamed (rare with
+            // Gemini but possible). Discard the buffered text so the tool
+            // result lands on a clean slate.
+            accumulatedText = '';
+            updateBotMessage({ content: '' });
+            break;
+          case 'panel_data': {
+            const data = event.data as PanelData | undefined;
+            panelData = data;
+            updateBotMessage({ panel_data: data });
+            if (data?.action === 'show_companies' && data.companies?.length && !companiesShown) {
+              companiesShown = true;
+              trackEvent('companies_viewed', { companies_count: data.companies.length });
+            }
+            break;
+          }
+          case 'done':
+            // Server's accumulated text wins over our local concat in case
+            // of any drift; panel_data is also re-stamped from the final.
+            if (event.response) {
+              accumulatedText = event.response;
+            }
+            if (event.panel_data) {
+              panelData = event.panel_data as PanelData;
+            }
+            updateBotMessage({ content: accumulatedText, panel_data: panelData });
+            break;
+          case 'error':
+            streamErrorMessage = event.message;
+            break;
+        }
       }
 
-      // Add new message to conversation (keep all previous messages including company cards)
-      setMessages(prev => [...prev, botMessage]);
+      if (streamErrorMessage) {
+        // Backend signaled an error mid-stream. Replace the bot bubble with
+        // the error text rather than leaving a half-streamed message.
+        updateBotMessage({ content: streamErrorMessage, panel_data: undefined });
+      }
 
-      // Analytics: chat message sent (no PII - only length)
       trackEvent('chat_message_sent', { message_length: content.trim().length });
-      if (data.panel_data?.companies?.length) {
-        trackEvent('companies_viewed', { companies_count: data.panel_data.companies.length });
-      }
-
-      if (data.extracted_fields && Object.keys(data.extracted_fields).length > 0) {
-        debugLog('Silently extracted fields');
-        const filteredExtracted = filterProfile(data.extracted_fields);
-        options?.onProfileExtracted?.(filteredExtracted);
-      }
-      
     } catch (error) {
-      if (isApiAbortError(error)) return;
-      debugError('Error sending message:', error);
-      const is429 = error instanceof ApiError && error.status === 429;
-      const retryAfter = is429 ? error.retryAfter : undefined;
-      const errorMessage: Message = {
-        id: nextMessageId.current++,
-        type: 'bot',
-        content: is429
-          ? `You're sending messages too quickly. Please wait ${retryAfter ?? 60} seconds and try again.`
-          : `Sorry, I'm having trouble connecting to the server. Error: ${error instanceof Error ? error.message : 'Unknown error'}`
-      };
-      setMessages(prev => [...prev, errorMessage]);
+      if (isApiAbortError(error) || isSseAbortError(error)) return;
+      debugError('Error streaming message:', error);
+      const isStream429 = error instanceof ChatStreamError && error.status === 429;
+      const retryAfter = isStream429 ? error.retryAfter : undefined;
+      const fallback = isStream429
+        ? `You're sending messages too quickly. Please wait ${retryAfter ?? 60} seconds and try again.`
+        : `Sorry, I'm having trouble connecting to the server. Error: ${error instanceof Error ? error.message : 'Unknown error'}`;
+
+      if (botMessageAdded) {
+        updateBotMessage({ content: fallback, panel_data: undefined });
+      } else {
+        setMessages(prev => [...prev, { id: botMessageId, type: 'bot', content: fallback }]);
+      }
     } finally {
       finishTrackedRequest(controller);
       if (mountedRef.current) {

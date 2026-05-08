@@ -68,6 +68,9 @@ class Settings(BaseSettings):
     # OpenAI (required when voice/LiveKit is enabled, for voice agent)
     openai_api_key: str = os.getenv("OPENAI_API_KEY", "")
 
+    # Cartesia TTS (replaces OpenAI TTS in voice pipeline)
+    cartesia_api_key: str = os.getenv("CARTESIA_API_KEY", "")
+
     # Voice agent model + VAD tuning (env-configurable for A/B and cost control)
     # Dev: AKIRA_REALTIME_MODEL=gpt-4o-mini-realtime-preview
     # Prod: AKIRA_REALTIME_MODEL=gpt-4o-realtime-preview (VA-6 default once M0d is live)
@@ -114,6 +117,9 @@ class Settings(BaseSettings):
     # Session Settings
     session_timeout_minutes: int = 30
     
+    # Redis (optional — enables distributed cache and token blacklist)
+    redis_url: str = os.getenv("REDIS_URL", "")
+
     # Database settings for checkpointing (relative to backend directory)
     database_url: Optional[str] = os.getenv("DATABASE_URL", "sqlite:///career_advisor.db")
 
@@ -339,6 +345,24 @@ def validate_startup_config() -> None:
             f"Missing required environment variable(s): {', '.join(missing)}. "
             "Set them in .env or the environment and restart.",
             missing=missing,
+        )
+
+    # SEC-1: weak SECRET_KEY produces forgeable signed tokens. itsdangerous
+    # uses HMAC-SHA256 underneath. Threshold matches utils/tokens.py:
+    # 24 bytes (192 bits) — enough headroom over NIST's 128-bit minimum to
+    # catch hand-typed/trivially-weak secrets, while leaving room for keys
+    # generated as `secrets.token_urlsafe(20)` (yields 30 bytes encoded).
+    # An attacker who brute-forces the HMAC key can mint unsubscribe /
+    # digest tokens for any user; enforced here so misconfig surfaces at
+    # boot, not at first token decode.
+    _SECRET_KEY_MIN_BYTES = 24
+    if len(settings.secret_key.encode("utf-8")) < _SECRET_KEY_MIN_BYTES:
+        raise ConfigValidationError(
+            f"SECRET_KEY is shorter than {_SECRET_KEY_MIN_BYTES} bytes "
+            f"(currently {len(settings.secret_key.encode('utf-8'))}). "
+            "Generate a strong key with `openssl rand -base64 32` and set "
+            "SECRET_KEY in the environment.",
+            missing=["SECRET_KEY"],
         )
 
     # SEC-04: Block DEBUG=true in production — prevents JWT bypass and admin escalation

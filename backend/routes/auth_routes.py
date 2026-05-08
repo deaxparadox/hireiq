@@ -127,45 +127,56 @@ async def create_session(
 @router.delete("/session")
 async def delete_session(response: Response, request: Request):
     """
-    SEC-4: Logout - delete httpOnly session cookie.
-    
+    SEC-4: Logout - delete httpOnly session cookie and blacklist the JTI.
+
     Frontend workflow:
     1. User clicks logout
     2. Frontend calls DELETE /auth/session
-    3. Backend deletes the httpOnly cookie
+    3. Backend deletes the httpOnly cookie and revokes the JTI in Redis
     4. Frontend also clears Supabase session (client-side)
-    
-    Note: This only removes the cookie. Frontend should also call
-    Supabase signOut() to invalidate the JWT on Supabase's side.
     """
     try:
-        # Check if user is authenticated (optional - can logout even if not authenticated)
         current_user = get_current_user(request)
         user_id = current_user.id if current_user else "anonymous"
 
-        cookie_settings = _get_session_cookie_settings(request)
+        # Revoke the session so the token can't be replayed even if the cookie is stolen.
+        # Supabase Auth (gotrue) issues `session_id` in its JWTs, not `jti`. We check
+        # session_id first; jti is a fallback in case a non-Supabase JWT shows up here
+        # (custom SSO, legacy fixtures). Blacklisting session_id revokes the entire
+        # session including any refresh tokens issued under it — strictly safer than
+        # per-token jti revocation.
+        token = request.cookies.get("session_token")
+        if not token:
+            auth_header = request.headers.get("Authorization", "")
+            if auth_header.startswith("Bearer "):
+                token = auth_header[7:]
+        if token:
+            try:
+                import jwt as _jwt
+                import time
+                payload = _jwt.decode(token, options={"verify_signature": False})
+                revocation_id = payload.get("session_id") or payload.get("jti")
+                exp = payload.get("exp")
+                if revocation_id and exp:
+                    ttl = max(int(exp - time.time()), 1)
+                    from utils.redis_client import blacklist_jti
+                    await blacklist_jti(revocation_id, ttl)
+            except Exception:
+                pass  # Best-effort; never block logout on Redis failure
 
-        # Delete the session cookie
+        cookie_settings = _get_session_cookie_settings(request)
         response.delete_cookie(
             key="session_token",
             path="/",
             secure=cookie_settings["secure"],
             samesite=cookie_settings["samesite"],
         )
-        
-        logger.info(
-            "SESSION_COOKIE_DELETED",
-            extra={"user_id": user_id}
-        )
-        
-        return SessionResponse(
-            success=True,
-            message="Session cookie deleted successfully"
-        )
-        
+
+        logger.info("SESSION_COOKIE_DELETED", extra={"user_id": user_id})
+        return SessionResponse(success=True, message="Session cookie deleted successfully")
+
     except Exception as e:
         logger.error(f"SESSION_DELETE_ERROR: {e}")
-        # Don't fail - always return success for logout
         cookie_settings = _get_session_cookie_settings(request)
         response.delete_cookie(
             key="session_token",
@@ -173,10 +184,7 @@ async def delete_session(response: Response, request: Request):
             secure=cookie_settings["secure"],
             samesite=cookie_settings["samesite"],
         )
-        return SessionResponse(
-            success=True,
-            message="Session cookie deleted"
-        )
+        return SessionResponse(success=True, message="Session cookie deleted")
 
 
 @router.get("/session/verify")

@@ -15,12 +15,19 @@ import { test, expect, type Page } from '@playwright/test';
 // ==============================================================================
 
 /**
- * Helper: Wait for chat to be ready
+ * Helper: Wait for chat to be ready.
+ *
+ * NOTE: the chat UI moved to /app/chat behind auth after the rebrand.
+ * This helper is kept as a reference for future auth-aware tests; it
+ * targets the post-login chat surface, not the public landing page.
+ * For landing-page smoke checks, see smoke.spec.ts directly.
  */
 async function waitForChatReady(page: Page) {
-  await page.goto('/');
+  await page.goto('/app/chat');
   await page.waitForLoadState('networkidle');
-  await expect(page.locator('h1:has-text("InterestInk")')).toBeVisible({ timeout: 10000 });
+  // Chat surface marker — adjust once an auth fixture is in place and we
+  // can confirm the actual heading/landmark inside /app/chat.
+  await expect(page.locator('textarea').first()).toBeVisible({ timeout: 10000 });
 }
 
 /**

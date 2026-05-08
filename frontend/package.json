@@ -11,7 +11,10 @@
         "start": "next start",
         "lint": "next lint",
         "test": "jest",
-        "test:coverage": "jest --runInBand --coverage"
+        "test:coverage": "jest --runInBand --coverage",
+        "e2e": "playwright test",
+        "e2e:ui": "playwright test --ui",
+        "e2e:install": "playwright install --with-deps chromium"
     },
     "_comment_sec8": "SEC-8: Dependencies reviewed 2026-03-31. Next.js 15.5.12, React 19, Supabase 2.53.0 - all current. Run 'npm audit' and 'npm outdated' monthly.",
     "dependencies": {
@@ -45,6 +48,7 @@
     },
     "devDependencies": {
         "@next/bundle-analyzer": "^16.2.4",
+        "@playwright/test": "^1.59.1",
         "@tailwindcss/postcss": "^4",
         "@testing-library/jest-dom": "^6.9.1",
         "@testing-library/react": "^16.3.1",

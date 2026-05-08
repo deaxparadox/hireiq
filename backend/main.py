@@ -151,10 +151,9 @@ app = FastAPI(
     title="Career Advisor API",
     version=API_VERSION,
     description="AI-powered career discovery platform with user-approved profile management",
-    # SEC-7: Disable API docs in production (only available when DEBUG=True)
-    docs_url="/apiv1/docs" if settings.debug else None,
-    redoc_url="/apiv1/redoc" if settings.debug else None,
-    openapi_url="/apiv1/openapi.json" if settings.debug else None,
+    docs_url="/apiv1/docs",
+    redoc_url="/apiv1/redoc",
+    openapi_url="/apiv1/openapi.json",
 )
 
 # Rate limiter: per-user when authenticated, else per-IP; default 60/min (GET), overridden on heavy routes
@@ -328,28 +327,65 @@ async def startup_event():
     logging.basicConfig(level=logging.INFO, format='%(message)s')
     startup_logger = logging.getLogger(__name__)
 
-    # CA.3: Refuse to boot if DEBUG=true in a non-dev environment. The auth
+    # Initialize Redis (graceful — no-op if REDIS_URL unset)
+    try:
+        from utils.redis_client import get_redis
+        await get_redis()
+        startup_logger.info("✅ Redis: connection probed at startup")
+    except Exception as e:
+        startup_logger.warning("⚠️ Redis startup probe failed (continuing without Redis): %s", e)
+
+    # CA.3: Refuse to boot if DEBUG=true in any non-dev environment. The auth
     # middleware skips JWT signature verification when DEBUG is on (see
-    # middleware/auth.py:225), so leaking DEBUG=true to prod silently accepts
-    # forged tokens. Detect prod via common platform indicators (Railway,
-    # Render, Heroku, Vercel, Fly) -- if any of those env vars exist AND
-    # DEBUG is true, abort startup.
+    # middleware/auth.py:222), so leaking DEBUG=true to prod silently accepts
+    # forged tokens. Three independent checks — any one of them fires fatal:
+    #   1. ENVIRONMENT in {production, prod, staging} (explicit signal)
+    #   2. Common platform indicators present (RAILWAY_*, RENDER, DYNO, VERCEL, FLY_*)
+    #   3. SUPABASE_URL points at a non-localhost host (best-effort tripwire
+    #      for self-hosted/AWS/k8s/Docker-on-VPS deploys that don't set any of
+    #      the platform env vars above)
     from config.settings import settings as _settings
     if _settings.debug:
+        env_name = os.environ.get("ENVIRONMENT", "").lower().strip()
+        prod_env_names = {"production", "prod", "staging"}
+        env_says_prod = env_name in prod_env_names
+
         prod_indicators = [
             "RAILWAY_ENVIRONMENT", "RAILWAY_PROJECT_ID",
             "RENDER", "DYNO", "VERCEL", "FLY_APP_NAME",
         ]
-        present = [k for k in prod_indicators if os.environ.get(k)]
-        if present:
+        platform_present = [k for k in prod_indicators if os.environ.get(k)]
+
+        supabase_url = os.environ.get("SUPABASE_URL", "")
+        supabase_is_remote = bool(supabase_url) and not any(
+            s in supabase_url for s in ("localhost", "127.0.0.1", ".local", "host.docker.internal")
+        )
+        # Only treat the Supabase tripwire as fatal when we ALSO see another
+        # prod signal — otherwise local dev pointing at a hosted Supabase
+        # project for testing would crash on every boot.
+        supabase_tripwire = supabase_is_remote and (env_says_prod or platform_present)
+
+        reasons = []
+        if env_says_prod:
+            reasons.append(f"ENVIRONMENT={env_name!r}")
+        if platform_present:
+            reasons.append(f"platform indicators: {platform_present}")
+        if supabase_tripwire:
+            reasons.append("SUPABASE_URL points at a remote host")
+
+        if reasons:
             msg = (
-                f"FATAL: DEBUG=true detected with prod env indicator(s) {present}. "
-                "JWT signature verification is bypassed in DEBUG mode -- refusing "
+                f"FATAL: DEBUG=true detected with prod signal(s): {'; '.join(reasons)}. "
+                "JWT signature verification is bypassed in DEBUG mode — refusing "
                 "to start. Set DEBUG=false in your platform environment."
             )
             startup_logger.error(f"\n❌ {msg}")
             startup_logger.critical(msg)
             raise RuntimeError(msg)
+        startup_logger.warning(
+            "⚠️  DEBUG=true is active. JWT signature verification is BYPASSED. "
+            "Local dev only — never deploy this to production."
+        )
 
     startup_logger.info(f"\n{'🚀' * 80}")
     startup_logger.info(f"🚀 INITIALIZING CAREER ADVISOR API v6.1")
@@ -481,6 +517,29 @@ async def startup_event():
     startup_logger.info(f"✅ User-Approved Profile Management Active")
     startup_logger.info(f"✅ All systems operational")
     startup_logger.info(f"{'✅' * 80}\n")
+
+@app.on_event("shutdown")
+async def shutdown_event():
+    """Graceful shutdown: close async HTTP clients and flush pending tasks."""
+    shutdown_logger = logging.getLogger(__name__)
+    shutdown_logger.info("🔻 Graceful shutdown initiated")
+
+    try:
+        from services.contacts.contact_service import get_contact_service
+        await get_contact_service().close()
+        shutdown_logger.info("   Contact provider HTTP clients closed")
+    except Exception as e:
+        shutdown_logger.warning("   Contact provider close failed: %s", e)
+
+    try:
+        from utils.redis_client import close_redis
+        await close_redis()
+        shutdown_logger.info("   Redis connection closed")
+    except Exception:
+        pass
+
+    shutdown_logger.info("✅ Graceful shutdown complete")
+
 
 # ============================================
 # CHAT ROUTES (Gemini tool-calling agent — see routes/chat_routes.py)

@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 
 from config.settings import settings
 from middleware.auth import get_current_user
+from middleware.rate_limit import limiter
 from models.api_response import ApiListResponse
 
 # Import ontology system for profession detection (used by helper functions)
@@ -484,12 +485,12 @@ def _extract_profession_category(user_profile: dict, skills: list, education: li
         # Enhanced debugging for profession matching failure
         logger.info(f"🤔 No strong profession match found (best: {best_match} with score {best_score:.2f}), using fallback")
 
-        # 🔍 DEBUG: Show detailed profession analysis for troubleshooting
-        print(f"\n🔍 PROFESSION DETECTION DEBUGGING:")
-        print(f"   - Combined text: '{combined_text[:200]}...'")
-        print(f"   - Available professions: {len(profession_mappings)}")
-        print(f"   - Best match: {best_match} (score: {best_score:.2f})")
-        print(f"   - Score threshold: 0.3")
+        # Show detailed profession analysis for troubleshooting
+        logger.debug("\n🔍 PROFESSION DETECTION DEBUGGING:")
+        logger.debug("   - Combined text: '%s...'", combined_text[:200])
+        logger.debug("   - Available professions: %d", len(profession_mappings))
+        logger.debug("   - Best match: %s (score: %.2f)", best_match, best_score)
+        logger.debug("   - Score threshold: 0.3")
 
         # Show top 5 matches for debugging
         top_matches = []
@@ -498,9 +499,9 @@ def _extract_profession_category(user_profile: dict, skills: list, education: li
             top_matches.append((profession_key, score))
 
         top_matches.sort(key=lambda x: x[1], reverse=True)
-        print(f"   - Top 5 matches:")
+        logger.debug("   - Top 5 matches:")
         for i, (prof_key, score) in enumerate(top_matches[:5]):
-            print(f"     {i+1}. {prof_key}: {score:.2f}")
+            logger.debug("     %d. %s: %.2f", i + 1, prof_key, score)
 
         return _extract_profession_fallback(user_profile, skills, education)
 
@@ -784,8 +785,12 @@ def _generate_profession_specific_search_terms(profession_key: str, primary_indu
 # ============================================
 # CONNECT & ENGAGE ENDPOINTS (NEW)
 @router.post("/api/jobs/connect-engage", response_model=List[ConnectEngageResponse])
-async def generate_networking_guidance(connect_request: ConnectEngageRequest, request: Request):
-    """Generate networking guidance for shortlisted jobs"""
+@limiter.limit("5/minute")
+async def generate_networking_guidance(request: Request, connect_request: ConnectEngageRequest):
+    """Generate networking guidance for shortlisted jobs.
+
+    Rate limit: 5/minute per IP — Gemini grounded-search call cost guard.
+    """
     try:
         # Extract user information
         current_user = get_current_user(request)
@@ -1000,10 +1005,10 @@ You will follow the logic demonstrated in the example below to map the user's ta
                         guidance_text = response.text
                         logger.info(f"✅ Grounded search successful using legacy model for networking guidance")
 
-                    # 🔍 ENHANCED DEBUGGING: Inspect networking guidance response object
-                    print(f"\n🔍 NETWORKING RESPONSE DEBUGGING for {company_name}:")
-                    print(f"   - Response type: {type(response)}")
-                    print(f"   - Response attributes: {dir(response)}")
+                    # Inspect networking guidance response object
+                    logger.debug("\n🔍 NETWORKING RESPONSE DEBUGGING for %s:", company_name)
+                    logger.debug("   - Response type: %s", type(response))
+                    logger.debug("   - Response attributes: %s", dir(response))
 
                     # Check for various possible grounding metadata attributes
                     grounding_found = False
@@ -1012,20 +1017,20 @@ You will follow the logic demonstrated in the example below to map the user's ta
                     for attr in grounding_attrs:
                         if hasattr(response, attr):
                             attr_value = getattr(response, attr)
-                            print(f"   - Found {attr}: {attr_value}")
+                            logger.debug("   - Found %s: %s", attr, attr_value)
                             if attr_value:
                                 grounding_found = True
                                 logger.info(f"✅ Web search was used for networking guidance (via {attr})")
                                 break
 
                     if not grounding_found:
-                        print(f"   - No grounding metadata found in networking response")
+                        logger.debug("   - No grounding metadata found in networking response")
                         logger.warning(f"⚠️ Web search may not have been used for networking - no grounding metadata detected")
 
                         # Additional debugging for new Google genai client
                         if hasattr(response, '_result') and response._result:
-                            print(f"   - Response._result type: {type(response._result)}")
-                            print(f"   - Response._result attributes: {dir(response._result)}")
+                            logger.debug("   - Response._result type: %s", type(response._result))
+                            logger.debug("   - Response._result attributes: %s", dir(response._result))
                     else:
                         logger.info(f"✅ Web search was used for networking guidance")
 
