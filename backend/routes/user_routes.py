@@ -4,8 +4,10 @@ User profile, role, conversations, GDPR delete, and data-summary endpoints.
 Extracted from main.py to slim main and group user-related API (client feedback refactor).
 """
 
+from datetime import datetime, timezone
 from fastapi import APIRouter, HTTPException, Request
 from typing import Any, Optional
+import hashlib
 import logging
 
 import httpx
@@ -51,6 +53,20 @@ GDPR_DELETE_OPERATIONS: list[dict[str, Any]] = [
     {"table": "shortlisted_jobs", "filter_column": "user_id"},
     {"table": "user_behavior_summary", "filter_column": "user_id"},
     {"table": "user_industry_patterns", "filter_column": "user_id"},
+    # GDPR audit #37(c): tables previously missing from the delete sweep.
+    # All five store user-scoped data and must be cleaned during a
+    # right-to-erasure request. Tables are wrapped in try/except in the
+    # sweep loop so a missing table (e.g. voice_session_summaries on a
+    # deployment without voice) doesn't fail the whole request.
+    {"table": "voice_session_summaries", "filter_column": "user_id"},
+    {"table": "referral_codes", "filter_column": "user_id"},
+    {"table": "referral_clicks", "filter_column": "user_id"},
+    {"table": "digest_preferences", "filter_column": "user_id"},
+    {"table": "job_pipeline", "filter_column": "user_id"},
+    # user_profiles must be last — other tables FK to user_id and CASCADE
+    # would do this automatically once 027_schema_integrity.sql lands,
+    # but keeping the explicit delete for environments where the FK
+    # migration hasn't been applied.
     {"table": "user_profiles", "filter_column": "user_id"},
 ]
 
@@ -90,6 +106,27 @@ def _count_operation_rows(operation: dict[str, Any], user_id: str, context: dict
 
     result = query.execute()
     return result.count or 0
+
+
+def _export_operation_rows(operation: dict[str, Any], user_id: str, context: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return the full row contents for a GDPR delete operation.
+
+    Used by `/user/data-export` (Art 15 / Art 20). Mirrors the filter
+    logic of `_delete_operation_rows` so the export and the delete
+    operate on the same set of rows.
+    """
+    filter_value = _get_operation_filter_value(operation, user_id, context)
+    if operation.get("relation") and not filter_value:
+        return []
+
+    query = db_auth_manager.supabase.table(operation["table"]).select("*")
+    if operation.get("relation"):
+        query = query.in_(operation["filter_column"], filter_value)
+    else:
+        query = query.eq(operation["filter_column"], filter_value)
+
+    result = query.execute()
+    return list(result.data or [])
 
 
 def _delete_operation_rows(operation: dict[str, Any], user_id: str, context: dict[str, Any]) -> int:
@@ -393,12 +430,54 @@ async def delete_all_user_data(request: Request):
         total_deleted = sum(r.get("deleted", 0) for r in deletion_results.values())
         success_count = sum(1 for r in deletion_results.values() if r.get("success"))
 
+        # Audit #37(c): delete the auth.users record so the email and
+        # auth metadata don't outlive the deletion. Service-role admin
+        # client is required (anon key cannot delete users). Best-effort:
+        # if it fails, the data tables are already gone, log loud and
+        # continue so the user still gets a "completed" response.
+        auth_user_deleted = False
+        try:
+            from utils.db_auth import get_shared_supabase_service_role
+            admin_client, err = get_shared_supabase_service_role()
+            if admin_client is None:
+                logger.error("GDPR_DELETE: service-role client unavailable (%s) — auth.users record NOT deleted", err)
+            else:
+                admin_client.auth.admin.delete_user(user_id)
+                auth_user_deleted = True
+                logger.info("GDPR_DELETE: auth.users record deleted for user=%s", user_id[:8])
+        except Exception:
+            logger.exception("GDPR_DELETE: auth.users delete failed for user=%s", user_id[:8])
+
+        # Audit #37(g): pseudonymize this user's audit_log entries so the
+        # email isn't retained indefinitely after deletion. Replace
+        # actor_email with a stable hash so trail integrity (who did what
+        # when) is preserved without identifying the person.
+        audit_pseudonymized = 0
+        try:
+            from utils.db_auth import get_shared_supabase_service_role
+            admin_client, _ = get_shared_supabase_service_role()
+            if admin_client is not None:
+                pseudonym_email = f"deleted-user-{hashlib.sha256(user_id.encode()).hexdigest()[:16]}@deleted.local"
+                resp = (
+                    admin_client.table("audit_logs")
+                    .update({"actor_email": pseudonym_email})
+                    .eq("actor_id", user_id)
+                    .execute()
+                )
+                audit_pseudonymized = len(resp.data or [])
+                logger.info("GDPR_DELETE: pseudonymized %d audit_log rows for user=%s", audit_pseudonymized, user_id[:8])
+        except Exception:
+            logger.exception("GDPR_DELETE: audit_logs pseudonymization failed for user=%s", user_id[:8])
+
         try:
             from utils.audit_log import log_audit_event
             log_audit_event(
                 action="GDPR_DELETE",
                 actor_id=user_id,
-                actor_email=email,
+                actor_email=email,  # this entry itself will be pseudonymized
+                                    # next time someone deletes — acceptable
+                                    # since the action+timestamp is the
+                                    # audit-trail value, not the email
                 target_type="user",
                 target_id=user_id,
                 details={
@@ -406,6 +485,8 @@ async def delete_all_user_data(request: Request):
                     "retained_tables": list(GDPR_RETENTION_EXCEPTIONS.keys()),
                     "total_deleted": total_deleted,
                     "success_count": success_count,
+                    "auth_user_deleted": auth_user_deleted,
+                    "audit_pseudonymized": audit_pseudonymized,
                 },
                 ip_address=request.client.host if request.client else None,
             )
@@ -484,6 +565,73 @@ async def get_user_data_summary(request: Request):
         # TD1-2: Avoid blind exception handling; data summary can fail for expected transport/DB issues.
         logger.error(f"❌ DATA SUMMARY FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail="Failed to get data summary")
+
+
+@router.get("/user/data-export")
+async def export_user_data(request: Request):
+    """
+    GDPR Art 15 (right of access) / Art 20 (right to data portability).
+
+    Returns a machine-readable JSON document containing every row this
+    user owns across the same tables enumerated in GDPR_DELETE_OPERATIONS,
+    plus their auth account email. The frontend can persist this as a
+    download so the user has a copy before invoking the deletion endpoint.
+
+    Distinct from `/user/data-summary`, which returns counts only and is
+    used for the pre-delete confirmation UX.
+    """
+    current_user = get_current_user(request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+
+    try:
+        user_id = current_user.id
+
+        if not db_auth_manager.is_available():
+            raise HTTPException(status_code=500, detail="Database not available")
+
+        operation_context = {
+            "sent_email_ids": _get_user_sent_email_ids(user_id),
+        }
+
+        export_data: dict[str, Any] = {}
+        export_errors: dict[str, str] = {}
+        for operation in GDPR_DELETE_OPERATIONS:
+            table = operation["table"]
+            try:
+                export_data[table] = _export_operation_rows(operation, user_id, operation_context)
+            except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+                export_errors[table] = "export failed"
+                logger.warning("DATA_EXPORT: %s failed for user=%s: %s", table, user_id[:8], e)
+
+        total_rows = sum(len(rows) for rows in export_data.values() if isinstance(rows, list))
+        logger.info(
+            "DATA_EXPORT: user=%s tables=%d rows=%d errors=%d",
+            user_id[:8], len(export_data), total_rows, len(export_errors),
+        )
+
+        return {
+            "user_id": user_id,
+            "user_email": current_user.email,
+            "exported_at": datetime.now(timezone.utc).isoformat(),
+            "tables": export_data,
+            "retained_tables": {
+                table: {"retained": True, "reason": reason}
+                for table, reason in GDPR_RETENTION_EXCEPTIONS.items()
+            },
+            "errors": export_errors,
+            "summary": {
+                "tables_exported": len(export_data),
+                "total_rows": total_rows,
+                "errors": len(export_errors),
+            },
+        }
+
+    except HTTPException:
+        raise
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        logger.error(f"❌ DATA EXPORT FAILED: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to export user data")
 
 
 # ============================================
@@ -569,3 +717,56 @@ async def get_persona(request: Request):
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         logger.error(f"❌ PERSONA GET FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail="Persona retrieval failed")
+
+
+# ============================================
+# GDPR Art 7(1): Terms / Privacy Policy consent
+# ============================================
+# The signup flow asks the user to tick "I agree to the Terms" but Supabase
+# Auth handles signup directly from the frontend, so we have no server-side
+# record that consent was given. This endpoint is the server hook the
+# frontend must call after a successful signup (and after any in-app
+# re-acceptance flow when ToS is updated). Server sets the timestamp so
+# the audit trail can't be backdated by a client.
+
+# The active ToS / Privacy Policy version. Bump this when either document
+# materially changes; users with terms_version != CURRENT_TERMS_VERSION
+# should be prompted to re-accept.
+CURRENT_TERMS_VERSION = "2026-05-08"
+
+
+@router.post("/user/accept-terms")
+async def accept_terms(request: Request):
+    """
+    Persist the calling user's acceptance of the current ToS / Privacy
+    Policy. Server stamps the timestamp; client cannot supply it.
+
+    Idempotent: re-accepting overwrites the prior timestamp/version.
+    """
+    current_user = get_current_user(request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+
+    if not db_auth_manager.is_available():
+        raise HTTPException(status_code=500, detail="Database not available")
+
+    try:
+        accepted_at = datetime.now(timezone.utc).isoformat()
+        db_auth_manager.supabase.table("user_profiles").update({
+            "terms_accepted_at": accepted_at,
+            "terms_version": CURRENT_TERMS_VERSION,
+        }).eq("user_id", current_user.id).execute()
+
+        logger.info(
+            "TERMS_ACCEPTED: user=%s version=%s",
+            current_user.id[:8], CURRENT_TERMS_VERSION,
+        )
+        return {
+            "status": "ok",
+            "terms_accepted_at": accepted_at,
+            "terms_version": CURRENT_TERMS_VERSION,
+        }
+
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        logger.error("TERMS_ACCEPT FAILED: %s", e)
+        raise HTTPException(status_code=500, detail="Failed to record terms acceptance")

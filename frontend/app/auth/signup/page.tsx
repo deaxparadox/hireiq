@@ -79,6 +79,16 @@ function SignupContent() {
     try {
       const { error: signUpErr } = await signUp(email, password);
       if (!signUpErr) {
+        // GDPR Art 7(1): record the user's intent to accept ToS / Privacy
+        // Policy. Server-side persistence happens on first authenticated
+        // session (see AuthContext SIGNED_IN handler) because Supabase
+        // email-confirmation flow means there's no JWT here yet.
+        try {
+          window.localStorage.setItem('trajectry_pending_terms_acceptance', '1');
+        } catch {
+          // localStorage unavailable (private browsing); user will be
+          // prompted to accept on first authenticated visit instead.
+        }
         setSuccessMessage('Welcome! Please check your email for a verification link to activate your account.');
       }
     } catch (err) {
