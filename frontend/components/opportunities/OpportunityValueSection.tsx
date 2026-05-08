@@ -56,7 +56,7 @@ function OpportunityValueSection({
         >
           {!hideValueHeadings && (
             <div className={`flex items-center gap-1.5 ${compact ? 'mb-1.5' : 'mb-2.5'}`}>
-              <Target className={`${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} ${colors.iconColor}`} />
+              <Target className={`${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} text-green-600`} />
               <span
                 className={`font-bold uppercase tracking-wider font-card text-foreground ${compact ? 'text-[12px]' : 'text-[12px]'}`}
               >

@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/components/ui/Toast';
+import { useRateLimitCooldown } from '@/hooks/useRateLimitCooldown';
 import { debugLog, debugError } from '@/lib/debugLog';
 import { apiClient, ApiError, isApiAbortError } from '@/lib/apiClient';
 import type { InlineJob } from '@/components/dashboard/InlineJobCard';
@@ -98,6 +99,7 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
   const [connectEngageError, setConnectEngageError] = useState<string | null>(null);
   const [expandedTips, setExpandedTips] = useState<Set<string>>(new Set());
   const [networkingGuidance, setNetworkingGuidance] = useState<NetworkingGuidanceItem[]>([]);
+  const connectEngageCooldown = useRateLimitCooldown();
 
   // Current context for networking panel
   const [currentNetworkingContext, setCurrentNetworkingContext] = useState<NetworkingContext | null>(null);
@@ -483,7 +485,12 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
     } catch (err) {
       if (isApiAbortError(err)) return;
       debugError('Error fetching networking guidance:', err);
-      if (err instanceof ApiError) {
+      const cooldownSeconds = connectEngageCooldown.handleApiError(err);
+      if (cooldownSeconds !== null) {
+        const message = connectEngageCooldown.buildToastMessage('networking guidance', cooldownSeconds);
+        setConnectEngageError(message);
+        toast.warning('Slow down for a moment', message);
+      } else if (err instanceof ApiError) {
         const detail = (err.body as Record<string, unknown>)?.detail;
         const errorMsg = typeof detail === 'string'
           ? detail
@@ -520,7 +527,12 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
     } catch (err) {
       if (isApiAbortError(err)) return;
       debugError('Error fetching speculative networking guidance:', err);
-      if (err instanceof ApiError) {
+      const cooldownSeconds = connectEngageCooldown.handleApiError(err);
+      if (cooldownSeconds !== null) {
+        const message = connectEngageCooldown.buildToastMessage('networking guidance', cooldownSeconds);
+        setConnectEngageError(message);
+        toast.warning('Slow down for a moment', message);
+      } else if (err instanceof ApiError) {
         const detail = (err.body as Record<string, unknown>)?.detail;
         const errorMsg = typeof detail === 'string'
           ? detail
@@ -799,6 +811,8 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
     // Networking
     connectEngageLoading,
     connectEngageError,
+    connectEngageCooldownRemaining: connectEngageCooldown.remainingSeconds,
+    connectEngageOnCooldown: connectEngageCooldown.isOnCooldown,
     expandedTips,
     networkingGuidance,
     currentNetworkingContext,

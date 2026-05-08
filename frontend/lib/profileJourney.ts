@@ -55,3 +55,24 @@ export function getAppEntryRoute(profile: ProfileLike): string {
 export function getPostVoiceRoute(profile: ProfileLike): string {
   return canProceedToMatches(profile) ? '/app/matches' : '/app/profile?incomplete=true';
 }
+
+const PROFILE_COMPLETION_TOTAL_FIELDS = 27;
+const PROFILE_COMPLETION_EXCLUDED_KEYS = new Set([
+  'id',
+  'user_id',
+  'created_at',
+  'updated_at',
+  'last_active',
+  'sync_version',
+  'last_sync',
+  'profile_completeness',
+  'confidence_scores',
+]);
+
+export function calculateProfileCompletion(profile: ProfileLike): number {
+  const filledFields = Object.entries(profile).filter(([key, value]) => {
+    if (PROFILE_COMPLETION_EXCLUDED_KEYS.has(key)) return false;
+    return hasNonEmptyValue(value);
+  });
+  return Math.round((filledFields.length / PROFILE_COMPLETION_TOTAL_FIELDS) * 100);
+}

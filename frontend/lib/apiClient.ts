@@ -1,6 +1,7 @@
 import { API_URL } from '@/lib/config';
 import { getAuthHeaders } from '@/lib/authHeaders';
 import { debugError } from '@/lib/debugLog';
+import { emitApiTransientEvent } from '@/lib/apiNotifier';
 
 export class ApiError extends Error {
   status: number;
@@ -106,6 +107,27 @@ function isRetryableMethod(method?: string): boolean {
   return normalized === 'GET' || normalized === 'HEAD';
 }
 
+const SUBSCRIPTION_UNAVAILABLE_MAX_RETRIES = 2;
+const SUBSCRIPTION_RECOVERY_FALLBACK_MESSAGE =
+  "We're having trouble connecting. Please try again in a few minutes.";
+
+// Backend signals a transient subscription-lookup outage with a 503 + this
+// error code. It is NOT the same as a 402 paywall — the user's status is
+// unknown, not expired — so we must retry instead of routing to "Subscribe".
+function isSubscriptionStatusUnavailable(status: number, body: unknown): boolean {
+  if (status !== 503) return false;
+  if (!body || typeof body !== 'object') return false;
+  return (body as Record<string, unknown>).error === 'subscription_status_unavailable';
+}
+
+function getSubscriptionUnavailableMessage(body: unknown): string {
+  if (body && typeof body === 'object') {
+    const message = (body as Record<string, unknown>).message;
+    if (typeof message === 'string' && message.trim()) return message;
+  }
+  return "We can't verify your subscription right now. Please try again in a moment.";
+}
+
 function getRetryDelayMs(attempt: number, retryAfter?: number, baseDelayMs = 400): number {
   if (retryAfter && Number.isFinite(retryAfter) && retryAfter > 0) {
     return retryAfter * 1000;
@@ -158,7 +180,11 @@ export async function apiClient<T = unknown>(
   const { headers: extraHeaders, noThrow, retries, retryDelayMs, timeoutMs, ...fetchOptions } = options;
   const url = buildUrl(path);
   const sanitizedHeaders = stripAuthorizationHeader(extraHeaders ?? {});
-  const maxRetries = retries ?? (isRetryableMethod(fetchOptions.method) ? 2 : 0);
+  const baseMaxRetries = retries ?? (isRetryableMethod(fetchOptions.method) ? 2 : 0);
+  // The subscription-unavailable case may force extra retries on non-idempotent
+  // requests since the request was rejected before processing.
+  let maxRetries = baseMaxRetries;
+  let subscriptionRetryNotified = false;
 
   for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
     const { signal, cleanup } = createRequestSignal(fetchOptions.signal, timeoutMs);
@@ -185,17 +211,52 @@ export async function apiClient<T = unknown>(
             ? Number.parseInt(response.headers.get('retry-after') || '', 10)
             : undefined;
         const normalizedRetryAfter = Number.isFinite(retryAfter as number) ? (retryAfter as number) : undefined;
-        const canRetry = attempt < maxRetries && isRetryableStatus(response.status);
+
+        const isSubscriptionUnavailable = isSubscriptionStatusUnavailable(response.status, body);
+
+        if (isSubscriptionUnavailable) {
+          // Force enough retries on this case even for non-idempotent methods —
+          // the request was rejected before processing, so replays are safe.
+          maxRetries = Math.max(maxRetries, SUBSCRIPTION_UNAVAILABLE_MAX_RETRIES);
+        }
+
+        const canRetry = attempt < maxRetries && (isRetryableStatus(response.status) || isSubscriptionUnavailable);
 
         if (canRetry) {
+          if (isSubscriptionUnavailable && !subscriptionRetryNotified) {
+            subscriptionRetryNotified = true;
+            emitApiTransientEvent({
+              kind: 'subscription_check_retrying',
+              message: getSubscriptionUnavailableMessage(body),
+            });
+          }
           await sleep(getRetryDelayMs(attempt, normalizedRetryAfter, retryDelayMs));
           continue;
+        }
+
+        if (isSubscriptionUnavailable) {
+          emitApiTransientEvent({
+            kind: 'subscription_check_failed',
+            message: SUBSCRIPTION_RECOVERY_FALLBACK_MESSAGE,
+          });
+          const recoveryErr = new ApiError(
+            SUBSCRIPTION_RECOVERY_FALLBACK_MESSAGE,
+            response.status,
+            body,
+            normalizedRetryAfter,
+          );
+          debugError('apiClient subscription_status_unavailable exhausted', { url, body });
+          throw recoveryErr;
         }
 
         const err = new ApiError(message, response.status, body, normalizedRetryAfter);
         debugError('apiClient error', { url, status: response.status, body });
 
         throw err;
+      }
+
+      if (subscriptionRetryNotified) {
+        emitApiTransientEvent({ kind: 'subscription_check_recovered' });
       }
 
       return body as T;

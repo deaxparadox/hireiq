@@ -39,6 +39,7 @@ import { PostHogPageView } from "@/components/analytics/PostHogPageView";
 import { WebVitalsReporter } from "@/components/analytics/WebVitalsReporter";
 import { AkiraFloatingVoiceGate } from "@/components/voice/AkiraFloatingVoiceGate";
 import CookieConsentBanner from "@/components/custom-ui/CookieConsentBanner";
+import SubscriptionRetryBridge from "@/components/custom-ui/SubscriptionRetryBridge";
 
 export const metadata: Metadata = {
   title: "Trajectry",
@@ -76,6 +77,7 @@ export default function RootLayout({
                 <PostHogPageView />
                 <WebVitalsReporter />
                 <ToastProvider>
+                  <SubscriptionRetryBridge />
                   {children}
                   <CookieConsentBanner />
                   <AkiraFloatingVoiceGate />

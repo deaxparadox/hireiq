@@ -160,6 +160,8 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
                   networkingGuidance={state.networkingGuidance}
                   connectEngageLoading={state.connectEngageLoading}
                   connectEngageError={state.connectEngageError}
+                  connectEngageCooldownRemaining={state.connectEngageCooldownRemaining}
+                  connectEngageOnCooldown={state.connectEngageOnCooldown}
                   expandedTips={state.expandedTips}
                   onCloseEmailDraft={state.handleCloseEmailDraft}
                   onClearNetworkingGuidance={state.clearNetworkingGuidance}

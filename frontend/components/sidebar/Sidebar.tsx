@@ -28,7 +28,7 @@ import { useToast } from '../ui/Toast';
 import { debugError, debugLog } from '../../lib/debugLog';
 import { ConfirmModal } from '../custom-ui/ConfirmModal';
 import { apiClient, ApiError, isApiAbortError } from '@/lib/apiClient';
-import { getAppEntryRoute, canProceedToMatches } from '@/lib/profileJourney';
+import { getAppEntryRoute, canProceedToMatches, calculateProfileCompletion } from '@/lib/profileJourney';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -76,21 +76,6 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
             : pathname === '/app/chat' || pathname === '/app'
               ? 'home'
               : 'home';
-
-  const calculateProfileCompletion = (profile: Record<string, unknown>) => {
-    const TOTAL_FIELDS = 27;
-    const filledFields = Object.entries(profile).filter(([key, value]) => {
-      if (['id', 'user_id', 'created_at', 'updated_at', 'last_active', 'sync_version', 'last_sync', 'profile_completeness', 'confidence_scores'].includes(key)) {
-        return false;
-      }
-      if (Array.isArray(value)) {
-        return value.length > 0;
-      }
-      return value != null && String(value).trim() !== '';
-    });
-
-    return Math.round((filledFields.length / TOTAL_FIELDS) * 100);
-  };
 
   const fetchUserRole = async (signal?: AbortSignal) => {
     if (!session?.access_token) {
