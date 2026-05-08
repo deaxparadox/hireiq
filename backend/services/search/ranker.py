@@ -239,6 +239,7 @@ def _sig_seniority_role(
     user_profile: Dict,
     profession_key: Optional[str],
     assessments: Optional[Dict] = None,
+    onet_prefixes: Optional[List[str]] = None,
 ) -> Tuple[float, bool]:
     if not best_job:
         return 0.5, True
@@ -246,13 +247,13 @@ def _sig_seniority_role(
 
     if profession_key:
         onet_code = str(best_job.get("onet_code") or "")
-        onet_fam = str(best_job.get("onet_family") or "")
-        if onet_code and profession_key in onet_code:
-            total += 1.0
-        elif onet_fam and profession_key[:4] == onet_fam[:4]:
-            total += 0.7
+        if onet_prefixes and onet_code:
+            if any(onet_code.startswith(p) for p in onet_prefixes):
+                total += 1.0
+            else:
+                total += 0.3
         else:
-            total += 0.3
+            total += 0.5
         n += 1
 
     career_level = user_profile.get("career_level") or user_profile.get("experience_level")
@@ -377,6 +378,7 @@ def compute_unified_score(
     user_preferences: Optional[List[Dict]] = None,
     assessments: Optional[Dict[str, Any]] = None,
     skills_from_different_role: bool = False,
+    onet_prefixes: Optional[List[str]] = None,
 ) -> Tuple[int, Dict[str, Any]]:
     """Unified composite score (0-100) for any company tier.
 
@@ -407,7 +409,7 @@ def compute_unified_score(
     sk, sk_n = _sig_skill_overlap(best_job, company, skill_terms, skills_from_different_role)
     ha, ha_n = _sig_hiring_activity(company, hiring_signals)
     sal, sal_n = _sig_salary_match(best_job, target_salary)
-    sr, sr_n = _sig_seniority_role(best_job, user_profile, profession_key, assessments)
+    sr, sr_n = _sig_seniority_role(best_job, user_profile, profession_key, assessments, onet_prefixes=onet_prefixes)
     fr, fr_n = _sig_freshness(best_job)
     cp, cp_n = _sig_career_priority(company, user_profile)
 
@@ -498,6 +500,10 @@ async def rank_and_filter(
     user_profile = _build_user_profile(ctx)
     user_for_filtering = _build_user_for_filtering(ctx)
     profession_key = ctx.normalized_keys.get("target_role")
+    onet_prefixes: List[str] = []
+    if profession_key:
+        from services.search.ontology_translator import translate_profession_to_onet
+        onet_prefixes = translate_profession_to_onet(profession_key)
 
     # When user explicitly searches a different role than their profile
     # (e.g. searching "Product Manager" but profile skills are Python/React),
@@ -538,29 +544,54 @@ async def rank_and_filter(
             for c in verified_companies
             if c.get("id") or c.get("company_id")
         ]
+        _JOB_SELECT = (
+            "id, company_id, title, description, seniority, location, location_data, status, "
+            "posted_at, last_seen_at, first_seen_at, language, salary_min, salary_max, "
+            "salary_min_usd, salary_max_usd, salary_time_unit, employment_type, "
+            "categories, tags, extracted_skills, onet_code, onet_family, "
+            "onet_occupation, source_url"
+        )
         try:
-            result = supabase_client.table("jobs").select(
-                "id, company_id, title, description, seniority, location, location_data, status, "
-                "posted_at, last_seen_at, first_seen_at, language, salary_min, salary_max, "
-                "salary_min_usd, salary_max_usd, salary_time_unit, employment_type, "
-                "categories, tags, extracted_skills, onet_code, onet_family, "
-                "onet_occupation, source_url"
-            ).in_("company_id", company_ids).eq(
-                "status", "open"
-            ).gte(
-                "last_seen_at", cutoff
-            ).limit(TIERING_MAX_TOTAL_JOBS).execute()
+            # Batch job fetch: PostgREST caps at 1000 rows per request.
+            # With ~20 jobs per company, batches of 50 stay under the 1000 limit.
+            _BATCH = 50
+            for i in range(0, len(company_ids), _BATCH):
+                chunk = company_ids[i : i + _BATCH]
+                result = supabase_client.table("jobs").select(
+                    _JOB_SELECT
+                ).in_("company_id", chunk).eq(
+                    "status", "open"
+                ).gte(
+                    "last_seen_at", cutoff
+                ).limit(1000).execute()
 
-            for job in (result.data or []):
-                cid = str(job.get("company_id", ""))
-                if cid not in jobs_by_company:
-                    jobs_by_company[cid] = []
-                if len(jobs_by_company[cid]) < TIERING_MAX_JOBS_PER_COMPANY:
-                    jobs_by_company[cid].append(job)
+                for job in (result.data or []):
+                    cid = str(job.get("company_id", ""))
+                    if cid not in jobs_by_company:
+                        jobs_by_company[cid] = []
+                    if len(jobs_by_company[cid]) < TIERING_MAX_JOBS_PER_COMPANY:
+                        jobs_by_company[cid].append(job)
+
+            # Re-fetch for companies that got 0 jobs due to PostgREST row limits.
+            # When a batch's total rows exceed 1000, some companies lose all jobs.
+            _missing_job_ids = [cid for cid in company_ids if cid not in jobs_by_company]
+            if _missing_job_ids:
+                for cid in _missing_job_ids:
+                    _r = supabase_client.table("jobs").select(
+                        _JOB_SELECT
+                    ).eq("company_id", cid).eq(
+                        "status", "open"
+                    ).gte(
+                        "last_seen_at", cutoff
+                    ).limit(TIERING_MAX_JOBS_PER_COMPANY).execute()
+                    if _r.data:
+                        jobs_by_company[cid] = list(_r.data[:TIERING_MAX_JOBS_PER_COMPANY])
+                logger.info("[%s] Re-fetched jobs for %d companies missing from batches", thread_id, len(_missing_job_ids))
 
             logger.info(
-                "[%s] Fetched %d jobs for %d companies",
-                thread_id, sum(len(v) for v in jobs_by_company.values()), len(company_ids),
+                "[%s] Fetched %d jobs for %d companies (batched %d chunks)",
+                thread_id, sum(len(v) for v in jobs_by_company.values()),
+                len(company_ids), (len(company_ids) + _BATCH - 1) // _BATCH,
             )
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
             logger.warning("[%s] Job fetch failed: %s", thread_id, e)
@@ -830,6 +861,7 @@ async def rank_and_filter(
             user_preferences=user_preferences,
             assessments=_user_assessments,
             skills_from_different_role=_skills_from_different_role,
+            onet_prefixes=onet_prefixes,
         )
         company["composite_score"] = score
         company["score_breakdown"] = breakdown

@@ -156,11 +156,11 @@ async def _run_pipeline(
         raw_fields["target_industry"] = case.industry
         explicit.add("target_industry")
     if case.role:
-        raw_fields["current_role"] = case.role
-        explicit.add("current_role")
+        raw_fields["target_role"] = case.role
+        explicit.add("target_role")
     if case.location:
-        raw_fields["target_location"] = case.location
-        explicit.add("target_location")
+        raw_fields["location"] = case.location
+        explicit.add("location")
 
     search_input = CoreSearchInput(
         raw_fields=raw_fields,
@@ -183,34 +183,40 @@ def _print_report(
     db_companies: List[Dict],
     pipeline_companies: List[Dict],
 ) -> None:
-    db_names = {c["name"] for c in db_companies}
-    pipe_names = {c.get("name") or c.get("company_name", "?") for c in pipeline_companies}
-    pipe_ids = {c.get("id") or c.get("company_id") for c in pipeline_companies}
+    actionable = [c for c in pipeline_companies if c.get("agent_action") != "ignore"]
+    ignored = [c for c in pipeline_companies if c.get("agent_action") == "ignore"]
+
+    # Retrieval coverage (all pipeline results vs DB)
+    all_pipe_ids = {c.get("id") or c.get("company_id") for c in pipeline_companies}
+    # Actionable coverage (non-ignore pipeline results vs DB)
+    act_pipe_ids = {c.get("id") or c.get("company_id") for c in actionable}
     db_ids = {c["id"] for c in db_companies}
 
-    in_both = db_ids & pipe_ids
-    missing_ids = db_ids - pipe_ids
-    extra_ids = pipe_ids - db_ids  # pipeline returned but DB query didn't
+    retrieval_overlap = db_ids & all_pipe_ids
+    actionable_overlap = db_ids & act_pipe_ids
+    missing_ids = db_ids - all_pipe_ids
 
     missing_names = sorted(
         c["name"] for c in db_companies if c["id"] in missing_ids
     )
+    extra_ids = act_pipe_ids - db_ids
     extra_names = sorted(
         (c.get("name") or c.get("company_name", "?"))
-        for c in pipeline_companies
+        for c in actionable
         if (c.get("id") or c.get("company_id")) in extra_ids
     )
 
     db_count = len(db_companies)
-    pipe_count = len(pipeline_companies)
-    coverage = f"{len(in_both)}/{db_count} ({100 * len(in_both) // db_count}%)" if db_count else "n/a"
+    ret_cov = f"{len(retrieval_overlap)}/{db_count} ({100 * len(retrieval_overlap) // db_count}%)" if db_count else "n/a"
+    act_cov = f"{len(actionable_overlap)}/{db_count} ({100 * len(actionable_overlap) // db_count}%)" if db_count else "n/a"
 
     print(f"\n{'=' * 60}")
     print(f"  {label}")
     print(f"{'=' * 60}")
-    print(f"  DB direct:    {db_count} companies")
-    print(f"  Pipeline:     {pipe_count} companies")
-    print(f"  Coverage:     {coverage}")
+    print(f"  DB direct:        {db_count} companies")
+    print(f"  Pipeline:         {len(actionable)} actionable + {len(ignored)} ignored = {len(pipeline_companies)} total")
+    print(f"  Retrieval cov:    {ret_cov}")
+    print(f"  Actionable cov:   {act_cov}")
 
     if missing_names:
         preview = missing_names[:15]
@@ -224,8 +230,7 @@ def _print_report(
         if len(extra_names) > 10:
             print(f"               ... and {len(extra_names) - 10} more")
 
-    # Score distribution of pipeline results
-    scores = [c.get("composite_score", 0) for c in pipeline_companies if c.get("composite_score")]
+    scores = [c.get("composite_score", 0) for c in actionable if c.get("composite_score")]
     if scores:
         print(f"  Scores:       min={min(scores):.0f}  avg={sum(scores)/len(scores):.0f}  max={max(scores):.0f}")
 

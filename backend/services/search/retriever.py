@@ -370,7 +370,7 @@ async def _path_b_industry_ilike(
             if cids:
                 try:
                     has_jobs: Set[str] = set()
-                    _BATCH = 200
+                    _BATCH = 100
                     for i in range(0, len(cids), _BATCH):
                         chunk = cids[i : i + _BATCH]
                         jr = client.table("jobs").select("company_id").in_(
@@ -591,9 +591,13 @@ async def retrieve(ctx: NormalizedContext, limit: int = 200, exclude_ids: Option
         logger.error("[%s] Blacklist exception: %s", thread_id, blacklist_ids)
         blacklist_ids = set()
 
-    # Always merge all three paths. Path A provides job-verified companies
-    # even for industry-only searches (uses categories without onet_codes).
-    all_companies = list(path_a) + list(path_b) + list(path_c)
+    # Merge order: when user explicitly asked for a role, Path C (exact
+    # title match) should get dedup priority over Path A (broad categories).
+    _ef = ctx.explicit_fields or set()
+    if "target_role" in _ef and ctx.raw_role:
+        all_companies = list(path_c) + list(path_a) + list(path_b)
+    else:
+        all_companies = list(path_a) + list(path_b) + list(path_c)
     deduped = _dedupe_by_id(all_companies)
 
     # Blacklist exclusion
@@ -615,11 +619,11 @@ async def retrieve(ctx: NormalizedContext, limit: int = 200, exclude_ids: Option
         ]
         logger.info("[%s] Excluded %d already-shown companies", thread_id, pre_exclude - len(deduped))
 
-    # Cap — let L3 scoring + quality floor handle filtering, not an arbitrary cap
-    result = deduped[:200]
+    # Cap at caller's limit — L3 scoring + quality floor handle precision filtering
+    result = deduped[:limit]
     logger.info(
-        "[%s] retrieve: %d total → %d deduped → %d after blacklist/exclude → %d capped",
+        "[%s] retrieve: %d total → %d deduped → %d after blacklist/exclude → %d capped (limit=%d)",
         thread_id, len(all_companies), len(deduped),
-        len(deduped), len(result),
+        len(deduped), len(result), limit,
     )
     return result
