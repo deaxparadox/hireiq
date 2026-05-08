@@ -18,6 +18,8 @@ interface KanbanDetailPanelProps {
   networkingGuidance: NetworkingGuidanceItem[];
   connectEngageLoading: boolean;
   connectEngageError: string | null;
+  connectEngageCooldownRemaining: number;
+  connectEngageOnCooldown: boolean;
   expandedTips: Set<string>;
   onCloseEmailDraft: () => void;
   onClearNetworkingGuidance: () => void;
@@ -34,6 +36,8 @@ export default function KanbanDetailPanel({
   networkingGuidance,
   connectEngageLoading,
   connectEngageError,
+  connectEngageCooldownRemaining,
+  connectEngageOnCooldown,
   expandedTips,
   onCloseEmailDraft,
   onClearNetworkingGuidance,
@@ -119,6 +123,8 @@ export default function KanbanDetailPanel({
               networkingGuidance={networkingGuidance}
               connectEngageLoading={connectEngageLoading}
               connectEngageError={connectEngageError}
+              connectEngageCooldownRemaining={connectEngageCooldownRemaining}
+              connectEngageOnCooldown={connectEngageOnCooldown}
               expandedTips={expandedTips}
               shortlistedJobsCount={1}
               currentContext={currentNetworkingContext}

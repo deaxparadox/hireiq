@@ -15,6 +15,8 @@ import {
 import { debugError, debugLog } from '@/lib/debugLog';
 import { Button } from '@/components/ui/button';
 import ErrorAlert from '../custom-ui/ErrorAlert';
+import { useRateLimitCooldown } from '@/hooks/useRateLimitCooldown';
+import { useToast } from '@/components/ui/Toast';
 
 const TONES: CoverLetterTone[] = ['professional', 'conversational', 'formal'];
 
@@ -84,6 +86,10 @@ export default function ApplicationMaterialsModal({
   const [resumeData, setResumeData] = useState<TailoredResumeResponse | null>(null);
   const [resumeLoading, setResumeLoading] = useState(false);
   const [resumeError, setResumeError] = useState<string | null>(null);
+
+  const coverLetterCooldown = useRateLimitCooldown();
+  const resumeCooldown = useRateLimitCooldown();
+  const toast = useToast();
 
   const preview = useMemo(() => buildPreview(sections), [sections]);
   const formattedCoverLetterText = useMemo(() => {
@@ -156,7 +162,14 @@ export default function ApplicationMaterialsModal({
         if (isApiAbortError(err)) return;
         debugError('Failed to load cover letter', err);
         if (!cancelled) {
-          setError(err instanceof ApiError ? err.message : 'Failed to generate cover letter.');
+          const cooldownSeconds = coverLetterCooldown.handleApiError(err);
+          if (cooldownSeconds !== null) {
+            const message = coverLetterCooldown.buildToastMessage('cover letter generation', cooldownSeconds);
+            setError(message);
+            toast.warning('Slow down for a moment', message);
+          } else {
+            setError(err instanceof ApiError ? err.message : 'Failed to generate cover letter.');
+          }
           setSections(EMPTY_SECTIONS);
         }
       } finally {
@@ -196,7 +209,14 @@ export default function ApplicationMaterialsModal({
         if (isApiAbortError(err)) return;
         debugError('Failed to load tailored resume', err);
         if (!cancelled) {
-          setResumeError(err instanceof ApiError ? err.message : 'Failed to generate tailored resume.');
+          const cooldownSeconds = resumeCooldown.handleApiError(err);
+          if (cooldownSeconds !== null) {
+            const message = resumeCooldown.buildToastMessage('tailored resume generation', cooldownSeconds);
+            setResumeError(message);
+            toast.warning('Slow down for a moment', message);
+          } else {
+            setResumeError(err instanceof ApiError ? err.message : 'Failed to generate tailored resume.');
+          }
           setResumeData(null);
         }
       } finally {
@@ -456,13 +476,14 @@ export default function ApplicationMaterialsModal({
                     variant={isActive ? 'default' : 'outline'}
                     type="button"
                     onClick={() => setTone(option)}
+                    disabled={coverLetterCooldown.isOnCooldown}
                     className={`h-auto rounded-full px-3 py-1 text-xs font-medium capitalize ${
                       isActive
                         ? 'bg-primary text-primary-foreground'
                         : 'border border-border text-secondary-foreground'
                     }`}
                   >
-                    {option}
+                    {coverLetterCooldown.isOnCooldown && isActive ? coverLetterCooldown.formatLabel(option) : option}
                   </Button>
                 );
               })}

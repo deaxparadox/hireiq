@@ -9,6 +9,8 @@ import ErrorAlert from '../custom-ui/ErrorAlert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { useRateLimitCooldown } from '@/hooks/useRateLimitCooldown';
+import { useToast } from '@/components/ui/Toast';
 
 interface EmailDraftPanelProps {
   /** When true, renders without its own card chrome (used inside the 3-column pipeline view). */
@@ -101,6 +103,9 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
   const [sendSuccess, setSendSuccess] = useState(false);
   const [emailServiceAvailable, setEmailServiceAvailable] = useState<boolean | null>(null);
 
+  const draftCooldown = useRateLimitCooldown();
+  const toast = useToast();
+
   // Stable identifiers for dependencies
   const contactId = contact.id;
   const companyId = company.company_id;
@@ -178,10 +183,18 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
     } catch (err) {
       if (isApiAbortError(err)) return;
       debugError('Email draft error:', err);
+      const cooldownSeconds = draftCooldown.handleApiError(err);
+      if (cooldownSeconds !== null) {
+        const message = draftCooldown.buildToastMessage('email draft', cooldownSeconds);
+        setErrorMessage(message);
+        toast.warning('Slow down for a moment', message);
+        setDraftState('error');
+        return;
+      }
       setErrorMessage(err instanceof ApiError ? err.message : err instanceof Error ? err.message : 'Failed to generate draft');
       setDraftState('error');
     }
-  }, [contact, company, job, tone, applyCachedData, companyId, companyName, contactId, jobId]);
+  }, [contact, company, job, tone, applyCachedData, companyId, companyName, contactId, jobId, draftCooldown, toast]);
 
   // Load from cache or generate on mount
   useEffect(() => {
@@ -351,9 +364,10 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
             <Button
               variant="link"
               onClick={() => generateDraft()}
-              className="text-primary hover:text-primary-hover text-sm underline h-auto p-0"
+              disabled={draftCooldown.isOnCooldown}
+              className="text-primary hover:text-primary-hover text-sm underline h-auto p-0 disabled:no-underline"
             >
-              Try again
+              {draftCooldown.formatLabel('Try again')}
             </Button>
           </div>
         ) : (
@@ -409,6 +423,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
               <Button
                 variant="outline"
                 onClick={() => handleToneChange('direct')}
+                disabled={draftCooldown.isOnCooldown}
                 className={`text-xs px-3 py-1.5 h-auto rounded-full ${
                   tone === 'direct'
                     ? 'bg-primary text-white border-primary hover:bg-primary/90 hover:text-white'
@@ -420,6 +435,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
               <Button
                 variant="outline"
                 onClick={() => handleToneChange('warm')}
+                disabled={draftCooldown.isOnCooldown}
                 className={`text-xs px-3 py-1.5 h-auto rounded-full ${
                   tone === 'warm'
                     ? 'bg-primary text-white border-primary hover:bg-primary/90 hover:text-white'
@@ -431,10 +447,11 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
               <Button
                 variant="outline"
                 onClick={() => generateDraft()}
+                disabled={draftCooldown.isOnCooldown}
                 className="text-xs px-3 py-1.5 h-auto rounded-full bg-card text-secondary-foreground border-border hover:bg-muted gap-1.5"
               >
                 <RefreshCw className="w-3 h-3" />
-                Regenerate
+                {draftCooldown.formatLabel('Regenerate')}
               </Button>
             </div>
 

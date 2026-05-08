@@ -30,6 +30,8 @@ interface KanbanNetworkingPanelProps {
   networkingGuidance: NetworkingGuidanceItem[];
   connectEngageLoading: boolean;
   connectEngageError: string | null;
+  connectEngageCooldownRemaining?: number;
+  connectEngageOnCooldown?: boolean;
   expandedTips: Set<string>;
   shortlistedJobsCount: number;
   currentContext?: NetworkingContext | null;
@@ -51,6 +53,8 @@ export default function KanbanNetworkingPanel({
   networkingGuidance,
   connectEngageLoading,
   connectEngageError,
+  connectEngageCooldownRemaining = 0,
+  connectEngageOnCooldown = false,
   expandedTips,
   shortlistedJobsCount,
   currentContext,
@@ -158,9 +162,12 @@ Best regards`;
               <Button
                 variant="link"
                 onClick={onRetry}
-                className="text-xs text-primary hover:text-primary-hover mt-2 underline h-auto p-0"
+                disabled={connectEngageOnCooldown}
+                className="text-xs text-primary hover:text-primary-hover mt-2 underline h-auto p-0 disabled:no-underline"
               >
-                Try again
+                {connectEngageOnCooldown
+                  ? `Try again in ${connectEngageCooldownRemaining}s`
+                  : 'Try again'}
               </Button>
             </div>
           ) : networkingGuidance.length > 0 ? (
