@@ -556,9 +556,8 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
         if panel_data['companies']:
             first_company = panel_data['companies'][0].get('name', 'Unknown')
             logger.info(f"  - First company in panel: {first_company}")
-            # AUDIT: Check what fields are in panel_data companies
-            print(f"[AUDIT] Panel company fields: {list(panel_data['companies'][0].keys())}")
-            print(f"[AUDIT] Has career_intelligence: {'career_intelligence' in panel_data['companies'][0]}")
+            logger.debug("[AUDIT] Panel company fields: %s", list(panel_data['companies'][0].keys()))
+            logger.debug("[AUDIT] Has career_intelligence: %s", 'career_intelligence' in panel_data['companies'][0])
     else:
         logger.info(f"[{thread_id}] No companies found for panel display")
 
