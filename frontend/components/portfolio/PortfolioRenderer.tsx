@@ -964,7 +964,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                 </div>
               )}
 
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
                 {market_view.industries.map((item, i) => {
                   const style = OPPORTUNITY_STYLE[item.opportunity_label] ?? OPPORTUNITY_STYLE.tough;
                   const label = OPPORTUNITY_LABEL_DISPLAY[item.opportunity_label] ?? item.opportunity_label;

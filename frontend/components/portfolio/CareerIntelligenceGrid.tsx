@@ -17,7 +17,7 @@ const PROVIDER_URLS: Record<string, string> = {
 
 interface CareerIntelligenceGridProps {
   data: CareerIntelligence;
-  resumeSkills?: unknown;
+  resumeSkills?: string | string[] | null;
 }
 
 function CareerIntelligenceGrid({ data, resumeSkills }: CareerIntelligenceGridProps) {
@@ -155,7 +155,7 @@ function CareerIntelligenceGrid({ data, resumeSkills }: CareerIntelligenceGridPr
             </CardTitle>
           </CardHeader>
           <CardContent className="p-4 pt-0">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
               {data.proof_gaps.map((pg, i) => (
                 <div key={i} className="rounded-sm border border-border/70 bg-muted/20 p-3">
                   <p className="text-[13px] font-medium text-foreground">{pg.skill}</p>
