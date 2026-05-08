@@ -1,0 +1,46 @@
+# Keep the build context small.
+
+# Build output
+.next/
+out/
+build/
+dist/
+
+# Dependencies (the deps stage installs them inside the container)
+node_modules/
+
+# Local env files — must be passed as build args / runtime env, not baked in
+.env
+.env.*
+!.env.example
+
+# Test and dev artifacts
+coverage/
+.nyc_output/
+*.log
+npm-debug.log*
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+
+# VCS
+.git/
+.gitignore
+
+# Tests and docs aren't needed at runtime
+__tests__/
+*.test.ts
+*.test.tsx
+*.spec.ts
+*.spec.tsx
+*.md
+README*
+CLAUDE.md
+
+# Misc
+.eslintcache
+.turbo/
+Dockerfile
+.dockerignore
