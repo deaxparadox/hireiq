@@ -2,8 +2,8 @@
   "schema_metadata": {
     "version": "5.0.0",
     "last_updated": "2026-05-08",
-    "total_professions": 360,
-    "total_synonyms": 1028,
+    "total_professions": 364,
+    "total_synonyms": 2554,
     "description": "Profession taxonomy with 355 specific roles derived from skill_profession_mappings",
     "source": "Rebuilt from skill_profession_mappings.json keys + generated synonyms"
   },
@@ -372,7 +372,14 @@
     "equity_research_analyst": {
       "canonical_name": "Equity Research Analyst",
       "synonyms": [
-        "Equity Research Analyst"
+        "Equity Research Analyst",
+        "stock analyst",
+        "investment analyst",
+        "ER analyst",
+        "equity analyst",
+        "securities analyst",
+        "financial research analyst",
+        "research analyst (equity)"
       ],
       "profession_id": "PROF_ERA",
       "isco_code": "2411"
@@ -381,7 +388,14 @@
       "canonical_name": "FP&A Manager",
       "synonyms": [
         "FP&A Manager",
-        "fpa manager"
+        "fpa manager",
+        "financial planning & analysis manager",
+        "financial planning manager",
+        "financial analysis manager",
+        "manager of FP&A",
+        "financial planning analyst manager",
+        "F P A lead",
+        "budget manager"
       ],
       "profession_id": "PROF_FPA",
       "isco_code": "2411"
@@ -389,7 +403,14 @@
     "treasury_manager": {
       "canonical_name": "Treasury Manager",
       "synonyms": [
-        "Treasury Manager"
+        "Treasury Manager",
+        "cash manager",
+        "corporate treasury manager",
+        "treasury operations manager",
+        "treasurer",
+        "cash management lead",
+        "finance treasury manager",
+        "risk treasury manager"
       ],
       "profession_id": "PROF_TM",
       "isco_code": "2411"
@@ -397,7 +418,14 @@
     "underwriter": {
       "canonical_name": "Underwriter",
       "synonyms": [
-        "Underwriter"
+        "Underwriter",
+        "insurance underwriter",
+        "credit underwriter",
+        "loan underwriter",
+        "mortgage underwriter",
+        "risk underwriter",
+        "underwriting specialist",
+        "UW"
       ],
       "profession_id": "PROF_UW",
       "isco_code": "2413"
@@ -405,7 +433,15 @@
     "tax_manager": {
       "canonical_name": "Tax Manager",
       "synonyms": [
-        "Tax Manager"
+        "Tax Manager",
+        "corporate tax manager",
+        "tax compliance manager",
+        "indirect tax manager",
+        "direct tax manager",
+        "tax accounting manager",
+        "manager of taxation",
+        "head of tax",
+        "tax supervisor"
       ],
       "profession_id": "PROF_TAX",
       "isco_code": "2411"
@@ -414,7 +450,15 @@
       "canonical_name": "Auditor",
       "synonyms": [
         "Auditor",
-        "auditors"
+        "auditors",
+        "financial auditor",
+        "internal auditor",
+        "external auditor",
+        "audit associate",
+        "senior auditor",
+        "audit specialist",
+        "audit consultant",
+        "IT auditor"
       ],
       "profession_id": "PROF_AUD",
       "isco_code": "2411"
@@ -439,7 +483,14 @@
       "canonical_name": "Compensation & Benefits Manager",
       "synonyms": [
         "Compensation & Benefits Manager",
-        "compensation benefits manager"
+        "compensation benefits manager",
+        "comp & benefits manager",
+        "C&B manager",
+        "total rewards manager",
+        "remuneration manager",
+        "pay and benefits manager",
+        "rewards manager",
+        "HR compensation manager"
       ],
       "profession_id": "PROF_CBM",
       "isco_code": "1212"
@@ -448,7 +499,14 @@
       "canonical_name": "L&D Specialist",
       "synonyms": [
         "L&D Specialist",
-        "learning development specialist"
+        "learning development specialist",
+        "learning & development specialist",
+        "training specialist",
+        "talent development specialist",
+        "instructional designer",
+        "corporate trainer",
+        "employee development specialist",
+        "training & development specialist"
       ],
       "profession_id": "PROF_LDS",
       "isco_code": "2424"
@@ -456,7 +514,14 @@
     "organizational_development_consultant": {
       "canonical_name": "Organizational Development Consultant",
       "synonyms": [
-        "Organizational Development Consultant"
+        "Organizational Development Consultant",
+        "OD consultant",
+        "organization development consultant",
+        "change management consultant",
+        "HR OD consultant",
+        "culture consultant",
+        "talent and OD consultant",
+        "organizational effectiveness consultant"
       ],
       "profession_id": "PROF_ODC",
       "isco_code": "2423"
@@ -475,7 +540,15 @@
     "digital_marketing_manager": {
       "canonical_name": "Digital Marketing Manager",
       "synonyms": [
-        "Digital Marketing Manager"
+        "Digital Marketing Manager",
+        "online marketing manager",
+        "internet marketing manager",
+        "web marketing manager",
+        "digital marketer",
+        "digital marketing lead",
+        "SEO/SEM manager",
+        "performance marketing manager",
+        "e-marketing manager"
       ],
       "profession_id": "PROF_DMM",
       "isco_code": "1221"
@@ -484,7 +557,14 @@
       "canonical_name": "Content Strategist",
       "synonyms": [
         "Content Strategist",
-        "content strategists"
+        "content strategists",
+        "content marketing strategist",
+        "digital content strategist",
+        "content manager",
+        "head of content",
+        "UX content strategist",
+        "content planner",
+        "brand content strategist"
       ],
       "profession_id": "PROF_CS",
       "isco_code": "2431"
@@ -492,7 +572,14 @@
     "public_relations_manager": {
       "canonical_name": "Public Relations Manager",
       "synonyms": [
-        "Public Relations Manager"
+        "Public Relations Manager",
+        "PR manager",
+        "media relations manager",
+        "communications manager (PR)",
+        "corporate PR manager",
+        "publicity manager",
+        "external communications manager",
+        "press relations manager"
       ],
       "profession_id": "PROF_PRM",
       "isco_code": "2432"
@@ -500,7 +587,14 @@
     "corporate_communications_manager": {
       "canonical_name": "Corporate Communications Manager",
       "synonyms": [
-        "Corporate Communications Manager"
+        "Corporate Communications Manager",
+        "internal communications manager",
+        "comms manager",
+        "communications lead",
+        "brand communications manager",
+        "employee communications manager",
+        "global communications manager",
+        "corporate comms"
       ],
       "profession_id": "PROF_CCM",
       "isco_code": "2432"
@@ -508,7 +602,14 @@
     "market_research_analyst": {
       "canonical_name": "Market Research Analyst",
       "synonyms": [
-        "Market Research Analyst"
+        "Market Research Analyst",
+        "marketing research analyst",
+        "consumer insights analyst",
+        "market intelligence analyst",
+        "research analyst (marketing)",
+        "insights analyst",
+        "MR analyst",
+        "BI analyst (marketing focus)"
       ],
       "profession_id": "PROF_MRA",
       "isco_code": "2422"
@@ -517,7 +618,14 @@
       "canonical_name": "Corporate Lawyer",
       "synonyms": [
         "Corporate Lawyer",
-        "corporate lawyers"
+        "corporate lawyers",
+        "corporate counsel",
+        "in-house counsel",
+        "legal counsel (corporate)",
+        "business lawyer",
+        "general counsel (junior)",
+        "corporate attorney",
+        "M&A lawyer"
       ],
       "profession_id": "PROF_CL",
       "isco_code": "2611"
@@ -525,7 +633,14 @@
     "contracts_manager": {
       "canonical_name": "Contracts Manager",
       "synonyms": [
-        "Contracts Manager"
+        "Contracts Manager",
+        "Contract Specialist",
+        "Contract Administrator",
+        "Legal Contracts Manager",
+        "Commercial Contracts Manager",
+        "Senior Contracts Officer",
+        "Contract Analyst",
+        "Procurement Contracts Manager"
       ],
       "profession_id": "PROF_CON",
       "isco_code": "2619"
@@ -534,7 +649,15 @@
       "canonical_name": "Paralegal",
       "synonyms": [
         "Paralegal",
-        "paralegals"
+        "paralegals",
+        "Legal Assistant",
+        "Legal Support Specialist",
+        "Litigation Paralegal",
+        "Corporate Paralegal",
+        "IP Paralegal",
+        "Legal Researcher",
+        "Law Firm Assistant",
+        "Legal Operations Assistant"
       ],
       "profession_id": "PROF_PL",
       "isco_code": "3411"
@@ -542,7 +665,15 @@
     "government_relations_manager": {
       "canonical_name": "Government Relations Manager",
       "synonyms": [
-        "Government Relations Manager"
+        "Government Relations Manager",
+        "Public Affairs Manager",
+        "Lobbyist",
+        "Government Affairs Director",
+        "GR Manager",
+        "Legislative Affairs Manager",
+        "Policy Manager",
+        "External Affairs Manager",
+        "Public Policy Manager"
       ],
       "profession_id": "PROF_GRM",
       "isco_code": "2432"
@@ -550,7 +681,15 @@
     "esg_manager": {
       "canonical_name": "ESG Manager",
       "synonyms": [
-        "ESG Manager"
+        "ESG Manager",
+        "Sustainability Manager",
+        "Corporate Social Responsibility Manager",
+        "Environmental Social Governance Lead",
+        "CSR Manager",
+        "Sustainable Business Manager",
+        "Impact Manager",
+        "ESG Consultant",
+        "Responsible Investment Manager"
       ],
       "profession_id": "PROF_ESG",
       "isco_code": "1213"
@@ -559,7 +698,15 @@
       "canonical_name": "Research Scientist",
       "synonyms": [
         "Research Scientist",
-        "research scientists"
+        "research scientists",
+        "Scientist",
+        "R&D Scientist",
+        "Research Associate",
+        "Senior Scientist",
+        "Principal Scientist",
+        "Lab Scientist",
+        "Experimental Scientist",
+        "Research Fellow"
       ],
       "profession_id": "PROF_RS",
       "isco_code": "2110"
@@ -567,7 +714,15 @@
     "regulatory_affairs_specialist": {
       "canonical_name": "Regulatory Affairs Specialist",
       "synonyms": [
-        "Regulatory Affairs Specialist"
+        "Regulatory Affairs Specialist",
+        "Regulatory Specialist",
+        "RA Specialist",
+        "Regulatory Compliance Specialist",
+        "Regulatory Associate",
+        "Quality & Regulatory Specialist",
+        "FDA Regulatory Specialist",
+        "Medical Device Regulatory Specialist",
+        "Pharma Regulatory Specialist"
       ],
       "profession_id": "PROF_RAS",
       "isco_code": "2131"
@@ -575,7 +730,15 @@
     "economist": {
       "canonical_name": "Economist",
       "synonyms": [
-        "Economist"
+        "Economist",
+        "Economic Analyst",
+        "Macroeconomist",
+        "Microeconomist",
+        "Financial Economist",
+        "Data Economist",
+        "Applied Economist",
+        "Economic Consultant",
+        "Quantitative Economist"
       ],
       "profession_id": "PROF_ECO",
       "isco_code": "2631"
@@ -584,7 +747,15 @@
       "canonical_name": "Quantitative Analyst",
       "synonyms": [
         "Quantitative Analyst",
-        "quantitative analysts"
+        "quantitative analysts",
+        "Quant Analyst",
+        "Quant",
+        "Financial Modeler",
+        "Algorithmic Trader",
+        "Risk Quant",
+        "Derivatives Quant",
+        "Quantitative Researcher",
+        "Statistical Analyst"
       ],
       "profession_id": "PROF_QA",
       "isco_code": "2120"
@@ -592,7 +763,15 @@
     "healthcare_administrator": {
       "canonical_name": "Healthcare Administrator",
       "synonyms": [
-        "Healthcare Administrator"
+        "Healthcare Administrator",
+        "Medical Administrator",
+        "Health Services Manager",
+        "Hospital Administrator",
+        "Practice Manager",
+        "Clinic Manager",
+        "Medical Office Administrator",
+        "Health Admin",
+        "Director of Health Services"
       ],
       "profession_id": "PROF_HA",
       "isco_code": "1342"
@@ -600,7 +779,15 @@
     "medical_affairs_manager": {
       "canonical_name": "Medical Affairs Manager",
       "synonyms": [
-        "Medical Affairs Manager"
+        "Medical Affairs Manager",
+        "Med Affairs Manager",
+        "Medical Liaison Manager",
+        "Clinical Affairs Manager",
+        "Scientific Affairs Manager",
+        "Medical Affairs Lead",
+        "Medical Affairs Associate",
+        "Clinical Operations Manager",
+        "Scientific Liaison"
       ],
       "profession_id": "PROF_MAM",
       "isco_code": "1342"
@@ -608,7 +795,15 @@
     "health_informatics_specialist": {
       "canonical_name": "Health Informatics Specialist",
       "synonyms": [
-        "Health Informatics Specialist"
+        "Health Informatics Specialist",
+        "Medical Informatics Specialist",
+        "Clinical Informatics Specialist",
+        "Health Information Analyst",
+        "EHR Specialist",
+        "HIS Specialist",
+        "Healthcare IT Analyst",
+        "Biomedical Informatics Specialist",
+        "Digital Health Specialist"
       ],
       "profession_id": "PROF_HIS",
       "isco_code": "2522"
@@ -616,7 +811,15 @@
     "pharmacovigilance_specialist": {
       "canonical_name": "Pharmacovigilance Specialist",
       "synonyms": [
-        "Pharmacovigilance Specialist"
+        "Pharmacovigilance Specialist",
+        "PV Specialist",
+        "Drug Safety Specialist",
+        "Patient Safety Specialist",
+        "PV Associate",
+        "Drug Safety Associate",
+        "Pharmacovigilance Scientist",
+        "Safety Reporting Specialist",
+        "Clinical Safety Specialist"
       ],
       "profession_id": "PROF_PVS",
       "isco_code": "2131"
@@ -624,7 +827,15 @@
     "quality_assurance_manager": {
       "canonical_name": "Quality Assurance Manager",
       "synonyms": [
-        "Quality Assurance Manager"
+        "Quality Assurance Manager",
+        "QA Manager",
+        "Quality Manager",
+        "Quality Control Manager",
+        "QC Manager",
+        "Quality Systems Manager",
+        "Lead Quality Engineer",
+        "Director of Quality",
+        "Quality Director"
       ],
       "profession_id": "PROF_QAM",
       "isco_code": "1321"
@@ -632,7 +843,15 @@
     "industrial_engineer": {
       "canonical_name": "Industrial Engineer",
       "synonyms": [
-        "Industrial Engineer"
+        "Industrial Engineer",
+        "Process Improvement Engineer",
+        "Operations Research Engineer",
+        "Lean Engineer",
+        "Manufacturing Systems Engineer",
+        "Production Engineer",
+        "Efficiency Engineer",
+        "Supply Chain Engineer",
+        "Systems Improvement Engineer"
       ],
       "profession_id": "PROF_IE",
       "isco_code": "2141"
@@ -641,7 +860,15 @@
       "canonical_name": "Manufacturing Engineer",
       "synonyms": [
         "Manufacturing Engineer",
-        "manufacturing engineers"
+        "manufacturing engineers",
+        "Production Engineer",
+        "Process Engineer",
+        "Manufacturing Process Engineer",
+        "Advanced Manufacturing Engineer",
+        "ME Engineer",
+        "Manufacturing Production Engineer",
+        "Fabrication Engineer",
+        "Assembly Engineer"
       ],
       "profession_id": "PROF_ME",
       "isco_code": "2144"
@@ -650,7 +877,14 @@
       "canonical_name": "Supply Chain Manager",
       "synonyms": [
         "Supply Chain Manager",
-        "supply chain managers"
+        "supply chain managers",
+        "Logistics Manager",
+        "Operations Manager",
+        "Supply Chain Specialist",
+        "SCM",
+        "Inventory Manager",
+        "Demand Planner",
+        "Logistics Coordinator"
       ],
       "profession_id": "PROF_SCM",
       "isco_code": "1324"
@@ -658,7 +892,14 @@
     "procurement_manager": {
       "canonical_name": "Procurement Manager",
       "synonyms": [
-        "Procurement Manager"
+        "Procurement Manager",
+        "Purchasing Manager",
+        "Sourcing Manager",
+        "Buyer Manager",
+        "Head of Procurement",
+        "Procurement Specialist",
+        "Purchasing Agent",
+        "Strategic Sourcing Manager"
       ],
       "profession_id": "PROF_PROC",
       "isco_code": "1324"
@@ -667,7 +908,14 @@
       "canonical_name": "Architect",
       "synonyms": [
         "Architect",
-        "architects"
+        "architects",
+        "Architectural Designer",
+        "Project Architect",
+        "Design Architect",
+        "Registered Architect",
+        "Licensed Architect",
+        "Architectural Professional",
+        "Senior Architect"
       ],
       "profession_id": "PROF_ARCH",
       "isco_code": "2161"
@@ -675,7 +923,14 @@
     "urban_planner": {
       "canonical_name": "Urban Planner",
       "synonyms": [
-        "Urban Planner"
+        "Urban Planner",
+        "City Planner",
+        "Town Planner",
+        "Regional Planner",
+        "Community Planner",
+        "Planning Consultant",
+        "Land Use Planner",
+        "Spatial Planner"
       ],
       "profession_id": "PROF_UP",
       "isco_code": "2164"
@@ -684,7 +939,14 @@
       "canonical_name": "Interior Designer",
       "synonyms": [
         "Interior Designer",
-        "interior designers"
+        "interior designers",
+        "Interior Decorator",
+        "Residential Designer",
+        "Commercial Interior Designer",
+        "Space Planner",
+        "Interior Architect",
+        "Decorator",
+        "Design Consultant"
       ],
       "profession_id": "PROF_ID",
       "isco_code": "2163"
@@ -692,7 +954,14 @@
     "corporate_trainer": {
       "canonical_name": "Corporate Trainer",
       "synonyms": [
-        "Corporate Trainer"
+        "Corporate Trainer",
+        "Learning and Development Specialist",
+        "L&D Trainer",
+        "Training Manager",
+        "Employee Trainer",
+        "Staff Trainer",
+        "Professional Development Facilitator",
+        "Workplace Educator"
       ],
       "profession_id": "PROF_CT",
       "isco_code": "2359"
@@ -701,7 +970,14 @@
       "canonical_name": "Academic Advisor",
       "synonyms": [
         "Academic Advisor",
-        "academic advisors"
+        "academic advisors",
+        "Student Advisor",
+        "College Advisor",
+        "Educational Counselor",
+        "Guidance Counselor",
+        "Student Success Coach",
+        "Career Advisor",
+        "University Advisor"
       ],
       "profession_id": "PROF_AA",
       "isco_code": "2359"
@@ -709,7 +985,14 @@
     "education_consultant": {
       "canonical_name": "Education Consultant",
       "synonyms": [
-        "Education Consultant"
+        "Education Consultant",
+        "Educational Advisor",
+        "School Consultant",
+        "Curriculum Consultant",
+        "Ed Tech Consultant",
+        "Learning Consultant",
+        "Higher Education Consultant",
+        "Admissions Consultant"
       ],
       "profession_id": "PROF_EC",
       "isco_code": "2351"
@@ -718,7 +1001,14 @@
       "canonical_name": "Instructional Designer",
       "synonyms": [
         "Instructional Designer",
-        "instructional designers"
+        "instructional designers",
+        "Learning Designer",
+        "ID Specialist",
+        "eLearning Developer",
+        "Curriculum Developer",
+        "Learning Experience Designer",
+        "LXD",
+        "Training Material Developer"
       ],
       "profession_id": "PROF_ISD",
       "isco_code": "2359"
@@ -726,7 +1016,14 @@
     "edtech_specialist": {
       "canonical_name": "EdTech Specialist",
       "synonyms": [
-        "EdTech Specialist"
+        "EdTech Specialist",
+        "Educational Technology Specialist",
+        "Learning Technology Specialist",
+        "Instructional Technology Specialist",
+        "Ed Tech Coordinator",
+        "Digital Learning Specialist",
+        "Technology Integration Specialist",
+        "e-Learning Specialist"
       ],
       "profession_id": "PROF_ETS",
       "isco_code": "2359"
@@ -735,7 +1032,14 @@
       "canonical_name": "Industrial-Organizational Psychologist",
       "synonyms": [
         "Industrial-Organizational Psychologist",
-        "io psychologist"
+        "io psychologist",
+        "Organizational Psychologist",
+        "Work Psychologist",
+        "Human Capital Consultant",
+        "Talent Management Specialist",
+        "HR Scientist",
+        "People Analyst",
+        "Organizational Development Specialist"
       ],
       "profession_id": "PROF_IOP",
       "isco_code": "2634"
@@ -743,7 +1047,14 @@
     "counseling_psychologist": {
       "canonical_name": "Counseling Psychologist",
       "synonyms": [
-        "Counseling Psychologist"
+        "Counseling Psychologist",
+        "Clinical Counselor",
+        "Mental Health Counselor",
+        "Psychotherapist",
+        "Therapist",
+        "Licensed Professional Counselor",
+        "LPC",
+        "Licensed Mental Health Counselor"
       ],
       "profession_id": "PROF_CP",
       "isco_code": "2634"
@@ -751,7 +1062,15 @@
     "social_worker": {
       "canonical_name": "Social Worker",
       "synonyms": [
-        "Social Worker"
+        "Social Worker",
+        "Case Manager",
+        "Clinical Social Worker",
+        "Child Protective Services Worker",
+        "CPS Worker",
+        "Family Support Worker",
+        "Community Support Worker",
+        "Medical Social Worker",
+        "Psychiatric Social Worker"
       ],
       "profession_id": "PROF_SW",
       "isco_code": "2635"
@@ -760,7 +1079,14 @@
       "canonical_name": "Business Intelligence Analyst",
       "synonyms": [
         "Business Intelligence Analyst",
-        "bi analyst"
+        "bi analyst",
+        "Data Analyst",
+        "BI Developer",
+        "Reporting Analyst",
+        "Data Visualization Specialist",
+        "Insights Analyst",
+        "Business Data Analyst",
+        "Analytics Specialist"
       ],
       "profession_id": "PROF_BIA",
       "isco_code": "2511"
@@ -769,7 +1095,14 @@
       "canonical_name": "Machine Learning Engineer",
       "synonyms": [
         "Machine Learning Engineer",
-        "ml engineer"
+        "ml engineer",
+        "AI Engineer",
+        "Deep Learning Engineer",
+        "Artificial Intelligence Engineer",
+        "ML Scientist",
+        "Machine Learning Developer",
+        "AI Developer",
+        "Applied Machine Learning Engineer"
       ],
       "profession_id": "PROF_MLE",
       "isco_code": "2521"
@@ -777,7 +1110,14 @@
     "energy_commercial_manager": {
       "canonical_name": "Energy Commercial Manager",
       "synonyms": [
-        "Energy Commercial Manager"
+        "Energy Commercial Manager",
+        "Commercial Manager Energy",
+        "Energy Business Manager",
+        "Power Commercial Lead",
+        "Renewable Energy Commercial Manager",
+        "Gas Commercial Specialist",
+        "Energy Sector Sales Manager",
+        "Energy Market Development Manager"
       ],
       "profession_id": "PROF_ECM",
       "isco_code": "1321"
@@ -785,7 +1125,14 @@
     "energy_trader": {
       "canonical_name": "Energy Trader",
       "synonyms": [
-        "Energy Trader"
+        "Energy Trader",
+        "Power Trader",
+        "Gas Trader",
+        "Electricity Trader",
+        "Commodities Trader (Energy)",
+        "Energy Market Trader",
+        "Energy Broker",
+        "Renewable Energy Trader"
       ],
       "profession_id": "PROF_ET",
       "isco_code": "2411"
@@ -793,7 +1140,14 @@
     "energy_regulatory_affairs_manager": {
       "canonical_name": "Energy Regulatory Affairs Manager",
       "synonyms": [
-        "Energy Regulatory Affairs Manager"
+        "Energy Regulatory Affairs Manager",
+        "Regulatory Manager Energy",
+        "Energy Compliance Manager",
+        "Power Regulatory Manager",
+        "Energy Policy Manager",
+        "Renewable Energy Regulatory Specialist",
+        "Gas Regulatory Affairs Lead",
+        "Energy Regulation Manager"
       ],
       "profession_id": "PROF_ERAM",
       "isco_code": "2619"
@@ -802,7 +1156,14 @@
       "canonical_name": "Carbon & GHG Analyst",
       "synonyms": [
         "Carbon & GHG Analyst",
-        "carbon ghg analyst"
+        "carbon ghg analyst",
+        "GHG Analyst",
+        "Carbon Analyst",
+        "Greenhouse Gas Analyst",
+        "Emissions Analyst",
+        "Carbon Accounting Analyst",
+        "Sustainability Analyst (Carbon)",
+        "Carbon Footprint Analyst"
       ],
       "profession_id": "PROF_CGA",
       "isco_code": "2133"
@@ -810,7 +1171,14 @@
     "community_relations_manager": {
       "canonical_name": "Community Relations Manager",
       "synonyms": [
-        "Community Relations Manager"
+        "Community Relations Manager",
+        "Community Engagement Manager",
+        "Public Relations Manager (Community)",
+        "CSR Manager (Community)",
+        "Stakeholder Relations Manager (Community)",
+        "Community Outreach Manager",
+        "Local Relations Manager",
+        "Community Liaison Manager"
       ],
       "profession_id": "PROF_CRM",
       "isco_code": "2432"
@@ -818,7 +1186,14 @@
     "airline_operations_manager": {
       "canonical_name": "Airline Operations Manager",
       "synonyms": [
-        "Airline Operations Manager"
+        "Airline Operations Manager",
+        "Flight Operations Manager",
+        "Airport Operations Manager (Airline)",
+        "Aviation Operations Manager",
+        "Airline Ops Manager",
+        "Ground Operations Manager",
+        "Aircraft Operations Manager",
+        "Airline Station Manager"
       ],
       "profession_id": "PROF_AOM",
       "isco_code": "1324"
@@ -826,7 +1201,14 @@
     "airline_revenue_manager": {
       "canonical_name": "Airline Revenue Manager",
       "synonyms": [
-        "Airline Revenue Manager"
+        "Airline Revenue Manager",
+        "Revenue Manager (Airline)",
+        "Yield Manager (Airline)",
+        "Airline Pricing Manager",
+        "Airline Commercial Analyst (Revenue)",
+        "Airline Profitability Manager",
+        "Demand Forecasting Manager (Airline)",
+        "Airline Sales Strategy Manager"
       ],
       "profession_id": "PROF_ARM",
       "isco_code": "2421"
@@ -834,7 +1216,14 @@
     "airport_manager": {
       "canonical_name": "Airport Manager",
       "synonyms": [
-        "Airport Manager"
+        "Airport Manager",
+        "Airport Director",
+        "Airport Operations Director",
+        "Airfield Manager",
+        "Aerodrome Manager",
+        "Airport General Manager",
+        "Terminal Manager",
+        "Aviation Operations Lead"
       ],
       "profession_id": "PROF_APM",
       "isco_code": "1324"
@@ -842,7 +1231,14 @@
     "aviation_safety_manager": {
       "canonical_name": "Aviation Safety Manager",
       "synonyms": [
-        "Aviation Safety Manager"
+        "Aviation Safety Manager",
+        "Safety Manager (Aviation)",
+        "Flight Safety Manager",
+        "Airline Safety Manager",
+        "Air Safety Officer",
+        "Aviation SMS Manager",
+        "Safety and Compliance Manager (Aviation)",
+        "HSE Manager Aviation"
       ],
       "profession_id": "PROF_ASM",
       "isco_code": "1321"
@@ -850,7 +1246,14 @@
     "air_cargo_manager": {
       "canonical_name": "Air Cargo Manager",
       "synonyms": [
-        "Air Cargo Manager"
+        "Air Cargo Manager",
+        "Cargo Manager (Air)",
+        "Air Freight Manager",
+        "Aviation Cargo Manager",
+        "Cargo Operations Manager (Air)",
+        "Air Logistics Manager",
+        "Freight Forwarding Manager (Air)",
+        "Air Cargo Specialist"
       ],
       "profession_id": "PROF_ACM",
       "isco_code": "1324"
@@ -858,7 +1261,14 @@
     "bunker_trader": {
       "canonical_name": "Bunker Trader",
       "synonyms": [
-        "Bunker Trader"
+        "Bunker Trader",
+        "Marine Fuel Trader",
+        "Fuel Trader (Bunker)",
+        "Ship Fuel Trader",
+        "Oil Trader (Bunker)",
+        "Bunker Sales Executive",
+        "Marine Fuels Broker",
+        "Bunker Supply Trader"
       ],
       "profession_id": "PROF_BT",
       "isco_code": "3324"
@@ -866,7 +1276,14 @@
     "club_general_manager": {
       "canonical_name": "Club General Manager",
       "synonyms": [
-        "Club General Manager"
+        "Club General Manager",
+        "General Manager (Club)",
+        "Club Manager",
+        "GM (Club)",
+        "Country Club Manager",
+        "Sports Club Manager",
+        "Fitness Club Manager",
+        "Operations Manager (Club)"
       ],
       "profession_id": "PROF_CGM",
       "isco_code": "1431"
@@ -874,7 +1291,14 @@
     "content_acquisition_manager": {
       "canonical_name": "Content Acquisition Manager",
       "synonyms": [
-        "Content Acquisition Manager"
+        "Content Acquisition Manager",
+        "Acquisition Manager (Content)",
+        "Content Licensing Manager",
+        "Media Acquisition Manager",
+        "Content Partnerships Manager",
+        "Program Acquisition Manager",
+        "Content Sourcing Manager",
+        "Head of Content Acquisition"
       ],
       "profession_id": "PROF_CAM",
       "isco_code": "2432"
@@ -882,7 +1306,14 @@
     "fashion_buyer": {
       "canonical_name": "Fashion Buyer",
       "synonyms": [
-        "Fashion Buyer"
+        "Fashion Buyer",
+        "Apparel Buyer",
+        "Retail Buyer (Fashion)",
+        "Buying Manager (Fashion)",
+        "Junior Fashion Buyer",
+        "Senior Fashion Buyer",
+        "Merchandise Buyer (Fashion)",
+        "Clothing Buyer"
       ],
       "profession_id": "PROF_FB",
       "isco_code": "3323"
@@ -890,7 +1321,14 @@
     "clienteling_manager": {
       "canonical_name": "Clienteling Manager",
       "synonyms": [
-        "Clienteling Manager"
+        "Clienteling Manager",
+        "Client Relationship Manager (Retail)",
+        "CRM Manager (Luxury Retail)",
+        "Customer Experience Manager (Luxury)",
+        "Personal Shopper Manager",
+        "Luxury Client Advisor Manager",
+        "VIP Client Relations Manager",
+        "Client Service Manager (Luxury)"
       ],
       "profession_id": "PROF_CLM",
       "isco_code": "1420"
@@ -898,7 +1336,14 @@
     "destination_marketing_manager": {
       "canonical_name": "Destination Marketing Manager",
       "synonyms": [
-        "Destination Marketing Manager"
+        "Destination Marketing Manager",
+        "travel marketing manager",
+        "tourism marketing manager",
+        "DMM",
+        "regional tourism manager",
+        "visitor marketing manager",
+        "destination manager",
+        "tourism promotion specialist"
       ],
       "profession_id": "PROF_DMM_TOURISM",
       "isco_code": "1221"
@@ -916,7 +1361,15 @@
     "customer_value_manager": {
       "canonical_name": "Customer Value Manager",
       "synonyms": [
-        "Customer Value Manager"
+        "Customer Value Manager",
+        "CVM",
+        "customer profitability manager",
+        "client value manager",
+        "customer lifecycle manager",
+        "loyalty program manager",
+        "customer retention manager",
+        "value realization manager",
+        "client success strategist"
       ],
       "profession_id": "PROF_CVM",
       "isco_code": "2421"
@@ -925,7 +1378,15 @@
       "canonical_name": "Commodity Trader (Agri)",
       "synonyms": [
         "Commodity Trader (Agri)",
-        "agri commodity trader"
+        "agri commodity trader",
+        "agricultural commodity trader",
+        "farm commodities trader",
+        "grain trader",
+        "livestock trader",
+        "soft commodity trader",
+        "agri trader",
+        "crop trader",
+        "commodities broker (agri)"
       ],
       "profession_id": "PROF_CTA",
       "isco_code": "3324"
@@ -933,7 +1394,14 @@
     "agribusiness_strategy_manager": {
       "canonical_name": "Agribusiness Strategy Manager",
       "synonyms": [
-        "Agribusiness Strategy Manager"
+        "Agribusiness Strategy Manager",
+        "agriculture strategy manager",
+        "farm business strategist",
+        "food and agri strategy manager",
+        "agri-business consultant",
+        "agricultural consultant",
+        "rural strategy manager",
+        "agri strategy lead"
       ],
       "profession_id": "PROF_ASM_AGRI",
       "isco_code": "1213"
@@ -952,7 +1420,14 @@
       "canonical_name": "Optometrists",
       "synonyms": [
         "Optometrists",
-        "Optometrist"
+        "Optometrist",
+        "eye doctor",
+        "vision specialist",
+        "OD",
+        "eye care professional",
+        "ophthalmic professional",
+        "vision health provider",
+        "doctor of optometry"
       ],
       "profession_id": "PROF_OPTOMETR",
       "isco_code": "2267"
@@ -961,7 +1436,14 @@
       "canonical_name": "Occupational Therapists",
       "synonyms": [
         "Occupational Therapists",
-        "Occupational Therapist"
+        "Occupational Therapist",
+        "OT",
+        "rehab therapist",
+        "therapy specialist (occupational)",
+        "functional therapist",
+        "activities of daily living specialist",
+        "pediatric OT",
+        "adult OT"
       ],
       "profession_id": "PROF_OCCUPATI",
       "isco_code": "2269"
@@ -981,7 +1463,14 @@
       "canonical_name": "Radiologists",
       "synonyms": [
         "Radiologists",
-        "Radiologist"
+        "Radiologist",
+        "imaging doctor",
+        "medical imaging specialist",
+        "diagnostic radiologist",
+        "interventional radiologist",
+        "X-ray doctor",
+        "MRI specialist",
+        "CT scan doctor"
       ],
       "profession_id": "PROF_RADIOLOG",
       "isco_code": "2212"
@@ -990,7 +1479,14 @@
       "canonical_name": "Anesthesiologists",
       "synonyms": [
         "Anesthesiologists",
-        "Anesthesiologist"
+        "Anesthesiologist",
+        "anesthesia doctor",
+        "pain management physician",
+        "perioperative physician",
+        "anaesthetist",
+        "anesthesiology specialist",
+        "sedation doctor",
+        "critical care anesthesiologist"
       ],
       "profession_id": "PROF_ANESTHES",
       "isco_code": "2212"
@@ -999,7 +1495,14 @@
       "canonical_name": "Pathologists",
       "synonyms": [
         "Pathologists",
-        "Pathologist"
+        "Pathologist",
+        "lab doctor",
+        "medical examiner",
+        "forensic pathologist",
+        "clinical pathologist",
+        "anatomic pathologist",
+        "diagnostic pathology specialist",
+        "autopsy doctor"
       ],
       "profession_id": "PROF_PATHOLOG",
       "isco_code": "2212"
@@ -1018,7 +1521,14 @@
       "canonical_name": "Surgeons",
       "synonyms": [
         "Surgeons",
-        "Surgeon"
+        "Surgeon",
+        "operating doctor",
+        "surgical specialist",
+        "general surgeon",
+        "orthopedic surgeon",
+        "cardiac surgeon",
+        "neurosurgeon",
+        "plastic surgeon"
       ],
       "profession_id": "PROF_SURGEONS",
       "isco_code": "2212"
@@ -1038,7 +1548,14 @@
       "canonical_name": "Medical Coders",
       "synonyms": [
         "Medical Coders",
-        "Medical Coder"
+        "Medical Coder",
+        "clinical coder",
+        "healthcare coder",
+        "professional medical coder",
+        "medical billing and coding specialist",
+        "coding specialist",
+        "health information technician (coding)",
+        "ICD coder"
       ],
       "profession_id": "PROF_MEDICAL_",
       "isco_code": "3252"
@@ -1047,7 +1564,15 @@
       "canonical_name": "Machinists",
       "synonyms": [
         "Machinists",
-        "Machinist"
+        "Machinist",
+        "machine operator",
+        "CNC machinist",
+        "tool and die maker",
+        "machine setter",
+        "metal fabricator",
+        "lathe operator",
+        "mill operator",
+        "precision machinist"
       ],
       "profession_id": "PROF_MACHINIS",
       "isco_code": "7223"
@@ -1083,7 +1608,14 @@
       "canonical_name": "Animators",
       "synonyms": [
         "Animators",
-        "Animator"
+        "Animator",
+        "3D animator",
+        "2D animator",
+        "motion graphics artist",
+        "character animator",
+        "animation artist",
+        "visual effects animator",
+        "VFX animator"
       ],
       "profession_id": "PROF_ANIMATOR",
       "isco_code": "2166"
@@ -1092,7 +1624,15 @@
       "canonical_name": "Game Designers",
       "synonyms": [
         "Game Designers",
-        "Game Designer"
+        "Game Designer",
+        "video game designer",
+        "lead game designer",
+        "level designer",
+        "systems designer",
+        "narrative designer",
+        "gameplay designer",
+        "game dev",
+        "game creator"
       ],
       "profession_id": "PROF_GAME_DES",
       "isco_code": "2166"
@@ -1101,7 +1641,14 @@
       "canonical_name": "Sound Engineers",
       "synonyms": [
         "Sound Engineers",
-        "Sound Engineer"
+        "Sound Engineer",
+        "audio engineer",
+        "mixing engineer",
+        "mastering engineer",
+        "live sound engineer",
+        "studio engineer",
+        "recording engineer",
+        "acoustician"
       ],
       "profession_id": "PROF_SOUND_EN",
       "isco_code": "3521"
@@ -1110,7 +1657,15 @@
       "canonical_name": "Music Producers",
       "synonyms": [
         "Music Producers",
-        "Music Producer"
+        "Music Producer",
+        "audio producer",
+        "record producer",
+        "sound engineer",
+        "studio producer",
+        "beat maker",
+        "music production specialist",
+        "audio production specialist",
+        "sound mixer"
       ],
       "profession_id": "PROF_MUSIC_PR",
       "isco_code": "2652"
@@ -1119,7 +1674,15 @@
       "canonical_name": "Copywriters",
       "synonyms": [
         "Copywriters",
-        "Copywriter"
+        "Copywriter",
+        "content writer",
+        "ad writer",
+        "marketing copywriter",
+        "persuasive writer",
+        "direct response writer",
+        "web copywriter",
+        "SEO writer",
+        "brand writer"
       ],
       "profession_id": "PROF_COPYWRIT",
       "isco_code": "2641"
@@ -1128,7 +1691,15 @@
       "canonical_name": "AI Ethics Officers",
       "synonyms": [
         "AI Ethics Officers",
-        "AI Ethics Officer"
+        "AI Ethics Officer",
+        "artificial intelligence ethics specialist",
+        "responsible AI lead",
+        "AI governance manager",
+        "AI policy officer",
+        "ethical AI consultant",
+        "AI trust officer",
+        "AI compliance manager",
+        "AI ethical advisor"
       ],
       "profession_id": "PROF_AI_ETHIC",
       "isco_code": "2529"
@@ -1137,7 +1708,15 @@
       "canonical_name": "Sustainability Managers",
       "synonyms": [
         "Sustainability Managers",
-        "Sustainability Manager"
+        "Sustainability Manager",
+        "environmental manager",
+        "ESG manager",
+        "corporate social responsibility manager",
+        "green initiatives manager",
+        "sustainable development manager",
+        "eco manager",
+        "net zero manager",
+        "environmental health safety manager"
       ],
       "profession_id": "PROF_SUSTAINA",
       "isco_code": "1213"
@@ -1157,7 +1736,15 @@
       "canonical_name": "IoT Engineers",
       "synonyms": [
         "IoT Engineers",
-        "IoT Engineer"
+        "IoT Engineer",
+        "internet of things engineer",
+        "embedded systems engineer",
+        "connected devices engineer",
+        "firmware engineer (IoT focus)",
+        "smart device engineer",
+        "IoT solutions architect",
+        "IoT developer",
+        "sensor engineer"
       ],
       "profession_id": "PROF_IOT_ENGI",
       "isco_code": "2152"
@@ -1176,7 +1763,15 @@
       "canonical_name": "Geologists",
       "synonyms": [
         "Geologists",
-        "Geologist"
+        "Geologist",
+        "earth scientist",
+        "geological consultant",
+        "hydrogeologist",
+        "engineering geologist",
+        "petroleum geologist",
+        "exploration geologist",
+        "field geologist",
+        "geological surveyor"
       ],
       "profession_id": "PROF_GEOLOGIS",
       "isco_code": "2114"
@@ -1185,7 +1780,15 @@
       "canonical_name": "Meteorologists",
       "synonyms": [
         "Meteorologists",
-        "Meteorologist"
+        "Meteorologist",
+        "weather forecaster",
+        "atmospheric scientist",
+        "climatologist",
+        "broadcast meteorologist",
+        "weather specialist",
+        "atmospheric researcher",
+        "severe weather specialist",
+        "weather expert"
       ],
       "profession_id": "PROF_METEOROL",
       "isco_code": "2112"
@@ -1194,7 +1797,15 @@
       "canonical_name": "Marine Biologists",
       "synonyms": [
         "Marine Biologists",
-        "Marine Biologist"
+        "Marine Biologist",
+        "oceanographer (biology focus)",
+        "marine scientist",
+        "aquatic biologist",
+        "marine ecologist",
+        "fisheries biologist",
+        "ocean life scientist",
+        "marine researcher",
+        "coastal biologist"
       ],
       "profession_id": "PROF_MARINE_B",
       "isco_code": "2131"
@@ -1203,7 +1814,15 @@
       "canonical_name": "Environmental Scientists",
       "synonyms": [
         "Environmental Scientists",
-        "Environmental Scientist"
+        "Environmental Scientist",
+        "environmental consultant",
+        "conservation scientist",
+        "environmental specialist",
+        "ecologist",
+        "pollution control specialist",
+        "natural resource scientist",
+        "environmental researcher",
+        "sustainability scientist"
       ],
       "profession_id": "PROF_ENVIRONM",
       "isco_code": "2133"
@@ -1212,7 +1831,15 @@
       "canonical_name": "Biostatisticians",
       "synonyms": [
         "Biostatisticians",
-        "Biostatistician"
+        "Biostatistician",
+        "medical statistician",
+        "public health statistician",
+        "clinical trials statistician",
+        "statistical geneticist",
+        "quantitative biologist",
+        "data scientist (biology focus)",
+        "health data analyst",
+        "biological data scientist"
       ],
       "profession_id": "PROF_BIOSTATI",
       "isco_code": "2120"
@@ -1232,7 +1859,15 @@
       "canonical_name": "Cardiologists",
       "synonyms": [
         "Cardiologists",
-        "Cardiologist"
+        "Cardiologist",
+        "heart doctor",
+        "cardiovascular specialist",
+        "electrophysiologist",
+        "interventional cardiologist",
+        "cardiac physician",
+        "heart disease specialist",
+        "cardiovascular disease specialist",
+        "pediatric cardiologist"
       ],
       "profession_id": "PROF_CARDIOLO",
       "isco_code": "2212"
@@ -1241,7 +1876,15 @@
       "canonical_name": "Dermatologists",
       "synonyms": [
         "Dermatologists",
-        "Dermatologist"
+        "Dermatologist",
+        "skin doctor",
+        "skin specialist",
+        "cosmetic dermatologist",
+        "pediatric dermatologist",
+        "mohs surgeon",
+        "dermatologic surgeon",
+        "skin care physician",
+        "skin health expert"
       ],
       "profession_id": "PROF_DERMATOL",
       "isco_code": "2212"
@@ -1250,7 +1893,15 @@
       "canonical_name": "Neurologists",
       "synonyms": [
         "Neurologists",
-        "Neurologist"
+        "Neurologist",
+        "brain doctor",
+        "nerve specialist",
+        "neuro physician",
+        "clinical neurologist",
+        "pediatric neurologist",
+        "movement disorder specialist",
+        "epilepsy specialist",
+        "headache specialist"
       ],
       "profession_id": "PROF_NEUROLOG",
       "isco_code": "2212"
@@ -1259,7 +1910,15 @@
       "canonical_name": "Oncologists",
       "synonyms": [
         "Oncologists",
-        "Oncologist"
+        "Oncologist",
+        "cancer doctor",
+        "cancer specialist",
+        "medical oncologist",
+        "radiation oncologist",
+        "surgical oncologist",
+        "pediatric oncologist",
+        "hematologist-oncologist",
+        "cancer physician"
       ],
       "profession_id": "PROF_ONCOLOGI",
       "isco_code": "2212"
@@ -1268,7 +1927,15 @@
       "canonical_name": "Pediatricians",
       "synonyms": [
         "Pediatricians",
-        "Pediatrician"
+        "Pediatrician",
+        "kids doctor",
+        "child doctor",
+        "child specialist",
+        "general pediatrician",
+        "family doctor (children focus)",
+        "adolescent medicine specialist",
+        "primary care pediatrician",
+        "GP for children"
       ],
       "profession_id": "PROF_PEDIATRI",
       "isco_code": "2212"
@@ -1288,7 +1955,15 @@
       "canonical_name": "Nurse Practitioners",
       "synonyms": [
         "Nurse Practitioners",
-        "Nurse Practitioner"
+        "Nurse Practitioner",
+        "NP",
+        "advanced practice registered nurse",
+        "APRN",
+        "family nurse practitioner",
+        "FNP",
+        "adult nurse practitioner",
+        "pediatric nurse practitioner",
+        "psychiatric mental health nurse practitioner"
       ],
       "profession_id": "PROF_NURSE_PR",
       "isco_code": "2221"
@@ -1297,7 +1972,14 @@
       "canonical_name": "Physician Assistants",
       "synonyms": [
         "Physician Assistants",
-        "Physician Assistant"
+        "Physician Assistant",
+        "PA",
+        "physician associate",
+        "PA-C",
+        "certified physician assistant",
+        "associate medical professional",
+        "healthcare extender",
+        "medical provider assistant"
       ],
       "profession_id": "PROF_PHYSICIA",
       "isco_code": "2240"
@@ -1306,7 +1988,15 @@
       "canonical_name": "Clinical Psychologists",
       "synonyms": [
         "Clinical Psychologists",
-        "Clinical Psychologist"
+        "Clinical Psychologist",
+        "psychologist",
+        "therapist",
+        "mental health professional",
+        "behavioral health specialist",
+        "psychotherapist",
+        "counseling psychologist",
+        "mental health clinician",
+        "psych doctor"
       ],
       "profession_id": "PROF_CLINICAL",
       "isco_code": "2634"
@@ -1315,7 +2005,15 @@
       "canonical_name": "Litigation Attorneys",
       "synonyms": [
         "Litigation Attorneys",
-        "Litigation Attorney"
+        "Litigation Attorney",
+        "litigator",
+        "trial lawyer",
+        "civil litigation lawyer",
+        "criminal defense attorney",
+        "dispute resolution lawyer",
+        "trial attorney",
+        "courtroom lawyer",
+        "general litigator"
       ],
       "profession_id": "PROF_LITIGATI",
       "isco_code": "2611"
@@ -1324,7 +2022,15 @@
       "canonical_name": "Patent Attorneys",
       "synonyms": [
         "Patent Attorneys",
-        "Patent Attorney"
+        "Patent Attorney",
+        "patent lawyer",
+        "intellectual property attorney",
+        "IP lawyer",
+        "IP attorney",
+        "patent agent",
+        "IP counsel",
+        "technology lawyer",
+        "patent prosecution attorney"
       ],
       "profession_id": "PROF_PATENT_A",
       "isco_code": "2611"
@@ -1333,7 +2039,15 @@
       "canonical_name": "Contract Managers",
       "synonyms": [
         "Contract Managers",
-        "Contract Manager"
+        "Contract Manager",
+        "contracts administrator",
+        "commercial contract manager",
+        "procurement contracts manager",
+        "legal contracts manager",
+        "agreement manager",
+        "contract specialist",
+        "senior contract specialist",
+        "contract negotiator"
       ],
       "profession_id": "PROF_CONTRACT",
       "isco_code": "2421"
@@ -1342,7 +2056,15 @@
       "canonical_name": "Investment Bankers",
       "synonyms": [
         "Investment Bankers",
-        "Investment Banker"
+        "Investment Banker",
+        "M&A advisor",
+        "corporate finance analyst",
+        "mergers & acquisitions specialist",
+        "capital markets professional",
+        "IB analyst",
+        "IB associate",
+        "deal maker",
+        "financial sponsor analyst"
       ],
       "profession_id": "PROF_INVESTME",
       "isco_code": "2412"
@@ -1351,7 +2073,15 @@
       "canonical_name": "Portfolio Managers",
       "synonyms": [
         "Portfolio Managers",
-        "Portfolio Manager"
+        "Portfolio Manager",
+        "fund manager",
+        "asset manager",
+        "investment manager",
+        "wealth manager",
+        "equity portfolio manager",
+        "fixed income portfolio manager",
+        "investment strategist",
+        "PM"
       ],
       "profession_id": "PROF_PORTFOLI",
       "isco_code": "2412"
@@ -1360,7 +2090,15 @@
       "canonical_name": "Tax Specialists",
       "synonyms": [
         "Tax Specialists",
-        "Tax Specialist"
+        "Tax Specialist",
+        "tax accountant",
+        "tax consultant",
+        "tax advisor",
+        "income tax preparer",
+        "corporate tax analyst",
+        "international tax professional",
+        "senior tax associate",
+        "taxation expert"
       ],
       "profession_id": "PROF_TAX_SPEC",
       "isco_code": "2411"
@@ -1369,7 +2107,15 @@
       "canonical_name": "Financial Planners",
       "synonyms": [
         "Financial Planners",
-        "Financial Planner"
+        "Financial Planner",
+        "wealth advisor",
+        "financial advisor",
+        "wealth management consultant",
+        "personal finance advisor",
+        "retirement planner",
+        "investment advisor",
+        "CFP",
+        "financial coach"
       ],
       "profession_id": "PROF_FINANCIA",
       "isco_code": "2412"
@@ -1378,7 +2124,15 @@
       "canonical_name": "Treasury Analysts",
       "synonyms": [
         "Treasury Analysts",
-        "Treasury Analyst"
+        "Treasury Analyst",
+        "corporate treasury analyst",
+        "cash manager",
+        "financial risk analyst",
+        "treasury operations analyst",
+        "debt analyst",
+        "capital markets analyst",
+        "cash management specialist",
+        "treasury professional"
       ],
       "profession_id": "PROF_TREASURY",
       "isco_code": "2412"
@@ -1387,7 +2141,15 @@
       "canonical_name": "Structural Engineers",
       "synonyms": [
         "Structural Engineers",
-        "Structural Engineer"
+        "Structural Engineer",
+        "SE",
+        "civil structural engineer",
+        "bridge engineer",
+        "building engineer",
+        "consulting structural engineer",
+        "structural design engineer",
+        "structural engineering consultant",
+        "senior structural engineer"
       ],
       "profession_id": "PROF_STRUCTUR",
       "isco_code": "2142"
@@ -1396,7 +2158,15 @@
       "canonical_name": "Petroleum Engineers",
       "synonyms": [
         "Petroleum Engineers",
-        "Petroleum Engineer"
+        "Petroleum Engineer",
+        "oil & gas engineer",
+        "drilling engineer",
+        "reservoir engineer",
+        "production engineer",
+        "completion engineer",
+        "well site engineer",
+        "offshore petroleum engineer",
+        "subsea engineer"
       ],
       "profession_id": "PROF_PETROLEU",
       "isco_code": "2146"
@@ -1405,7 +2175,15 @@
       "canonical_name": "Materials Engineers",
       "synonyms": [
         "Materials Engineers",
-        "Materials Engineer"
+        "Materials Engineer",
+        "materials scientist",
+        "metallurgist",
+        "polymer engineer",
+        "ceramic engineer",
+        "failure analysis engineer",
+        "corrosion engineer",
+        "product materials engineer",
+        "advanced materials engineer"
       ],
       "profession_id": "PROF_MATERIAL",
       "isco_code": "2146"
@@ -1414,7 +2192,15 @@
       "canonical_name": "Nuclear Engineers",
       "synonyms": [
         "Nuclear Engineers",
-        "Nuclear Engineer"
+        "Nuclear Engineer",
+        "nuclear safety engineer",
+        "reactor engineer",
+        "radiation protection engineer",
+        "nuclear power engineer",
+        "nuclear plant engineer",
+        "nuclear design engineer",
+        "nuclear systems engineer",
+        "nuclear project engineer"
       ],
       "profession_id": "PROF_NUCLEAR_",
       "isco_code": "2149"
@@ -1423,7 +2209,15 @@
       "canonical_name": "Systems Engineers",
       "synonyms": [
         "Systems Engineers",
-        "Systems Engineer"
+        "Systems Engineer",
+        "System Architect",
+        "Integration Engineer",
+        "System Integrator",
+        "Enterprise Systems Engineer",
+        "Solution Architect",
+        "Systems Development Engineer",
+        "SE",
+        "Sys Eng"
       ],
       "profession_id": "PROF_SYSTEMS_",
       "isco_code": "2149"
@@ -1432,7 +2226,15 @@
       "canonical_name": "Controls Engineers",
       "synonyms": [
         "Controls Engineers",
-        "Controls Engineer"
+        "Controls Engineer",
+        "Control Systems Engineer",
+        "Automation Engineer",
+        "PLC Programmer",
+        "SCADA Engineer",
+        "Instrumentation and Controls Engineer",
+        "Industrial Controls Engineer",
+        "Controls Specialist",
+        "ICS Engineer"
       ],
       "profession_id": "PROF_CONTROLS",
       "isco_code": "2152"
@@ -1441,7 +2243,15 @@
       "canonical_name": "Motion Graphics Designers",
       "synonyms": [
         "Motion Graphics Designers",
-        "Motion Graphics Designer"
+        "Motion Graphics Designer",
+        "Motion Designer",
+        "Animator",
+        "Motion Artist",
+        "Broadcast Designer",
+        "Video Graphics Designer",
+        "After Effects Artist",
+        "Animation Designer",
+        "Mograph Artist"
       ],
       "profession_id": "PROF_MOTION_G",
       "isco_code": "2166"
@@ -1450,7 +2260,15 @@
       "canonical_name": "Landscape Architects",
       "synonyms": [
         "Landscape Architects",
-        "Landscape Architect"
+        "Landscape Architect",
+        "Landscape Designer",
+        "Land Architect",
+        "Environmental Designer",
+        "Urban Designer",
+        "Site Planner",
+        "Park Designer",
+        "LA",
+        "Landscape Planner"
       ],
       "profession_id": "PROF_LANDSCAP",
       "isco_code": "2162"
@@ -1459,7 +2277,15 @@
       "canonical_name": "Fashion Designers",
       "synonyms": [
         "Fashion Designers",
-        "Fashion Designer"
+        "Fashion Designer",
+        "Apparel Designer",
+        "Clothing Designer",
+        "Garment Designer",
+        "Textile Designer",
+        "Costume Designer",
+        "Style Designer",
+        "FD",
+        "Wearables Designer"
       ],
       "profession_id": "PROF_FASHION_",
       "isco_code": "2163"
@@ -1468,7 +2294,15 @@
       "canonical_name": "Art Directors",
       "synonyms": [
         "Art Directors",
-        "Art Director"
+        "Art Director",
+        "Creative Director",
+        "Visual Director",
+        "Design Director",
+        "Art Lead",
+        "Creative Lead",
+        "Graphic Design Director",
+        "AD",
+        "Creative Manager"
       ],
       "profession_id": "PROF_ART_DIRE",
       "isco_code": "2166"
@@ -1477,7 +2311,15 @@
       "canonical_name": "Illustrators",
       "synonyms": [
         "Illustrators",
-        "Illustrator"
+        "Illustrator",
+        "Graphic Artist",
+        "Visual Artist",
+        "Concept Artist",
+        "Story Board Artist",
+        "Character Designer",
+        "Digital Illustrator",
+        "Commercial Artist",
+        "Cartoonist"
       ],
       "profession_id": "PROF_ILLUSTRA",
       "isco_code": "2651"
@@ -1486,7 +2328,15 @@
       "canonical_name": "Astronomers",
       "synonyms": [
         "Astronomers",
-        "Astronomer"
+        "Astronomer",
+        "Astrophysicist",
+        "Cosmologist",
+        "Planetary Scientist",
+        "Space Scientist",
+        "Observational Astronomer",
+        "Theoretical Astronomer",
+        "Research Astronomer",
+        "Astro Scientist"
       ],
       "profession_id": "PROF_ASTRONOM",
       "isco_code": "2111"
@@ -1495,7 +2345,15 @@
       "canonical_name": "Chemists",
       "synonyms": [
         "Chemists",
-        "Chemist"
+        "Chemist",
+        "Analytical Chemist",
+        "Organic Chemist",
+        "Biochemist",
+        "Chemical Scientist",
+        "Research Chemist",
+        "Lab Chemist",
+        "Chemical Analyst",
+        "Forensic Chemist"
       ],
       "profession_id": "PROF_CHEMISTS",
       "isco_code": "2113"
@@ -1504,7 +2362,15 @@
       "canonical_name": "Physicists",
       "synonyms": [
         "Physicists",
-        "Physicist"
+        "Physicist",
+        "Applied Physicist",
+        "Research Physicist",
+        "Theoretical Physicist",
+        "Experimental Physicist",
+        "Quantum Physicist",
+        "Particle Physicist",
+        "Medical Physicist",
+        "Physics Scientist"
       ],
       "profession_id": "PROF_PHYSICIS",
       "isco_code": "2111"
@@ -1513,7 +2379,15 @@
       "canonical_name": "Microbiologists",
       "synonyms": [
         "Microbiologists",
-        "Microbiologist"
+        "Microbiologist",
+        "Bacteriologist",
+        "Virologist",
+        "Mycologist",
+        "Immunologist",
+        "Molecular Biologist",
+        "Clinical Microbiologist",
+        "Food Microbiologist",
+        "Environmental Microbiologist"
       ],
       "profession_id": "PROF_MICROBIO",
       "isco_code": "2131"
@@ -1522,7 +2396,15 @@
       "canonical_name": "Geneticists",
       "synonyms": [
         "Geneticists",
-        "Geneticist"
+        "Geneticist",
+        "Clinical Geneticist",
+        "Molecular Geneticist",
+        "Genomic Scientist",
+        "Bioinformatician",
+        "Gene Scientist",
+        "Heredity Scientist",
+        "DNA Scientist",
+        "Research Geneticist"
       ],
       "profession_id": "PROF_GENETICI",
       "isco_code": "2131"
@@ -1531,7 +2413,15 @@
       "canonical_name": "Epidemiologists",
       "synonyms": [
         "Epidemiologists",
-        "Epidemiologist"
+        "Epidemiologist",
+        "Public Health Epidemiologist",
+        "Clinical Epidemiologist",
+        "Disease Investigator",
+        "Infection Control Specialist",
+        "Biostatistician",
+        "Public Health Scientist",
+        "Disease Detective",
+        "Epi"
       ],
       "profession_id": "PROF_EPIDEMIO",
       "isco_code": "2212"
@@ -1540,7 +2430,15 @@
       "canonical_name": "Food Scientists",
       "synonyms": [
         "Food Scientists",
-        "Food Scientist"
+        "Food Scientist",
+        "Food Technologist",
+        "Product Development Scientist",
+        "Food Chemist",
+        "Sensory Scientist",
+        "Food Quality Scientist",
+        "Research and Development Scientist (Food)",
+        "Food Safety Specialist",
+        "Culinary Scientist"
       ],
       "profession_id": "PROF_FOOD_SCI",
       "isco_code": "2131"
@@ -1549,7 +2447,15 @@
       "canonical_name": "Purchasing Managers",
       "synonyms": [
         "Purchasing Managers",
-        "Purchasing Manager"
+        "Purchasing Manager",
+        "Procurement Manager",
+        "Buyer",
+        "Supply Chain Manager",
+        "Sourcing Manager",
+        "Materials Manager",
+        "Procurement Specialist",
+        "Buying Manager",
+        "Purchasing Agent"
       ],
       "profession_id": "PROF_PURCHASI",
       "isco_code": "1324"
@@ -1558,7 +2464,15 @@
       "canonical_name": "Real Estate Agents",
       "synonyms": [
         "Real Estate Agents",
-        "Real Estate Agent"
+        "Real Estate Agent",
+        "realtor",
+        "realty agent",
+        "property agent",
+        "real estate broker",
+        "housing agent",
+        "sales associate real estate",
+        "listing agent",
+        "buyer's agent"
       ],
       "profession_id": "PROF_REAL_EST",
       "isco_code": "3334"
@@ -1567,7 +2481,15 @@
       "canonical_name": "Training Specialists",
       "synonyms": [
         "Training Specialists",
-        "Training Specialist"
+        "Training Specialist",
+        "corporate trainer",
+        "learning specialist",
+        "instructional designer",
+        "L&D specialist",
+        "human resources trainer",
+        "employee development specialist",
+        "education specialist",
+        "workforce development"
       ],
       "profession_id": "PROF_TRAINING",
       "isco_code": "2351"
@@ -1576,7 +2498,15 @@
       "canonical_name": "School Administrators",
       "synonyms": [
         "School Administrators",
-        "School Administrator"
+        "School Administrator",
+        "principal",
+        "vice principal",
+        "assistant principal",
+        "educational leader",
+        "school director",
+        "superintendent",
+        "head of school",
+        "dean of students"
       ],
       "profession_id": "PROF_SCHOOL_A",
       "isco_code": "1345"
@@ -1585,7 +2515,15 @@
       "canonical_name": "CNC Operators",
       "synonyms": [
         "CNC Operators",
-        "CNC Operator"
+        "CNC Operator",
+        "CNC machinist",
+        "computer numerical control operator",
+        "machine operator CNC",
+        "CNC programmer",
+        "CNC technician",
+        "CNC setup",
+        "NC operator",
+        "numerical control operator"
       ],
       "profession_id": "PROF_CNC_OPER",
       "isco_code": "7223"
@@ -1594,7 +2532,15 @@
       "canonical_name": "Sheet Metal Workers",
       "synonyms": [
         "Sheet Metal Workers",
-        "Sheet Metal Worker"
+        "Sheet Metal Worker",
+        "sheet metal fabricator",
+        "tin knocker",
+        "HVAC sheet metal mechanic",
+        "metal fabricator",
+        "sheet metal technician",
+        "duct worker",
+        "metal artisan",
+        "sheetmetal layout"
       ],
       "profession_id": "PROF_SHEET_ME",
       "isco_code": "7213"
@@ -1613,7 +2559,15 @@
       "canonical_name": "Heavy Equipment Operators",
       "synonyms": [
         "Heavy Equipment Operators",
-        "Heavy Equipment Operator"
+        "Heavy Equipment Operator",
+        "machine operator heavy equipment",
+        "construction equipment operator",
+        "heavy machine operator",
+        "equipment handler",
+        "excavator operator",
+        "bulldozer operator",
+        "backhoe operator",
+        "crane operator"
       ],
       "profession_id": "PROF_HEAVY_EQ",
       "isco_code": "8342"
@@ -1633,7 +2587,15 @@
       "canonical_name": "Wind Turbine Technicians",
       "synonyms": [
         "Wind Turbine Technicians",
-        "Wind Turbine Technician"
+        "Wind Turbine Technician",
+        "wind tech",
+        "wind energy technician",
+        "turbine mechanic",
+        "wind farm technician",
+        "WTG technician",
+        "wind power technician",
+        "turbine service technician",
+        "blade repair technician"
       ],
       "profession_id": "PROF_WIND_TUR",
       "isco_code": "7412"
@@ -1645,23 +2607,39 @@
         "Chef",
         "Zelfstandig werkend kok"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF020",
+      "isco_code": "5120"
     },
     "journalists": {
       "canonical_name": "Journalists",
       "synonyms": [
         "Journalists",
-        "Journalist"
+        "Journalist",
+        "reporter",
+        "news reporter",
+        "correspondent",
+        "news writer",
+        "staff writer",
+        "investigative reporter",
+        "broadcast journalist",
+        "content reporter"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF021",
+      "isco_code": "2642"
     },
     "photographers": {
       "canonical_name": "Photographer",
       "synonyms": [
         "Photographer",
-        "photographers"
+        "photographers",
+        "photo artist",
+        "picture taker",
+        "visual artist",
+        "photojournalist",
+        "commercial photographer",
+        "portrait photographer",
+        "event photographer",
+        "studio photographer"
       ],
       "profession_id": "PROF_PHOTOGRA",
       "isco_code": "3431"
@@ -1670,10 +2648,18 @@
       "canonical_name": "Managers",
       "synonyms": [
         "Managers",
-        "Manager"
+        "Manager",
+        "team lead",
+        "supervisor",
+        "director",
+        "project lead",
+        "unit head",
+        "section chief",
+        "department lead",
+        "coordinator"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF022",
+      "isco_code": "1211"
     },
     "chief_executives": {
       "canonical_name": "Chief Executives, Senior Officials & Legislators",
@@ -1683,8 +2669,8 @@
         "chief executives",
         "chief executive"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF023",
+      "isco_code": "1120"
     },
     "administrative_managers": {
       "canonical_name": "Administrative & Commercial Managers",
@@ -1694,8 +2680,8 @@
         "administrative managers",
         "administrative manager"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF024",
+      "isco_code": "1211"
     },
     "production_managers": {
       "canonical_name": "Production & Specialized Services Managers",
@@ -1705,8 +2691,8 @@
         "production managers",
         "production manager"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF025",
+      "isco_code": "1321"
     },
     "hospitality_managers": {
       "canonical_name": "Hospitality, Retail & Other Services Managers",
@@ -1716,17 +2702,25 @@
         "hospitality managers",
         "hospitality manager"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF026",
+      "isco_code": "1420"
     },
     "professionals": {
       "canonical_name": "Professionals",
       "synonyms": [
         "Professionals",
-        "Professional"
+        "Professional",
+        "specialist",
+        "expert",
+        "consultant",
+        "associate",
+        "executive",
+        "practitioner",
+        "qualified individual",
+        "skilled worker"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF027",
+      "isco_code": "2411"
     },
     "science_engineering": {
       "canonical_name": "Science & Engineering Professionals",
@@ -1735,26 +2729,42 @@
         "Science & Engineering Professional",
         "science engineering"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF028",
+      "isco_code": "2141"
     },
     "health_professionals": {
       "canonical_name": "Health Professionals",
       "synonyms": [
         "Health Professionals",
-        "Health Professional"
+        "Health Professional",
+        "healthcare worker",
+        "medical professional",
+        "clinician",
+        "practitioner (health)",
+        "allied health",
+        "healthcare provider",
+        "medical staff",
+        "health care specialist"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF029",
+      "isco_code": "2211"
     },
     "teaching_professionals": {
       "canonical_name": "Teaching Professionals",
       "synonyms": [
         "Teaching Professionals",
-        "Teaching Professional"
+        "Teaching Professional",
+        "educator",
+        "teacher",
+        "instructor",
+        "professor",
+        "lecturer",
+        "school teacher",
+        "tutor",
+        "faculty member"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF030",
+      "isco_code": "2359"
     },
     "business_admin": {
       "canonical_name": "Business & Administration Professionals",
@@ -1763,8 +2773,8 @@
         "Business & Administration Professional",
         "business admin"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF031",
+      "isco_code": "2421"
     },
     "ict_professionals": {
       "canonical_name": "Information & Communications Technology Professionals",
@@ -1774,8 +2784,8 @@
         "ict professionals",
         "ict professional"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF032",
+      "isco_code": "2512"
     },
     "legal_professionals": {
       "canonical_name": "Legal, Social & Cultural Professionals",
@@ -1785,8 +2795,8 @@
         "legal professionals",
         "legal professional"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF033",
+      "isco_code": "2611"
     },
     "web_developers": {
       "canonical_name": "Web & Multimedia Developers",
@@ -1796,17 +2806,25 @@
         "web developers",
         "web developer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF034",
+      "isco_code": "2514"
     },
     "applications_programmers": {
       "canonical_name": "Applications Programmers",
       "synonyms": [
         "Applications Programmers",
-        "Applications Programmer"
+        "Applications Programmer",
+        "app developer",
+        "software developer",
+        "programmer",
+        "software engineer",
+        "application engineer",
+        "dev",
+        "software coder",
+        "full stack developer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF035",
+      "isco_code": "2512"
     },
     "software_analysts": {
       "canonical_name": "Software & Systems Analysts",
@@ -1816,8 +2834,8 @@
         "software analysts",
         "software analyst"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF036",
+      "isco_code": "2511"
     },
     "database_designers": {
       "canonical_name": "Database Designers & Administrators",
@@ -1827,8 +2845,8 @@
         "database designers",
         "database designer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF037",
+      "isco_code": "2521"
     },
     "systems_administrators": {
       "canonical_name": "Systems Administrators",
@@ -1837,8 +2855,8 @@
         "Systems Administrator",
         "Functioneel Beheerder"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF038",
+      "isco_code": "2522"
     },
     "computer_network": {
       "canonical_name": "Computer Network Professionals",
@@ -1847,17 +2865,25 @@
         "Computer Network Professional",
         "computer network"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF039",
+      "isco_code": "2523"
     },
     "cybersecurity_specialists": {
       "canonical_name": "Cybersecurity Specialists",
       "synonyms": [
         "Cybersecurity Specialists",
-        "Cybersecurity Specialist"
+        "Cybersecurity Specialist",
+        "cyber security analyst",
+        "info security analyst",
+        "security engineer",
+        "information security specialist",
+        "cyber analyst",
+        "security professional",
+        "network security engineer",
+        "ethical hacker"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF040",
+      "isco_code": "2511"
     },
     "ai_specialists": {
       "canonical_name": "Artificial Intelligence & Machine Learning Specialists",
@@ -1867,53 +2893,91 @@
         "ai specialists",
         "ai specialist"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF041",
+      "isco_code": "2519"
     },
     "creative_directors": {
       "canonical_name": "Creative Directors",
       "synonyms": [
         "Creative Directors",
-        "Creative Director"
+        "Creative Director",
+        "Head of Creative",
+        "Creative Lead",
+        "Art Director",
+        "VP Creative",
+        "Associate Creative Director",
+        "Global Creative Director",
+        "Creative Strategist",
+        "CD"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF042",
+      "isco_code": "1347"
     },
     "design_managers": {
       "canonical_name": "Design Managers",
       "synonyms": [
         "Design Managers",
-        "Design Manager"
+        "Design Manager",
+        "Lead Designer",
+        "Senior Design Lead",
+        "Head of Design",
+        "Design Team Lead",
+        "UX Design Manager",
+        "UI Design Manager",
+        "Product Design Manager",
+        "Design Operations Manager"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF043",
+      "isco_code": "1349"
     },
     "industrial_designers": {
       "canonical_name": "Industrial Designers",
       "synonyms": [
         "Industrial Designers",
-        "Industrial Designer"
+        "Industrial Designer",
+        "Product Designer",
+        "ID Designer",
+        "Product Development Designer",
+        "Physical Product Designer",
+        "Concept Designer",
+        "Hard Goods Designer",
+        "Consumer Product Designer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF044",
+      "isco_code": "2163"
     },
     "design_strategists": {
       "canonical_name": "Design Strategists",
       "synonyms": [
         "Design Strategists",
-        "Design Strategist"
+        "Design Strategist",
+        "UX Strategist",
+        "Innovation Designer",
+        "Strategic Designer",
+        "Service Design Strategist",
+        "Business Design Strategist",
+        "Experience Strategist",
+        "Design Consultant"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF045",
+      "isco_code": "2431"
     },
     "brand_designers": {
       "canonical_name": "Brand Designers",
       "synonyms": [
         "Brand Designers",
-        "Brand Designer"
+        "Brand Designer",
+        "Branding Designer",
+        "Visual Identity Designer",
+        "Graphic Brand Designer",
+        "Corporate Identity Designer",
+        "Brand & Marketing Designer",
+        "Brand Specialist",
+        "Creative Brand Designer",
+        "Brand Identity Designer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF046",
+      "isco_code": "2166"
     },
     "marketing_specialists": {
       "canonical_name": "Marketing & Sales Professionals",
@@ -1923,8 +2987,8 @@
         "marketing specialists",
         "marketing specialist"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF047",
+      "isco_code": "2431"
     },
     "human_resources_specialists": {
       "canonical_name": "Human Resources Professionals",
@@ -1935,8 +2999,8 @@
         "human resources specialist",
         "HR Adviseur"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF048",
+      "isco_code": "2423"
     },
     "accountants": {
       "canonical_name": "Accountants & Auditors",
@@ -1948,8 +3012,8 @@
         "Financieel Administratief Medewerker",
         "Calculator"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF049",
+      "isco_code": "2411"
     },
     "sales_managers": {
       "canonical_name": "Sales Managers",
@@ -1965,8 +3029,8 @@
         "Accountmanager",
         "Account Manager"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF050",
+      "isco_code": "1345"
     },
     "business_executives": {
       "canonical_name": "Business Development & Executive Managers",
@@ -1976,8 +3040,8 @@
         "business executives",
         "business executive"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF051",
+      "isco_code": "1345"
     },
     "market_researchers": {
       "canonical_name": "Market Research Analysts",
@@ -1987,17 +3051,24 @@
         "market researchers",
         "market researcher"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF052",
+      "isco_code": "2431"
     },
     "computer_programmers": {
       "canonical_name": "Computer Programmers",
       "synonyms": [
         "Computer Programmers",
-        "Computer Programmer"
+        "Computer Programmer",
+        "Programmer",
+        "Software Developer",
+        "Coder",
+        "Application Developer",
+        "Software Coder",
+        "Dev",
+        "IT Programmer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF053",
+      "isco_code": "2514"
     },
     "radiographers": {
       "canonical_name": "Medical Radiographers",
@@ -2007,17 +3078,25 @@
         "radiographers",
         "radiographer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF054",
+      "isco_code": "2266"
     },
     "psychologists": {
       "canonical_name": "Psychologists",
       "synonyms": [
         "Psychologists",
-        "Psychologist"
+        "Psychologist",
+        "Clinical Psychologist",
+        "Counseling Psychologist",
+        "School Psychologist",
+        "Neuropsychologist",
+        "Child Psychologist",
+        "Therapist",
+        "Mental Health Professional",
+        "Behavioral Scientist"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF055",
+      "isco_code": "2634"
     },
     "nurses": {
       "canonical_name": "Professional Nurses",
@@ -2028,44 +3107,75 @@
         "nurse",
         "Verpleegkundige"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF056",
+      "isco_code": "2221"
     },
     "automotive_engineers": {
       "canonical_name": "Automotive Engineers",
       "synonyms": [
         "Automotive Engineers",
-        "Automotive Engineer"
+        "Automotive Engineer",
+        "Vehicle Engineer",
+        "Car Engineer",
+        "Auto Engineer",
+        "Powertrain Engineer",
+        "Chassis Engineer",
+        "ADAS Engineer",
+        "Vehicle Integration Engineer",
+        "Auto Design Engineer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF057",
+      "isco_code": "2145"
     },
     "mechatronics_engineers": {
       "canonical_name": "Mechatronics Engineers",
       "synonyms": [
         "Mechatronics Engineers",
-        "Mechatronics Engineer"
+        "Mechatronics Engineer",
+        "Robotics Engineer",
+        "Automation Systems Engineer",
+        "Robotics & Mechatronics Engineer",
+        "Electro-Mechanical Engineer",
+        "Mechatronic Systems Engineer",
+        "Automated Systems Engineer",
+        "Robotic Systems Engineer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF058",
+      "isco_code": "2145"
     },
     "control_systems_engineers": {
       "canonical_name": "Control Systems Engineers",
       "synonyms": [
         "Control Systems Engineers",
-        "Control Systems Engineer"
+        "Control Systems Engineer",
+        "Controls Engineer",
+        "Automation Controls Engineer",
+        "PLC Programmer",
+        "DCS Engineer",
+        "Process Control Engineer",
+        "Industrial Control Engineer",
+        "SCADA Engineer",
+        "Systems Control Engineer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF059",
+      "isco_code": "2153"
     },
     "marine_engineers": {
       "canonical_name": "Marine Engineers",
       "synonyms": [
         "Marine Engineers",
-        "Marine Engineer"
+        "Marine Engineer",
+        "Naval Engineer",
+        "Ship Engineer",
+        "Maritime Engineer",
+        "Offshore Engineer",
+        "Vessel Engineer",
+        "Marine Systems Engineer",
+        "Marine Propulsion Engineer",
+        "Naval Architect"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF060",
+      "isco_code": "2143"
     },
     "engineers": {
       "canonical_name": "Engineers (General)",
@@ -2075,8 +3185,8 @@
         "engineer",
         "Project Engineer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF061",
+      "isco_code": "2149"
     },
     "statisticians": {
       "canonical_name": "Statisticians & Mathematical Scientists",
@@ -2086,8 +3196,8 @@
         "statisticians",
         "statistician"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF062",
+      "isco_code": "2120"
     },
     "actors": {
       "canonical_name": "Actors & Theatre Performers",
@@ -2097,8 +3207,8 @@
         "actors",
         "actor"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF063",
+      "isco_code": "2651"
     },
     "writers": {
       "canonical_name": "Writers & Authors",
@@ -2108,8 +3218,8 @@
         "writers",
         "writer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF064",
+      "isco_code": "2641"
     },
     "content_marketers": {
       "canonical_name": "Content Marketing Specialists",
@@ -2119,26 +3229,42 @@
         "content marketers",
         "content marketer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF065",
+      "isco_code": "2431"
     },
     "archaeologists": {
       "canonical_name": "Archaeologists",
       "synonyms": [
         "Archaeologists",
-        "Archaeologist"
+        "Archaeologist",
+        "Field Archaeologist",
+        "Cultural Resource Management Archaeologist",
+        "Historical Archaeologist",
+        "Prehistoric Archaeologist",
+        "Archaeological Field Technician",
+        "Dig Archaeologist",
+        "Antiquities Expert",
+        "Archeologist"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF066",
+      "isco_code": "2632"
     },
     "agricultural_scientists": {
       "canonical_name": "Agricultural Scientists",
       "synonyms": [
         "Agricultural Scientists",
-        "Agricultural Scientist"
+        "Agricultural Scientist",
+        "Agronomist",
+        "Crop Scientist",
+        "Soil Scientist",
+        "Plant Scientist",
+        "Agro Scientist",
+        "Agricultural Researcher",
+        "Farm Scientist",
+        "Food Production Scientist"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF067",
+      "isco_code": "2131"
     },
     "trend_forecasters": {
       "canonical_name": "Fashion Trend Forecasters & Analysts",
@@ -2148,8 +3274,8 @@
         "trend forecasters",
         "trend forecaster"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF068",
+      "isco_code": "2431"
     },
     "fashion_merchandisers": {
       "canonical_name": "Fashion Merchandisers & Buyers",
@@ -2159,8 +3285,8 @@
         "fashion merchandisers",
         "fashion merchandiser"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF069",
+      "isco_code": "3323"
     },
     "full_stack_developer": {
       "canonical_name": "Full Stack Developer",
@@ -2171,32 +3297,56 @@
         "full stack engineer",
         "fullstack engineer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF070",
+      "isco_code": "2512"
     },
     "qa_engineer": {
       "canonical_name": "QA Engineer",
       "synonyms": [
-        "QA Engineer"
+        "QA Engineer",
+        "Quality Assurance Engineer",
+        "Test Engineer",
+        "Software Tester",
+        "QA Tester",
+        "SDET",
+        "Quality Engineer",
+        "Test Automation Engineer",
+        "Software Quality Engineer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF071",
+      "isco_code": "2512"
     },
     "automation_engineer": {
       "canonical_name": "Automation Engineer",
       "synonyms": [
-        "Automation Engineer"
+        "Automation Engineer",
+        "Robotics Automation Engineer",
+        "Industrial Automation Engineer",
+        "Process Automation Engineer",
+        "Manufacturing Automation Engineer",
+        "Controls Automation Engineer",
+        "Automation Specialist",
+        "Automation Systems Engineer",
+        "RPA Engineer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF072",
+      "isco_code": "2519"
     },
     "ai_engineer": {
       "canonical_name": "AI Engineer",
       "synonyms": [
-        "AI Engineer"
+        "AI Engineer",
+        "Machine Learning Engineer",
+        "Artificial Intelligence Engineer",
+        "AI developer",
+        "ML engineer",
+        "deep learning engineer",
+        "computer vision engineer",
+        "NLP engineer",
+        "AI researcher"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF073",
+      "isco_code": "2512"
     },
     "cloud_engineer": {
       "canonical_name": "Cloud Engineer",
@@ -2208,41 +3358,73 @@
         "Azure engineer",
         "GCP engineer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF074",
+      "isco_code": "2522"
     },
     "cloud_architects": {
       "canonical_name": "Cloud Architect",
       "synonyms": [
         "Cloud Architect",
-        "cloud architects"
+        "cloud architects",
+        "Cloud Solutions Architect",
+        "AWS Architect",
+        "Azure Architect",
+        "GCP Architect",
+        "cloud infrastructure architect",
+        "enterprise cloud architect",
+        "cloud consultant",
+        "principal cloud architect"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF075",
+      "isco_code": "2511"
     },
     "enterprise_architect": {
       "canonical_name": "Enterprise Architect",
       "synonyms": [
-        "Enterprise Architect"
+        "Enterprise Architect",
+        "EA",
+        "Solutions Architect (Enterprise)",
+        "Chief Architect",
+        "IT Architect (Enterprise)",
+        "Business Architect (Technical)",
+        "Architecture Lead",
+        "Principal Architect",
+        "Enterprise Technology Architect"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF076",
+      "isco_code": "2511"
     },
     "platform_engineer": {
       "canonical_name": "Platform Engineer",
       "synonyms": [
-        "Platform Engineer"
+        "Platform Engineer",
+        "SRE (Platform focus)",
+        "Infrastructure Engineer (Platform)",
+        "DevOps Engineer (Platform)",
+        "Developer Experience Engineer",
+        "Internal Platform Engineer",
+        "Platform Ops",
+        "Platform Developer",
+        "Cloud Platform Engineer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF077",
+      "isco_code": "2519"
     },
     "database_administrator": {
       "canonical_name": "Database Administrator",
       "synonyms": [
-        "Database Administrator"
+        "Database Administrator",
+        "DBA",
+        "database admin",
+        "data admin",
+        "SQL DBA",
+        "Oracle DBA",
+        "database manager",
+        "database specialist",
+        "data operations analyst"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF078",
+      "isco_code": "2521"
     },
     "network_engineer": {
       "canonical_name": "Network Engineer",
@@ -2252,16 +3434,24 @@
         "network admin",
         "network engineering"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF079",
+      "isco_code": "2523"
     },
     "penetration_tester": {
       "canonical_name": "Penetration Tester",
       "synonyms": [
-        "Penetration Tester"
+        "Penetration Tester",
+        "Pen Tester",
+        "ethical hacker",
+        "security tester",
+        "offensive security engineer",
+        "red teamer",
+        "vulnerability assessor",
+        "security analyst (pentest)",
+        "cyber penetration tester"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF080",
+      "isco_code": "2511"
     },
     "quality_engineer": {
       "canonical_name": "Quality Engineer",
@@ -2274,8 +3464,8 @@
         "test engineer",
         "quality engineering"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF081",
+      "isco_code": "2141"
     },
     "technicians": {
       "canonical_name": "Technicians & Associate Professionals",
@@ -2285,8 +3475,8 @@
         "technicians",
         "technician"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF082",
+      "isco_code": "3199"
     },
     "science_engineering_technicians": {
       "canonical_name": "Science & Engineering Associate Professionals",
@@ -2296,8 +3486,8 @@
         "science engineering technicians",
         "science engineering technician"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF083",
+      "isco_code": "3199"
     },
     "health_associate": {
       "canonical_name": "Health Associate Professionals",
@@ -2306,8 +3496,8 @@
         "Health Associate Professional",
         "health associate"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF084",
+      "isco_code": "3259"
     },
     "business_admin_associate": {
       "canonical_name": "Business & Administration Associate Professionals",
@@ -2316,8 +3506,8 @@
         "Business & Administration Associate Professional",
         "business admin associate"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF085",
+      "isco_code": "3359"
     },
     "legal_social_associate": {
       "canonical_name": "Legal, Social, Cultural & Related Associate Professionals",
@@ -2326,8 +3516,8 @@
         "Legal, Social, Cultural & Related Associate Professional",
         "legal social associate"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF086",
+      "isco_code": "3439"
     },
     "ict_technicians": {
       "canonical_name": "Information & Communications Technicians",
@@ -2337,8 +3527,8 @@
         "ict technicians",
         "ict technician"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF087",
+      "isco_code": "3529"
     },
     "medical_technicians": {
       "canonical_name": "Medical Equipment Technicians",
@@ -2348,8 +3538,8 @@
         "medical technicians",
         "medical technician"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF088",
+      "isco_code": "3211"
     },
     "pharmacy_technicians": {
       "canonical_name": "Pharmaceutical Technicians",
@@ -2359,26 +3549,42 @@
         "pharmacy technicians",
         "pharmacy technician"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF089",
+      "isco_code": "3215"
     },
     "dental_technicians": {
       "canonical_name": "Dental Technicians",
       "synonyms": [
         "Dental Technicians",
-        "Dental Technician"
+        "Dental Technician",
+        "Dental lab tech",
+        "dental technologist",
+        "prosthetics technician",
+        "crown and bridge technician",
+        "orthodontic technician",
+        "denture maker",
+        "lab dental assistant",
+        "dental ceramist"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF090",
+      "isco_code": "3212"
     },
     "veterinary_technicians": {
       "canonical_name": "Veterinary Technicians",
       "synonyms": [
         "Veterinary Technicians",
-        "Veterinary Technician"
+        "Veterinary Technician",
+        "Vet tech",
+        "animal care technician",
+        "vet nurse",
+        "veterinary assistant (tech level)",
+        "animal hospital technician",
+        "Registered Vet Tech",
+        "LVT",
+        "CVT"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF091",
+      "isco_code": "3249"
     },
     "paramedics": {
       "canonical_name": "Paramedics & Emergency Medical Technicians",
@@ -2388,17 +3594,25 @@
         "paramedics",
         "paramedic"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF092",
+      "isco_code": "3240"
     },
     "engineering_technicians": {
       "canonical_name": "Engineering Technicians",
       "synonyms": [
         "Engineering Technicians",
-        "Engineering Technician"
+        "Engineering Technician",
+        "Engineering support specialist",
+        "mechanical tech",
+        "electrical tech",
+        "manufacturing tech",
+        "R&D technician",
+        "test technician",
+        "field service technician (engineering)",
+        "industrial technician"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF093",
+      "isco_code": "3119"
     },
     "surveying_technicians": {
       "canonical_name": "Surveying & Mapping Technicians",
@@ -2408,8 +3622,8 @@
         "surveying technicians",
         "surveying technician"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF094",
+      "isco_code": "3122"
     },
     "drafting_technicians": {
       "canonical_name": "Architectural & Engineering Drafters",
@@ -2419,17 +3633,25 @@
         "drafting technicians",
         "drafting technician"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF095",
+      "isco_code": "3118"
     },
     "quality_control_technicians": {
       "canonical_name": "Quality Control Technicians",
       "synonyms": [
         "Quality Control Technicians",
-        "Quality Control Technician"
+        "Quality Control Technician",
+        "QC tech",
+        "quality assurance technician",
+        "QA/QC technician",
+        "inspector (quality)",
+        "product quality technician",
+        "manufacturing quality tech",
+        "quality tester",
+        "CMM operator"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF096",
+      "isco_code": "3119"
     },
     "clerical_support": {
       "canonical_name": "Clerical Support Workers",
@@ -2438,8 +3660,8 @@
         "Clerical Support Worker",
         "clerical support"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF097",
+      "isco_code": "4439"
     },
     "general_office": {
       "canonical_name": "General & Keyboard Clerks",
@@ -2449,8 +3671,8 @@
         "general office",
         "Administratief medewerker"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF098",
+      "isco_code": "4119"
     },
     "customer_service": {
       "canonical_name": "Customer Services Clerks",
@@ -2459,8 +3681,8 @@
         "Customer Services Clerk",
         "customer service"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF099",
+      "isco_code": "4212"
     },
     "numerical_clerks": {
       "canonical_name": "Numerical & Material Recording Clerks",
@@ -2470,8 +3692,8 @@
         "numerical clerks",
         "numerical clerk"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF100",
+      "isco_code": "4390"
     },
     "other_clerical": {
       "canonical_name": "Other Clerical Support Workers",
@@ -2480,8 +3702,8 @@
         "Other Clerical Support Worker",
         "other clerical"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF101",
+      "isco_code": "4490"
     },
     "service_sales": {
       "canonical_name": "Service & Sales Workers",
@@ -2491,8 +3713,8 @@
         "service sales",
         "service sale"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF102",
+      "isco_code": "5220"
     },
     "personal_service": {
       "canonical_name": "Personal Service Workers",
@@ -2501,8 +3723,8 @@
         "Personal Service Worker",
         "personal service"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF103",
+      "isco_code": "5160"
     },
     "sales_workers": {
       "canonical_name": "Sales Workers",
@@ -2513,8 +3735,8 @@
         "Verkoopadviseur",
         "Commercieel Medewerker Binnendienst"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF104",
+      "isco_code": "5290"
     },
     "personal_care": {
       "canonical_name": "Personal Care Workers",
@@ -2523,8 +3745,8 @@
         "Personal Care Worker",
         "personal care"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF105",
+      "isco_code": "5330"
     },
     "protective_services": {
       "canonical_name": "Protective Services Workers",
@@ -2534,35 +3756,59 @@
         "protective services",
         "protective service"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF106",
+      "isco_code": "5410"
     },
     "police_officers": {
       "canonical_name": "Police Officers",
       "synonyms": [
         "Police Officers",
-        "Police Officer"
+        "Police Officer",
+        "Cop",
+        "law enforcement officer",
+        "patrol officer",
+        "police constable",
+        "peace officer",
+        "police agent",
+        "municipal police",
+        "sworn officer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF107",
+      "isco_code": "5411"
     },
     "firefighters": {
       "canonical_name": "Firefighters",
       "synonyms": [
         "Firefighters",
-        "Firefighter"
+        "Firefighter",
+        "Fireman",
+        "fire rescue worker",
+        "emergency responder (fire)",
+        "hazmat technician (fire)",
+        "EMT-firefighter",
+        "wildland firefighter",
+        "volunteer firefighter",
+        "fire safety officer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF108",
+      "isco_code": "5412"
     },
     "security_guards": {
       "canonical_name": "Security Guards",
       "synonyms": [
         "Security Guards",
-        "Security Guard"
+        "Security Guard",
+        "Security officer",
+        "guard",
+        "protective services officer",
+        "loss prevention officer",
+        "campus security",
+        "patrol officer (security)",
+        "corporate security",
+        "access control officer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF109",
+      "isco_code": "5413"
     },
     "waiters": {
       "canonical_name": "Waiters & Food Service Staff",
@@ -2572,8 +3818,8 @@
         "waiter",
         "Medewerker bediening"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF110",
+      "isco_code": "5131"
     },
     "hairdressers": {
       "canonical_name": "Hairdressers & Beauticians",
@@ -2584,8 +3830,8 @@
         "hairdresser",
         "Coiffeur / Coiffeuse"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF111",
+      "isco_code": "5141"
     },
     "childcare_workers": {
       "canonical_name": "Childcare Workers",
@@ -2595,8 +3841,8 @@
         "Pedagogisch Professional",
         "Pedagogisch medewerker"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF112",
+      "isco_code": "5311"
     },
     "eldercare_workers": {
       "canonical_name": "Personal Care Workers",
@@ -2607,8 +3853,8 @@
         "eldercare worker",
         "Verzorgende IG"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF113",
+      "isco_code": "5330"
     },
     "retail_managers": {
       "canonical_name": "Retail Store Managers",
@@ -2618,8 +3864,8 @@
         "retail managers",
         "retail manager"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF114",
+      "isco_code": "1420"
     },
     "insurance_agents": {
       "canonical_name": "Insurance Representatives",
@@ -2629,8 +3875,8 @@
         "insurance agents",
         "insurance agent"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF115",
+      "isco_code": "3321"
     },
     "travel_agents": {
       "canonical_name": "Travel Consultants",
@@ -2640,8 +3886,8 @@
         "travel agents",
         "travel agent"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF116",
+      "isco_code": "4221"
     },
     "bakers": {
       "canonical_name": "Bakers & Pastry Chefs",
@@ -2651,8 +3897,8 @@
         "bakers",
         "baker"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF117",
+      "isco_code": "7512"
     },
     "retail_assistants": {
       "canonical_name": "Retail Sales Assistants",
@@ -2666,17 +3912,25 @@
         "Verkoopmedewerker (bijbaan)",
         "Winkelmedewerker"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF118",
+      "isco_code": "5220"
     },
     "educational_coordinators": {
       "canonical_name": "Educational Coordinators",
       "synonyms": [
         "Educational Coordinators",
-        "Educational Coordinator"
+        "Educational Coordinator",
+        "Program coordinator (education)",
+        "curriculum coordinator",
+        "learning coordinator",
+        "training coordinator",
+        "instructional coordinator",
+        "education specialist",
+        "student services coordinator",
+        "school program coordinator"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF119",
+      "isco_code": "1345"
     },
     "coaches": {
       "canonical_name": "Sports & Fitness Coaches",
@@ -2686,8 +3940,8 @@
         "coaches",
         "coache"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF120",
+      "isco_code": "3422"
     },
     "army_soldiers": {
       "canonical_name": "Military Personnel",
@@ -2696,17 +3950,25 @@
         "army soldiers",
         "army soldier"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF183",
+      "isco_code": "0310"
     },
     "air_traffic_controllers": {
       "canonical_name": "Air Traffic Controllers",
       "synonyms": [
         "Air Traffic Controllers",
-        "Air Traffic Controller"
+        "Air Traffic Controller",
+        "ATC",
+        "flight controller",
+        "tower controller",
+        "air traffic specialist",
+        "aviation controller",
+        "air space manager",
+        "terminal radar controller",
+        "en route controller"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF121",
+      "isco_code": "3154"
     },
     "skilled_agriculture": {
       "canonical_name": "Skilled Agricultural, Forestry & Fishery Workers",
@@ -2715,8 +3977,8 @@
         "Skilled Agricultural, Forestry & Fishery Worker",
         "skilled agriculture"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF122",
+      "isco_code": "6111"
     },
     "market_gardeners": {
       "canonical_name": "Market-Oriented Skilled Agricultural Workers",
@@ -2726,8 +3988,8 @@
         "market gardeners",
         "market gardener"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF123",
+      "isco_code": "6113"
     },
     "animal_producers": {
       "canonical_name": "Market-Oriented Skilled Animal Producers",
@@ -2737,8 +3999,8 @@
         "animal producers",
         "animal producer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF124",
+      "isco_code": "6121"
     },
     "mixed_farming": {
       "canonical_name": "Mixed Crop & Animal Producers",
@@ -2747,8 +4009,8 @@
         "Mixed Crop & Animal Producer",
         "mixed farming"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF125",
+      "isco_code": "6122"
     },
     "forestry_workers": {
       "canonical_name": "Forestry & Related Workers",
@@ -2758,8 +4020,8 @@
         "forestry workers",
         "forestry worker"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF126",
+      "isco_code": "6131"
     },
     "fishery_workers": {
       "canonical_name": "Fishery Workers, Hunters & Trappers",
@@ -2769,8 +4031,8 @@
         "fishery workers",
         "fishery worker"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF127",
+      "isco_code": "6141"
     },
     "craft_trades": {
       "canonical_name": "Craft & Related Trades Workers",
@@ -2780,8 +4042,8 @@
         "craft trades",
         "craft trade"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF128",
+      "isco_code": "7115"
     },
     "building_construction": {
       "canonical_name": "Building & Related Trades Workers",
@@ -2791,8 +4053,8 @@
         "building construction",
         "Monteur Raambekleding"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF129",
+      "isco_code": "7119"
     },
     "metal_machinery": {
       "canonical_name": "Metal, Machinery & Related Trades Workers",
@@ -2801,8 +4063,8 @@
         "Metal, Machinery & Related Trades Worker",
         "metal machinery"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF130",
+      "isco_code": "7212"
     },
     "precision_handicraft": {
       "canonical_name": "Handicraft & Printing Workers",
@@ -2811,8 +4073,8 @@
         "Handicraft & Printing Worker",
         "precision handicraft"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF131",
+      "isco_code": "7331"
     },
     "electrical_electronic": {
       "canonical_name": "Electrical & Electronic Trades Workers",
@@ -2821,8 +4083,8 @@
         "Electrical & Electronic Trades Worker",
         "electrical electronic"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF132",
+      "isco_code": "7411"
     },
     "food_processing": {
       "canonical_name": "Food Processing, Wood Working & Garment Trades Workers",
@@ -2831,8 +4093,8 @@
         "Food Processing, Wood Working & Garment Trades Worker",
         "food processing"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF133",
+      "isco_code": "7511"
     },
     "other_craft": {
       "canonical_name": "Other Craft & Related Trades Workers",
@@ -2841,8 +4103,8 @@
         "Other Craft & Related Trades Worker",
         "other craft"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF134",
+      "isco_code": "7543"
     },
     "plant_operators": {
       "canonical_name": "Plant & Machine Operators & Assemblers",
@@ -2854,8 +4116,8 @@
         "Productiemedewerker",
         "Operator"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF135",
+      "isco_code": "8341"
     },
     "stationary_operators": {
       "canonical_name": "Stationary Plant & Machine Operators",
@@ -2865,17 +4127,24 @@
         "stationary operators",
         "stationary operator"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF136",
+      "isco_code": "8189"
     },
     "assemblers": {
       "canonical_name": "Assemblers",
       "synonyms": [
         "Assemblers",
-        "Assembler"
+        "Assembler",
+        "production assembler",
+        "manufacturing assembler",
+        "assembly worker",
+        "production worker",
+        "factory assembler",
+        "line assembler",
+        "manufacturing associate"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF137",
+      "isco_code": "8219"
     },
     "drivers": {
       "canonical_name": "Drivers & Mobile Plant Operators",
@@ -2886,8 +4155,8 @@
         "driver",
         "Chauffeur"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF138",
+      "isco_code": "8321"
     },
     "elementary_occupations": {
       "canonical_name": "Elementary Occupations",
@@ -2896,8 +4165,8 @@
         "Elementary Occupation",
         "Magazijnmedewerker"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF139",
+      "isco_code": "9629"
     },
     "cleaners": {
       "canonical_name": "Cleaners & Helpers",
@@ -2908,8 +4177,8 @@
         "cleaner",
         "Huishoudelijke hulp"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF140",
+      "isco_code": "9112"
     },
     "agricultural_laborers": {
       "canonical_name": "Agricultural, Forestry & Fishery Laborers",
@@ -2919,8 +4188,8 @@
         "agricultural laborers",
         "agricultural laborer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF141",
+      "isco_code": "9211"
     },
     "construction_laborers": {
       "canonical_name": "Laborers in Mining, Construction, Manufacturing & Transport",
@@ -2929,8 +4198,8 @@
         "construction laborers",
         "construction laborer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF142",
+      "isco_code": "9329"
     },
     "food_preparation": {
       "canonical_name": "Food Preparation Assistants",
@@ -2939,8 +4208,8 @@
         "Food Preparation Assistant",
         "food preparation"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF143",
+      "isco_code": "9412"
     },
     "street_vendors": {
       "canonical_name": "Street & Related Sales & Service Workers",
@@ -2950,8 +4219,8 @@
         "street vendors",
         "street vendor"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF144",
+      "isco_code": "9510"
     },
     "armed_forces": {
       "canonical_name": "Armed Forces Occupations",
@@ -2961,8 +4230,8 @@
         "armed forces",
         "armed force"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF145",
+      "isco_code": "0110"
     },
     "armed_forces_other": {
       "canonical_name": "Armed Forces Occupations, Other Ranks",
@@ -2971,14 +4240,21 @@
         "Armed Forces Occupations, Other Rank",
         "armed forces other"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF146",
+      "isco_code": "0310"
     },
     "prompt_engineers": {
       "canonical_name": "Prompt Engineer",
       "synonyms": [
         "Prompt Engineer",
-        "prompt engineers"
+        "prompt engineers",
+        "AI prompt designer",
+        "generative AI specialist",
+        "AI interaction designer",
+        "large language model prompt developer",
+        "LLM prompt engineer",
+        "AI prompt architect",
+        "prompt crafting expert"
       ],
       "profession_id": "PROF_PROMPT_E",
       "isco_code": "2512"
@@ -2986,51 +4262,93 @@
     "devsecops_engineer": {
       "canonical_name": "DevSecOps Engineer",
       "synonyms": [
-        "DevSecOps Engineer"
+        "DevSecOps Engineer",
+        "DevOps security engineer",
+        "security operations engineer",
+        "application security engineer (DevOps)",
+        "secure DevOps specialist",
+        "DevSecOps specialist",
+        "security automation engineer",
+        "DevSecOps architect"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF147",
+      "isco_code": "2519"
     },
     "technical_product_manager": {
       "canonical_name": "Technical Product Manager",
       "synonyms": [
-        "Technical Product Manager"
+        "Technical Product Manager",
+        "TPM",
+        "product manager technical",
+        "platform product manager",
+        "engineering product manager",
+        "software product manager",
+        "principal product manager (technical)",
+        "lead technical product manager"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF148",
+      "isco_code": "1346"
     },
     "senior_software_engineer": {
       "canonical_name": "Senior Software Engineer",
       "synonyms": [
-        "Senior Software Engineer"
+        "Senior Software Engineer",
+        "lead software engineer",
+        "senior software developer",
+        "software engineering lead",
+        "sr software engineer",
+        "senior dev",
+        "advanced software engineer",
+        "senior programmer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF149",
+      "isco_code": "2512"
     },
     "staff_software_engineer": {
       "canonical_name": "Staff Software Engineer",
       "synonyms": [
-        "Staff Software Engineer"
+        "Staff Software Engineer",
+        "principal engineer (IC)",
+        "senior staff software engineer",
+        "software architect (staff level)",
+        "distinguished software engineer (staff)",
+        "tech lead (IC)",
+        "lead IC engineer",
+        "staff dev"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF150",
+      "isco_code": "2512"
     },
     "principal_software_engineer": {
       "canonical_name": "Principal Software Engineer",
       "synonyms": [
-        "Principal Software Engineer"
+        "Principal Software Engineer",
+        "distinguished engineer",
+        "chief software engineer",
+        "software architect (principal level)",
+        "technical fellow",
+        "principal software dev",
+        "head of software engineering (IC)",
+        "principal engineer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF151",
+      "isco_code": "2512"
     },
     "mle": {
       "canonical_name": "Machine Learning Engineer",
       "synonyms": [
         "Machine Learning Engineer",
-        "mle"
+        "mle",
+        "AI engineer",
+        "artificial intelligence engineer",
+        "ML engineer",
+        "machine learning specialist",
+        "AI/ML engineer",
+        "machine learning developer",
+        "deep learning engineer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF152",
+      "isco_code": "2519"
     },
     "specialized_professionals": {
       "canonical_name": "Specialized Industry Professionals",
@@ -3040,8 +4358,8 @@
         "specialized professionals",
         "specialized professional"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF153",
+      "isco_code": "2439"
     },
     "energy_oil_gas": {
       "canonical_name": "Energy, Oil & Gas Professionals",
@@ -3051,8 +4369,8 @@
         "energy oil gas",
         "energy oil ga"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF154",
+      "isco_code": "2145"
     },
     "mining_metals": {
       "canonical_name": "Mining & Metals Professionals",
@@ -3062,8 +4380,8 @@
         "mining metals",
         "mining metal"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF155",
+      "isco_code": "2146"
     },
     "aviation": {
       "canonical_name": "Aviation Professionals",
@@ -3072,8 +4390,8 @@
         "Aviation Professional",
         "aviation"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF156",
+      "isco_code": "3151"
     },
     "maritime": {
       "canonical_name": "Maritime & Shipping Professionals",
@@ -3082,8 +4400,8 @@
         "Maritime & Shipping Professional",
         "maritime"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF157",
+      "isco_code": "3155"
     },
     "sports": {
       "canonical_name": "Sports Business Professionals",
@@ -3093,8 +4411,8 @@
         "sports",
         "sport"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF158",
+      "isco_code": "2439"
     },
     "entertainment": {
       "canonical_name": "Entertainment & Media Professionals",
@@ -3103,8 +4421,8 @@
         "Entertainment & Media Professional",
         "entertainment"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF159",
+      "isco_code": "2654"
     },
     "fashion_luxury": {
       "canonical_name": "Fashion & Luxury Professionals",
@@ -3113,8 +4431,8 @@
         "Fashion & Luxury Professional",
         "fashion luxury"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF160",
+      "isco_code": "2163"
     },
     "hospitality": {
       "canonical_name": "Hospitality & Tourism Professionals",
@@ -3123,8 +4441,8 @@
         "Hospitality & Tourism Professional",
         "hospitality"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF161",
+      "isco_code": "1439"
     },
     "wealth_management": {
       "canonical_name": "Wealth Management Professionals",
@@ -3133,8 +4451,8 @@
         "Wealth Management Professional",
         "wealth management"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF162",
+      "isco_code": "2413"
     },
     "telecom": {
       "canonical_name": "Telecom & Connectivity Professionals",
@@ -3143,8 +4461,8 @@
         "Telecom & Connectivity Professional",
         "telecom"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF163",
+      "isco_code": "2153"
     },
     "agribusiness": {
       "canonical_name": "Agribusiness & Food Professionals",
@@ -3153,8 +4471,8 @@
         "Agribusiness & Food Professional",
         "agribusiness"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF164",
+      "isco_code": "2132"
     },
     "nonprofit": {
       "canonical_name": "Nonprofit & Cultural Professionals",
@@ -3163,32 +4481,53 @@
         "Nonprofit & Cultural Professional",
         "nonprofit"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF165",
+      "isco_code": "2635"
     },
     "technicians_trades": {
       "canonical_name": "Technicians Trades",
       "synonyms": [
         "Technicians Trades",
-        "Technicians Trade"
+        "Technicians Trade",
+        "skilled tradesperson",
+        "craftsperson",
+        "industrial technician",
+        "maintenance technician",
+        "field service technician",
+        "trades worker",
+        "technical specialist"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF166",
+      "isco_code": "3119"
     },
     "other_professions": {
       "canonical_name": "Other Professions",
       "synonyms": [
         "Other Professions",
-        "Other Profession"
+        "Other Profession",
+        "miscellaneous jobs",
+        "general roles",
+        "diverse professions",
+        "various occupations",
+        "unlisted jobs",
+        "general employment",
+        "other career fields"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF167",
+      "isco_code": "2433"
     },
     "aerospace_engineers": {
       "canonical_name": "Aerospace Engineer",
       "synonyms": [
         "Aerospace Engineer",
-        "aerospace engineers"
+        "aerospace engineers",
+        "aeronautical engineer",
+        "astronautical engineer",
+        "aircraft design engineer",
+        "spacecraft engineer",
+        "aviation engineer",
+        "rocket engineer",
+        "flight systems engineer"
       ],
       "profession_id": "PROF_AEROSPAC",
       "isco_code": "2144"
@@ -3201,14 +4540,21 @@
         "biomedical engineering",
         "bioeng"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF168",
+      "isco_code": "2149"
     },
     "blockchain_developers": {
       "canonical_name": "Blockchain Developer",
       "synonyms": [
         "Blockchain Developer",
-        "blockchain developers"
+        "blockchain developers",
+        "Solidity developer",
+        "Web3 developer",
+        "DApp developer",
+        "crypto developer",
+        "smart contract engineer",
+        "blockchain programmer",
+        "distributed ledger developer"
       ],
       "profession_id": "PROF_BLOCKCHA",
       "isco_code": "2512"
@@ -3254,14 +4600,21 @@
         "structural engineer",
         "civil engineering"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF169",
+      "isco_code": "2142"
     },
     "compliance_officers": {
       "canonical_name": "Compliance Officer",
       "synonyms": [
         "Compliance Officer",
-        "compliance officers"
+        "compliance officers",
+        "regulatory compliance specialist",
+        "compliance manager",
+        "chief compliance officer",
+        "compliance analyst",
+        "GRC specialist",
+        "legal compliance officer",
+        "ethics officer"
       ],
       "profession_id": "PROF_COMPLIAN",
       "isco_code": "2421"
@@ -3282,10 +4635,17 @@
       "canonical_name": "Digital Marketer",
       "synonyms": [
         "Digital Marketer",
-        "digital marketers"
+        "digital marketers",
+        "online marketing specialist",
+        "internet marketing manager",
+        "SEO specialist",
+        "SEM specialist",
+        "social media marketer",
+        "PPC specialist",
+        "performance marketer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF170",
+      "isco_code": "2431"
     },
     "electrical_engineers": {
       "canonical_name": "Electrical Engineer",
@@ -3296,14 +4656,21 @@
         "electrical engineering",
         "electronics engineer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF171",
+      "isco_code": "2151"
     },
     "electricians": {
       "canonical_name": "Electrician",
       "synonyms": [
         "Electrician",
-        "electricians"
+        "electricians",
+        "journeyman electrician",
+        "master electrician",
+        "electrical technician",
+        "wireman",
+        "electrical installer",
+        "industrial electrician",
+        "residential electrician"
       ],
       "profession_id": "PROF_ELECTRIC",
       "isco_code": "7411"
@@ -3312,7 +4679,14 @@
       "canonical_name": "Environmental Engineer",
       "synonyms": [
         "Environmental Engineer",
-        "environmental engineers"
+        "environmental engineers",
+        "civil environmental engineer",
+        "environmental consultant",
+        "pollution control engineer",
+        "water resources engineer",
+        "sustainability engineer",
+        "eco engineer",
+        "green engineer"
       ],
       "profession_id": "PROF_ENVIRONM",
       "isco_code": "2143"
@@ -3321,7 +4695,15 @@
       "canonical_name": "Growth Hacker",
       "synonyms": [
         "Growth Hacker",
-        "growth hackers"
+        "growth hackers",
+        "growth marketing specialist",
+        "user acquisition specialist",
+        "growth strategist",
+        "marketing growth specialist",
+        "digital growth lead",
+        "growth manager",
+        "marketing hacker",
+        "data-driven marketer"
       ],
       "profession_id": "PROF_GROWTH_H",
       "isco_code": "2431"
@@ -3330,7 +4712,15 @@
       "canonical_name": "Hvac Technician",
       "synonyms": [
         "Hvac Technician",
-        "hvac technicians"
+        "hvac technicians",
+        "HVAC installer",
+        "HVAC service tech",
+        "heating and cooling tech",
+        "refrigeration mechanic",
+        "AC repair tech",
+        "climate control technician",
+        "furnace tech",
+        "HVAC specialist"
       ],
       "profession_id": "PROF_HVAC_TEC",
       "isco_code": "7127"
@@ -3339,10 +4729,18 @@
       "canonical_name": "Interaction Designer",
       "synonyms": [
         "Interaction Designer",
-        "interaction designers"
+        "interaction designers",
+        "IxD",
+        "UX designer",
+        "user experience designer",
+        "product designer (UX focus)",
+        "UI/UX designer",
+        "digital product designer",
+        "UX architect",
+        "experience designer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF172",
+      "isco_code": "2163"
     },
     "mechanical_engineers": {
       "canonical_name": "Mechanical Engineer",
@@ -3353,14 +4751,22 @@
         "mechanical engineering",
         "mechanical design engineer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF173",
+      "isco_code": "2145"
     },
     "medical_technologists": {
       "canonical_name": "Medical Technologist",
       "synonyms": [
         "Medical Technologist",
-        "medical technologists"
+        "medical technologists",
+        "clinical laboratory scientist",
+        "CLS",
+        "medical lab scientist",
+        "MLS",
+        "lab technologist",
+        "MT",
+        "med tech",
+        "laboratory scientist"
       ],
       "profession_id": "PROF_MEDICAL_",
       "isco_code": "3212"
@@ -3369,16 +4775,32 @@
       "canonical_name": "Musician",
       "synonyms": [
         "Musician",
-        "musicians"
+        "musicians",
+        "performing artist",
+        "instrumentalist",
+        "vocalist",
+        "recording artist",
+        "session musician",
+        "composer",
+        "songwriter",
+        "music performer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF174",
+      "isco_code": "2652"
     },
     "pharmacists": {
       "canonical_name": "Pharmacist",
       "synonyms": [
         "Pharmacist",
-        "pharmacists"
+        "pharmacists",
+        "retail pharmacist",
+        "clinical pharmacist",
+        "staff pharmacist",
+        "registered pharmacist",
+        "PharmD",
+        "drug dispenser",
+        "compounding pharmacist",
+        "hospital pharmacist"
       ],
       "profession_id": "PROF_PHARMACI",
       "isco_code": "2262"
@@ -3387,7 +4809,15 @@
       "canonical_name": "Physical Therapist",
       "synonyms": [
         "Physical Therapist",
-        "physical therapists"
+        "physical therapists",
+        "PT",
+        "physiotherapist",
+        "licensed physical therapist",
+        "DPT",
+        "physical rehab specialist",
+        "movement therapist",
+        "rehab therapist",
+        "orthopedic PT"
       ],
       "profession_id": "PROF_PHYSICAL",
       "isco_code": "2264"
@@ -3396,7 +4826,15 @@
       "canonical_name": "Plumber",
       "synonyms": [
         "Plumber",
-        "plumbers"
+        "plumbers",
+        "pipefitter",
+        "plumbing technician",
+        "drain specialist",
+        "journeyman plumber",
+        "master plumber",
+        "residential plumber",
+        "commercial plumber",
+        "plumbing apprentice"
       ],
       "profession_id": "PROF_PLUMBERS",
       "isco_code": "7126"
@@ -3409,14 +4847,22 @@
         "digital product designer",
         "product design"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF175",
+      "isco_code": "2163"
     },
     "risk_analysts": {
       "canonical_name": "Risk Analyst",
       "synonyms": [
         "Risk Analyst",
-        "risk analysts"
+        "risk analysts",
+        "financial risk analyst",
+        "credit risk analyst",
+        "operational risk analyst",
+        "market risk analyst",
+        "enterprise risk analyst",
+        "risk associate",
+        "quantitative risk analyst",
+        "compliance risk analyst"
       ],
       "profession_id": "PROF_RISK_ANA",
       "isco_code": "2412"
@@ -3425,7 +4871,15 @@
       "canonical_name": "Robotics Engineer",
       "synonyms": [
         "Robotics Engineer",
-        "robotics engineers"
+        "robotics engineers",
+        "robot engineer",
+        "automation engineer",
+        "mechatronics engineer",
+        "AI robotics engineer",
+        "controls engineer (robotics)",
+        "robotics software engineer",
+        "industrial robot programmer",
+        "automation specialist"
       ],
       "profession_id": "PROF_ROBOTICS",
       "isco_code": "2144"
@@ -3434,10 +4888,18 @@
       "canonical_name": "Software Developer",
       "synonyms": [
         "Software Developer",
-        "software developers"
+        "software developers",
+        "software engineer",
+        "programmer",
+        "coder",
+        "dev",
+        "web developer",
+        "mobile developer",
+        "app developer",
+        "backend developer"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF176",
+      "isco_code": "2512"
     },
     "technical_writers": {
       "canonical_name": "Technical Writer",
@@ -3455,7 +4917,15 @@
       "canonical_name": "Veterinarian",
       "synonyms": [
         "Veterinarian",
-        "veterinarians"
+        "veterinarians",
+        "vet",
+        "DVM",
+        "veterinary doctor",
+        "animal doctor",
+        "veterinary surgeon",
+        "large animal vet",
+        "small animal vet",
+        "exotic animal vet"
       ],
       "profession_id": "PROF_VETERINA",
       "isco_code": "2250"
@@ -3464,7 +4934,15 @@
       "canonical_name": "Video Editor",
       "synonyms": [
         "Video Editor",
-        "video editors"
+        "video editors",
+        "film editor",
+        "video producer (editing focus)",
+        "post-production editor",
+        "motion graphics editor",
+        "editor",
+        "video content creator",
+        "footage editor",
+        "AVID editor"
       ],
       "profession_id": "PROF_VIDEO_ED",
       "isco_code": "2166"
@@ -3473,16 +4951,32 @@
       "canonical_name": "Visual Designer",
       "synonyms": [
         "Visual Designer",
-        "visual designers"
+        "visual designers",
+        "UI designer",
+        "user interface designer",
+        "graphic designer (digital focus)",
+        "digital designer",
+        "web designer",
+        "UI artist",
+        "brand designer (digital)",
+        "creative designer (digital)"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF177",
+      "isco_code": "2166"
     },
     "welders": {
       "canonical_name": "Welder",
       "synonyms": [
         "Welder",
-        "welders"
+        "welders",
+        "Welding Technician",
+        "Fabricator",
+        "Pipe Welder",
+        "Structural Welder",
+        "Certified Welder",
+        "Mig Welder",
+        "Tig Welder",
+        "Apprentice Welder"
       ],
       "profession_id": "PROF_WELDERS",
       "isco_code": "7212"
@@ -3491,7 +4985,15 @@
       "canonical_name": "MLOps Engineer",
       "synonyms": [
         "MLOps Engineer",
-        "mlops engineers"
+        "mlops engineers",
+        "Machine Learning Operations Engineer",
+        "ML Operations Engineer",
+        "ML Platform Engineer",
+        "ML Infrastructure Engineer",
+        "Machine Learning Deployment Engineer",
+        "AI Operations Engineer",
+        "DevOps for ML",
+        "MLOps Specialist"
       ],
       "profession_id": "PROF_MLOPS",
       "isco_code": "2512"
@@ -3505,8 +5007,8 @@
         "agile coach",
         "agile master"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF178",
+      "isco_code": "2519"
     },
     "teachers": {
       "canonical_name": "Teachers",
@@ -3519,8 +5021,8 @@
         "Docent Nederlands",
         "Docent Engels"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF179",
+      "isco_code": "2330"
     },
     "doctors": {
       "canonical_name": "Doctors",
@@ -3530,8 +5032,8 @@
         "medical doctor",
         "MD"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF180",
+      "isco_code": "2211"
     },
     "lawyers": {
       "canonical_name": "Lawyers",
@@ -3543,8 +5045,8 @@
         "jurist",
         "advocate"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF181",
+      "isco_code": "2611"
     },
     "researchers": {
       "canonical_name": "Researchers",
@@ -3555,8 +5057,58 @@
         "R&D",
         "research"
       ],
-      "profession_id": "",
-      "isco_code": ""
+      "profession_id": "PROF182",
+      "isco_code": "2310"
+    },
+    "bartenders": {
+      "canonical_name": "Bartenders",
+      "synonyms": [
+        "bartender",
+        "barkeeper",
+        "barman",
+        "barmaid",
+        "mixologist",
+        "bar staff"
+      ],
+      "isco_code": "5132",
+      "profession_id": "PROF016"
+    },
+    "policy_analyst": {
+      "canonical_name": "Policy Analyst",
+      "synonyms": [
+        "policy analyst",
+        "policy advisor",
+        "policy researcher",
+        "public policy analyst",
+        "government analyst"
+      ],
+      "isco_code": "2422",
+      "profession_id": "PROF017"
+    },
+    "refuse_workers": {
+      "canonical_name": "Refuse Workers & Other Elementary Workers",
+      "synonyms": [
+        "refuse worker",
+        "waste collector",
+        "garbage collector",
+        "sanitation worker",
+        "waste management worker"
+      ],
+      "isco_code": "9611",
+      "profession_id": "PROF018"
+    },
+    "social_media_manager": {
+      "canonical_name": "Social Media Manager",
+      "synonyms": [
+        "social media manager",
+        "social media specialist",
+        "social media coordinator",
+        "community manager",
+        "social media strategist",
+        "SMM"
+      ],
+      "isco_code": "2431",
+      "profession_id": "PROF019"
     }
   }
 }

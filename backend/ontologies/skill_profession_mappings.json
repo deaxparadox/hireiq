@@ -139806,6 +139806,506 @@
           "to_key": "SK810"
         }
       ]
+    },
+    "bartenders": {
+      "canonical_name": "Bartenders",
+      "profession_id": "",
+      "isco_code": "",
+      "career_levels": {
+        "IC2": {
+          "level_name": "Mid-Level",
+          "required_skills": [
+            {
+              "to_name": "Drink Preparation & Mixology",
+              "to_key": "GEN_DRINK_PREPARATION_&_MIXOLOGY",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_name": "Customer Service",
+              "to_key": "SK6256",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_name": "Responsible Alcohol Service (RSA/TIPS)",
+              "to_key": "GEN_RESPONSIBLE_ALCOHOL_SERVICE_(RSA/TIPS)",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_name": "Alcohol & Product Knowledge",
+              "to_key": "GEN_ALCOHOL_&_PRODUCT_KNOWLEDGE",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_name": "Cleanliness & Hygiene",
+              "to_key": "GEN_CLEANLINESS_&_HYGIENE",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_name": "Cash Handling & POS Operation",
+              "to_key": "GEN_CASH_HANDLING_&_POS_OPERATION",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            }
+          ],
+          "preferred_skills": [
+            {
+              "to_name": "Speed & Efficiency",
+              "to_key": "GEN_SPEED_&_EFFICIENCY",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_name": "Communication Skills",
+              "to_key": "SK800",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_name": "Memory & Order Recall",
+              "to_key": "GEN_MEMORY_&_ORDER_RECALL",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_name": "Multitasking",
+              "to_key": "SK_SOFT_043",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_name": "Problem-Solving",
+              "to_key": "SK4515",
+              "min_proficiency": "basic",
+              "importance": "medium"
+            },
+            {
+              "to_name": "Inventory Management & Stocking",
+              "to_key": "GEN_INVENTORY_MANAGEMENT_&_STOCKING",
+              "min_proficiency": "basic",
+              "importance": "medium"
+            }
+          ],
+          "nice_to_have_skills": []
+        }
+      },
+      "required_skills": [
+        {
+          "to_name": "Drink Preparation & Mixology",
+          "to_key": "GEN_DRINK_PREPARATION_&_MIXOLOGY",
+          "min_proficiency": "intermediate",
+          "importance": "critical"
+        },
+        {
+          "to_name": "Customer Service",
+          "to_key": "SK6256",
+          "min_proficiency": "intermediate",
+          "importance": "critical"
+        },
+        {
+          "to_name": "Responsible Alcohol Service (RSA/TIPS)",
+          "to_key": "GEN_RESPONSIBLE_ALCOHOL_SERVICE_(RSA/TIPS)",
+          "min_proficiency": "intermediate",
+          "importance": "critical"
+        },
+        {
+          "to_name": "Alcohol & Product Knowledge",
+          "to_key": "GEN_ALCOHOL_&_PRODUCT_KNOWLEDGE",
+          "min_proficiency": "intermediate",
+          "importance": "high"
+        },
+        {
+          "to_name": "Cleanliness & Hygiene",
+          "to_key": "GEN_CLEANLINESS_&_HYGIENE",
+          "min_proficiency": "intermediate",
+          "importance": "high"
+        },
+        {
+          "to_name": "Cash Handling & POS Operation",
+          "to_key": "GEN_CASH_HANDLING_&_POS_OPERATION",
+          "min_proficiency": "intermediate",
+          "importance": "high"
+        }
+      ]
+    },
+    "policy_analyst": {
+      "canonical_name": "Policy Analyst",
+      "profession_id": "",
+      "isco_code": "",
+      "career_levels": {
+        "IC2": {
+          "level_name": "Mid-Level",
+          "required_skills": [
+            {
+              "to_name": "Research and Data Gathering",
+              "to_key": "GEN_RESEARCH_AND_DATA_GATHERING",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_name": "Analytical Thinking",
+              "to_key": "SK820",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_name": "Written Communication (Reports, Briefs)",
+              "to_key": "GEN_WRITTEN_COMMUNICATION_(REPORTS,_BRIEFS)",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_name": "Critical Thinking",
+              "to_key": "SK821",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_name": "Problem-Solving",
+              "to_key": "SK4515",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_name": "Verbal Communication & Presentation",
+              "to_key": "GEN_VERBAL_COMMUNICATION_&_PRESENTATION",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            }
+          ],
+          "preferred_skills": [
+            {
+              "to_name": "Quantitative and Qualitative Data Analysis",
+              "to_key": "GEN_QUANTITATIVE_AND_QUALITATIVE_DATA_ANALYSIS",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_name": "Stakeholder Engagement & Collaboration",
+              "to_key": "GEN_STAKEHOLDER_ENGAGEMENT_&_COLLABORATION",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_name": "Policy Design & Evaluation",
+              "to_key": "SK4400",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_name": "Political Acumen & Contextual Awareness",
+              "to_key": "GEN_POLITICAL_ACUMEN_&_CONTEXTUAL_AWARENESS",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_name": "Data Visualization",
+              "to_key": "SK6480",
+              "min_proficiency": "basic",
+              "importance": "medium"
+            },
+            {
+              "to_name": "Software Proficiency (e.g., statistical tools, Excel)",
+              "to_key": "GEN_SOFTWARE_PROFICIENCY_(E.G.,_STATISTICAL_TOOLS,_EXCEL)",
+              "min_proficiency": "basic",
+              "importance": "medium"
+            }
+          ],
+          "nice_to_have_skills": []
+        }
+      },
+      "required_skills": [
+        {
+          "to_name": "Research and Data Gathering",
+          "to_key": "GEN_RESEARCH_AND_DATA_GATHERING",
+          "min_proficiency": "intermediate",
+          "importance": "critical"
+        },
+        {
+          "to_name": "Analytical Thinking",
+          "to_key": "SK820",
+          "min_proficiency": "intermediate",
+          "importance": "critical"
+        },
+        {
+          "to_name": "Written Communication (Reports, Briefs)",
+          "to_key": "GEN_WRITTEN_COMMUNICATION_(REPORTS,_BRIEFS)",
+          "min_proficiency": "intermediate",
+          "importance": "critical"
+        },
+        {
+          "to_name": "Critical Thinking",
+          "to_key": "SK821",
+          "min_proficiency": "intermediate",
+          "importance": "high"
+        },
+        {
+          "to_name": "Problem-Solving",
+          "to_key": "SK4515",
+          "min_proficiency": "intermediate",
+          "importance": "high"
+        },
+        {
+          "to_name": "Verbal Communication & Presentation",
+          "to_key": "GEN_VERBAL_COMMUNICATION_&_PRESENTATION",
+          "min_proficiency": "intermediate",
+          "importance": "high"
+        }
+      ]
+    },
+    "refuse_workers": {
+      "canonical_name": "Refuse Workers & Other Elementary Workers",
+      "profession_id": "",
+      "isco_code": "",
+      "career_levels": {
+        "IC2": {
+          "level_name": "Mid-Level",
+          "required_skills": [
+            {
+              "to_name": "Physical Stamina",
+              "to_key": "GEN_PHYSICAL_STAMINA",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_name": "Safety Awareness",
+              "to_key": "GEN_SAFETY_AWARENESS",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_name": "Teamwork",
+              "to_key": "SK_SOFT_061",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_name": "Adherence to Procedures",
+              "to_key": "GEN_ADHERENCE_TO_PROCEDURES",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_name": "Basic Equipment Operation",
+              "to_key": "GEN_BASIC_EQUIPMENT_OPERATION",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_name": "Resilience & Adaptability",
+              "to_key": "SK4856",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            }
+          ],
+          "preferred_skills": [
+            {
+              "to_name": "Manual Dexterity & Coordination",
+              "to_key": "GEN_MANUAL_DEXTERITY_&_COORDINATION",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_name": "Communication Skills",
+              "to_key": "SK800",
+              "min_proficiency": "basic",
+              "importance": "medium"
+            },
+            {
+              "to_name": "Problem-Solving",
+              "to_key": "SK4515",
+              "min_proficiency": "basic",
+              "importance": "medium"
+            },
+            {
+              "to_name": "Attention to Detail",
+              "to_key": "SK_SOFT_035",
+              "min_proficiency": "basic",
+              "importance": "medium"
+            },
+            {
+              "to_name": "Time Management",
+              "to_key": "SK5129",
+              "min_proficiency": "basic",
+              "importance": "medium"
+            },
+            {
+              "to_name": "Spatial Awareness",
+              "to_key": "SK5271",
+              "min_proficiency": "basic",
+              "importance": "medium"
+            }
+          ],
+          "nice_to_have_skills": []
+        }
+      },
+      "required_skills": [
+        {
+          "to_name": "Physical Stamina",
+          "to_key": "GEN_PHYSICAL_STAMINA",
+          "min_proficiency": "intermediate",
+          "importance": "critical"
+        },
+        {
+          "to_name": "Safety Awareness",
+          "to_key": "GEN_SAFETY_AWARENESS",
+          "min_proficiency": "intermediate",
+          "importance": "critical"
+        },
+        {
+          "to_name": "Teamwork",
+          "to_key": "SK_SOFT_061",
+          "min_proficiency": "intermediate",
+          "importance": "high"
+        },
+        {
+          "to_name": "Adherence to Procedures",
+          "to_key": "GEN_ADHERENCE_TO_PROCEDURES",
+          "min_proficiency": "intermediate",
+          "importance": "high"
+        },
+        {
+          "to_name": "Basic Equipment Operation",
+          "to_key": "GEN_BASIC_EQUIPMENT_OPERATION",
+          "min_proficiency": "intermediate",
+          "importance": "high"
+        },
+        {
+          "to_name": "Resilience & Adaptability",
+          "to_key": "SK4856",
+          "min_proficiency": "intermediate",
+          "importance": "high"
+        }
+      ]
+    },
+    "social_media_manager": {
+      "canonical_name": "Social Media Manager",
+      "profession_id": "",
+      "isco_code": "",
+      "career_levels": {
+        "IC2": {
+          "level_name": "Mid-Level",
+          "required_skills": [
+            {
+              "to_name": "Social Media Platform Expertise",
+              "to_key": "SK4379",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_name": "Content Creation & Curation",
+              "to_key": "GEN_CONTENT_CREATION_&_CURATION",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_name": "Audience Engagement & Community Management",
+              "to_key": "SK6120",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_name": "Social Media Analytics & Reporting",
+              "to_key": "SK5212",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_name": "Social Media Strategy Development",
+              "to_key": "SK5229",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_name": "Copywriting & Storytelling",
+              "to_key": "GEN_COPYWRITING_&_STORYTELLING",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            }
+          ],
+          "preferred_skills": [
+            {
+              "to_name": "Paid Social Advertising Management",
+              "to_key": "GEN_PAID_SOCIAL_ADVERTISING_MANAGEMENT",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_name": "Trend Monitoring & Adaptability",
+              "to_key": "GEN_TREND_MONITORING_&_ADAPTABILITY",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_name": "Basic Graphic Design & Video Editing",
+              "to_key": "GEN_BASIC_GRAPHIC_DESIGN_&_VIDEO_EDITING",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_name": "Brand Voice & Consistency",
+              "to_key": "GEN_BRAND_VOICE_&_CONSISTENCY",
+              "min_proficiency": "basic",
+              "importance": "medium"
+            },
+            {
+              "to_name": "Time Management & Organization",
+              "to_key": "GEN_TIME_MANAGEMENT_&_ORGANIZATION",
+              "min_proficiency": "basic",
+              "importance": "medium"
+            },
+            {
+              "to_name": "Crisis Management",
+              "to_key": "SK6619",
+              "min_proficiency": "basic",
+              "importance": "medium"
+            }
+          ],
+          "nice_to_have_skills": []
+        }
+      },
+      "required_skills": [
+        {
+          "to_name": "Social Media Platform Expertise",
+          "to_key": "SK4379",
+          "min_proficiency": "intermediate",
+          "importance": "critical"
+        },
+        {
+          "to_name": "Content Creation & Curation",
+          "to_key": "GEN_CONTENT_CREATION_&_CURATION",
+          "min_proficiency": "intermediate",
+          "importance": "critical"
+        },
+        {
+          "to_name": "Audience Engagement & Community Management",
+          "to_key": "SK6120",
+          "min_proficiency": "intermediate",
+          "importance": "critical"
+        },
+        {
+          "to_name": "Social Media Analytics & Reporting",
+          "to_key": "SK5212",
+          "min_proficiency": "intermediate",
+          "importance": "critical"
+        },
+        {
+          "to_name": "Social Media Strategy Development",
+          "to_key": "SK5229",
+          "min_proficiency": "intermediate",
+          "importance": "high"
+        },
+        {
+          "to_name": "Copywriting & Storytelling",
+          "to_key": "GEN_COPYWRITING_&_STORYTELLING",
+          "min_proficiency": "intermediate",
+          "importance": "high"
+        }
+      ]
     }
   }
 }

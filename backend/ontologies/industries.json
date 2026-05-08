@@ -1,9 +1,9 @@
 {
   "schema_metadata": {
     "version": "4.0.0",
-    "last_updated": "2025-12-26T19:10:09.885466",
+    "last_updated": "2026-05-08T22:27:43",
     "total_industries": 38,
-    "total_subcategories": 356,
+    "total_subcategories": 344,
     "description": "Unified industry classification combining NAICS/NACE hierarchy with modern terminology",
     "standards_basis": [
       "NAICS 2022",
@@ -308,6 +308,55 @@
             "sewage treatment",
             "water systems"
           ]
+        },
+        "energytech": {
+          "canonical_name": "Technology solutions for energy sector",
+          "description": "Technology solutions for energy sector",
+          "synonyms": [
+            "energytech"
+          ]
+        },
+        "hydroelectric_systems": {
+          "canonical_name": "Hydroelectric power generation, water energy systems, and hydropower technology",
+          "description": "Hydroelectric power generation, water energy systems, and hydropower technology",
+          "synonyms": [
+            "hydroelectric systems"
+          ]
+        },
+        "renewable_energy_systems": {
+          "canonical_name": "Solar, wind, hydroelectric, and other renewable energy technology companies",
+          "description": "Solar, wind, hydroelectric, and other renewable energy technology companies",
+          "synonyms": [
+            "renewable energy systems"
+          ]
+        },
+        "solar_energy_systems": {
+          "canonical_name": "Solar panel manufacturing, solar installation, and photovoltaic systems",
+          "description": "Solar panel manufacturing, solar installation, and photovoltaic systems",
+          "synonyms": [
+            "solar energy systems"
+          ]
+        },
+        "sustainability_climate": {
+          "canonical_name": "Climate technology, renewable energy, carbon management, and environmental solutions",
+          "description": "Climate technology, renewable energy, carbon management, and environmental solutions",
+          "synonyms": [
+            "sustainability climate"
+          ]
+        },
+        "water_sustainability": {
+          "canonical_name": "Water treatment, conservation technology, and sustainable water management solutions",
+          "description": "Water treatment, conservation technology, and sustainable water management solutions",
+          "synonyms": [
+            "water sustainability"
+          ]
+        },
+        "wind_energy_systems": {
+          "canonical_name": "Wind turbine manufacturing, wind farm development, and wind power systems",
+          "description": "Wind turbine manufacturing, wind farm development, and wind power systems",
+          "synonyms": [
+            "wind energy systems"
+          ]
         }
       },
       "linkedin_labels": [
@@ -399,6 +448,20 @@
             "environmental",
             "hydraulics",
             "water treatment"
+          ]
+        },
+        "resilience_infrastructure": {
+          "canonical_name": "Climate-resilient building and infrastructure solutions",
+          "description": "Climate-resilient building and infrastructure solutions",
+          "synonyms": [
+            "resilience infrastructure"
+          ]
+        },
+        "smart_city_infrastructure": {
+          "canonical_name": "Smart City Infrastructure",
+          "description": "Smart City Infrastructure",
+          "synonyms": [
+            "smart city infrastructure"
           ]
         }
       },
@@ -935,6 +998,76 @@
             "alternative proteins",
             "food innovation"
           ]
+        },
+        "autotech": {
+          "canonical_name": "Autotech",
+          "description": "Autotech",
+          "synonyms": [
+            "autotech"
+          ]
+        },
+        "biomanufacturing": {
+          "canonical_name": "Using engineered organisms for manufacturing materials and chemicals",
+          "description": "Using engineered organisms for manufacturing materials and chemicals",
+          "synonyms": [
+            "biomanufacturing"
+          ]
+        },
+        "cpg": {
+          "canonical_name": "Fast-moving consumer goods and packaged products industry",
+          "description": "Fast-moving consumer goods and packaged products industry",
+          "synonyms": [
+            "cpg"
+          ]
+        },
+        "evs": {
+          "canonical_name": "Electric vehicle manufacturing and technology",
+          "description": "Electric vehicle manufacturing and technology",
+          "synonyms": [
+            "evs"
+          ]
+        },
+        "pet_products_dtp": {
+          "canonical_name": "Connected pet devices, smart feeders, and pet wearables",
+          "description": "Connected pet devices, smart feeders, and pet wearables",
+          "synonyms": [
+            "pet products dtp"
+          ]
+        },
+        "sleep_products": {
+          "canonical_name": "Smart mattresses, pillows, and sleep environment optimization",
+          "description": "Smart mattresses, pillows, and sleep environment optimization",
+          "synonyms": [
+            "sleep products"
+          ]
+        },
+        "sleep_tracking": {
+          "canonical_name": "Wearables and devices for sleep monitoring and analysis",
+          "description": "Wearables and devices for sleep monitoring and analysis",
+          "synonyms": [
+            "sleep tracking"
+          ]
+        },
+        "space_aerospace": {
+          "canonical_name": "Commercial space, satellites, launch services, and aerospace technology",
+          "description": "Commercial space, satellites, launch services, and aerospace technology",
+          "synonyms": [
+            "space aerospace"
+          ]
+        },
+        "space_infrastructure": {
+          "canonical_name": "Space stations, in-space manufacturing, and space infrastructure",
+          "description": "Space stations, in-space manufacturing, and space infrastructure",
+          "synonyms": [
+            "space infrastructure"
+          ]
+        },
+        "sustainable_materials": {
+          "canonical_name": "Eco-friendly building materials, sustainable packaging, and green construction solutions",
+          "description": "Eco-friendly building materials, sustainable packaging, and green construction solutions",
+          "synonyms": [
+            "sustainable materials"
+          ]
         }
       },
       "linkedin_labels": [
@@ -1042,6 +1175,27 @@
             "electronic markets",
             "trade agents",
             "brokers"
+          ]
+        },
+        "global_sourcing": {
+          "canonical_name": "International sourcing, global procurement, and supplier network management",
+          "description": "International sourcing, global procurement, and supplier network management",
+          "synonyms": [
+            "global sourcing"
+          ]
+        },
+        "import_export_services": {
+          "canonical_name": "Companies specializing in international import/export operations and trade facilitation",
+          "description": "Companies specializing in international import/export operations and trade facilitation",
+          "synonyms": [
+            "import export services"
+          ]
+        },
+        "international_trade": {
+          "canonical_name": "Companies focused on international trade and global commerce",
+          "description": "Companies focused on international trade and global commerce",
+          "synonyms": [
+            "international trade"
           ]
         }
       },
@@ -1247,6 +1401,20 @@
             "online shopping",
             "marketplace",
             "digital retail"
+          ]
+        },
+        "e_commerce_international": {
+          "canonical_name": "Cross-border e-commerce, international marketplaces, and global online retail",
+          "description": "Cross-border e-commerce, international marketplaces, and global online retail",
+          "synonyms": [
+            "e commerce international"
+          ]
+        },
+        "fmcg": {
+          "canonical_name": "Fast-moving consumer goods, retail, and consumer products",
+          "description": "Fast-moving consumer goods, retail, and consumer products",
+          "synonyms": [
+            "fmcg"
           ]
         }
       },
@@ -1464,6 +1632,27 @@
             "mobility",
             "transportation services",
             "car sharing"
+          ]
+        },
+        "global_logistics": {
+          "canonical_name": "International logistics, freight forwarding, and global supply chain management",
+          "description": "International logistics, freight forwarding, and global supply chain management",
+          "synonyms": [
+            "global logistics"
+          ]
+        },
+        "logtech": {
+          "canonical_name": "Logtech",
+          "description": "Logtech",
+          "synonyms": [
+            "logtech"
+          ]
+        },
+        "mobilitytech": {
+          "canonical_name": "Mobilitytech",
+          "description": "Mobilitytech",
+          "synonyms": [
+            "mobilitytech"
           ]
         }
       },
@@ -1747,6 +1936,188 @@
           "linkedin_labels": [
             "Entertainment"
           ]
+        },
+        "ai_automation": {
+          "canonical_name": "RPA, intelligent automation, workflow automation, and AI-powered processes",
+          "description": "RPA, intelligent automation, workflow automation, and AI-powered processes",
+          "synonyms": [
+            "ai automation"
+          ]
+        },
+        "augmented_reality": {
+          "canonical_name": "AR applications, mixed reality experiences, and spatial computing",
+          "description": "AR applications, mixed reality experiences, and spatial computing",
+          "synonyms": [
+            "augmented reality"
+          ]
+        },
+        "b2b_saas": {
+          "canonical_name": "B2B Saas",
+          "description": "B2B Saas",
+          "synonyms": [
+            "b2b saas"
+          ]
+        },
+        "big_data_platforms": {
+          "canonical_name": "Big data processing, data engineering, and data pipeline development",
+          "description": "Big data processing, data engineering, and data pipeline development",
+          "synonyms": [
+            "big data platforms"
+          ]
+        },
+        "blockchain_development": {
+          "canonical_name": "Blockchain protocols, smart contracts, and decentralized application development",
+          "description": "Blockchain protocols, smart contracts, and decentralized application development",
+          "synonyms": [
+            "blockchain development"
+          ]
+        },
+        "business_intelligence": {
+          "canonical_name": "BI platforms, dashboard creation, and business reporting solutions",
+          "description": "BI platforms, dashboard creation, and business reporting solutions",
+          "synonyms": [
+            "business intelligence"
+          ]
+        },
+        "cloud_transformation": {
+          "canonical_name": "Cloud Transformation",
+          "description": "Cloud Transformation",
+          "synonyms": [
+            "cloud transformation"
+          ]
+        },
+        "crypto": {
+          "canonical_name": "Blockchain and cryptocurrency technologies",
+          "description": "Blockchain and cryptocurrency technologies",
+          "synonyms": [
+            "crypto"
+          ]
+        },
+        "cybersec": {
+          "canonical_name": "Cybersec",
+          "description": "Cybersec",
+          "synonyms": [
+            "cybersec"
+          ]
+        },
+        "defense_software": {
+          "canonical_name": "Defense Software",
+          "description": "Defense Software",
+          "synonyms": [
+            "defense software"
+          ]
+        },
+        "digital_workplace": {
+          "canonical_name": "Digital Workplace",
+          "description": "Digital Workplace",
+          "synonyms": [
+            "digital workplace"
+          ]
+        },
+        "disaster_tech": {
+          "canonical_name": "Early warning systems, disaster response, and emergency technology",
+          "description": "Early warning systems, disaster response, and emergency technology",
+          "synonyms": [
+            "disaster tech"
+          ]
+        },
+        "enterprise_software": {
+          "canonical_name": "Enterprise Software",
+          "description": "Enterprise Software",
+          "synonyms": [
+            "enterprise software"
+          ]
+        },
+        "iiot": {
+          "canonical_name": "Iiot",
+          "description": "Iiot",
+          "synonyms": [
+            "iiot"
+          ]
+        },
+        "immersive_technology": {
+          "canonical_name": "Virtual reality, augmented reality, mixed reality, and metaverse technologies",
+          "description": "Virtual reality, augmented reality, mixed reality, and metaverse technologies",
+          "synonyms": [
+            "immersive technology"
+          ]
+        },
+        "iot_digital_integration": {
+          "canonical_name": "Internet of Things integration, smart systems, and connected device management",
+          "description": "Internet of Things integration, smart systems, and connected device management",
+          "synonyms": [
+            "iot digital integration"
+          ]
+        },
+        "machine_learning": {
+          "canonical_name": "ML algorithms, data science, predictive analytics, and AI model development",
+          "description": "ML algorithms, data science, predictive analytics, and AI model development",
+          "synonyms": [
+            "machine learning"
+          ]
+        },
+        "metaverse": {
+          "canonical_name": "Metaverse platforms, virtual worlds, and digital social spaces",
+          "description": "Metaverse platforms, virtual worlds, and digital social spaces",
+          "synonyms": [
+            "metaverse"
+          ]
+        },
+        "nlp_language": {
+          "canonical_name": "NLP, large language models, conversational AI, and language technologies",
+          "description": "NLP, large language models, conversational AI, and language technologies",
+          "synonyms": [
+            "nlp language"
+          ]
+        },
+        "quantum_software": {
+          "canonical_name": "Quantum programming, algorithms, and quantum simulations",
+          "description": "Quantum programming, algorithms, and quantum simulations",
+          "synonyms": [
+            "quantum software"
+          ]
+        },
+        "real_time_analytics": {
+          "canonical_name": "Real-time data processing, streaming analytics, and live data intelligence",
+          "description": "Real-time data processing, streaming analytics, and live data intelligence",
+          "synonyms": [
+            "real time analytics"
+          ]
+        },
+        "regtech": {
+          "canonical_name": "Regulatory technology and compliance automation",
+          "description": "Regulatory technology and compliance automation",
+          "synonyms": [
+            "regtech"
+          ]
+        },
+        "sleep_technology": {
+          "canonical_name": "Sleep tracking, sleep health solutions, and rest optimization",
+          "description": "Sleep tracking, sleep health solutions, and rest optimization",
+          "synonyms": [
+            "sleep technology"
+          ]
+        },
+        "trade_technology": {
+          "canonical_name": "Trade technology platforms, digital trade solutions, and commerce automation",
+          "description": "Trade technology platforms, digital trade solutions, and commerce automation",
+          "synonyms": [
+            "trade technology"
+          ]
+        },
+        "virtual_reality": {
+          "canonical_name": "VR applications, immersive experiences, and virtual reality hardware",
+          "description": "VR applications, immersive experiences, and virtual reality hardware",
+          "synonyms": [
+            "virtual reality"
+          ]
+        },
+        "web3_blockchain": {
+          "canonical_name": "Blockchain technology, cryptocurrency, DeFi, NFTs, and decentralized applications",
+          "description": "Blockchain technology, cryptocurrency, DeFi, NFTs, and decentralized applications",
+          "synonyms": [
+            "web3 blockchain"
+          ]
         }
       },
       "linkedin_labels": [
@@ -1941,6 +2312,48 @@
             "portfolio management",
             "investment funds"
           ]
+        },
+        "fx": {
+          "canonical_name": "Foreign exchange trading and currency markets",
+          "description": "Foreign exchange trading and currency markets",
+          "synonyms": [
+            "fx"
+          ]
+        },
+        "hft": {
+          "canonical_name": "High-frequency trading and algorithmic trading",
+          "description": "High-frequency trading and algorithmic trading",
+          "synonyms": [
+            "hft"
+          ]
+        },
+        "pe": {
+          "canonical_name": "Private equity investment and buyout firms",
+          "description": "Private equity investment and buyout firms",
+          "synonyms": [
+            "pe"
+          ]
+        },
+        "startup_ecosystem": {
+          "canonical_name": "Startup Ecosystem",
+          "description": "Startup Ecosystem",
+          "synonyms": [
+            "startup ecosystem"
+          ]
+        },
+        "trade_finance": {
+          "canonical_name": "International trade financing, letters of credit, and cross-border payment solutions",
+          "description": "International trade financing, letters of credit, and cross-border payment solutions",
+          "synonyms": [
+            "trade finance"
+          ]
+        },
+        "vc": {
+          "canonical_name": "Venture capital investment and startup funding",
+          "description": "Venture capital investment and startup funding",
+          "synonyms": [
+            "vc"
+          ]
         }
       },
       "linkedin_labels": [
@@ -2052,7 +2465,271 @@
         "professional technical",
         "scientific services"
       ],
-      "alias_of": "professional_services"
+      "alias_of": "professional_services",
+      "linkedin_labels": [
+        "Accounting",
+        "Business Consulting and Services",
+        "Engineering Services",
+        "IT Services and IT Consulting",
+        "Legal Services",
+        "Operations Consulting",
+        "Outsourcing and Offshoring Consulting",
+        "Professional Services"
+      ],
+      "subcategories": {
+        "b2b_services": {
+          "canonical_name": "B2B Services",
+          "description": "B2B Services",
+          "synonyms": [
+            "b2b services"
+          ]
+        },
+        "carbon_management": {
+          "canonical_name": "Carbon capture, carbon credits, offset programs, and emission reduction",
+          "description": "Carbon capture, carbon credits, offset programs, and emission reduction",
+          "synonyms": [
+            "carbon management"
+          ]
+        },
+        "cell_engineering": {
+          "canonical_name": "Engineering cells and tissues for therapeutics and materials",
+          "description": "Engineering cells and tissues for therapeutics and materials",
+          "synonyms": [
+            "cell engineering"
+          ]
+        },
+        "circular_economy": {
+          "canonical_name": "Circular economy solutions, waste reduction, and resource optimization",
+          "description": "Circular economy solutions, waste reduction, and resource optimization",
+          "synonyms": [
+            "circular economy"
+          ]
+        },
+        "cleantech": {
+          "canonical_name": "Technologies focused on environmental sustainability",
+          "description": "Technologies focused on environmental sustainability",
+          "synonyms": [
+            "cleantech"
+          ]
+        },
+        "climate_adaptation": {
+          "canonical_name": "Technologies and services for adapting to climate change impacts",
+          "description": "Technologies and services for adapting to climate change impacts",
+          "synonyms": [
+            "climate adaptation"
+          ]
+        },
+        "climate_risk": {
+          "canonical_name": "Climate risk modeling, analytics, and disclosure services",
+          "description": "Climate risk modeling, analytics, and disclosure services",
+          "synonyms": [
+            "climate risk"
+          ]
+        },
+        "commercial_space": {
+          "canonical_name": "Private space launch, satellite services, and commercial space operations",
+          "description": "Private space launch, satellite services, and commercial space operations",
+          "synonyms": [
+            "commercial space"
+          ]
+        },
+        "computer_vision": {
+          "canonical_name": "Computer vision, image recognition, visual AI, and autonomous systems",
+          "description": "Computer vision, image recognition, visual AI, and autonomous systems",
+          "synonyms": [
+            "computer vision"
+          ]
+        },
+        "csr": {
+          "canonical_name": "Corporate social responsibility and sustainability initiatives",
+          "description": "Corporate social responsibility and sustainability initiatives",
+          "synonyms": [
+            "csr"
+          ]
+        },
+        "customer_analytics": {
+          "canonical_name": "Customer behavior analysis, marketing analytics, and consumer insights",
+          "description": "Customer behavior analysis, marketing analytics, and consumer insights",
+          "synonyms": [
+            "customer analytics"
+          ]
+        },
+        "cybersecurity_transformation": {
+          "canonical_name": "Cybersecurity Transformation",
+          "description": "Cybersecurity Transformation",
+          "synonyms": [
+            "cybersecurity transformation"
+          ]
+        },
+        "data_analytics": {
+          "canonical_name": "Companies providing data analysis and business intelligence solutions",
+          "description": "Companies providing data analysis and business intelligence solutions",
+          "synonyms": [
+            "data analytics"
+          ]
+        },
+        "data_science_consulting": {
+          "canonical_name": "Advanced analytics, predictive modeling, and machine learning consulting services",
+          "description": "Advanced analytics, predictive modeling, and machine learning consulting services",
+          "synonyms": [
+            "data science consulting"
+          ]
+        },
+        "defense_technology": {
+          "canonical_name": "Defense Technology",
+          "description": "Defense Technology",
+          "synonyms": [
+            "defense technology"
+          ]
+        },
+        "dei": {
+          "canonical_name": "Diversity, equity, and inclusion initiatives and consulting",
+          "description": "Diversity, equity, and inclusion initiatives and consulting",
+          "synonyms": [
+            "dei"
+          ]
+        },
+        "digital_customer_experience": {
+          "canonical_name": "Customer experience transformation, digital touchpoints, and user experience optimization",
+          "description": "Customer experience transformation, digital touchpoints, and user experience optimization",
+          "synonyms": [
+            "digital customer experience"
+          ]
+        },
+        "digital_transformation": {
+          "canonical_name": "Digital Transformation",
+          "description": "Digital Transformation",
+          "synonyms": [
+            "digital transformation"
+          ]
+        },
+        "dl": {
+          "canonical_name": "Deep learning, neural networks, and AI research",
+          "description": "Deep learning, neural networks, and AI research",
+          "synonyms": [
+            "dl"
+          ]
+        },
+        "engineering_services": {
+          "canonical_name": "Engineering Services",
+          "description": "Engineering Services",
+          "synonyms": [
+            "engineering services"
+          ]
+        },
+        "environmental_consulting": {
+          "canonical_name": "Environmental impact assessment, sustainability consulting, and eco-friendly solutions",
+          "description": "Environmental impact assessment, sustainability consulting, and eco-friendly solutions",
+          "synonyms": [
+            "environmental consulting"
+          ]
+        },
+        "esg_consulting": {
+          "canonical_name": "Environmental, social, governance consulting and sustainability reporting",
+          "description": "Environmental, social, governance consulting and sustainability reporting",
+          "synonyms": [
+            "esg consulting"
+          ]
+        },
+        "esg_services": {
+          "canonical_name": "Environmental, Social, and Governance (ESG) consulting and reporting services",
+          "description": "Environmental, Social, and Governance (ESG) consulting and reporting services",
+          "synonyms": [
+            "esg services"
+          ]
+        },
+        "financial_analytics": {
+          "canonical_name": "Financial data analysis, risk assessment, and quantitative finance solutions",
+          "description": "Financial data analysis, risk assessment, and quantitative finance solutions",
+          "synonyms": [
+            "financial analytics"
+          ]
+        },
+        "ot": {
+          "canonical_name": "Ot",
+          "description": "Ot",
+          "synonyms": [
+            "ot"
+          ]
+        },
+        "pet_health": {
+          "canonical_name": "Veterinary technology, pet health monitoring, and telemedicine",
+          "description": "Veterinary technology, pet health monitoring, and telemedicine",
+          "synonyms": [
+            "pet health"
+          ]
+        },
+        "pet_technology": {
+          "canonical_name": "Technology solutions for pets, veterinary care, and animal wellness",
+          "description": "Technology solutions for pets, veterinary care, and animal wellness",
+          "synonyms": [
+            "pet technology"
+          ]
+        },
+        "process_automation": {
+          "canonical_name": "Process Automation",
+          "description": "Process Automation",
+          "synonyms": [
+            "process automation"
+          ]
+        },
+        "quantum_computing": {
+          "canonical_name": "Quantum computers, quantum processors, and quantum hardware",
+          "description": "Quantum computers, quantum processors, and quantum hardware",
+          "synonyms": [
+            "quantum computing"
+          ]
+        },
+        "quantum_sensing": {
+          "canonical_name": "Quantum sensors for precision measurement and navigation",
+          "description": "Quantum sensors for precision measurement and navigation",
+          "synonyms": [
+            "quantum sensing"
+          ]
+        },
+        "quantum_technology": {
+          "canonical_name": "Quantum computing, quantum sensing, and quantum communications",
+          "description": "Quantum computing, quantum sensing, and quantum communications",
+          "synonyms": [
+            "quantum technology"
+          ]
+        },
+        "rnd": {
+          "canonical_name": "Research and development activities",
+          "description": "Research and development activities",
+          "synonyms": [
+            "rnd"
+          ]
+        },
+        "scm": {
+          "canonical_name": "Supply chain management and logistics optimization",
+          "description": "Supply chain management and logistics optimization",
+          "synonyms": [
+            "scm"
+          ]
+        },
+        "supply_chain_analytics": {
+          "canonical_name": "Supply chain optimization, logistics analytics, and operations intelligence",
+          "description": "Supply chain optimization, logistics analytics, and operations intelligence",
+          "synonyms": [
+            "supply chain analytics"
+          ]
+        },
+        "sustainability": {
+          "canonical_name": "Companies focused on environmental sustainability across all sectors",
+          "description": "Companies focused on environmental sustainability across all sectors",
+          "synonyms": [
+            "sustainability"
+          ]
+        },
+        "synthetic_biology": {
+          "canonical_name": "Engineering biology for applications in medicine, materials, and agriculture",
+          "description": "Engineering biology for applications in medicine, materials, and agriculture",
+          "synonyms": [
+            "synthetic biology"
+          ]
+        }
+      }
     },
     "professional_services": {
       "canonical_name": "Professional, Scientific & Technical Services",
@@ -2932,6 +3609,76 @@
             "medical software",
             "digital therapeutics"
           ]
+        },
+        "assistive_technology": {
+          "canonical_name": "Devices and software improving accessibility for elderly and disabled",
+          "description": "Devices and software improving accessibility for elderly and disabled",
+          "synonyms": [
+            "assistive technology"
+          ]
+        },
+        "digital_therapy": {
+          "canonical_name": "Mental health applications, digital therapeutics, and self-help tools",
+          "description": "Mental health applications, digital therapeutics, and self-help tools",
+          "synonyms": [
+            "digital therapy"
+          ]
+        },
+        "employee_wellness": {
+          "canonical_name": "Corporate mental health programs and employee wellness platforms",
+          "description": "Corporate mental health programs and employee wellness platforms",
+          "synonyms": [
+            "employee wellness"
+          ]
+        },
+        "healthcare_analytics": {
+          "canonical_name": "Healthcare data analysis, clinical analytics, and medical research data services",
+          "description": "Healthcare data analysis, clinical analytics, and medical research data services",
+          "synonyms": [
+            "healthcare analytics"
+          ]
+        },
+        "longevity_eldercare": {
+          "canonical_name": "Aging technology, longevity research, and elder care solutions",
+          "description": "Aging technology, longevity research, and elder care solutions",
+          "synonyms": [
+            "longevity eldercare"
+          ]
+        },
+        "longevity_science": {
+          "canonical_name": "Research and therapeutics targeting biological aging",
+          "description": "Research and therapeutics targeting biological aging",
+          "synonyms": [
+            "longevity science"
+          ]
+        },
+        "mental_health_tech": {
+          "canonical_name": "Digital mental health, teletherapy, and mental wellness technology",
+          "description": "Digital mental health, teletherapy, and mental wellness technology",
+          "synonyms": [
+            "mental health tech"
+          ]
+        },
+        "senior_care_tech": {
+          "canonical_name": "Remote monitoring, fall detection, and care coordination for seniors",
+          "description": "Remote monitoring, fall detection, and care coordination for seniors",
+          "synonyms": [
+            "senior care tech"
+          ]
+        },
+        "sleep_health": {
+          "canonical_name": "Sleep disorder treatment and sleep health services",
+          "description": "Sleep disorder treatment and sleep health services",
+          "synonyms": [
+            "sleep health"
+          ]
+        },
+        "teletherapy_platforms": {
+          "canonical_name": "Online therapy platforms and virtual mental health services",
+          "description": "Online therapy platforms and virtual mental health services",
+          "synonyms": [
+            "teletherapy platforms"
+          ]
         }
       },
       "linkedin_labels": [
@@ -3234,6 +3981,20 @@
             "private households",
             "domestic services"
           ]
+        },
+        "b2c_services": {
+          "canonical_name": "B2C Services",
+          "description": "B2C Services",
+          "synonyms": [
+            "b2c services"
+          ]
+        },
+        "pet_services_platform": {
+          "canonical_name": "Pet sitting, walking, grooming, and care service platforms",
+          "description": "Pet sitting, walking, grooming, and care service platforms",
+          "synonyms": [
+            "pet services platform"
+          ]
         }
       },
       "linkedin_labels": [
@@ -3414,6 +4175,41 @@
             "county",
             "regional"
           ]
+        },
+        "autonomous_defense": {
+          "canonical_name": "Autonomous Defense",
+          "description": "Autonomous Defense",
+          "synonyms": [
+            "autonomous defense"
+          ]
+        },
+        "cybersecurity_gov": {
+          "canonical_name": "Cybersecurity Gov",
+          "description": "Cybersecurity Gov",
+          "synonyms": [
+            "cybersecurity gov"
+          ]
+        },
+        "government_digital": {
+          "canonical_name": "Digital transformation of government services and citizen engagement",
+          "description": "Digital transformation of government services and citizen engagement",
+          "synonyms": [
+            "government digital"
+          ]
+        },
+        "govtech": {
+          "canonical_name": "Govtech",
+          "description": "Govtech",
+          "synonyms": [
+            "govtech"
+          ]
+        },
+        "netherlands": {
+          "canonical_name": "Netherlands",
+          "description": "Netherlands",
+          "synonyms": [
+            "netherlands"
+          ]
         }
       },
       "linkedin_labels": [
@@ -3587,8 +4383,52 @@
             "podcast creators",
             "audio production"
           ]
+        },
+        "creator_economy": {
+          "canonical_name": "Digital content creation, influencer marketing, and creator monetization platforms",
+          "description": "Digital content creation, influencer marketing, and creator monetization platforms",
+          "synonyms": [
+            "creator economy"
+          ]
+        },
+        "influencer_marketing": {
+          "canonical_name": "Influencer marketing agencies, brand partnerships, and creator monetization",
+          "description": "Influencer marketing agencies, brand partnerships, and creator monetization",
+          "synonyms": [
+            "influencer marketing"
+          ]
+        },
+        "live_streaming": {
+          "canonical_name": "Twitch streaming, gaming content, live entertainment, and streaming platforms",
+          "description": "Twitch streaming, gaming content, live entertainment, and streaming platforms",
+          "synonyms": [
+            "live streaming"
+          ]
+        },
+        "nft_digital_art": {
+          "canonical_name": "Non-fungible tokens, digital art marketplaces, and blockchain-based creative platforms",
+          "description": "Non-fungible tokens, digital art marketplaces, and blockchain-based creative platforms",
+          "synonyms": [
+            "nft digital art"
+          ]
+        },
+        "social_media_content": {
+          "canonical_name": "YouTube, TikTok, Instagram content creation and social media management",
+          "description": "YouTube, TikTok, Instagram content creation and social media management",
+          "synonyms": [
+            "social media content"
+          ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Internet",
+        "Online Media",
+        "Computer Software",
+        "Digital Marketing",
+        "Entertainment",
+        "Media Production",
+        "Publishing"
+      ]
     },
     "social_media_platforms": {
       "canonical_name": "Social Media & Digital Platforms",
@@ -3646,7 +4486,10 @@
             "content sharing"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Social Networking Platforms"
+      ]
     },
     "energy_oil_gas": {
       "canonical_name": "Energy, Oil & Gas",
@@ -3824,7 +4667,17 @@
             "stakeholder mining"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Abrasives and Nonmetallic Minerals Manufacturing",
+        "Agriculture, Construction, Mining Machinery Manufacturing",
+        "Farming, Ranching, Forestry",
+        "Mining",
+        "Oil, Gas, and Mining",
+        "Paper & Forest Products",
+        "Paper and Forest Product Manufacturing",
+        "Wholesale Metals and Minerals"
+      ]
     },
     "aviation_management": {
       "canonical_name": "Aviation Management",
@@ -3898,7 +4751,12 @@
             "cargo operations"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Airlines and Aviation",
+        "Aviation & Aerospace",
+        "Aviation and Aerospace Component Manufacturing"
+      ]
     },
     "maritime_shipping": {
       "canonical_name": "Maritime, Ports & Shipping",
@@ -3970,8 +4828,25 @@
             "H&M insurance",
             "maritime compliance"
           ]
+        },
+        "customs_compliance": {
+          "canonical_name": "Customs brokerage, trade compliance, and international regulatory services",
+          "description": "Customs brokerage, trade compliance, and international regulatory services",
+          "synonyms": [
+            "customs compliance"
+          ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Administrative and Support Services",
+        "Freight and Package Transportation",
+        "Ground Passenger Transportation",
+        "Import & Export",
+        "Maritime",
+        "Maritime Transportation",
+        "Rail Transportation",
+        "Shuttles and Special Needs Transportation Services"
+      ]
     },
     "sports_business": {
       "canonical_name": "Sports Business & Management",
@@ -4039,7 +4914,17 @@
             "sports compliance"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Health, Wellness & Fitness",
+        "Performing Arts and Spectator Sports",
+        "Spectator Sports",
+        "Sporting Goods",
+        "Sporting Goods Manufacturing",
+        "Sports Teams and Clubs",
+        "Sports and Recreation Instruction",
+        "Wellness and Fitness Services"
+      ]
     },
     "entertainment_media": {
       "canonical_name": "Entertainment, Media Production & Film Business",
@@ -4112,7 +4997,16 @@
             "digital distribution"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Broadcast Media Production and Distribution",
+        "Entertainment",
+        "Entertainment Providers",
+        "Media Production",
+        "Movies and Sound Recording",
+        "Movies, Videos, and Sound",
+        "Radio and Television Broadcasting"
+      ]
     },
     "fashion_luxury": {
       "canonical_name": "Fashion, Luxury & Lifestyle",
@@ -4263,7 +5157,13 @@
             "DMO"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Hospitality",
+        "Hotels and Motels",
+        "Leisure, Travel & Tourism",
+        "Travel Arrangements"
+      ]
     },
     "retail_banking_wealth": {
       "canonical_name": "Retail Banking, Wealth Management & Private Banking",
@@ -4335,8 +5235,26 @@
             "personal loans",
             "mortgages"
           ]
+        },
+        "cryptocurrency": {
+          "canonical_name": "Cryptocurrency exchanges, digital asset management, and crypto trading platforms",
+          "description": "Cryptocurrency exchanges, digital asset management, and crypto trading platforms",
+          "synonyms": [
+            "cryptocurrency"
+          ]
+        },
+        "defi": {
+          "canonical_name": "Decentralized financial services, lending protocols, and automated market makers",
+          "description": "Decentralized financial services, lending protocols, and automated market makers",
+          "synonyms": [
+            "defi"
+          ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Banking",
+        "Investment Banking"
+      ]
     },
     "telecom_connectivity": {
       "canonical_name": "Telecom, Connectivity & Network Operators",
@@ -4409,8 +5327,21 @@
             "retention",
             "customer value"
           ]
+        },
+        "satellite_services": {
+          "canonical_name": "Satellite manufacturing, communications, and earth observation",
+          "description": "Satellite manufacturing, communications, and earth observation",
+          "synonyms": [
+            "satellite services"
+          ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Media and Telecommunications",
+        "Satellite Telecommunications",
+        "Telecommunications",
+        "Wireless Services"
+      ]
     },
     "agribusiness_food": {
       "canonical_name": "Agribusiness & Food Industry",
@@ -4483,8 +5414,33 @@
             "FSSAI",
             "FDA food"
           ]
+        },
+        "agritech": {
+          "canonical_name": "Technology for agriculture and food production",
+          "description": "Technology for agriculture and food production",
+          "synonyms": [
+            "agritech"
+          ]
+        },
+        "precision_fermentation": {
+          "canonical_name": "Fermentation-derived proteins and sustainable food ingredients",
+          "description": "Fermentation-derived proteins and sustainable food ingredients",
+          "synonyms": [
+            "precision fermentation"
+          ]
+        },
+        "sustainable_agriculture_tech": {
+          "canonical_name": "Sustainable farming practices, alternative proteins, and food technology innovations",
+          "description": "Sustainable farming practices, alternative proteins, and food technology innovations",
+          "synonyms": [
+            "sustainable agriculture tech"
+          ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Agriculture, Construction, Mining Machinery Manufacturing",
+        "Food Production"
+      ]
     },
     "religious_cultural": {
       "canonical_name": "Religious / Cultural Institutions Administration",
@@ -4548,7 +5504,15 @@
       "subcategories": {},
       "status": "stub",
       "added_date": "2025-12-26",
-      "added_reason": "referenced_by_mapping"
+      "added_reason": "referenced_by_mapping",
+      "linkedin_labels": [
+        "Renewables & Environment",
+        "Energy",
+        "Electrical/Electronic Manufacturing",
+        "Information Technology & Services",
+        "Utilities",
+        "Chemicals"
+      ]
     },
     "government": {
       "canonical_name": "Government",
@@ -4566,7 +5530,12 @@
       "subcategories": {},
       "status": "stub",
       "added_date": "2025-12-26",
-      "added_reason": "referenced_by_mapping"
+      "added_reason": "referenced_by_mapping",
+      "linkedin_labels": [
+        "Government Administration",
+        "Government Relations",
+        "Government Relations Services"
+      ]
     }
   },
   "cross_sector_themes": {
