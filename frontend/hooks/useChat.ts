@@ -77,10 +77,10 @@ const getStoredChatBootstrap = (): StoredChatBootstrap => {
                 ? String((msg.content as Record<string, unknown>).text)
                 : String(msg.content ?? '');
 
-          if (msg.panel_data) {
-            const { panel_data, ...messageWithoutPanel } = msg;
-            return { ...messageWithoutPanel, content: safeContent };
-          }
+          // Preserve panel_data so inline company cards survive a sidebar
+          // navigation round trip (Explore → Pipeline → Explore). Previously
+          // panel_data was stripped here, which left an empty bubble next
+          // to a "10 companies returned" message after restore.
           return { ...msg, content: safeContent };
         });
         restoredSessionId = sessionState.sessionId || null;

@@ -301,7 +301,18 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
 
             <Button
               variant="ghost"
-              onClick={() => onNewChat?.()}
+              onClick={() => {
+                // From another page (Pipeline, Matches, etc.) — navigate back to
+                // the chat preserving sessionStorage so the existing conversation
+                // (messages + inline company cards) survives the round trip.
+                // Only intentionally start a fresh chat when the user is already
+                // on /app/chat and clicks Explore again, signaling "new chat".
+                if (pathname === '/app/chat') {
+                  onNewChat?.();
+                } else {
+                  router.push('/app/chat');
+                }
+              }}
               className={`${navItemClass(activeNav === 'home')} rounded-none p-0 cursor-pointer [&_svg]:size-auto`}
             >
               <MessageSquare className={navIconClass} strokeWidth={1.5} aria-hidden />
