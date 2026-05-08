@@ -109157,9 +109157,11 @@
             },
             {
               "id": "SK6152",
-              "name": "SK_ARCH_001",
+              "name": "Architecture Design",
               "type": "technical",
-              "synonyms": [],
+              "synonyms": [
+                "SK_ARCH_001"
+              ],
               "proficiency_levels": [
                 "basic",
                 "intermediate",
@@ -109589,9 +109591,11 @@
             },
             {
               "id": "SK6188",
-              "name": "SK_BUS_015",
+              "name": "Business Operations",
               "type": "technical",
-              "synonyms": [],
+              "synonyms": [
+                "SK_BUS_015"
+              ],
               "proficiency_levels": [
                 "basic",
                 "intermediate",
@@ -109601,9 +109605,11 @@
             },
             {
               "id": "SK6189",
-              "name": "SK_BUS_EXTERN",
+              "name": "External Business Relations",
               "type": "technical",
-              "synonyms": [],
+              "synonyms": [
+                "SK_BUS_EXTERN"
+              ],
               "proficiency_levels": [
                 "basic",
                 "intermediate",
@@ -109613,9 +109619,11 @@
             },
             {
               "id": "SK6190",
-              "name": "SK_BUS_PROCESS",
+              "name": "Business Process Management",
               "type": "technical",
-              "synonyms": [],
+              "synonyms": [
+                "SK_BUS_PROCESS"
+              ],
               "proficiency_levels": [
                 "basic",
                 "intermediate",
@@ -109625,9 +109633,11 @@
             },
             {
               "id": "SK6191",
-              "name": "SK_BUS_RISK",
+              "name": "Business Risk Management",
               "type": "technical",
-              "synonyms": [],
+              "synonyms": [
+                "SK_BUS_RISK"
+              ],
               "proficiency_levels": [
                 "basic",
                 "intermediate",
@@ -110633,9 +110643,11 @@
             },
             {
               "id": "SK6275",
-              "name": "SK_DOM_EXPERT",
+              "name": "Domain Expertise",
               "type": "technical",
-              "synonyms": [],
+              "synonyms": [
+                "SK_DOM_EXPERT"
+              ],
               "proficiency_levels": [
                 "basic",
                 "intermediate",
@@ -110645,9 +110657,11 @@
             },
             {
               "id": "SK6276",
-              "name": "SK_DOM_FOOD_001",
+              "name": "Food Science",
               "type": "technical",
-              "synonyms": [],
+              "synonyms": [
+                "SK_DOM_FOOD_001"
+              ],
               "proficiency_levels": [
                 "basic",
                 "intermediate",
@@ -110657,9 +110671,11 @@
             },
             {
               "id": "SK6277",
-              "name": "SK_DOM_FOOD_002",
+              "name": "Food Safety Management",
               "type": "technical",
-              "synonyms": [],
+              "synonyms": [
+                "SK_DOM_FOOD_002"
+              ],
               "proficiency_levels": [
                 "basic",
                 "intermediate",
@@ -110669,9 +110685,11 @@
             },
             {
               "id": "SK6278",
-              "name": "SK_DOM_FOOD_003",
+              "name": "Food Production",
               "type": "technical",
-              "synonyms": [],
+              "synonyms": [
+                "SK_DOM_FOOD_003"
+              ],
               "proficiency_levels": [
                 "basic",
                 "intermediate",
@@ -110681,9 +110699,11 @@
             },
             {
               "id": "SK6279",
-              "name": "SK_DOM_MEDIA_001",
+              "name": "Media Production",
               "type": "technical",
-              "synonyms": [],
+              "synonyms": [
+                "SK_DOM_MEDIA_001"
+              ],
               "proficiency_levels": [
                 "basic",
                 "intermediate",
@@ -110693,9 +110713,11 @@
             },
             {
               "id": "SK6280",
-              "name": "SK_DOM_MEDIA_002",
+              "name": "Media Distribution",
               "type": "technical",
-              "synonyms": [],
+              "synonyms": [
+                "SK_DOM_MEDIA_002"
+              ],
               "proficiency_levels": [
                 "basic",
                 "intermediate",
@@ -111245,9 +111267,11 @@
             },
             {
               "id": "SK6326",
-              "name": "SK_FIN_BUDGET",
+              "name": "Budget Management",
               "type": "technical",
-              "synonyms": [],
+              "synonyms": [
+                "SK_FIN_BUDGET"
+              ],
               "proficiency_levels": [
                 "basic",
                 "intermediate",
@@ -111749,9 +111773,11 @@
             },
             {
               "id": "SK6368",
-              "name": "SK_HR_HIRE",
+              "name": "Recruitment & Hiring",
               "type": "technical",
-              "synonyms": [],
+              "synonyms": [
+                "SK_HR_HIRE"
+              ],
               "proficiency_levels": [
                 "basic",
                 "intermediate",
@@ -111761,9 +111787,11 @@
             },
             {
               "id": "SK6369",
-              "name": "SK_HR_PERF",
+              "name": "Performance Management",
               "type": "technical",
-              "synonyms": [],
+              "synonyms": [
+                "SK_HR_PERF"
+              ],
               "proficiency_levels": [
                 "basic",
                 "intermediate",
@@ -112145,9 +112173,11 @@
             },
             {
               "id": "SK6401",
-              "name": "SK_LEAD_001",
+              "name": "Team Leadership",
               "type": "technical",
-              "synonyms": [],
+              "synonyms": [
+                "SK_LEAD_001"
+              ],
               "proficiency_levels": [
                 "basic",
                 "intermediate",
@@ -112157,9 +112187,11 @@
             },
             {
               "id": "SK6402",
-              "name": "SK_LEAD_002",
+              "name": "Strategic Leadership",
               "type": "technical",
-              "synonyms": [],
+              "synonyms": [
+                "SK_LEAD_002"
+              ],
               "proficiency_levels": [
                 "basic",
                 "intermediate",
@@ -112169,9 +112201,11 @@
             },
             {
               "id": "SK6403",
-              "name": "SK_LEAD_INNOV",
+              "name": "Innovation Leadership",
               "type": "technical",
-              "synonyms": [],
+              "synonyms": [
+                "SK_LEAD_INNOV"
+              ],
               "proficiency_levels": [
                 "basic",
                 "intermediate",
@@ -112181,9 +112215,11 @@
             },
             {
               "id": "SK6404",
-              "name": "SK_LEAD_ORG",
+              "name": "Organizational Leadership",
               "type": "technical",
-              "synonyms": [],
+              "synonyms": [
+                "SK_LEAD_ORG"
+              ],
               "proficiency_levels": [
                 "basic",
                 "intermediate",
@@ -112193,9 +112229,11 @@
             },
             {
               "id": "SK6405",
-              "name": "SK_LEAD_THOUGHT",
+              "name": "Thought Leadership",
               "type": "technical",
-              "synonyms": [],
+              "synonyms": [
+                "SK_LEAD_THOUGHT"
+              ],
               "proficiency_levels": [
                 "basic",
                 "intermediate",
@@ -112577,9 +112615,11 @@
             },
             {
               "id": "SK6437",
-              "name": "SK_MGT_001",
+              "name": "General Management",
               "type": "technical",
-              "synonyms": [],
+              "synonyms": [
+                "SK_MGT_001"
+              ],
               "proficiency_levels": [
                 "basic",
                 "intermediate",
@@ -112625,9 +112665,11 @@
             },
             {
               "id": "SK6441",
-              "name": "SK_MKT_005",
+              "name": "Marketing Strategy",
               "type": "technical",
-              "synonyms": [],
+              "synonyms": [
+                "SK_MKT_005"
+              ],
               "proficiency_levels": [
                 "basic",
                 "intermediate",
@@ -114077,9 +114119,11 @@
             },
             {
               "id": "SK6562",
-              "name": "SK_SOFT_COLLAB",
+              "name": "Collaboration",
               "type": "technical",
-              "synonyms": [],
+              "synonyms": [
+                "SK_SOFT_COLLAB"
+              ],
               "proficiency_levels": [
                 "basic",
                 "intermediate",
@@ -114089,9 +114133,11 @@
             },
             {
               "id": "SK6563",
-              "name": "SK_SOFT_CONFLICT",
+              "name": "Conflict Resolution",
               "type": "technical",
-              "synonyms": [],
+              "synonyms": [
+                "SK_SOFT_CONFLICT"
+              ],
               "proficiency_levels": [
                 "basic",
                 "intermediate",
@@ -114101,9 +114147,11 @@
             },
             {
               "id": "SK6564",
-              "name": "SK_SOFT_MENTOR",
+              "name": "Mentoring",
               "type": "technical",
-              "synonyms": [],
+              "synonyms": [
+                "SK_SOFT_MENTOR"
+              ],
               "proficiency_levels": [
                 "basic",
                 "intermediate",

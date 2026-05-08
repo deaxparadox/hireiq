@@ -870,7 +870,8 @@ def _create_skill_profession_edges(
             continue
 
         # Collect max weight per (profession, skill) pair across levels
-        pair_weights: Dict[str, float] = {}
+        # Stores (weight, to_name) so we can create missing nodes from to_name
+        pair_info: Dict[str, tuple] = {}
         career_levels = prof_data.get("career_levels", {})
 
         for _level_key, level_data in career_levels.items():
@@ -890,17 +891,26 @@ def _create_skill_profession_edges(
                     importance_w = IMPORTANCE_WEIGHT.get(importance, 0.7)
                     w = _clamp(skill_type_w * importance_w)
 
-                    # Keep max weight per pair
-                    current = pair_weights.get(skill_id, 0.0)
-                    if w > current:
-                        pair_weights[skill_id] = w
+                    # Keep max weight per pair, carry to_name for fallback
+                    current_w = pair_info.get(skill_id, (0.0, ""))[0]
+                    if w > current_w:
+                        pair_info[skill_id] = (w, skill_entry.get("to_name", ""))
 
         # Create edges for each unique (profession, skill) pair
-        for skill_id, weight in pair_weights.items():
+        for skill_id, (weight, to_name) in pair_info.items():
             skill_node = f"skill:{skill_id}"
             if not graph.has_node(skill_node):
-                skipped += 1
-                continue
+                if to_name:
+                    graph.add_node(NodeMeta(
+                        node_id=skill_node,
+                        node_type=NodeType.SKILL,
+                        canonical_name=to_name,
+                        standard_codes={},
+                        attrs={"source": "skill_profession_mappings"},
+                    ), allow_duplicate=True)
+                else:
+                    skipped += 1
+                    continue
 
             graph.add_edge(Edge(
                 src=prof_node, dst=skill_node,
