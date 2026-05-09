@@ -337,7 +337,7 @@ async def spot_check_companies(audit: AuditResult):
         # Use canonical industry_key for mental health tech
         # Priority 1: Normalize term to get canonical key (then convert to snake_case)
         try:
-            normalized, _ = ontology.normalize_term("mental health tech", "industries")
+            normalized, _ = ontology.normalize_term("mental health tech", "industry")
             # Convert to snake_case format used in DB (e.g., "Mental Health Technology" -> "mental_health_tech")
             if normalized:
                 canonical_key = normalized.lower().replace(" ", "_").replace("-", "_")

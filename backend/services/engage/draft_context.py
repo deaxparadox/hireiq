@@ -59,12 +59,29 @@ class CompanyContext:
 
 @dataclass(frozen=True)
 class UserContext:
-    """Context about the user sending the email. Immutable."""
+    """Context about the user sending the email. Immutable.
+
+    Audit fix #4: persona pitch + matched_skills added so the LLM has
+    real personalization material instead of generating generic prose.
+    The base prompt previously got only name / current_role / target_role
+    / top 6 skills / 3 achievements; now it also gets the user's
+    recruiter-style pitch (from voice onboarding) and the subset of
+    skills that overlap with the specific job (when known).
+    """
     name: Optional[str] = None
     current_role: Optional[str] = None
     target_role: Optional[str] = None
     skills: tuple = field(default_factory=tuple)  # Immutable sequence
     quantified_achievements: tuple = field(default_factory=tuple)  # Immutable sequence
+    # Audit fix #4 — persona-derived elevator pitch from voice onboarding.
+    # Empty string when the user hasn't done voice or the persona pipeline
+    # hasn't run yet; the prompt template handles either case.
+    recruiter_pitch: Optional[str] = None
+    # Audit fix #4 — skills that intersect with the specific job's
+    # extracted_skills. Lets the email reference "your Python + Kubernetes
+    # role" instead of dumping the user's whole skill list. Empty tuple
+    # when no job context or no overlap was found.
+    matched_skills: tuple = field(default_factory=tuple)
 
 
 @dataclass(frozen=True)

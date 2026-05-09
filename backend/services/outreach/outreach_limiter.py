@@ -8,6 +8,8 @@ from typing import Dict, List, Optional, Set, Tuple
 
 import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
+
+from models.tracking import ActivityType
 from utils.db_auth import db_auth_manager, get_shared_supabase_service_role
 
 logger = logging.getLogger(__name__)
@@ -86,12 +88,20 @@ class OutreachLimiterService:
             if len(by_company.data or []) >= 5:
                 return False, "Weekly company outreach limit reached"
 
+            # Bug-fix: previously checked activity_type == "reply_received",
+            # which is not a value the rest of the system writes — the
+            # canonical reply-tracking activity is ActivityType.EMAIL_REPLIED
+            # ("email_replied"), allowed by the activities CHECK constraint
+            # in migration 005 and defined in models/tracking.py. The old
+            # string mismatch made this safety check a silent no-op:
+            # users who already received a reply weren't actually blocked
+            # from sending another outreach to the same company.
             replies = (
                 service_client.table("activities")
                 .select("id")
                 .eq("user_id", user_id)
                 .eq("company_id", company_id)
-                .eq("activity_type", "reply_received")
+                .eq("activity_type", ActivityType.EMAIL_REPLIED.value)
                 .limit(1)
                 .execute()
             )

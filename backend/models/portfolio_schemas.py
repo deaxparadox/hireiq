@@ -134,6 +134,11 @@ class MarketViewItem(BaseModel):
     Activity: job count in last 90 days.
     Employer breadth: distinct companies with open jobs.
     Fill speed: median days to close/fill.
+
+    Audit fix #3: salary fields below are populated from the same job
+    pull as the hiring signals. None when fewer than 5 priced jobs are
+    available for the industry (insufficient signal — frontend should
+    hide rather than render a misleading p50 from 1-2 outliers).
     """
     industry_key: str                      # KG node key, e.g. "information"
     industry_name: str                     # Display name, e.g. "Information & Technology"
@@ -143,6 +148,12 @@ class MarketViewItem(BaseModel):
     fill_speed: Optional[str] = None       # "fast" | "normal" | "slow" | None
     opportunity_label: str                 # "sweet_spot" | "hot_crowded" | "high_leverage" | "competitive" | "niche" | "no_data"
     market_hint: str                       # 1 plain-language sentence (template-based, no LLM)
+    # Salary benchmark (USD) computed across the same companies as the
+    # hiring-signals query. All None when the priced sample is < 5.
+    salary_p25_usd: Optional[int] = None
+    salary_p50_usd: Optional[int] = None
+    salary_p75_usd: Optional[int] = None
+    salary_sample_size: int = 0
 
 
 class MarketView(BaseModel):

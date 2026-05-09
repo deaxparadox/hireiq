@@ -381,7 +381,6 @@ def stage_6_composite(
             user_profile=profile,
             market_view=None,
             profession_key=profession_key,
-            assessment_data=assessments,
         )
         results.append((company, score, breakdown))
         scores.append(score)

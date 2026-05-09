@@ -139,6 +139,89 @@ assert abs(_UNIFIED_WEIGHT_TOTAL - 1.0) < 1e-9, (
 # normalized 0-1 weighted sum, with the final cap at 1.0.
 LMR_INDUSTRY_BOOST = 0.05
 
+# Audit fix #2 — assessment dimensions previously unused in ranking.
+# _sig_seniority_role already consumes overall_credibility,
+# technical_depth, and communication_clarity. The other 5 dimensions
+# (domain_expertise, problem_solving_rigor, ownership_accountability,
+# experience_consistency, impact_evidence) are produced by the
+# post-voicebot persona pipeline but were only displayed on the
+# persona page — they had no effect on which companies surfaced or
+# how they ranked.
+#
+# This boost rewards a completed-and-strong assessment without
+# dominating the unified score. Same pattern as LMR_INDUSTRY_BOOST
+# (additive after the weighted sum, capped at 1.0). The actual boost
+# scales with the average strength of these 5 dimensions:
+#   boost = ASSESSMENT_STRENGTH_BOOST_MAX * mean(non-null dims)
+# So a user with average ~0.8 across the 5 gets ~+4 points, a user
+# with ~0.3 gets ~+1.5 points. Users with no assessments get zero.
+ASSESSMENT_STRENGTH_BOOST_MAX = 0.05
+_ASSESSMENT_BOOST_DIMENSIONS: tuple = (
+    "domain_expertise",
+    "problem_solving_rigor",
+    "ownership_accountability",
+    "experience_consistency",
+    "impact_evidence",
+)
+
+
+# Audit fix #5 — persona pipeline writes labor_market_research to
+# user_profiles with a recommended_categories field that the migration
+# comment explicitly described as "PL category strings for search
+# boost". But until this fix nothing in the search pipeline read those
+# categories. This boost rewards companies whose PredictLeads
+# `categories` array overlaps with the persona's recommended set —
+# narrower than LMR_INDUSTRY_BOOST (which boosts on industry name)
+# and complementary, so a company in a recommended industry AND a
+# recommended category gets both nudges.
+PERSONA_CATEGORY_BOOST = 0.04
+
+
+def _extract_persona_categories(user_profile: Dict[str, Any]) -> List[str]:
+    """Pull recommended_categories from user_profile.labor_market_research.
+
+    Returns an empty list when the profile has no LMR blob, the blob
+    isn't a dict, or recommended_categories is missing/empty. Callers
+    should pass the result straight to compute_unified_score; an empty
+    list disables the boost.
+    """
+    lmr = user_profile.get("labor_market_research")
+    if not isinstance(lmr, dict):
+        return []
+    raw = lmr.get("recommended_categories") or []
+    if not isinstance(raw, list):
+        return []
+    return [str(c).strip() for c in raw if isinstance(c, (str, bytes)) and str(c).strip()]
+
+
+def _compute_assessment_strength_boost(
+    assessments: Optional[Dict[str, Any]],
+) -> float:
+    """Average the 5 audit-flagged unused assessment dimensions and
+    return a proportional additive boost in [0, ASSESSMENT_STRENGTH_BOOST_MAX].
+
+    Returns 0.0 when assessments are missing or all 5 dims are null —
+    so users without a voice-onboarded assessment get no penalty AND
+    no bonus, exactly the same as before this fix.
+    """
+    if not assessments:
+        return 0.0
+    values: List[float] = []
+    for dim in _ASSESSMENT_BOOST_DIMENSIONS:
+        raw = assessments.get(dim)
+        if raw is None:
+            continue
+        try:
+            v = float(raw)
+        except (TypeError, ValueError):
+            continue
+        # Clamp into [0, 1] so a bad upstream value can't blow up the boost.
+        values.append(max(0.0, min(1.0, v)))
+    if not values:
+        return 0.0
+    avg = sum(values) / len(values)
+    return ASSESSMENT_STRENGTH_BOOST_MAX * avg
+
 
 def _select_best_job(
     jobs_by_class: Dict[str, List[Dict]],
@@ -408,6 +491,7 @@ def compute_unified_score(
     skills_from_different_role: bool = False,
     onet_prefixes: Optional[List[str]] = None,
     lmr_favored_industries: Optional[List[str]] = None,
+    persona_favored_categories: Optional[List[str]] = None,
 ) -> Tuple[int, Dict[str, Any]]:
     """Unified composite score (0-100) for any company tier.
 
@@ -476,6 +560,36 @@ def compute_unified_score(
                     raw = min(1.0, raw + lmr_boost_applied)
                     break
 
+    # Audit fix #2 — assessment-strength boost from the 5 dimensions
+    # not consumed by _sig_seniority_role. Proportional to the average
+    # of non-null values; zero when no assessments. Applied after LMR
+    # so both can land on the same row.
+    assessment_boost_applied = _compute_assessment_strength_boost(assessments)
+    if assessment_boost_applied:
+        raw = min(1.0, raw + assessment_boost_applied)
+
+    # Audit fix #5 — persona category boost: companies whose PL
+    # categories array overlaps with the persona's recommended_categories
+    # get a small nudge. Categories are exact-match (lowercased) since
+    # they come from a fixed PL taxonomy, not free text.
+    persona_category_boost_applied = 0.0
+    if persona_favored_categories:
+        company_cats_raw = company.get("categories") or []
+        if isinstance(company_cats_raw, (list, tuple)) and company_cats_raw:
+            company_cats_norm = {
+                str(c).strip().lower()
+                for c in company_cats_raw
+                if c
+            }
+            favored_norm = {
+                str(c).strip().lower()
+                for c in persona_favored_categories
+                if c
+            }
+            if company_cats_norm & favored_norm:
+                persona_category_boost_applied = PERSONA_CATEGORY_BOOST
+                raw = min(1.0, raw + persona_category_boost_applied)
+
     final = max(0, min(100, int(round(raw * 100))))
 
     # User preference exclusions (CI-2: explicit industry/company_type exclusions)
@@ -507,6 +621,8 @@ def compute_unified_score(
         "freshness":       freshness_score,
         "career_priority": career_score,
         "lmr_boost":       lmr_boost_applied,
+        "assessment_boost": round(assessment_boost_applied, 4),
+        "persona_category_boost": round(persona_category_boost_applied, 4),
         "null_signals":    sum(1 for n in (sk_n, ha_n, sal_n, sr_n, fr_n, cp_n) if n),
         "raw_weighted_01": round(raw, 4),
         "deal_breaker":    False,
@@ -934,6 +1050,18 @@ async def rank_and_filter(
                 thread_id, len(lmr_favored), lmr_favored[:5],
             )
 
+    # Audit fix #5 — persona category boost: read recommended_categories
+    # from labor_market_research and pass through. Same gate as LMR
+    # (don't apply when user pinned an industry — explicit intent wins).
+    persona_favored: List[str] = []
+    if not ctx.industry.is_set:
+        persona_favored = _extract_persona_categories(user_profile)
+        if persona_favored:
+            logger.info(
+                "[%s] Persona category boost active for %d categories: %s",
+                thread_id, len(persona_favored), persona_favored[:5],
+            )
+
     for company in tiered_results:
         _cid = str(company.get("company_id") or company.get("id") or "")
         best_job = _select_best_job(company.get("jobs_by_class") or {}, user_skill_terms)
@@ -948,6 +1076,7 @@ async def rank_and_filter(
             skills_from_different_role=_skills_from_different_role,
             onet_prefixes=onet_prefixes,
             lmr_favored_industries=lmr_favored or None,
+            persona_favored_categories=persona_favored or None,
         )
         company["composite_score"] = score
         company["score_breakdown"] = breakdown

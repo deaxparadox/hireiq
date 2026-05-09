@@ -571,10 +571,18 @@ def compute_apply_now_composite_score(
     user_profile: Dict[str, Any],
     market_view: Any,
     profession_key: Optional[str],
-    assessment_data: Optional[Dict[str, Any]] = None,
     context: Optional[Dict[str, Any]] = None,
 ) -> Tuple[int, Dict[str, Any]]:
-    """Compute weighted composite score (0-100) for tiered Apply Now company."""
+    """Compute weighted composite score (0-100) for tiered Apply Now company.
+
+    Note: this scorer does NOT consume user assessments. The unified
+    scorer in services/search/ranker.py:compute_unified_score is the
+    one that reads overall_credibility / technical_depth /
+    communication_clarity into its seniority_role signal. A vestigial
+    `assessment_data` parameter used to live here — accepted but never
+    read — and was removed when the dead get_user_assessments fetch in
+    company_tiering_service was deleted.
+    """
     if _deal_breaker_hit(company, user_profile.get("deal_breakers") or []):
         return 0, {"deal_breaker": True}
 

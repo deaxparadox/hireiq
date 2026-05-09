@@ -151,6 +151,20 @@ class EmailDraftService:
         if isinstance(skills, list):
             skills = tuple(skills)
 
+        # Audit fix #4 — compute job-specific skill overlap so the prompt
+        # can lead with the skills that actually match this job, instead
+        # of dumping the user's whole top-6. Falls back to empty tuple
+        # when no job context exists (Tier C exploratory) or when the
+        # job lacks extracted_skills.
+        matched_skills_tuple: tuple = ()
+        if job and skills:
+            job_skills_raw = job.get("extracted_skills") or job.get("required_skills") or []
+            if isinstance(job_skills_raw, (list, tuple)) and job_skills_raw:
+                _job_norm = {str(s).strip().lower() for s in job_skills_raw if s}
+                if _job_norm:
+                    matched = [s for s in skills if str(s).strip().lower() in _job_norm]
+                    matched_skills_tuple = tuple(matched[:6])
+
         return DraftContext.build(
             tier=tier,
             contact=ContactContext(
@@ -174,6 +188,11 @@ class EmailDraftService:
                 target_role=user.get("target_role"),
                 skills=skills,
                 quantified_achievements=tuple(user.get("quantified_achievements") or []),
+                # Audit fix #4 — populate persona pitch + matched skills
+                # when the upstream caller provided them. recruiter_pitch
+                # comes from user_profiles.recruiter_pitch (post-voice).
+                recruiter_pitch=(user.get("recruiter_pitch") or None),
+                matched_skills=matched_skills_tuple,
             ),
             job=JobContext(
                 job_id=job["job_id"],

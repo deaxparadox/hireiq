@@ -273,8 +273,7 @@ def resolve_industry_key(linkedin_industry: Optional[str]) -> Optional[str]:
         resolved = resolver.resolve(linkedin_industry)
         if resolved:
             return resolved
-    except Exception as e:
-        # Graceful degradation: if resolver fails, continue to fallbacks
+    except Exception as e:  # noqa: BLE001 — resolver is best-effort; fall through to ontology cache + token fallbacks
         logger.debug("Industry resolver failed for '%s': %s", linkedin_industry, e)
 
     try:
@@ -282,7 +281,7 @@ def resolve_industry_key(linkedin_industry: Optional[str]) -> Optional[str]:
         cache = get_ontology_cache()
         if not cache or not cache.is_loaded():
             return _resolve_industry_key_fallback(linkedin_industry)
-    except Exception:
+    except Exception:  # noqa: BLE001 — cache not loaded yet at startup; fall back to deterministic token mapping
         return _resolve_industry_key_fallback(linkedin_industry)
 
     # 3. Ontology cache synonym lookup
@@ -307,7 +306,7 @@ def resolve_industry_key(linkedin_industry: Optional[str]) -> Optional[str]:
             from services.search.industry_resolver import get_industry_resolver
             resolver = get_industry_resolver()
             resolver.log_unmapped(linkedin_industry)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — best-effort telemetry write; never block the resolver path on a logging failure
             logger.debug("Failed to log unmapped industry '%s': %s", linkedin_industry, e)
     
     return fallback_result
@@ -577,7 +576,7 @@ def translate_user_industry_phrase_to_categories(phrase: Optional[str]) -> List[
         from core.ontology_cache import get_ontology_cache
 
         cache = get_ontology_cache()
-        _, meta = cache.normalize_term(str(phrase).strip(), "industries")
+        _, meta = cache.normalize_term(str(phrase).strip(), "industry")
         key = meta.get("key") or _norm_key(str(phrase))
         return translate_industry_to_categories(str(key))
     except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError):

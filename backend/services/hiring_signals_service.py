@@ -7,9 +7,10 @@ Zero DB writes, zero schema changes, zero PL API calls — pure computation.
 """
 
 import logging
+import statistics
 import time as _time
 from datetime import datetime, timezone, timedelta
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from postgrest.exceptions import APIError as PostgrestAPIError
 
@@ -539,9 +540,20 @@ class HiringSignalsService:
             else:
                 fill_speed = "slow"
 
+        # Audit fix #3 — salary benchmark from the same job pull. We use
+        # midpoint of (salary_min_usd, salary_max_usd) per job when both
+        # are present; min OR max alone when only one side is available;
+        # skip jobs where neither is set. Reports p25 / p50 / p75 plus
+        # sample size so the frontend can show "23 jobs sampled" when
+        # rendering. Returns None values when fewer than 5 priced jobs
+        # exist (insufficient signal).
+        salary_p25, salary_p50, salary_p75, salary_n = _aggregate_salary_percentiles(all_jobs)
+
         logger.info(
-            "HS market_signals: industry=%s | jobs_90d=%d | employers=%s | fill_speed=%s",
+            "HS market_signals: industry=%s | jobs_90d=%d | employers=%s | fill_speed=%s | "
+            "salary_p50=%s (n=%d)",
             target_industry, job_count_90d, employer_count, fill_speed,
+            salary_p50, salary_n,
         )
 
         return {
@@ -549,6 +561,10 @@ class HiringSignalsService:
             "job_count_90d": job_count_90d,
             "employer_count": employer_count,
             "fill_speed": fill_speed,
+            "salary_p25_usd": salary_p25,
+            "salary_p50_usd": salary_p50,
+            "salary_p75_usd": salary_p75,
+            "salary_sample_size": salary_n,
         }
 
     # ──────────────────────────────────────────────────────────────────────
@@ -675,6 +691,10 @@ class HiringSignalsService:
         """Fetch ALL jobs (not just open) with first_seen_at in last 12 months.
 
         Returns flat list of job rows for market signal computation.
+        SELECT includes salary_min_usd / salary_max_usd so the same
+        per-industry pull powers both the hiring-signals computation
+        and the salary benchmark (audit fix #3) without a second DB
+        round-trip.
 
         PostgREST caps results at 1000 rows per request, so batch
         the company_ids to avoid silent truncation.
@@ -689,7 +709,10 @@ class HiringSignalsService:
             chunk = company_ids[i : i + _BATCH]
             result = (
                 self._db.table("jobs")
-                .select("id, company_id, status, first_seen_at, last_seen_at")
+                .select(
+                    "id, company_id, status, first_seen_at, last_seen_at, "
+                    "salary_min_usd, salary_max_usd"
+                )
                 .in_("company_id", chunk)
                 .gte("first_seen_at", cutoff)
                 .limit(1000)
@@ -702,6 +725,63 @@ class HiringSignalsService:
 # ──────────────────────────────────────────────────────────────────────────────
 # Pure helper functions
 # ──────────────────────────────────────────────────────────────────────────────
+
+# Audit fix #3 — minimum priced-job sample before we'll publish a salary
+# benchmark. Below this we return None to avoid quoting a "median" off
+# 1-2 outlier postings.
+_SALARY_MIN_SAMPLE = 5
+
+
+def _aggregate_salary_percentiles(
+    jobs: List[Dict[str, Any]],
+) -> Tuple[Optional[int], Optional[int], Optional[int], int]:
+    """Compute p25 / p50 / p75 of USD salaries from a job list.
+
+    Per-job salary is the midpoint of (salary_min_usd, salary_max_usd)
+    when both are present; min or max alone when only one side is set;
+    skipped when neither is set. Returns (None, None, None, 0) when the
+    priced sample is below _SALARY_MIN_SAMPLE so we don't publish a
+    misleading median from 1-2 jobs.
+
+    Returns (p25, p50, p75, sample_size). Percentiles are integer USD;
+    using statistics.quantiles(method="inclusive") for n=4 gives the
+    standard quartile cuts.
+    """
+    samples: List[float] = []
+    for job in jobs:
+        smin = job.get("salary_min_usd")
+        smax = job.get("salary_max_usd")
+        if smin is not None and smax is not None:
+            try:
+                lo = float(smin)
+                hi = float(smax)
+                if lo > 0 and hi > 0:
+                    samples.append((lo + hi) / 2.0)
+                    continue
+            except (TypeError, ValueError):
+                pass
+        # Fall through: only one side present, or both invalid
+        for v in (smin, smax):
+            if v is None:
+                continue
+            try:
+                f = float(v)
+            except (TypeError, ValueError):
+                continue
+            if f > 0:
+                samples.append(f)
+                break
+
+    n = len(samples)
+    if n < _SALARY_MIN_SAMPLE:
+        return None, None, None, n
+
+    samples.sort()
+    # statistics.quantiles n=4 returns the 3 cut points between the 4
+    # quartiles → indexes 0, 1, 2 are p25, p50, p75.
+    quartiles = statistics.quantiles(samples, n=4, method="inclusive")
+    return int(quartiles[0]), int(quartiles[1]), int(quartiles[2]), n
+
 
 def _classify_demand_by_score(avg_score: float) -> str:
     if avg_score >= _DEMAND_HIGH_SCORE:

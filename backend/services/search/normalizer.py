@@ -466,7 +466,7 @@ async def normalize(
         try:
             from core.ontology_cache import get_ontology_cache
             cache = get_ontology_cache()
-            _, meta = cache.normalize_term(str(industry.value), "industries")
+            _, meta = cache.normalize_term(str(industry.value), "industry")
             key = meta.get("key")
             if key:
                 final_nk["target_industry"] = key

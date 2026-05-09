@@ -134,8 +134,10 @@ CONTEXT:
 - Role: {job_title}
 - Key detail to mention: {anchor_detail}
 - From: {user_name} (currently: {user_current_role})
+- Candidate's elevator pitch (their own words): {user_pitch}
 - Candidate's key skills: {user_skills}
-- Candidate achievements (use one if relevant): {user_achievements}
+- Skills that overlap with THIS job (lead with these): {user_matched_skills}
+- Candidate achievements (use ONE if relevant — prefer one with a number): {user_achievements}
 
 {style_rules}
 
@@ -172,8 +174,9 @@ CONTEXT:
 - Industry: {industry}
 - Key detail to mention: {anchor_detail}
 - From: {user_name} (exploring: {target_role} roles)
+- Candidate's elevator pitch (their own words): {user_pitch}
 - Candidate's key skills: {user_skills}
-- Candidate achievements (use one if relevant): {user_achievements}
+- Candidate achievements (use ONE if relevant — prefer one with a number): {user_achievements}
 
 {style_rules}
 
@@ -235,7 +238,38 @@ def get_prompt(context: "DraftContext") -> str:
     skills_list = list(context.user.skills) if context.user.skills else []
     user_skills = ", ".join(skills_list[:6]) if skills_list else "not specified"
 
-    user_achievements = "; ".join(context.user.quantified_achievements[:3]) if context.user.quantified_achievements else "none provided"
+    # Audit fix #4 — render achievements correctly whether the row is the
+    # legacy plain-string format OR the new structured-dict format from
+    # the voicebot pipeline (dicts carry an enriched_text / text key).
+    # The earlier `"; ".join(...)` produced "{'text': ...}; {'text': ...}"
+    # gibberish for dict-shape rows, which the LLM then reproduced
+    # verbatim in the body of the email.
+    def _achievement_text(item: object) -> str:
+        if isinstance(item, dict):
+            return str(item.get("enriched_text") or item.get("text") or "").strip()
+        return str(item).strip()
+
+    _ach_strs = [
+        _achievement_text(a)
+        for a in (context.user.quantified_achievements or [])
+    ]
+    _ach_strs = [s for s in _ach_strs if s][:3]
+    user_achievements = "; ".join(_ach_strs) if _ach_strs else "none provided"
+
+    # Audit fix #4 — persona pitch from voice onboarding. Empty string
+    # when the user hasn't done voice yet; the prompt template renders
+    # "not provided" so the LLM doesn't try to hallucinate one.
+    user_pitch = (context.user.recruiter_pitch or "").strip() or "not provided"
+
+    # Audit fix #4 — skills that overlap with THIS specific job.
+    # Computed by email_draft_service._build_context. Empty tuple →
+    # falls back to telling the LLM to use the general skills list.
+    matched_skills_list = list(context.user.matched_skills or [])
+    user_matched_skills = (
+        ", ".join(matched_skills_list[:6])
+        if matched_skills_list
+        else "(no specific overlap — use the general skills list above)"
+    )
 
     if context.tier in ("A", "B") and context.job:
         # Job-specific email
@@ -247,7 +281,9 @@ def get_prompt(context: "DraftContext") -> str:
             anchor_detail=context.anchor_detail,
             user_name=user_name,
             user_current_role=user_current_role,
+            user_pitch=user_pitch,
             user_skills=user_skills,
+            user_matched_skills=user_matched_skills,
             user_achievements=user_achievements,
             style_rules=STYLE_RULES,
             email_examples=EMAIL_EXAMPLES,
@@ -265,6 +301,7 @@ def get_prompt(context: "DraftContext") -> str:
             industry=context.company.industry or "the industry",
             user_name=user_name,
             target_role=target_role,
+            user_pitch=user_pitch,
             user_skills=user_skills,
             user_achievements=user_achievements,
             style_rules=STYLE_RULES,
