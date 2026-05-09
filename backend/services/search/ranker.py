@@ -24,7 +24,6 @@ import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
 
 from config.search_config import (
-    MAX_JOB_AGE_DAYS,
     MODE_FILTER_CONFIG,
     MODE_FILTER_DEFAULT,
     MIN_SCORE_THRESHOLD,
@@ -32,6 +31,7 @@ from config.search_config import (
     TIERING_MAX_TOTAL_JOBS,
     TIERING_MAX_JOBS_PER_COMPANY,
 )
+from config.settings import settings
 from services.search.normalized_context import FieldSource, NormalizedContext
 from services.filtering import FactFilterService
 from graph.components.search.utils import get_supabase_client
@@ -140,7 +140,7 @@ def _expand_skill_terms(terms: Set[str]) -> Set[str]:
             for syn in cache.get_synonyms_for_term(term, "skill"):
                 expanded.add(str(syn).strip().lower())
         return expanded or terms
-    except Exception:
+    except Exception:  # noqa: BLE001 — synonym expansion is best-effort; fall back to the original terms on any cache/ontology failure
         return terms
 
 
@@ -262,7 +262,7 @@ def _sig_seniority_role(
         try:
             from services.tiering.company_tiering_service import _is_level_compatible
             base_compat = _is_level_compatible(career_level, job_seniority)
-        except Exception:
+        except Exception:  # noqa: BLE001 — tier-compat helper is best-effort; None is a valid downstream "unknown"
             base_compat = None
 
         # Step 1: basic level match
@@ -536,7 +536,7 @@ async def rank_and_filter(
             unverified_companies.append(c)
 
     jobs_by_company: Dict[str, List[Dict]] = {}
-    cutoff = (datetime.now(timezone.utc) - timedelta(days=MAX_JOB_AGE_DAYS)).isoformat()
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=settings.max_job_age_days)).isoformat()
 
     if supabase_client and verified_companies:
         company_ids = [
@@ -851,7 +851,7 @@ async def rank_and_filter(
         try:
             from utils.db_auth import get_user_assessments as _get_assessments
             _user_assessments = await _get_assessments(_uid)
-        except Exception as _ae:
+        except Exception as _ae:  # noqa: BLE001 — assessments are optional context; missing data must not block ranking
             logger.debug("[%s] Assessments fetch failed: %s", thread_id, _ae)
 
     # Pre-compute hiring signals for all companies before scoring loop.
@@ -868,7 +868,7 @@ async def rank_and_filter(
                         _cid, jobs_by_company[_cid], company_by_id.get(_cid, _company)
                     )
                     _signals_map[_cid] = _sig.to_dict()
-    except Exception as _hs_err:
+    except Exception as _hs_err:  # noqa: BLE001 — hiring signals enrichment is best-effort; ranking continues with empty _signals_map
         logger.warning("[%s] Hiring signals pre-compute failed: %s", thread_id, _hs_err)
 
     for company in tiered_results:
@@ -929,12 +929,12 @@ async def rank_and_filter(
     try:
         from services.signals.intent_scorer import score_batch_intent
         score_batch_intent(tiered_results, _signals_map)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — intent scoring is enrichment; failure must not block the ranked response
         logger.warning("[%s] Intent scoring failed, defaulting to F: %s", thread_id, e)
         try:
             from services.signals.intent_scorer import score_batch_intent as _sbi
             _sbi(tiered_results, {})
-        except Exception:
+        except Exception:  # noqa: BLE001 — even the empty-map fallback is best-effort; suppress so the outer flow still returns
             pass
 
     # Generate template-based match reasons (zero-latency, no LLM)

@@ -23,8 +23,9 @@ export interface InlineJob {
   salary?: string;
   salary_min_usd?: number;
   salary_max_usd?: number;
-  posted_at?: string;      // ISO date - when job was originally posted
-  last_seen_at?: string;   // ISO date - when PredictLeads last verified job is open
+  posted_at?: string;       // ISO date - when job was originally posted
+  first_seen_at?: string;   // ISO date - when our pipeline first ingested this listing
+  last_seen_at?: string;    // ISO date - when PredictLeads last verified job is open
 }
 
 interface InlineJobCardProps {
@@ -60,12 +61,19 @@ function InlineJobCard({
       : undefined
   ), [job.salary, job.salary_max_usd, job.salary_min_usd]);
 
-  // Calculate job age in days based on when it was originally posted
+  // Calculate job age in days. Prefer first_seen_at (when our pipeline
+  // first ingested the listing) over posted_at, because PredictLeads
+  // keeps re-crawling evergreen listings — a job whose posted_at is
+  // from 2013 may legitimately have last_seen_at from yesterday, and
+  // showing "Active for 4000 days" is the bug we were fixing. Fall
+  // back to posted_at when first_seen_at isn't on the row (older jobs
+  // ingested before that field was wired through to the API).
   const jobAgeDays = useMemo((): number | null => {
-    if (!job.posted_at) return null;
-    const postedDate = new Date(job.posted_at);
-    return Math.floor((Date.now() - postedDate.getTime()) / (1000 * 60 * 60 * 24));
-  }, [job.posted_at]);
+    const ageSource = job.first_seen_at || job.posted_at;
+    if (!ageSource) return null;
+    const ageDate = new Date(ageSource);
+    return Math.floor((Date.now() - ageDate.getTime()) / (1000 * 60 * 60 * 24));
+  }, [job.first_seen_at, job.posted_at]);
 
   return (
     <div className={`group/job border rounded-xl p-3.5 transition-all duration-300 ${

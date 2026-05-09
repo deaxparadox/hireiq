@@ -59,7 +59,10 @@ FRESHNESS_SCORE_MODERATE = 0.7
 FRESHNESS_SCORE_OLD = 0.4
 
 # ── Job Age Cutoff ───────────────────────────────────────────────
-MAX_JOB_AGE_DAYS = 30  # Exclude jobs older than this from retrieval & ranking
+# MAX_JOB_AGE_DAYS moved to settings.max_job_age_days (env-driven via
+# MAX_JOB_AGE_DAYS) so the cutoff can be tightened at runtime without
+# a redeploy. A module-level constant here would be captured at import
+# time and frozen, defeating the env-override.
 
 # ── Role Match Scoring ───────────────────────────────────────────
 # Scores for different role-match signal strengths in _role_match_component_for_job
