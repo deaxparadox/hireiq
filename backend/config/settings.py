@@ -113,7 +113,15 @@ class Settings(BaseSettings):
     @property
     def llm_timeout_seconds(self) -> float:
         return float(os.getenv("LLM_TIMEOUT_SECONDS", "30"))
-    
+
+    # Audit #46: per-user daily cap on credit-burning contact lookups
+    # (Apollo/Prospeo). Cache hits and linkedin_fallback URL generation
+    # do NOT count toward this. Default is conservative; raise via env
+    # var if a paying tier or beta cohort needs more headroom.
+    @property
+    def contact_daily_cap(self) -> int:
+        return int(os.getenv("CONTACT_DAILY_CAP", "20"))
+
     # Session Settings
     session_timeout_minutes: int = 30
     

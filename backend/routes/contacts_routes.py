@@ -31,6 +31,11 @@ from middleware.auth import AuthenticatedUser, get_current_user
 from middleware.rate_limit import limiter
 from routes.admin_routes import require_admin
 from services.contacts import ContactService, ContactsResponse, get_contact_service
+from services.contacts.usage_tracker import (
+    check_contact_budget,
+    record_contact_lookup,
+    is_provider_response,
+)
 from models.apply_now import MatchQualityPublic
 from models.api_response import ApiResponse
 from services.search.apply_now_contract import internal_tier_from_public_match_quality
@@ -212,6 +217,23 @@ async def get_company_contacts(
     if job_id:
         validate_uuid(job_id, "job_id")
 
+    # Audit #46: per-user daily contact-lookup budget. Counts only
+    # credit-burning provider responses (Apollo/Prospeo); cache hits
+    # don't increment so reload-the-card UX isn't penalized.
+    budget = await check_contact_budget(current_user.id)
+    if not budget.allowed:
+        logger.warning(
+            "CONTACT_BUDGET_EXCEEDED user=%s used=%d cap=%d",
+            current_user.id[:8], budget.used, budget.cap,
+        )
+        raise HTTPException(
+            status_code=429,
+            detail=(
+                f"Daily contact-lookup limit reached ({budget.used}/{budget.cap}). "
+                f"Resets at midnight UTC."
+            ),
+        )
+
     internal_tier = internal_tier_from_public_match_quality(match_quality)
 
     logger.info(
@@ -280,6 +302,12 @@ async def get_company_contacts(
             job_signals=job_signals,  # Phase 2: Pass extracted signals
         )
 
+        # Audit #46: increment the daily counter only for credit-burning
+        # responses. Source values: cache | apollo | prospeo |
+        # linkedin_fallback — only apollo/prospeo cost money.
+        if is_provider_response(getattr(response, "source", None)):
+            await record_contact_lookup(current_user.id, company_id)
+
         # TD1-7: Wrap list-style endpoint response.
         return ApiResponse(data=_convert_to_api_response(response, service))
 
@@ -320,6 +348,23 @@ async def get_llm_company_contacts(
     current_user = get_current_user(request)
     if not current_user:
         raise HTTPException(status_code=401, detail="Authentication required")
+
+    # Audit #46: per-user daily contact-lookup budget. See sibling
+    # endpoint above for the rationale; the cap and counting rules are
+    # the same regardless of whether the company has a UUID.
+    budget = await check_contact_budget(current_user.id)
+    if not budget.allowed:
+        logger.warning(
+            "CONTACT_BUDGET_EXCEEDED user=%s used=%d cap=%d (by-name path)",
+            current_user.id[:8], budget.used, budget.cap,
+        )
+        raise HTTPException(
+            status_code=429,
+            detail=(
+                f"Daily contact-lookup limit reached ({budget.used}/{budget.cap}). "
+                f"Resets at midnight UTC."
+            ),
+        )
 
     internal_tier = internal_tier_from_public_match_quality(match_quality)
 
@@ -366,6 +411,11 @@ async def get_llm_company_contacts(
             industry=industry,
             job_signals=job_signals,  # Phase 2
         )
+
+        # Audit #46: cache hits + linkedin_fallback don't burn credits,
+        # so only credit-burning provider responses increment the cap.
+        if is_provider_response(getattr(response, "source", None)):
+            await record_contact_lookup(current_user.id, company_name)
 
         # TD1-7: Wrap list-style endpoint response.
         return ApiResponse(data=_convert_to_api_response(response, service))
