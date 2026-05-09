@@ -100,10 +100,7 @@ export default function AdminDashboard() {
     <div className="flex-1 bg-[linear-gradient(180deg,hsl(var(--muted))_0%,hsl(var(--card))_320px)]">
       <main className="mx-auto w-full max-w-full px-6 py-8 lg:px-10">
         <section className="mb-8 rounded-sm border border-border bg-card p-6 shadow-sm md:p-8">
-          <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-primary">
-            Admin Console
-          </p>
-          <div className="mt-4 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <h1 className="text-[34px] font-semibold leading-tight tracking-tight text-foreground md:text-[44px]">
                 Platform overview

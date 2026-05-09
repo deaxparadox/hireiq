@@ -1,8 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ArrowRight, BadgeCheck, ShieldCheck, Target, TriangleAlert } from 'lucide-react';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { ArrowRight, BadgeCheck, ExternalLink } from 'lucide-react';
 import type {
   CareerIntelligence,
 } from './PortfolioRenderer';
@@ -22,7 +21,8 @@ interface CareerIntelligenceGridProps {
 
 function CareerIntelligenceGrid({ data, resumeSkills }: CareerIntelligenceGridProps) {
   const hasNoGaps = data.critical_gaps.length === 0 && data.proof_gaps.length === 0;
-  const primaryGaps = data.critical_gaps;
+  const primaryGaps = data.critical_gaps.slice(0, 5);
+  const readinessPct = Math.max(0, Math.min(100, Math.round(data.readiness_pct)));
 
   const topStrengths: string[] = (() => {
     const matched = data.transferable_strengths.map(s => s.skill);
@@ -38,174 +38,148 @@ function CareerIntelligenceGrid({ data, resumeSkills }: CareerIntelligenceGridPr
   })();
 
   return (
-    <div className="space-y-3">
-      <Card className="rounded-sm border-border/70 shadow-none">
-        <CardContent className="p-4">
-          <div className="flex items-start justify-between gap-3 mb-3">
-            <div>
-              <div className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/30 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
-                <Target className="h-3.5 w-3.5" />
-                Readiness
-              </div>
-              <div className="mt-3 flex items-end gap-2">
-                <span className="text-[20px] font-bold text-foreground">
-                  {Math.round(data.readiness_pct)}%
-                </span>
-                <span className="pb-0.5 text-[12px] text-muted-foreground">
-                  {data.readiness_label}
-                </span>
-              </div>
-            </div>
-            <span className="inline-flex items-center rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-secondary-foreground">
-              {data.target_role}
-            </span>
-          </div>
+    <div className="space-y-5">
+      <div>
+        <p className="text-[13px] font-semibold text-foreground">Readiness</p>
+        <div className="mt-2.5 flex items-center gap-3">
           <div
-            className="h-1.5 w-full rounded-full bg-muted overflow-hidden"
+            className="relative h-2 flex-1 overflow-hidden rounded-full bg-primary/10"
             role="progressbar"
-            aria-valuenow={Math.round(data.readiness_pct)}
+            aria-valuenow={readinessPct}
             aria-valuemin={0}
             aria-valuemax={100}
           >
             <div
               className="h-full rounded-full bg-primary transition-all"
-              style={{ width: `${Math.min(data.readiness_pct, 100)}%` }}
+              style={{ width: `${readinessPct}%` }}
             />
           </div>
-          {(topStrengths.length > 0 || data.critical_gaps.length > 0) && (
-            <div className="mt-3 pt-3 border-t border-border/50 space-y-1.5">
-              {topStrengths.length > 0 && (
-                <p className="text-[12.5px] text-secondary-foreground">
-                  <span className="font-semibold text-foreground">Strengths: </span>
-                  {topStrengths.join('; ')}.
-                </p>
-              )}
-              {data.critical_gaps.length > 0 && (
-                <p className="text-[12.5px] text-secondary-foreground">
-                  <span className="font-semibold text-foreground">Currently developing: </span>
-                  {data.critical_gaps.slice(0, 3).map(g => g.skill).join('; ')}.
-                </p>
-              )}
-            </div>
+          <span className="shrink-0 text-[13px] text-foreground">
+            <span className="font-semibold">{readinessPct}%</span>
+            {data.readiness_label && (
+              <span className="text-secondary-foreground"> – {data.readiness_label}</span>
+            )}
+          </span>
+          {data.target_role && (
+            <span className="shrink-0 inline-flex items-center rounded-md bg-primary/10 px-3 py-1.5 text-[13px] font-medium text-primary">
+              Target: {data.target_role}
+            </span>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
-      {data.critical_gaps.length > 0 && (
-        <Card className="rounded-sm border-border/70 shadow-none">
-          <CardHeader className="p-4 pb-2">
-            <CardTitle className="flex items-center gap-2 text-[13px] font-medium text-foreground">
-              <TriangleAlert className="h-4 w-4 text-amber-600" />
-              Learning priorities
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <div className="space-y-3">
-              {primaryGaps.map((gap, i) => (
-                <div key={i} className="rounded-sm border border-border/70 bg-muted/20 p-3">
-                  <div className="flex items-start gap-2.5">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted text-[11px] font-semibold text-muted-foreground">
-                      {i + 1}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[13px] font-medium text-foreground">{gap.skill}</p>
-                      <p className="mt-0.5 text-[12px] leading-relaxed text-muted-foreground">
-                        {gap.why_it_matters}
-                      </p>
-                      {gap.suggested_providers.length > 0 && (
-                        <div className="mt-2 flex flex-wrap gap-2">
-                          {gap.suggested_providers.map((p, j) => {
-                            const url = PROVIDER_URLS[p]
-                              ? `${PROVIDER_URLS[p]}${encodeURIComponent(gap.skill)}`
-                              : null;
-                            return url ? (
-                              <a
-                                key={j}
-                                href={url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2 py-1 text-[11px] text-primary hover:underline"
-                              >
-                                {p}
-                                <ArrowRight className="h-3 w-3" />
-                              </a>
-                            ) : (
-                              <span key={j} className="inline-flex items-center rounded-full border border-border bg-card px-2 py-1 text-[11px] text-muted-foreground">
-                                {p}
-                              </span>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  </div>
+      <div className="h-px w-full bg-border-light" />
+
+      {topStrengths.length > 0 && (
+        <p className="text-[14px] text-foreground leading-relaxed">
+          <span className="font-semibold">Strengths:</span>{' '}
+          <span className="text-secondary-foreground">{topStrengths.join('; ')}.</span>
+        </p>
+      )}
+
+      {primaryGaps.length > 0 && (
+        <div>
+          <p className="mb-3 text-[14px] font-bold text-foreground">Learning priorities</p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            {primaryGaps.map((gap, i) => (
+              <div
+                key={i}
+                className="flex flex-col rounded-md border border-border-light bg-card p-3.5"
+              >
+                <div className="flex items-start gap-2">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-primary">
+                    {i + 1}
+                  </span>
+                  <p className="text-[13px] font-bold leading-snug text-foreground">
+                    {gap.skill}
+                  </p>
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+                <p className="mt-2.5 flex-1 text-[12px] leading-relaxed text-secondary-foreground">
+                  {gap.why_it_matters}
+                </p>
+                {gap.suggested_providers.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {gap.suggested_providers.map((p, j) => {
+                      const url = PROVIDER_URLS[p]
+                        ? `${PROVIDER_URLS[p]}${encodeURIComponent(gap.skill)}`
+                        : null;
+                      return url ? (
+                        <a
+                          key={j}
+                          href={url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-md border border-primary/20 bg-primary/5 px-2 py-0.5 text-[11px] font-medium text-primary hover:bg-primary/10"
+                        >
+                          {p}
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      ) : (
+                        <span
+                          key={j}
+                          className="inline-flex items-center rounded-md border border-border bg-muted/30 px-2 py-0.5 text-[11px] text-muted-foreground"
+                        >
+                          {p}
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
       )}
 
       {data.proof_gaps.length > 0 && (
-        <Card className="rounded-sm border-border/70 shadow-none">
-          <CardHeader className="p-4 pb-2">
-            <CardTitle className="flex items-center gap-2 text-[13px] font-medium text-foreground">
-              <ShieldCheck className="h-4 w-4 text-primary" />
-              Proof gaps
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
-              {data.proof_gaps.map((pg, i) => (
-                <div key={i} className="rounded-sm border border-border/70 bg-muted/20 p-3">
-                  <p className="text-[13px] font-medium text-foreground">{pg.skill}</p>
-                  <p className="mt-0.5 text-[12px] text-muted-foreground">
-                    <span className="text-foreground">{pg.adjacent_skill}</span> &rarr; evidence needed
-                  </p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-                    {pg.evidence_hint}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+        <div>
+          <p className="mb-3 text-[14px] font-semibold text-foreground">Proof gaps</p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {data.proof_gaps.map((pg, i) => (
+              <div key={i} className="rounded-md border border-border-light bg-card p-3.5">
+                <p className="text-[13px] font-semibold text-foreground">{pg.skill}</p>
+                <p className="mt-0.5 text-[12px] text-muted-foreground">
+                  <span className="text-foreground">{pg.adjacent_skill}</span> → evidence needed
+                </p>
+                <p className="mt-1 text-[12px] leading-relaxed text-secondary-foreground">
+                  {pg.evidence_hint}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
       )}
 
       {data.next_moves.length > 0 && (
-        <Card className="rounded-sm border-border/70 shadow-none">
-          <CardHeader className="p-4 pb-2">
-            <CardTitle className="flex items-center gap-2 text-[13px] font-medium text-foreground">
-              <ArrowRight className="h-4 w-4 text-primary" />
-              Next moves
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <div className="space-y-3 border-l-2 border-border pl-3">
-              {data.next_moves.map((move, i) => (
-                <div key={i}>
-                  <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                    {move.timeframe}
-                  </p>
-                  <p className="mt-0.5 text-[12.5px] leading-relaxed text-foreground">
-                    {move.action}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+        <div className="rounded-md border border-border-light bg-card p-4 sm:p-5">
+          <div className="mb-4 flex items-center gap-2">
+            <ArrowRight className="h-4 w-4 text-primary" strokeWidth={2.5} />
+            <p className="text-[14px] font-semibold text-foreground">Next moves</p>
+          </div>
+          <ul className="relative space-y-3 border-l-2 border-border-light pl-5">
+            {data.next_moves.map((move, i) => (
+              <li key={i} className="relative">
+                <span
+                  className="absolute -left-[27px] top-[5px] h-2.5 w-2.5 rounded-full bg-primary ring-4 ring-card"
+                  aria-hidden
+                />
+                <p className="text-[13px] leading-relaxed text-foreground">
+                  <span className="font-semibold">{move.timeframe}</span>
+                  <span className="text-secondary-foreground"> – {move.action}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {hasNoGaps && (
-        <Card className="rounded-sm border-border/70 shadow-none">
-          <CardContent className="flex items-center gap-2 p-4 text-[13px] text-foreground">
-            <BadgeCheck size={16} className="text-muted-foreground" />
-            <span>
-              <span className="font-medium">Great match.</span> No critical skill gaps identified.
-            </span>
-          </CardContent>
-        </Card>
+        <div className="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-[13px] text-emerald-900">
+          <BadgeCheck className="h-4 w-4 text-emerald-600" />
+          <span>
+            <span className="font-semibold">Great match.</span> No critical skill gaps identified.
+          </span>
+        </div>
       )}
     </div>
   );

@@ -13,8 +13,6 @@ interface KanbanHeaderProps {
   selectedIndustry: string;
   onIndustryChange: (industry: string) => void;
   industries: string[];
-  filteredCount: number;
-  totalCount: number;
   isAuthenticated: boolean;
   embedInPage?: boolean;
   onClose: () => void;
@@ -26,8 +24,6 @@ export default function KanbanHeader({
   selectedIndustry,
   onIndustryChange,
   industries,
-  filteredCount,
-  totalCount,
   isAuthenticated,
   embedInPage,
   onClose,
@@ -48,16 +44,7 @@ export default function KanbanHeader({
         </svg>
       </div>
       <div className="section-header-text">
-        <div className="flex items-center gap-3">
-          <h1 className="section-header-title">Shortlist</h1>
-          {isAuthenticated && (
-            <span
-              className="px-2.5 py-0.5 rounded-full bg-accent text-primary text-[11px] font-bold tabular-nums mt-0.5 ring-1 ring-primary/10 font-card"
-            >
-              {filteredCount} / {totalCount}
-            </span>
-          )}
-        </div>
+        <h1 className="section-header-title">Shortlist</h1>
         <p className="section-header-subtitle">
           Manage your target companies and track your application progress
         </p>
