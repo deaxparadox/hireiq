@@ -137,6 +137,15 @@ function OnboardingPage() {
 
   const handleContinueToVoice = () => setStep('voice');
 
+  // Accessibility / UX fix (#42): voice-free path. Sends the user straight
+  // to /app/profile?incomplete=true where ProfileModal opens to the form
+  // and highlights the fields the matches gate still needs. The CV upload
+  // step has already populated resume_skills / education / work history;
+  // the user typically only needs to add target_role to proceed.
+  const handleSkipVoice = () => {
+    router.replace('/app/profile?incomplete=true');
+  };
+
   const handleVoiceDone = async () => {
     if (!session?.access_token) {
       router.replace('/auth/login');
@@ -356,14 +365,28 @@ function OnboardingPage() {
               </>
             )}
             {uploadStatus === 'success' && !pendingMergeData && !mergeError && (
-              <Button
-                type="button"
-                onClick={handleContinueToVoice}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-[14px] font-bold text-white shadow-sm transition-all hover:opacity-90 active:scale-95 h-auto [&_svg]:size-auto"
-              >
-                <Mic className="h-4 w-4" />
-                Continue to Akira
-              </Button>
+              <>
+                <Button
+                  type="button"
+                  onClick={handleContinueToVoice}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-[14px] font-bold text-white shadow-sm transition-all hover:opacity-90 active:scale-95 h-auto [&_svg]:size-auto"
+                >
+                  <Mic className="h-4 w-4" />
+                  Continue to Akira
+                </Button>
+                {/* Accessibility / UX fix (#42): users without a microphone,
+                    in a noisy environment, hearing impaired, or simply
+                    preferring text need a way out of the mandatory voice
+                    step. Routes to ProfileModal opened in incomplete mode. */}
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleSkipVoice}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3 text-[14px] font-bold shadow-sm transition-all active:scale-95 h-auto"
+                >
+                  Skip voice, continue with text
+                </Button>
+              </>
             )}
           </div>
 
@@ -384,7 +407,7 @@ function OnboardingPage() {
               Tell Akira about your career goals. It takes about 3 minutes.
             </p>
           </div>
-          <AkiraOnboarding onClose={handleVoiceDone} />
+          <AkiraOnboarding onClose={handleVoiceDone} onSkip={handleSkipVoice} />
         </div>
       )}
     </div>

@@ -17,6 +17,11 @@ interface AkiraOnboardingProps {
   isCompact?: boolean;
   voiceConsent?: boolean;
   onVoiceConsentChange?: (v: boolean) => void;
+  // Accessibility / UX fix (#42): when provided, the start screen renders a
+  // "Prefer to type?" link that lets users opt out of voice and complete
+  // their profile via the text form. Optional so the existing call sites
+  // (chat overlay, AkiraOverlay) keep their voice-only flow untouched.
+  onSkip?: () => void;
 }
 
 /** Generate unique room name per session */
@@ -30,6 +35,7 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
   isCompact = false,
   voiceConsent: voiceConsentProp,
   onVoiceConsentChange,
+  onSkip,
 }) => {
   const {
     room,
@@ -228,6 +234,19 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
           )}
         </Button>
         {!isCompact && <p className={`mt-4 text-sm ${themeTextMutedClass}`}>Start voice call with Akira</p>}
+
+        {/* Accessibility / UX fix (#42): voice-free escape hatch. Rendered
+            only when the parent supplies onSkip — keeps existing voice-only
+            surfaces (chat overlay, AkiraOverlay) unchanged. */}
+        {onSkip && (
+          <button
+            type="button"
+            onClick={onSkip}
+            className={`mt-3 ${isCompact ? 'text-[12px]' : 'text-sm'} font-medium underline underline-offset-4 hover:opacity-80 ${themeTextMutedClass}`}
+          >
+            Prefer to type? Fill the form instead
+          </button>
+        )}
 
         {error && (
           <ErrorAlert message={error} className="mt-6 max-w-md text-center" />

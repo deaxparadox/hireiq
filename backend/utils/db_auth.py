@@ -39,8 +39,7 @@ def _legacy_debug_print(*args: Any, **kwargs: Any) -> None:
         message = " ".join(str(a) for a in args)
         if message:
             logger.debug("db_auth legacy print: %s", message)
-    except Exception:
-        # Never raise from a logging shim
+    except Exception:  # noqa: BLE001 — never raise from a logging shim
         pass
 
 
@@ -601,90 +600,109 @@ class DatabaseAuthManager:
             return False
     
     async def update_conversation_session(
-        self, 
-        thread_id: str, 
+        self,
+        thread_id: str,
+        user_id: str,
         updates: Dict[str, Any]
     ) -> bool:
-        """Update conversation session with rich context data"""
+        """Update conversation session with rich context data.
+
+        Audit fix #43: scopes the UPDATE to (thread_id, user_id) so a user
+        with another user's thread_id can't overwrite their session. The
+        thread_id is a server-generated UUID so brute-force is infeasible,
+        but a leaked URL or log line shouldn't be a write primitive on
+        someone else's data. user_id is a required positional argument —
+        callers must supply it from get_current_user(request).id.
+        """
         print(f"🔄 DB: update_conversation_session called for {thread_id}")
-        
+
         if not self.supabase:
             print(f"❌ DB: No Supabase client for session update")
             return False
-        
+
         try:
             # Prepare update data with proper field handling
             update_data = {}
-            
+
             # Handle JSONB fields
             if 'user_profile' in updates and updates['user_profile']:
                 update_data['user_profile'] = updates['user_profile']
-            
+
             if 'conversation_context' in updates and updates['conversation_context']:
                 update_data['conversation_context'] = updates['conversation_context']
-            
+
             # Handle string fields
             for field in ['first_message', 'last_message_preview', 'conversation_summary', 'conversation_title']:
                 if field in updates and updates[field]:
                     update_data[field] = updates[field]
-            
+
             # Handle numeric fields
             for field in ['total_turns', 'successful_turns', 'searches_performed', 'companies_explored', 'message_count']:
                 if field in updates and updates[field] is not None:
                     update_data[field] = updates[field]
-            
+
             # Handle boolean fields
             for field in ['has_companies', 'is_pinned']:
                 if field in updates and updates[field] is not None:
                     update_data[field] = updates[field]
-            
+
             # Always update last_activity
             update_data['last_activity'] = datetime.utcnow().isoformat()
-            
+
             print(f"🔍 DB: Updating session {thread_id} with {len(update_data)} fields")
             print(f"🔍 DB: Update fields: {list(update_data.keys())}")
-            
+
             result = self.supabase.table('conversation_sessions')\
                 .update(update_data)\
                 .eq('thread_id', thread_id)\
+                .eq('user_id', user_id)\
                 .execute()
-            
+
             if result.data:
                 print(f"✅ DB: Successfully updated session {thread_id}")
                 return True
             else:
-                print(f"❌ DB: Failed to update session {thread_id} - no data returned")
+                # Empty result here means either the session doesn't exist
+                # or the user_id didn't match — the latter is the
+                # ownership-check denial path. Don't disclose which.
+                print(f"❌ DB: Update matched 0 rows for session {thread_id} (not found or not owned)")
                 return False
-                
+
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
             # TD1-2: Restrict exception handling to expected Supabase/network failures.
             print(f"❌ DB: Failed to update session {thread_id}: {e}")
             logger.error(f"Failed to update session {thread_id}: {e}")
             return False
-    
-    async def end_conversation_session(self, thread_id: str, summary: str = None) -> bool:
-        """Mark conversation session as ended with optional summary"""
+
+    async def end_conversation_session(self, thread_id: str, user_id: str, summary: str = None) -> bool:
+        """Mark conversation session as ended with optional summary.
+
+        Audit fix #43: same ownership scoping as update_conversation_session.
+        Both the started_at lookup and the UPDATE filter on (thread_id, user_id).
+        """
         print(f"🏁 DB: end_conversation_session called for {thread_id}")
-        
+
         if not self.supabase:
             print(f"❌ DB: No Supabase client for session end")
             return False
-        
+
         try:
-            # Get session start time to calculate duration
+            # Get session start time to calculate duration — scoped to owner
+            # so a non-owner can't even read the started_at timestamp.
             session_result = self.supabase.table('conversation_sessions')\
                 .select('started_at')\
                 .eq('thread_id', thread_id)\
+                .eq('user_id', user_id)\
                 .execute()
-            
+
             update_data = {
                 'ended_at': datetime.utcnow().isoformat(),
                 'last_activity': datetime.utcnow().isoformat()
             }
-            
+
             if summary:
                 update_data['conversation_summary'] = summary
-            
+
             # Calculate session duration if we have start time
             if session_result.data and len(session_result.data) > 0:
                 started_at = session_result.data[0].get('started_at')
@@ -692,19 +710,20 @@ class DatabaseAuthManager:
                     start_time = datetime.fromisoformat(started_at.replace('Z', '+00:00'))
                     duration = (datetime.utcnow() - start_time.replace(tzinfo=None)).total_seconds()
                     update_data['session_duration_seconds'] = int(duration)
-            
+
             result = self.supabase.table('conversation_sessions')\
                 .update(update_data)\
                 .eq('thread_id', thread_id)\
+                .eq('user_id', user_id)\
                 .execute()
-            
+
             if result.data:
                 print(f"✅ DB: Successfully ended session {thread_id}")
                 return True
             else:
-                print(f"❌ DB: Failed to end session {thread_id}")
+                print(f"❌ DB: End matched 0 rows for session {thread_id} (not found or not owned)")
                 return False
-                
+
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
             # TD1-2: Restrict exception handling to expected Supabase/network failures.
             print(f"❌ DB: Failed to end session {thread_id}: {e}")
@@ -1072,12 +1091,20 @@ def is_database_available() -> bool:
 # SESSION MANAGEMENT CONVENIENCE FUNCTIONS
 # ============================================
 
-async def update_conversation_session(thread_id: str, updates: Dict[str, Any]) -> bool:
-    """Update conversation session with context data"""
-    print(f"🔄 MAIN->DB: update_conversation_session({thread_id}, {list(updates.keys())})")
-    return await db_auth_manager.update_conversation_session(thread_id, updates)
+async def update_conversation_session(thread_id: str, user_id: str, updates: Dict[str, Any]) -> bool:
+    """Update conversation session with context data.
 
-async def end_conversation_session(thread_id: str, summary: str = None) -> bool:
-    """End conversation session with summary"""
+    Audit fix #43: user_id is required so the underlying UPDATE is scoped
+    to the owner. Pass current_user.id from get_current_user(request).
+    """
+    print(f"🔄 MAIN->DB: update_conversation_session({thread_id}, {list(updates.keys())})")
+    return await db_auth_manager.update_conversation_session(thread_id, user_id, updates)
+
+async def end_conversation_session(thread_id: str, user_id: str, summary: str = None) -> bool:
+    """End conversation session with summary.
+
+    Audit fix #43: user_id is required so the underlying UPDATE is scoped
+    to the owner. Pass current_user.id from get_current_user(request).
+    """
     print(f"🏁 MAIN->DB: end_conversation_session({thread_id})")
-    return await db_auth_manager.end_conversation_session(thread_id, summary)
+    return await db_auth_manager.end_conversation_session(thread_id, user_id, summary)

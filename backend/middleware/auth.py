@@ -59,8 +59,6 @@ OPTIONAL_AUTH_ROUTES = {
     "/apiv1/api/feedback",             # Anonymous feedback allowed
     "/apiv1/portfolio/templates",      # Template list is public reference data
     "/apiv1/portfolio/field-mappings", # Field mappings are public reference data
-    "/apiv1/api/schema/industries",    # Industry list is public reference data
-    "/apiv1/api/schema/normalize",     # Normalization is public reference data
     "/apiv1/auth/session",             # SEC-4: Session creation endpoint (needs JWT in body)
     "/apiv1/auth/session/verify",      # SEC-4: Session verification (will check cookie)
     "/apiv1/api/companies/browse",     # 3h-1: Free Explore search remains anonymous
@@ -297,8 +295,8 @@ class SupabaseJWTValidator:
                 if await is_jti_revoked(revocation_id):
                     logger.info("Token revoked (id=%s, logged out)", revocation_id[:8])
                     return None
-        except Exception:
-            pass  # Blacklist check is best-effort; never block on Redis failure
+        except Exception:  # noqa: BLE001 — blacklist check is best-effort; never block on Redis failure
+            pass
 
         return user
 
