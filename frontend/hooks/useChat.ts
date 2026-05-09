@@ -291,6 +291,49 @@ export const useChat = (options?: UseChatOptions) => {
       );
     };
 
+    // Typewriter buffer: Gemini often delivers tokens in big bursts (whole
+    // sentences in one chunk), which makes the UI flip from empty → full
+    // sentence rather than feel like typing. We accept chunks into `target`
+    // (ground truth) and progressively reveal them via `displayed` on a
+    // 16ms RAF-style tick. Reveal speed scales with backlog so we never
+    // fall further behind, and flushes immediately when the stream ends.
+    let target = '';
+    let displayed = '';
+    let typewriterTimer: ReturnType<typeof setInterval> | null = null;
+    const stopTypewriter = () => {
+      if (typewriterTimer) {
+        clearInterval(typewriterTimer);
+        typewriterTimer = null;
+      }
+    };
+    const startTypewriter = () => {
+      if (typewriterTimer) return;
+      typewriterTimer = setInterval(() => {
+        if (displayed.length >= target.length) {
+          stopTypewriter();
+          return;
+        }
+        const backlog = target.length - displayed.length;
+        // Reveal more characters when backlog is large so we catch up to
+        // a fast LLM, fewer when backlog is small so it feels typed.
+        const advance = Math.max(2, Math.ceil(backlog / 8));
+        displayed = target.slice(0, displayed.length + advance);
+        updateBotMessage({ content: displayed });
+      }, 16);
+    };
+    const flushTypewriter = () => {
+      stopTypewriter();
+      if (displayed !== target) {
+        displayed = target;
+        updateBotMessage({ content: displayed });
+      }
+    };
+    const resetTypewriter = () => {
+      stopTypewriter();
+      target = '';
+      displayed = '';
+    };
+
     try {
       debugLog('Streaming message via /chat/stream');
       ensureBotMessage();
@@ -311,13 +354,15 @@ export const useChat = (options?: UseChatOptions) => {
             break;
           case 'text':
             accumulatedText += event.chunk;
-            updateBotMessage({ content: accumulatedText });
+            target = accumulatedText;
+            startTypewriter();
             break;
           case 'text_reset':
             // A tool call materialized after some text streamed (rare with
             // Gemini but possible). Discard the buffered text so the tool
             // result lands on a clean slate.
             accumulatedText = '';
+            resetTypewriter();
             updateBotMessage({ content: '' });
             break;
           case 'panel_data': {
@@ -335,10 +380,14 @@ export const useChat = (options?: UseChatOptions) => {
             // of any drift; panel_data is also re-stamped from the final.
             if (event.response) {
               accumulatedText = event.response;
+              target = accumulatedText;
             }
             if (event.panel_data) {
               panelData = event.panel_data as PanelData;
             }
+            // Flush remaining typewriter backlog so the user sees the full
+            // response immediately on done, then stamp panel_data.
+            flushTypewriter();
             updateBotMessage({ content: accumulatedText, panel_data: panelData });
             break;
           case 'error':
@@ -350,12 +399,28 @@ export const useChat = (options?: UseChatOptions) => {
       if (streamErrorMessage) {
         // Backend signaled an error mid-stream. Replace the bot bubble with
         // the error text rather than leaving a half-streamed message.
+        stopTypewriter();
         updateBotMessage({ content: streamErrorMessage, panel_data: undefined });
+      } else if (
+        botMessageAdded &&
+        !accumulatedText.trim() &&
+        !(panelData?.companies?.length)
+      ) {
+        // Stream finished cleanly but produced nothing useful (no text, no
+        // companies). Surface a fallback so the user isn't staring at a blank
+        // chat after sending a message.
+        updateBotMessage({
+          content: "I couldn't find anything to show for that. Try rephrasing or being more specific.",
+          panel_data: undefined,
+        });
       }
 
       trackEvent('chat_message_sent', { message_length: content.trim().length });
     } catch (error) {
-      if (isApiAbortError(error) || isSseAbortError(error)) return;
+      if (isApiAbortError(error) || isSseAbortError(error)) {
+        stopTypewriter();
+        return;
+      }
       debugError('Error streaming message:', error);
       const isStream429 = error instanceof ChatStreamError && error.status === 429;
       const retryAfter = isStream429 ? error.retryAfter : undefined;
@@ -363,12 +428,14 @@ export const useChat = (options?: UseChatOptions) => {
         ? `You're sending messages too quickly. Please wait ${retryAfter ?? 60} seconds and try again.`
         : `Sorry, I'm having trouble connecting to the server. Error: ${error instanceof Error ? error.message : 'Unknown error'}`;
 
+      stopTypewriter();
       if (botMessageAdded) {
         updateBotMessage({ content: fallback, panel_data: undefined });
       } else {
         setMessages(prev => [...prev, { id: botMessageId, type: 'bot', content: fallback }]);
       }
     } finally {
+      stopTypewriter();
       finishTrackedRequest(controller);
       if (mountedRef.current) {
         setIsTyping(activeRequestsRef.current.size > 0);

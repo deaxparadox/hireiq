@@ -81,14 +81,72 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
 
   return (
     <div className="fixed bottom-8 right-8 z-[100] flex flex-col items-end gap-4">
-      {/* Call UI Overlay */}
+      {/* The Floating Button (rendered first so the call card appears below it) */}
+      <motion.button
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        onClick={handleToggleCall}
+        aria-label={isConnected ? "End voice call" : "Talk to Akira"}
+        initial={false}
+        animate={{ width: isConnected ? 56 : isHovered ? 176 : 56 }}
+        transition={{
+          width: { type: "spring", stiffness: 320, damping: 28, mass: 0.85 },
+          scale: { type: "spring", stiffness: 380, damping: 24 }
+        }}
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+        className={`relative group h-14 rounded-full flex items-center overflow-hidden ${
+          isConnected
+            ? "bg-transparent justify-center shadow-none"
+            : isHovered
+              ? "bg-card/95 backdrop-blur-md border border-primary/30 shadow-lg pl-0 pr-5 justify-start"
+              : "bg-transparent justify-center shadow-none"
+        }`}
+      >
+        <div className="flex items-center justify-center w-14 h-14 shrink-0">
+          {isConnected ? null : (
+            <div className="relative h-14 w-14 overflow-hidden rounded-full shadow-lg">
+              <Image
+                src="/akira.png"
+                alt="Akira"
+                fill
+                className="object-cover object-center translate-y-0.7"
+                sizes="60px"
+              />
+            </div>
+          )}
+        </div>
+
+        <AnimatePresence initial={false} mode="wait">
+          {isHovered && !isConnected && (
+            <motion.span
+              initial={{ opacity: 0, x: 6 }}
+              animate={{
+                opacity: 1,
+                x: 0,
+                transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1], delay: 0.04 }
+              }}
+              exit={{
+                opacity: 0,
+                x: 6,
+                transition: { duration: 0.16, ease: "easeInOut" }
+              }}
+              className="pr-1 text-foreground font-semibold whitespace-nowrap leading-none"
+            >
+              Talk to Akira
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </motion.button>
+
+      {/* Call UI Overlay (now below the button) */}
       <AnimatePresence>
         {showCallUI && (isConnected || isConnecting) && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+            initial={{ opacity: 0, scale: 0.9, y: -20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            className="mb-4 p-6 rounded-[32px] bg-card/80 backdrop-blur-xl border border-white/50 shadow-[0_20px_50px_rgba(0,0,0,0.1)] w-80 flex flex-col items-center gap-4"
+            exit={{ opacity: 0, scale: 0.9, y: -20 }}
+            className="p-6 rounded-[32px] bg-card/80 backdrop-blur-xl border border-white/50 shadow-[0_20px_50px_rgba(0,0,0,0.1)] w-80 flex flex-col items-center gap-4"
           >
             <div className="flex justify-between w-full items-center mb-2">
               <span className="text-[10px] font-bold uppercase tracking-widest text-primary">
@@ -161,71 +219,6 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* The Floating Button */}
-      <motion.button
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        onClick={handleToggleCall}
-        aria-label={isConnected ? "End voice call" : "Talk to Akira"}
-        initial={false}
-        animate={{ width: isConnected ? 56 : isHovered ? 176 : 56 }}
-        transition={{
-          width: { type: "spring", stiffness: 320, damping: 28, mass: 0.85 },
-          scale: { type: "spring", stiffness: 380, damping: 24 }
-        }}
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        className={`relative group h-14 rounded-full flex items-center overflow-hidden ${
-          isConnected 
-            ? "bg-card/90 backdrop-blur-md"
-            : isHovered 
-              ? "bg-card/95 backdrop-blur-md border border-primary/30 shadow-lg pl-0 pr-5 justify-start"
-              : "bg-transparent justify-center shadow-none"
-        }`}
-      >
-        <div className="flex items-center justify-center w-14 h-14 shrink-0">
-          {isConnected ? (
-             <div className="relative flex h-3 w-3">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
-            </div>
-          ) : (
-            <div className="relative h-14 w-14 overflow-hidden rounded-full shadow-lg">
-              <Image 
-                src="/akira.png" 
-                alt="Akira" 
-                fill 
-                className="object-cover object-center translate-y-0.7"
-                sizes="60px"
-              />
-            </div>
-          )}
-        </div>
-
-        <AnimatePresence initial={false} mode="wait">
-          {isHovered && !isConnected && (
-            <motion.span
-              initial={{ opacity: 0, x: 6 }}
-              animate={{
-                opacity: 1,
-                x: 0,
-                transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1], delay: 0.04 }
-              }}
-              exit={{
-                opacity: 0,
-                x: 6,
-                transition: { duration: 0.16, ease: "easeInOut" }
-              }}
-              className="pr-1 text-foreground font-semibold whitespace-nowrap leading-none"
-            >
-              Talk to Akira
-            </motion.span>
-          )}
-        </AnimatePresence>
-
-        {/* Ambient Glow */}
-        <div className={`absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-500 bg-card`}></div>
-      </motion.button>
     </div>
   );
 };

@@ -117,6 +117,9 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
     
   };
 
+  const iconClass = "min-h-0 min-w-0 !h-[15px] !w-[15px] stroke-[2] shrink-0";
+  const baseBtnClass = "h-6 w-6 rounded-full border border-border/60 bg-muted/20 p-0 leading-none transition-all duration-200 cursor-pointer active:scale-90 [&_svg]:size-auto";
+
   return (
     <>
     <div className="flex items-center gap-1">
@@ -125,17 +128,17 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
         size="icon"
         onClick={handleThumbsUp}
         className={`
-          h-auto w-auto rounded-full border border-border/70 bg-muted/30 p-1.5 transition-all duration-200 active:scale-90 cursor-pointer [&_svg]:size-auto
+          ${baseBtnClass}
           ${feedback === 'up'
             ? 'border-green-200 bg-green-50 text-green-600'
-            : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+            : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
           }
         `}
         aria-label="Like message"
         aria-pressed={feedback === 'up'}
       >
         <ThumbsUp
-          className={`w-3.5 h-3.5 transition-all duration-200 ${feedback === 'up' ? 'scale-110' : ''}`}
+          className={`${iconClass} transition-all duration-200 ${feedback === 'up' ? 'scale-110' : ''}`}
           fill={feedback === 'up' ? 'currentColor' : 'none'}
         />
       </Button>
@@ -145,17 +148,17 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
         size="icon"
         onClick={handleThumbsDown}
         className={`
-          h-auto w-auto rounded-full border border-border/70 bg-muted/30 p-1.5 transition-all duration-200 active:scale-90 cursor-pointer [&_svg]:size-auto
+          ${baseBtnClass}
           ${feedback === 'down'
             ? 'border-red-200 bg-red-50 text-red-500'
-            : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+            : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
           }
         `}
         aria-label="Dislike message"
         aria-pressed={feedback === 'down'}
       >
         <ThumbsDown
-          className={`w-3.5 h-3.5 transition-all duration-200 ${feedback === 'down' ? 'scale-110' : ''}`}
+          className={`${iconClass} transition-all duration-200 ${feedback === 'down' ? 'scale-110' : ''}`}
           fill={feedback === 'down' ? 'currentColor' : 'none'}
         />
       </Button>
@@ -165,18 +168,18 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
         size="icon"
         onClick={handleCopy}
         className={`
-          relative h-auto w-auto rounded-full border border-border/70 bg-muted/30 p-1.5 transition-all duration-200 active:scale-90 cursor-pointer [&_svg]:size-auto
+          relative ${baseBtnClass}
           ${copied
             ? 'border-green-200 bg-green-50 text-green-600'
-            : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+            : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
           }
         `}
         aria-label={copied ? "Copied!" : "Copy message"}
       >
         {copied ? (
-          <Check className="w-3.5 h-3.5" />
+          <Check className={iconClass} />
         ) : (
-          <Copy className="w-3.5 h-3.5" />
+          <Copy className={iconClass} />
         )}
         {copied && (
           <div className="absolute -top-9 left-1/2 transform -translate-x-1/2
@@ -195,10 +198,10 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
           <Button
             variant="ghost"
             size="icon"
-            className="h-auto w-auto rounded-full border border-border/70 bg-muted/30 p-1.5 transition-all duration-200 active:scale-90 cursor-pointer text-muted-foreground hover:bg-muted/60 hover:text-foreground data-[state=open]:bg-muted/60 data-[state=open]:text-foreground [&_svg]:size-auto"
+            className={`${baseBtnClass} text-muted-foreground hover:bg-muted/50 hover:text-foreground data-[state=open]:bg-muted/50 data-[state=open]:text-foreground`}
             aria-label="More options"
           >
-            <MoreHorizontal className="w-3.5 h-3.5" />
+            <MoreHorizontal className={iconClass} />
           </Button>
         </DropdownMenuTrigger>
         <BreadcrumbsMenu
