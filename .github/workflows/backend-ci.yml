@@ -198,4 +198,5 @@ jobs:
             tests/unit/core/test_llm_observability.py \
             tests/unit/test_gdpr_delete_plan.py \
             tests/unit/test_pii_prepare_profile.py \
-            tests/unit/test_cached_lmr_migration_present.py
+            tests/unit/test_cached_lmr_migration_present.py \
+            tests/unit/test_backfill_extracted_skills_cli.py
