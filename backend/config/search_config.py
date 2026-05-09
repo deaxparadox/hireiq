@@ -4,16 +4,30 @@ Central configuration for search pipeline, scoring, and tiering.
 All tunable thresholds in one place. Change values here — no code changes needed elsewhere.
 """
 
-# ── Composite Scoring Weights (7-component) ────────────────────────
-# Old 4-component: role=0.40, skills=0.25, location=0.20, freshness=0.15
+# ── Composite Scoring Weights (8-component, Apply-Now scorer) ──────
+#
+# These weights drive the per-job Apply-Now composite score (0-100) used
+# in services/tiering/apply_now_composite_scoring.py. That scorer is
+# invoked by company_tiering_service.py:978 for Tier A/B companies with
+# matching jobs and produces tiered_company["composite_score"].
+#
+# NOTE — there is a second, separate weight set in
+# services/search/ranker.py: _UNIFIED_WEIGHTS (6-component). The ranker's
+# unified scorer runs first and produces the company-level relevance
+# score; the Apply-Now scorer then runs per Tier A/B job using the
+# weights below for the ApplyNow CTA threshold actions.
+#
+# The two weight sets exist deliberately: ranker scores companies for
+# match relevance; the Apply-Now scorer scores individual jobs for
+# action-readiness. Don't unify without changing both UX surfaces.
 WEIGHT_ROLE = 0.30          # O*NET / category / title match
 WEIGHT_SKILLS = 0.20        # User skills ∩ job extracted_skills
-WEIGHT_SENIORITY = 0.15     # Experience level vs job seniority (NEW)
-WEIGHT_SALARY = 0.10        # Target salary vs job salary range (NEW)
+WEIGHT_SENIORITY = 0.15     # Experience level vs job seniority
+WEIGHT_SALARY = 0.10        # Target salary vs job salary range
 WEIGHT_LOCATION = 0.10      # City / country / remote match
-WEIGHT_LANGUAGE = 0.05      # Working language vs job language (NEW)
+WEIGHT_LANGUAGE = 0.05      # Working language vs job language
 WEIGHT_FRESHNESS = 0.07     # Job posting age
-WEIGHT_COMPANY_TYPE = 0.03  # Target company type vs company type (NEW)
+WEIGHT_COMPANY_TYPE = 0.03  # Target company type vs company type
 
 _TOTAL_WEIGHT = (
     WEIGHT_ROLE + WEIGHT_SKILLS + WEIGHT_SENIORITY + WEIGHT_SALARY

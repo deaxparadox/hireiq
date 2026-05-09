@@ -448,7 +448,6 @@ class TestDroppedColumnReferences:
         "backend/services/tiering/company_tiering_service.py",
         "backend/services/enrichment/company_display_service.py",
         "backend/services/intelligence/explainability_service.py",
-        "backend/graph/components/response/response.py",
     ]
 
     # Regex patterns for dropped columns

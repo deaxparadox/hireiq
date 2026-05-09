@@ -10,11 +10,4 @@ The primary search pipeline uses:
 Unified entry point: services.search.core_search_service.execute_core_search()
 """
 
-from graph.components.search.events import (
-    search_events,
-)
-
-
-__all__ = [
-    "search_events",
-]
+__all__: list[str] = []

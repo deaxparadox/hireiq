@@ -214,35 +214,18 @@ class BrowseService:
             logger.info(f"[{thread_id}] Explicit fields (MUST): {explicit_fields}")
 
             # ============================================================
-            # STEP 1.5: Layer 1 — produce NormalizedContext (non-breaking)
-            # ============================================================
-            normalized_context = None
-            try:
-                from services.search.normalizer import normalize as l1_normalize
-
-                normalized_context = await l1_normalize(
-                    mode="browse",
-                    raw_fields=raw_fields,
-                    user_profile=user_profile or {},
-                    explicit_fields=explicit_fields,
-                    thread_id=thread_id,
-                )
-                logger.info(
-                    f"[{thread_id}] L1 NormalizedContext: industry={normalized_context.industry.value}, "
-                    f"role={normalized_context.role.value}, pfb={normalized_context.profile_fallback_fields}"
-                )
-            except Exception:
-                logger.warning("[%s] L1 normalize() failed (non-breaking)", thread_id, exc_info=True)
-
-            # ============================================================
             # STEP 2: Call UNIFIED search pipeline
-            # SAME function as /chat - single source of truth
-            # Profile fallback merge happens inside core_search_service
+            # Audit Part 5 fix: removed a redundant L1 normalize() call
+            # that ran here BEFORE execute_core_search. core_search_service
+            # always runs L1 internally for browse (the raw_fields branch),
+            # so the result was overwritten anyway — wasted ~50–100 ms per
+            # browse request on a duplicate Gemini round-trip. SAME function
+            # as /chat - single source of truth. Profile fallback merge
+            # happens inside core_search_service.
             # ============================================================
             search_input = CoreSearchInput(
                 raw_fields=raw_fields,
                 explicit_fields=explicit_fields,
-                normalized_context=normalized_context,
             )
 
             result = await execute_core_search(
