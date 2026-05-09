@@ -12,10 +12,18 @@ interface ActionBarProps {
   isUser: boolean;
 }
 
-const ActionBar: React.FC<ActionBarProps> = ({ messageId, messageContent, isUser }) => {
+const ActionBar: React.FC<ActionBarProps> = ({
+  messageId,
+  messageContent,
+  isUser
+}) => {
   const toast = useToast();
+
   const [shareState, setShareState] = useState<'idle' | 'success'>('idle');
-  const [exportState, setExportState] = useState<'idle' | 'loading' | 'success'>('idle');
+
+  const [exportState, setExportState] = useState<
+    'idle' | 'loading' | 'success'
+  >('idle');
 
   const handleShare = async () => {
     try {
@@ -24,60 +32,95 @@ const ActionBar: React.FC<ActionBarProps> = ({ messageId, messageContent, isUser
           text: messageContent,
           title: 'Career Discovery Conversation'
         });
+
         toast.success('Shared', 'Content shared successfully.');
       } else {
-        // Fallback: copy to clipboard
         await navigator.clipboard.writeText(messageContent);
+
         toast.success('Copied', 'Copied to clipboard.');
       }
     } catch (error) {
-      // Check if user canceled the share dialog (this is normal behavior)
-      if (error instanceof Error && (error.name === 'AbortError' || error.message.includes('canceled') || error.message.includes('cancelled'))) {
-        // User canceled share - this is normal, don't show error
+      if (
+        error instanceof Error &&
+        (
+          error.name === 'AbortError' ||
+          error.message.includes('canceled') ||
+          error.message.includes('cancelled')
+        )
+      ) {
         return;
       }
-      
+
       debugError('Error sharing:', error);
-      // Fallback to clipboard for other errors
+
       try {
         await navigator.clipboard.writeText(messageContent);
+
         toast.info('Copied', 'Content copied to clipboard.');
       } catch (clipboardError) {
         debugError('Clipboard error:', clipboardError);
-        toast.error('Share failed', 'Unable to share or copy content. Please try again.');
+
+        toast.error(
+          'Share failed',
+          'Unable to share or copy content. Please try again.'
+        );
       }
     }
   };
 
   const handleExport = () => {
     try {
-      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const timestamp = new Date()
+        .toISOString()
+        .replace(/[:.]/g, '-');
+
       const filename = `career-advisor-response-${timestamp}.txt`;
-      
-      const content = `Career Advisor Bot Response\n` +
+
+      const content =
+        `Career Advisor Bot Response\n` +
         `Generated: ${new Date().toLocaleString()}\n` +
         `Message ID: ${messageId}\n` +
         `${'='.repeat(50)}\n\n` +
         messageContent;
-      
-      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+
+      const blob = new Blob(
+        [content],
+        { type: 'text/plain;charset=utf-8' }
+      );
+
       const url = URL.createObjectURL(blob);
+
       const a = document.createElement('a');
+
       a.href = url;
       a.download = filename;
       a.style.display = 'none';
+
       document.body.appendChild(a);
+
       a.click();
+
       document.body.removeChild(a);
+
       URL.revokeObjectURL(url);
-      toast.success('Exported', 'Response exported successfully.');
+
+      toast.success(
+        'Exported',
+        'Response exported successfully.'
+      );
     } catch (error) {
       debugError('Export failed:', error);
-      toast.error('Export failed', 'Please try again.');
+
+      toast.error(
+        'Export failed',
+        'Please try again.'
+      );
     }
   };
 
-  // Button component for consistent styling
+  const iconClass =
+    "min-h-0 min-w-0 !h-[15px] !w-[18px] stroke-[2] shrink-0";
+
   const ActionButton = ({
     onClick,
     icon: Icon,
@@ -95,25 +138,42 @@ const ActionBar: React.FC<ActionBarProps> = ({ messageId, messageContent, isUser
       variant="ghost"
       onClick={onClick}
       disabled={state === 'loading'}
-      className={`
-        group/btn h-auto rounded-full border border-border/70 bg-muted/30 px-2.5 py-1.5
-        text-[11px] font-medium transition-all duration-200 cursor-pointer
-        ${state === 'success'
-          ? 'border-green-200 bg-green-50 text-green-600'
-          : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
-        }
-        active:scale-95 [&_svg]:size-auto
-      `}
       aria-label={ariaLabel}
+      className={`
+        group/btn
+        h-6
+        gap-1
+        rounded-full
+        border border-border/60
+        bg-muted/20
+        px-2
+        py-2
+        text-[8px]
+        font-medium
+        leading-none
+        transition-all duration-200
+        cursor-pointer
+        active:scale-95
+        ${
+          state === 'success'
+            ? 'border-green-200 bg-green-50 text-green-600'
+            : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
+        }
+      `}
     >
       {state === 'loading' ? (
-        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+        <Loader2 className={`${iconClass} animate-spin`} />
       ) : state === 'success' ? (
-        <Check className="h-3.5 w-3.5" />
+        <Check className={iconClass} />
       ) : (
-        <Icon className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:scale-110" />
+        <Icon
+          className={`${iconClass} transition-transform duration-200 group-hover/btn:scale-110`}
+        />
       )}
-      <span className="tracking-wide">{state === 'success' ? 'Done' : label}</span>
+
+      <span className="leading-none tracking-wide">
+        {state === 'success' ? 'Done' : label}
+      </span>
     </Button>
   );
 
@@ -122,8 +182,12 @@ const ActionBar: React.FC<ActionBarProps> = ({ messageId, messageContent, isUser
       <ActionButton
         onClick={async () => {
           await handleShare();
+
           setShareState('success');
-          setTimeout(() => setShareState('idle'), 2000);
+
+          setTimeout(() => {
+            setShareState('idle');
+          }, 2000);
         }}
         icon={Share2}
         label="Share"
@@ -134,16 +198,20 @@ const ActionBar: React.FC<ActionBarProps> = ({ messageId, messageContent, isUser
       <ActionButton
         onClick={async () => {
           setExportState('loading');
+
           await handleExport();
+
           setExportState('success');
-          setTimeout(() => setExportState('idle'), 2000);
+
+          setTimeout(() => {
+            setExportState('idle');
+          }, 2000);
         }}
         icon={Download}
         label="Export"
         state={exportState}
         ariaLabel="Export message"
       />
-
     </div>
   );
 };

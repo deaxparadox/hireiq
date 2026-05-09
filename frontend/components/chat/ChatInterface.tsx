@@ -138,14 +138,41 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     }
   }, [onSendMessageRef, sendMessage]);
 
-  // No manual scroll needed — followOutput handles everything since
-  // the typing indicator is now part of the data array.
+  // Keep the streaming bubble pinned to the bottom: re-scroll whenever a new
+  // message lands, the typing state flips, or the tail bot message grows.
+  const lastChatItemKey = (() => {
+    const last = messages[messages.length - 1];
+    if (!last) return `t:${isTyping}`;
+    return `${last.type}:${last.id}:${(last.content ?? '').length}:${isTyping}`;
+  })();
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      virtuosoRef.current?.scrollToIndex({
+        index: 'LAST',
+        behavior: 'smooth',
+        align: 'end',
+      });
+    }, 50);
+    return () => window.clearTimeout(id);
+  }, [lastChatItemKey]);
 
-  // Build combined items: messages + typing placeholder (if typing)
+  // Build combined items: messages + typing placeholder (if typing).
+  // Drop bot messages that would render an empty card (no text and nothing
+  // to show in the panel) — happens when the stream times out or finishes
+  // with `panel_data: {}` and no accumulated text.
   const chatItems = React.useMemo(() => {
-    const items: Array<{ type: 'message'; data: typeof messages[0] } | { type: 'typing' }> = 
-      messages.map(m => ({ type: 'message' as const, data: m }));
-    if (isTyping) {
+    const items: Array<{ type: 'message'; data: typeof messages[0] } | { type: 'typing' }> = [];
+    for (const m of messages) {
+      if (m.type === 'bot') {
+        const hasText = (m.content ?? '').trim() !== '';
+        const hasCompanies = (m.panel_data?.companies?.length ?? 0) > 0;
+        if (!hasText && !hasCompanies) continue;
+      }
+      items.push({ type: 'message' as const, data: m });
+    }
+    const last = items[items.length - 1];
+    const tailIsBotMessage = last?.type === 'message' && last.data.type === 'bot';
+    if (isTyping && !tailIsBotMessage) {
       items.push({ type: 'typing' as const });
     }
     return items;
@@ -238,7 +265,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   }, [sendMessage]);
 
   const virtuosoComponents = useMemo(() => ({
-    Footer: () => <div className="pb-20" />,
+    Footer: () => <div className="pb-22" />,
   }), []);
 
   const virtuosoStyle = useMemo(() => ({ height: '100%' as const }), []);
@@ -247,7 +274,17 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     if (item.type === 'typing') {
       return (
         <div className="mx-auto mt-4 max-w-3xl px-4 sm:px-6 pb-2">
-          <TypingIndicator progress={progress} />
+          <div className="w-full animate-in fade-in slide-in-from-bottom-2 duration-300">
+            <div className="w-full rounded-3xl border border-border/70 bg-card px-4 py-3.5 shadow-sm">
+              <div className="mb-3 flex items-center gap-2">
+                <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-landing-cta-bg text-[16px] text-primary-foreground">
+                  🐱
+                </div>
+                <span className="text-[13px] font-semibold tracking-tight text-landing-text">Akira</span>
+              </div>
+              <TypingIndicator progress={progress} />
+            </div>
+          </div>
         </div>
       );
     }
@@ -292,9 +329,9 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
               <Virtuoso
                 ref={virtuosoRef}
                 data={chatItems}
-                followOutput={(isAtBottom) => isAtBottom ? 'smooth' : false}
+                followOutput="smooth"
                 initialTopMostItemIndex={Math.max(0, chatItems.length - 1)}
-                atBottomThreshold={150}
+                atBottomThreshold={600}
                 itemContent={renderChatItem}
                 components={virtuosoComponents}
                 style={virtuosoStyle}
@@ -302,8 +339,8 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
           </div>
 
           {/* Input pinned at bottom — blends seamlessly with page */}
-          <div className="z-20 flex-shrink-0 border-t border-border/60 bg-background/92 backdrop-blur chat-input-enter">
-            <div className="mx-auto max-w-3xl px-4 pt-3 pb-4 sm:px-6">
+          <div className="z-20 flex-shrink-0 bg-background/92 backdrop-blur chat-input-enter">
+            <div className="mx-auto max-w-4xl px-4 pt-3 pb-4 sm:px-6">
               <ChatInput
                 value={inputValue}
                 onChange={setInputValue}

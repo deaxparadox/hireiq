@@ -74,5 +74,8 @@ export function calculateProfileCompletion(profile: ProfileLike): number {
     if (PROFILE_COMPLETION_EXCLUDED_KEYS.has(key)) return false;
     return hasNonEmptyValue(value);
   });
-  return Math.round((filledFields.length / PROFILE_COMPLETION_TOTAL_FIELDS) * 100);
+  // Cap at 100: schema has grown past PROFILE_COMPLETION_TOTAL_FIELDS, so a
+  // fully populated profile would otherwise read >100%.
+  const pct = Math.round((filledFields.length / PROFILE_COMPLETION_TOTAL_FIELDS) * 100);
+  return Math.min(100, pct);
 }

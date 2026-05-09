@@ -6,6 +6,7 @@ test suites, and SSE streaming (/chat/stream) for the live frontend.
 import asyncio
 import json
 import logging
+import os
 import uuid
 from typing import Optional
 
@@ -22,7 +23,10 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["chat"])
 
-CHAT_TIMEOUT_SECONDS = 30.0
+# rank_and_filter against the LLM commonly takes 12–18s on a hot search,
+# leaving little headroom for response generation under a 30s cap. 60s gives
+# search queries enough room while still bounding runaway requests.
+CHAT_TIMEOUT_SECONDS = float(os.getenv("CHAT_TIMEOUT_SECONDS", "60"))
 
 
 class ChatRequest(BaseModel):
