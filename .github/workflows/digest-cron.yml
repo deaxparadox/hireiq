@@ -1,0 +1,65 @@
+name: Digest Cron
+
+# Daily trigger for POST /api/digest/run.
+#
+# The endpoint is the trigger; per-user frequency (daily / weekly /
+# biweekly) is enforced server-side off `digest_preferences.last_sent_at`,
+# so a once-a-day cron is correct for every cadence — weekly users
+# simply aren't returned by get_users_due_for_digest until 7 days have
+# elapsed.
+#
+# Failure semantics: the endpoint only updates `last_sent_at` on
+# successful send, so a transient outage on day N naturally retries on
+# day N+1 — no in-workflow retry/backoff needed.
+#
+# Required repo secrets:
+#   BACKEND_URL  — e.g. https://api.trajectry.com  (no trailing slash)
+#   SECRET_KEY   — same value as the backend's SECRET_KEY env var
+#                  (the digest endpoint compares with hmac.compare_digest)
+
+on:
+  schedule:
+    # 14:00 UTC = 09:00 ET / 10:00 BST / 19:30 IST. Lands during morning
+    # for US east-coast users without being middle-of-the-night for EU.
+    - cron: "0 14 * * *"
+  workflow_dispatch:
+    # Manual trigger for testing — visible in Actions tab.
+
+concurrency:
+  group: digest-cron
+  cancel-in-progress: false
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: POST /api/digest/run
+        env:
+          BACKEND_URL: ${{ secrets.BACKEND_URL }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BACKEND_URL:-}" ]; then
+            echo "::error::BACKEND_URL secret is not set"
+            exit 1
+          fi
+          if [ -z "${SECRET_KEY:-}" ]; then
+            echo "::error::SECRET_KEY secret is not set"
+            exit 1
+          fi
+          # --fail-with-body: non-2xx => non-zero exit AND body printed
+          # so workflow logs show the server's error detail (e.g. 403
+          # "Invalid cron key") rather than a bare exit code.
+          response=$(curl --fail-with-body --silent --show-error \
+            --max-time 30 \
+            -X POST "${BACKEND_URL}/api/digest/run" \
+            -H "X-Cron-Key: ${SECRET_KEY}" \
+            -H "Content-Type: application/json")
+          echo "Response: ${response}"
+          # Surface the queued count to the workflow summary so a human
+          # scanning the Actions tab can see "queued=N" without opening
+          # the step log.
+          queued=$(echo "${response}" | python3 -c "import json,sys; print(json.load(sys.stdin).get('queued', '?'))" 2>/dev/null || echo "?")
+          echo "## Digest cron" >> "$GITHUB_STEP_SUMMARY"
+          echo "Queued: ${queued}" >> "$GITHUB_STEP_SUMMARY"
