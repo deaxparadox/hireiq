@@ -692,11 +692,66 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                     key={entry.label}
                     className={`grid grid-cols-[minmax(0,200px)_minmax(0,1fr)] gap-4 px-4 py-3 sm:px-5 ${i > 0 ? 'border-t border-border-light' : ''}`}
                   >
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground self-center">
-                      {entry.label.toUpperCase()}
+                    <p className="text-[13px] font-bold text-foreground self-center">
+                      {entry.label}
                     </p>
                     <p className="text-[14px] text-foreground self-center">
                       {capitalize(entry.value)}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </PersonaSectionRow>
+          );
+        })()}
+
+        {(() => {
+          const humanizeRemote = (v: unknown): string | null => {
+            if (v == null) return null;
+            const s = String(v).trim().toLowerCase();
+            if (!s) return null;
+            if (s === 'remote') return 'Remote-first';
+            if (s === 'hybrid') return 'Hybrid';
+            if (s === 'onsite' || s === 'on-site' || s === 'office') return 'On-site only';
+            return String(v).trim();
+          };
+          const humanizeVisa = (v: unknown): string | null => {
+            if (v === true || (typeof v === 'string' && v.trim().toLowerCase() === 'yes')) return 'Visa sponsorship required';
+            if (v === false || (typeof v === 'string' && v.trim().toLowerCase() === 'no')) return 'No sponsorship needed';
+            if (v != null && String(v).trim() !== '') return String(v).trim();
+            return null;
+          };
+          const humanizeAvailability = (v: unknown): string | null => {
+            if (v == null) return null;
+            const s = String(v).trim().toLowerCase();
+            if (!s) return null;
+            if (s === 'immediately' || s === 'immediate') return 'Available immediately';
+            return String(v).trim();
+          };
+          const logisticsEntries = [
+            { label: 'Deal Breakers', value: profileData.deal_breakers },
+            { label: 'Remote Preference', value: humanizeRemote(profileData.remote_preference) },
+            { label: 'Working Languages', value: profileData.working_language_pref },
+            { label: 'Visa Sponsorship', value: humanizeVisa(profileData.visa_sponsorship_required) },
+            { label: 'Availability', value: humanizeAvailability(profileData.availability_to_start) },
+          ].filter(e => e.value != null && String(e.value).trim() !== '');
+          if (logisticsEntries.length === 0) return null;
+          return (
+            <PersonaSectionRow
+              title="What to expect"
+              subtitle="Deal-breakers, preferences, and logistics."
+            >
+              <div className="overflow-hidden rounded-md border border-border-light">
+                {logisticsEntries.map((entry, i) => (
+                  <div
+                    key={entry.label}
+                    className={`grid grid-cols-[minmax(0,200px)_minmax(0,1fr)] gap-4 px-4 py-3 sm:px-5 ${i > 0 ? 'border-t border-border-light' : ''}`}
+                  >
+                    <p className="text-[13px] font-bold text-foreground self-center">
+                      {entry.label}
+                    </p>
+                    <p className="text-[14px] text-foreground self-center">
+                      {String(entry.value)}
                     </p>
                   </div>
                 ))}
@@ -812,61 +867,6 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
             </div>
           )}
         </PersonaSectionRow>
-
-        {(() => {
-          const humanizeRemote = (v: unknown): string | null => {
-            if (v == null) return null;
-            const s = String(v).trim().toLowerCase();
-            if (!s) return null;
-            if (s === 'remote') return 'Remote-first';
-            if (s === 'hybrid') return 'Hybrid';
-            if (s === 'onsite' || s === 'on-site' || s === 'office') return 'On-site only';
-            return String(v).trim();
-          };
-          const humanizeVisa = (v: unknown): string | null => {
-            if (v === true || (typeof v === 'string' && v.trim().toLowerCase() === 'yes')) return 'Visa sponsorship required';
-            if (v === false || (typeof v === 'string' && v.trim().toLowerCase() === 'no')) return 'No sponsorship needed';
-            if (v != null && String(v).trim() !== '') return String(v).trim();
-            return null;
-          };
-          const humanizeAvailability = (v: unknown): string | null => {
-            if (v == null) return null;
-            const s = String(v).trim().toLowerCase();
-            if (!s) return null;
-            if (s === 'immediately' || s === 'immediate') return 'Available immediately';
-            return String(v).trim();
-          };
-          const logisticsEntries = [
-            { label: 'Deal Breakers', value: profileData.deal_breakers },
-            { label: 'Remote Preference', value: humanizeRemote(profileData.remote_preference) },
-            { label: 'Working Languages', value: profileData.working_language_pref },
-            { label: 'Visa Sponsorship', value: humanizeVisa(profileData.visa_sponsorship_required) },
-            { label: 'Availability', value: humanizeAvailability(profileData.availability_to_start) },
-          ].filter(e => e.value != null && String(e.value).trim() !== '');
-          if (logisticsEntries.length === 0) return null;
-          return (
-            <PersonaSectionRow
-              title="What to expect"
-              subtitle="Deal-breakers, preferences, and logistics."
-            >
-              <div className="space-y-3">
-                {logisticsEntries.map((entry) => (
-                  <div
-                    key={entry.label}
-                    className="grid grid-cols-[minmax(0,200px)_minmax(0,1fr)] gap-6"
-                  >
-                    <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-                      {entry.label.toUpperCase()}
-                    </p>
-                    <p className="text-[14px] text-foreground">
-                      {String(entry.value)}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </PersonaSectionRow>
-          );
-        })()}
 
         {salaryTargetRole && (
           <PersonaSectionRow

@@ -140,7 +140,7 @@ function CareerIntelligenceGrid({ data, resumeSkills }: CareerIntelligenceGridPr
 
       {data.proof_gaps.length > 0 && (
         <div>
-          <p className="mb-3 text-[14px] font-semibold text-foreground">Proof gaps</p>
+          <p className="mb-3 text-[14px] font-bold text-foreground">Proof gaps</p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {data.proof_gaps.map((pg, i) => (
               <div key={i} className="rounded-md border border-border-light bg-card p-3.5">

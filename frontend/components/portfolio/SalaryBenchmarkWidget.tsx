@@ -149,24 +149,18 @@ const SalaryBenchmarkWidget: React.FC<SalaryBenchmarkWidgetProps> = ({
           )}
         </div>
 
-        <div className="relative mt-4 h-5">
-          <span
-            className="absolute -translate-x-1/2 text-[13px] text-foreground tabular-nums"
-            style={{ left: '0%' }}
-          >
-            P25 {fmt(p25, currency)}
+        <div className="relative mt-4 flex h-5 items-start justify-between">
+          <span className="text-[13px] text-muted-foreground tabular-nums">
+            Low {fmt(p25, currency)}
           </span>
           <span
-            className="absolute -translate-x-1/2 text-[13px] text-foreground tabular-nums"
+            className="absolute -translate-x-1/2 text-[13px] text-foreground font-semibold tabular-nums"
             style={{ left: `${medianPct}%` }}
           >
             Median {fmt(median, currency)}
           </span>
-          <span
-            className="absolute -translate-x-1/2 text-[13px] text-foreground tabular-nums"
-            style={{ left: '100%' }}
-          >
-            P75 {fmt(p75, currency)}
+          <span className="text-[13px] text-muted-foreground tabular-nums text-right">
+            High {fmt(p75, currency)}
           </span>
         </div>
       </div>
