@@ -1728,9 +1728,19 @@ class PortfolioGeneratorService:
                         )
                     except Exception as hs_err:  # noqa: BLE001 — HS is best-effort; fall back to no_data so the persona page still renders
                         logger.debug("HS market_signals failed for %s: %s", display_name, hs_err)
-                        signals = {"activity": "no_data", "job_count_90d": 0, "employer_count": None, "fill_speed": None}
+                        signals = {
+                            "activity": "no_data", "job_count_90d": 0,
+                            "employer_count": None, "fill_speed": None,
+                            "salary_p25_usd": None, "salary_p50_usd": None,
+                            "salary_p75_usd": None, "salary_sample_size": 0,
+                        }
                 else:
-                    signals = {"activity": "no_data", "job_count_90d": 0, "employer_count": None, "fill_speed": None}
+                    signals = {
+                        "activity": "no_data", "job_count_90d": 0,
+                        "employer_count": None, "fill_speed": None,
+                        "salary_p25_usd": None, "salary_p50_usd": None,
+                        "salary_p75_usd": None, "salary_sample_size": 0,
+                    }
 
                 activity = signals["activity"]
                 job_count_90d = signals["job_count_90d"]
@@ -1756,6 +1766,13 @@ class PortfolioGeneratorService:
                     fill_speed=fill_speed,
                     opportunity_label=opportunity_label,
                     market_hint=market_hint,
+                    # Audit fix #3 — salary benchmark fields. .get with
+                    # defaults so older HS responses (pre-fix or stale
+                    # cache) don't crash the persona render.
+                    salary_p25_usd=signals.get("salary_p25_usd"),
+                    salary_p50_usd=signals.get("salary_p50_usd"),
+                    salary_p75_usd=signals.get("salary_p75_usd"),
+                    salary_sample_size=signals.get("salary_sample_size") or 0,
                 ))
 
                 if len(items) >= MARKET_VIEW_MAX_INDUSTRIES:
