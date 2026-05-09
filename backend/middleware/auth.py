@@ -47,6 +47,16 @@ PUBLIC_ROUTES = {
     # session cookie or bearer token — recipients click the link from their
     # mail client. CAN-SPAM and GDPR both require this to actually work.
     "/apiv1/api/unsubscribe",
+    # Digest cron trigger. Authenticated in-handler via X-Cron-Key HMAC
+    # against settings.secret_key (digest_routes.py:81). Same pattern as
+    # the Stripe/Resend webhook exemptions — without this, the GHA cron
+    # workflow gets 401 from the middleware before the X-Cron-Key check
+    # runs and zero digests ever go out.
+    "/apiv1/api/digest/run",
+    # Digest unsubscribe link. Authenticated in-handler via a signed
+    # itsdangerous token (digest_routes.py:115). Recipients click from
+    # their mail client — no session cookie or bearer token possible.
+    "/apiv1/api/digest/unsubscribe",
     "/apiv1/docs",
     "/apiv1/redoc",
     "/apiv1/openapi.json",
@@ -55,13 +65,13 @@ PUBLIC_ROUTES = {
 # SEC-9: Cleaned up optional-auth routes - chat now requires auth to prevent LLM abuse
 # 3h-1: Browse stays free forever for anonymous landing-page Explore.
 OPTIONAL_AUTH_ROUTES = {
-    "/apiv1/chat/initialize",          # Initialize can work without auth (creates anon session)
-    "/apiv1/api/feedback",             # Anonymous feedback allowed
-    "/apiv1/portfolio/templates",      # Template list is public reference data
-    "/apiv1/portfolio/field-mappings", # Field mappings are public reference data
-    "/apiv1/auth/session",             # SEC-4: Session creation endpoint (needs JWT in body)
-    "/apiv1/auth/session/verify",      # SEC-4: Session verification (will check cookie)
-    "/apiv1/api/companies/browse",     # 3h-1: Free Explore search remains anonymous
+    "/apiv1/chat/initialize",  # Initialize can work without auth (creates anon session)
+    "/apiv1/api/feedback",  # Anonymous feedback allowed
+    "/apiv1/portfolio/templates",  # Template list is public reference data
+    "/apiv1/portfolio/field-mappings",  # Field mappings are public reference data
+    "/apiv1/auth/session",  # SEC-4: Session creation endpoint (needs JWT in body)
+    "/apiv1/auth/session/verify",  # SEC-4: Session verification (will check cookie)
+    "/apiv1/api/companies/browse",  # 3h-1: Free Explore search remains anonymous
 }
 
 
@@ -139,7 +149,10 @@ class SupabaseJWTValidator:
         from jwt import PyJWKClient
 
         now = time.monotonic()
-        if self._jwks_client is not None and (now - self._jwks_client_created_at) < JWKS_CACHE_LIFESPAN_SEC:
+        if (
+            self._jwks_client is not None
+            and (now - self._jwks_client_created_at) < JWKS_CACHE_LIFESPAN_SEC
+        ):
             return self._jwks_client
         if not self.supabase_url:
             raise ValueError("SUPABASE_URL is required for JWT verification")
@@ -213,7 +226,15 @@ class SupabaseJWTValidator:
                     algorithms=["RS256"],
                     audience="authenticated",
                 )
-            except (jwt.InvalidTokenError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            except (
+                jwt.InvalidTokenError,
+                httpx.HTTPError,
+                TimeoutError,
+                RuntimeError,
+                ValueError,
+                TypeError,
+                KeyError,
+            ) as e:
                 logger.warning("JWT verification failed after JWKS refresh: %s", e)
                 return None
         except jwt.ExpiredSignatureError:
@@ -225,7 +246,15 @@ class SupabaseJWTValidator:
         except jwt.InvalidTokenError as e:
             logger.warning("Invalid JWT: %s", e)
             return None
-        except (jwt.InvalidTokenError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        except (
+            jwt.InvalidTokenError,
+            httpx.HTTPError,
+            TimeoutError,
+            RuntimeError,
+            ValueError,
+            TypeError,
+            KeyError,
+        ) as e:
             logger.error("JWT verification error: %s", e)
             return None
 
@@ -275,7 +304,9 @@ class SupabaseJWTValidator:
             logger.warning("AUTH_BYPASS: JWT decoded without signature check (DEBUG=true)")
             user = self._validate_token_debug(token)
         elif not self.jwt_secret and not self.supabase_url:
-            logger.warning("Neither SUPABASE_JWT_SECRET nor SUPABASE_URL set; cannot verify JWT in production mode")
+            logger.warning(
+                "Neither SUPABASE_JWT_SECRET nor SUPABASE_URL set; cannot verify JWT in production mode"
+            )
             return None
         else:
             user = self._validate_token_production(token)
@@ -292,6 +323,7 @@ class SupabaseJWTValidator:
             revocation_id = raw_payload.get("session_id") or raw_payload.get("jti")
             if revocation_id:
                 from utils.redis_client import is_jti_revoked
+
                 if await is_jti_revoked(revocation_id):
                     logger.info("Token revoked (id=%s, logged out)", revocation_id[:8])
                     return None
@@ -339,13 +371,18 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
                     # This fires on EVERY authenticated request — at scale that's
                     # thousands of email-tagged log lines/day in CloudWatch/Datadog,
                     # which violates GDPR data minimization.
-                    logger.info("Authenticated request: user=%s -> %s", (user.id or "")[:8], request.url.path)
+                    logger.info(
+                        "Authenticated request: user=%s -> %s",
+                        (user.id or "")[:8],
+                        request.url.path,
+                    )
                     # Audit auth for state-changing or admin paths (avoid logging every GET)
                     method = request.method.upper()
                     path = request.url.path or ""
                     if method != "GET" or "/admin/" in path or "/user/" in path:
                         try:
                             from utils.audit_log import log_audit_event
+
                             log_audit_event(
                                 action="AUTH_SUCCESS",
                                 actor_id=user.id,
@@ -355,15 +392,21 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
                                 details={"path": path, "method": method},
                                 ip_address=request.client.host if request.client else None,
                             )
-                        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError):
+                        except (
+                            ImportError,
+                            AttributeError,
+                            RuntimeError,
+                            ValueError,
+                            TypeError,
+                            KeyError,
+                        ):
                             # TD1-2: Avoid blind exception handling; audit logging is best-effort.
                             pass
                 else:
                     logger.warning("Invalid token for request: %s", request.url.path)
 
-            if (
-                request.url.path.startswith("/apiv1/chat")
-                or is_optional_auth_route(request.url.path)
+            if request.url.path.startswith("/apiv1/chat") or is_optional_auth_route(
+                request.url.path
             ):
                 request.state.user = user
                 request.state.authenticated = user is not None

@@ -51,9 +51,12 @@ jobs:
           # --fail-with-body: non-2xx => non-zero exit AND body printed
           # so workflow logs show the server's error detail (e.g. 403
           # "Invalid cron key") rather than a bare exit code.
+          # Path is /apiv1/api/digest/run — the backend mounts every
+          # router under api_v1_router (prefix=/apiv1) in main.py, and
+          # the route inside digest_routes.py is /api/digest/run.
           response=$(curl --fail-with-body --silent --show-error \
             --max-time 30 \
-            -X POST "${BACKEND_URL}/api/digest/run" \
+            -X POST "${BACKEND_URL}/apiv1/api/digest/run" \
             -H "X-Cron-Key: ${SECRET_KEY}" \
             -H "Content-Type: application/json")
           echo "Response: ${response}"
