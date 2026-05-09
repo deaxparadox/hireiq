@@ -99,9 +99,17 @@ def _build_user_profile(ctx: NormalizedContext) -> Dict[str, Any]:
     }
 
 
-# ── Unified scorer (replaces compute_apply_now_composite_score + legacy) ──
-
-
+# ── Unified company-level scorer (6-component) ────────────────────
+#
+# Used at line ~423 below to compute the per-company unified score
+# (skill_overlap, hiring_activity, salary_match, seniority_role,
+# freshness, career_priority). This is distinct from the 8-component
+# WEIGHT_* set in config/search_config.py, which drives the per-job
+# Apply-Now composite score in services/tiering/apply_now_composite_
+# scoring.py — both scorers are alive and intentional.
+#
+# Must sum to 1.0 (asserted below). The 8-component config-side weights
+# carry the same invariant via a parallel assert in search_config.py.
 _UNIFIED_WEIGHTS: Dict[str, float] = {
     "skill_overlap":    0.25,
     "hiring_activity":  0.20,
@@ -110,6 +118,11 @@ _UNIFIED_WEIGHTS: Dict[str, float] = {
     "freshness":        0.10,
     "career_priority":  0.10,
 }
+
+_UNIFIED_WEIGHT_TOTAL = sum(_UNIFIED_WEIGHTS.values())
+assert abs(_UNIFIED_WEIGHT_TOTAL - 1.0) < 1e-9, (
+    f"_UNIFIED_WEIGHTS must sum to 1.0, got {_UNIFIED_WEIGHT_TOTAL:.4f}"
+)
 
 
 def _select_best_job(
