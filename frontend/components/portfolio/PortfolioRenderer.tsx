@@ -712,7 +712,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
             : "Skill gaps, transferable strengths, and what to learn next."}
         >
           {career_intelligence ? (
-            <CareerIntelligenceGrid data={career_intelligence} resumeSkills={profileData.resume_skills} />
+            <CareerIntelligenceGrid data={career_intelligence} resumeSkills={profileData.resume_skills as string | string[] | null | undefined} />
           ) : (
             <div className="rounded-sm border border-border bg-background p-4 text-[13px] text-secondary-foreground">
               Add a target role to your profile to unlock career intelligence.
