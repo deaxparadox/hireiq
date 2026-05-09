@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ArrowRight, BadgeCheck, ExternalLink } from 'lucide-react';
+import { BadgeCheck, ExternalLink } from 'lucide-react';
 import type {
   CareerIntelligence,
 } from './PortfolioRenderer';
@@ -39,6 +39,13 @@ function CareerIntelligenceGrid({ data, resumeSkills }: CareerIntelligenceGridPr
 
   return (
     <div className="space-y-5">
+      {topStrengths.length > 0 && (
+        <p className="text-[14px] text-foreground leading-relaxed">
+          <span className="font-semibold">Strengths:</span>{' '}
+          <span className="text-secondary-foreground">{topStrengths.join('; ')}.</span>
+        </p>
+      )}
+
       <div>
         <p className="text-[13px] font-semibold text-foreground">Readiness</p>
         <div className="mt-2.5 flex items-center gap-3">
@@ -67,15 +74,6 @@ function CareerIntelligenceGrid({ data, resumeSkills }: CareerIntelligenceGridPr
           )}
         </div>
       </div>
-
-      <div className="h-px w-full bg-border-light" />
-
-      {topStrengths.length > 0 && (
-        <p className="text-[14px] text-foreground leading-relaxed">
-          <span className="font-semibold">Strengths:</span>{' '}
-          <span className="text-secondary-foreground">{topStrengths.join('; ')}.</span>
-        </p>
-      )}
 
       {primaryGaps.length > 0 && (
         <div>
@@ -147,29 +145,6 @@ function CareerIntelligenceGrid({ data, resumeSkills }: CareerIntelligenceGridPr
               </div>
             ))}
           </div>
-        </div>
-      )}
-
-      {data.next_moves.length > 0 && (
-        <div className="rounded-md border border-border-light bg-card p-4 sm:p-5">
-          <div className="mb-4 flex items-center gap-2">
-            <ArrowRight className="h-4 w-4 text-primary" strokeWidth={2.5} />
-            <p className="text-[14px] font-semibold text-foreground">Next moves</p>
-          </div>
-          <ul className="relative space-y-3 border-l-2 border-border-light pl-5">
-            {data.next_moves.map((move, i) => (
-              <li key={i} className="relative">
-                <span
-                  className="absolute -left-[27px] top-[5px] h-2.5 w-2.5 rounded-full bg-primary ring-4 ring-card"
-                  aria-hidden
-                />
-                <p className="text-[13px] leading-relaxed text-foreground">
-                  <span className="font-semibold">{move.timeframe}</span>
-                  <span className="text-secondary-foreground"> – {move.action}</span>
-                </p>
-              </li>
-            ))}
-          </ul>
         </div>
       )}
 

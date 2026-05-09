@@ -5,16 +5,9 @@ import {
   FileText,
   RefreshCw,
   Lightbulb,
-  BarChart3,
   Zap,
-  UserCircle,
-  Target,
-  DollarSign,
-  ClipboardList,
-  Star,
   Clock3,
   CheckCircle2,
-  Activity,
 } from 'lucide-react';
 import CareerIntelligenceGrid from './CareerIntelligenceGrid';
 import SalaryBenchmarkWidget from './SalaryBenchmarkWidget';
@@ -416,28 +409,13 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
     return value && value !== '' && (!Array.isArray(value) || value.length > 0);
   }).length;
 
-  const IconBadge = ({
-    children,
-  }: {
-    children: React.ReactNode;
-    tone?: 'blue' | 'violet' | 'green' | 'amber' | 'slate';
-  }) => (
-    <span className="inline-flex h-10 w-10 items-center justify-center rounded-full text-primary ">
-      <span className="[&>svg]:h-[18px] [&>svg]:w-[18px] [&>svg]:stroke-[2]">{children}</span>
-    </span>
-  );
-
   const PersonaSectionRow = ({
-    icon,
     title,
-    tag,
     subtitle,
     children,
     footer,
   }: {
-    icon: React.ReactNode;
     title: string;
-    tag?: string;
     subtitle?: string;
     children: React.ReactNode;
     footer?: React.ReactNode;
@@ -445,19 +423,14 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
     <div className="overflow-hidden rounded-md border border-border-light bg-card">
       <div className="grid grid-cols-1 gap-5 p-5 sm:p-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8">
         <div className="min-w-0">
-          <div className="flex items-start gap-3 min-w-0">
-            {icon}
-            <div className="min-w-0">
-              <h3 className="text-[15px] sm:text-[16px] font-semibold tracking-tight text-foreground leading-tight">
-                {title}
-              </h3>
-              {subtitle && (
-                <p className="mt-1.5 text-[13px] text-secondary-foreground leading-relaxed">
-                  {subtitle}
-                </p>
-              )}
-            </div>
-          </div>
+          <h3 className="text-[15px] sm:text-[16px] font-semibold tracking-tight text-foreground leading-tight">
+            {title}
+          </h3>
+          {subtitle && (
+            <p className="mt-1.5 text-[13px] text-secondary-foreground leading-relaxed">
+              {subtitle}
+            </p>
+          )}
         </div>
         <div className="min-w-0">{children}</div>
       </div>
@@ -494,9 +467,9 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
     return (
       <div className="portfolio-empty">
         <div className="mb-4">
-          <IconBadge tone="slate">
-            <FileText />
-          </IconBadge>
+          <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-muted">
+            <FileText className="h-5 w-5 text-muted-foreground" />
+          </div>
         </div>
         <h2 className="portfolio-empty-title">Complete your profile to generate your persona</h2>
         <p className="portfolio-empty-text">
@@ -513,9 +486,9 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
     return (
       <div className="portfolio-empty">
         <div className="mb-4">
-          <IconBadge tone="violet">
-            <Zap />
-          </IconBadge>
+          <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+            <Zap className="h-5 w-5 text-primary" />
+          </div>
         </div>
         <h2 className="portfolio-empty-title">Generate your career persona</h2>
         <p className="portfolio-empty-text">
@@ -579,23 +552,6 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
   const targetIndustry = typeof profileData.target_industry === 'string' ? profileData.target_industry.trim() : '';
   if (targetIndustry) whoPills.push({ key: 'industry', value: `Industry: ${targetIndustry}` });
 
-  const strengthList = (career_intelligence?.transferable_strengths ?? [])
-    .map(s => s.skill)
-    .filter(Boolean)
-    .slice(0, 3);
-  const developingList = (career_intelligence?.critical_gaps ?? [])
-    .map(g => g.skill)
-    .filter(Boolean)
-    .slice(0, 2);
-
-  const crackedStatus = persona.experience_level_tag === 'director' || persona.experience_level_tag === 'vp' || persona.experience_level_tag === 'c_level'
-    ? 'High potential'
-    : persona.experience_level_tag === 'senior_ic' || persona.experience_level_tag === 'manager'
-      ? 'Strong candidate'
-      : persona.experience_level_tag === 'mid_level'
-        ? 'Solid foundation'
-        : 'Emerging talent';
-
   const credibilityPct = persona.credibility_score !== null ? Math.round(persona.credibility_score * 100) : null;
   const interviewSignal = persona.ai_verified
     ? credibilityPct !== null && credibilityPct >= 80
@@ -617,23 +573,10 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
   return (
     <div className="portfolio-container space-y-4 p-5 sm:p-6">
       <PersonaSectionRow
-        icon={
-          <IconBadge tone="slate">
-            <UserCircle />
-          </IconBadge>
-        }
         title="Who they are"
-        tag="who"
         subtitle="The clearest recruiter-facing snapshot of this candidate."
         footer={
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-6">
-            <div className="flex items-center gap-2.5">
-              <Star className="h-4 w-4 shrink-0 text-emerald-600" strokeWidth={2} />
-              <p className="text-[13px] text-foreground">
-                <span className="font-semibold">Cracked status:</span>{' '}
-                <span className="text-secondary-foreground">{crackedStatus}</span>
-              </p>
-            </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-6">
             <div className="flex items-center gap-2.5">
               <Clock3 className="h-4 w-4 shrink-0 text-primary" strokeWidth={2} />
               <p className="text-[13px] text-foreground">
@@ -672,33 +615,55 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
           {persona.pitch}
         </p>
 
-        {strengthList.length > 0 && (
-          <p className="mt-2.5 text-[14px] text-foreground leading-relaxed">
-            <span className="font-semibold">Strengths:</span>{' '}
-            <span className="text-secondary-foreground">{strengthList.join('; ')}.</span>
-          </p>
-        )}
-
-        {developingList.length > 0 && (
-          <p className="mt-1.5 text-[14px] text-foreground leading-relaxed">
-            <span className="font-semibold">Currently developing:</span>{' '}
-            <span className="text-secondary-foreground">{developingList.join(', ')}.</span>
-          </p>
-        )}
       </PersonaSectionRow>
 
         <PersonaSectionRow
-          icon={
-            <IconBadge tone="blue">
-              <BarChart3 />
-            </IconBadge>
-          }
           title="What they bring"
-          tag="what"
           subtitle={career_intelligence?.transition_type === 'pivot'
             ? `Path from ${career_intelligence.current_role || 'current role'} to ${career_intelligence.target_role}`
             : "Skill gaps, transferable strengths, and what to learn next."}
         >
+          {(() => {
+            const rawSkills = profileData.resume_skills;
+            if (!rawSkills) return null;
+            const parsed: string[] = Array.isArray(rawSkills)
+              ? rawSkills.map(String).filter(Boolean)
+              : typeof rawSkills === 'string'
+                ? rawSkills.split(',').map((s: string) => s.trim()).filter(Boolean)
+                : [];
+            if (parsed.length === 0) return null;
+            const verifiedSet = new Set(
+              (career_intelligence?.transferable_strengths ?? []).map(s => s.skill.toLowerCase())
+            );
+            const MAX_SHOW = 8;
+            const visible = parsed.slice(0, MAX_SHOW);
+            const overflow = parsed.length - MAX_SHOW;
+            return (
+              <div className="mb-4">
+                <p className="mb-2 text-[13px] font-semibold text-foreground">Skills</p>
+                <div className="flex flex-wrap gap-2">
+                {visible.map((skill) => (
+                  <span
+                    key={skill}
+                    className={`inline-flex items-center rounded-md px-2.5 py-1 text-[12px] font-medium ${
+                      verifiedSet.has(skill.toLowerCase())
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : 'bg-muted text-secondary-foreground'
+                    }`}
+                  >
+                    {skill}
+                  </span>
+                ))}
+                {overflow > 0 && (
+                  <span className="inline-flex items-center rounded-md bg-muted px-2.5 py-1 text-[12px] font-medium text-muted-foreground">
+                    +{overflow} more
+                  </span>
+                )}
+                </div>
+              </div>
+            );
+          })()}
+
           {career_intelligence ? (
             <CareerIntelligenceGrid data={career_intelligence} resumeSkills={profileData.resume_skills as string | string[] | null | undefined} />
           ) : (
@@ -720,13 +685,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
           if (motivationEntries.length === 0) return null;
           return (
             <PersonaSectionRow
-              icon={
-                <IconBadge tone="violet">
-                  <Zap />
-                </IconBadge>
-              }
               title="Why they move"
-              tag="why"
               subtitle="What's driving this career move and what they're looking for."
             >
               <div className="overflow-hidden rounded-md border border-border-light">
@@ -749,13 +708,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
         })()}
 
         <PersonaSectionRow
-          icon={
-            <IconBadge tone="blue">
-              <Activity />
-            </IconBadge>
-          }
           title="How they show up"
-          tag="signal"
           subtitle="Interview-backed strengths and areas for growth."
         >
           {interview_profile ? (
@@ -895,13 +848,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
           if (logisticsEntries.length === 0) return null;
           return (
             <PersonaSectionRow
-              icon={
-                <IconBadge tone="slate">
-                  <ClipboardList />
-                </IconBadge>
-              }
               title="What to expect"
-              tag="objections"
               subtitle="Deal-breakers, preferences, and logistics."
             >
               <div className="space-y-3">
@@ -925,16 +872,12 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
         {salaryTargetRole && (
           <PersonaSectionRow
-            icon={
-              <IconBadge tone="green">
-                <DollarSign />
-              </IconBadge>
-            }
             title="Salary benchmark"
             subtitle="How your target salary compares to market data for your role."
           >
             <SalaryBenchmarkWidget
               targetRole={salaryTargetRole}
+              targetLocation={salaryTargetLocation}
               targetSalary={salaryTargetValue}
               professionKey={resolvedProfessionKey}
             />
@@ -943,11 +886,6 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
         {market_view && market_view.industries.length > 0 && (
           <PersonaSectionRow
-            icon={
-              <IconBadge tone="slate">
-                <BarChart3 />
-              </IconBadge>
-            }
             title="Market outlook"
             subtitle="The industries where your current profile appears most viable."
           >

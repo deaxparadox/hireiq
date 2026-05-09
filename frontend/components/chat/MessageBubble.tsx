@@ -153,9 +153,9 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                   title="Copy"
                 >
                   {copied ? (
-                    <Check className="min-h-0 min-w-0 !h-[15px] !w-[15px] stroke-[2] shrink-0 text-green-500" />
+                    <Check className="h-4 w-4 stroke-2 shrink-0 text-green-500" />
                   ) : (
-                    <Copy className="min-h-0 min-w-0 !h-[15px] !w-[15px] stroke-[2] shrink-0" />
+                    <Copy className="h-4 w-4 stroke-2 shrink-0" />
                   )}
                 </Button>
                 <Button
@@ -165,7 +165,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                   className="h-6 w-6 rounded-full border border-border/60 bg-muted/20 p-0 leading-none transition-all duration-200 cursor-pointer active:scale-90 text-muted-foreground hover:bg-muted/50 hover:text-foreground [&_svg]:size-auto"
                   title="Edit"
                 >
-                  <Pencil className="min-h-0 min-w-0 !h-[15px] !w-[15px] stroke-[2] shrink-0" />
+                  <Pencil className="h-4 w-4 stroke-2 shrink-0" />
                 </Button>
               </div>
             )}
