@@ -475,10 +475,40 @@ class DatabaseAuthManager:
             print(f"🔍 DB: Cleaned profile data ({len(cleaned_profile_data)} fields): {list(cleaned_profile_data.keys())}")
             
             # FIXED: Use direct upsert instead of RPC function
-            # First, check if profile exists
-            existing = self.supabase.table('user_profiles').select('user_id').eq('user_id', user_id).execute()
-            
+            # First, check if profile exists. Pull target_role/_industry +
+            # the existing LMR cache so we can invalidate on relevant
+            # changes (audit fix #7: cached_lmr_industries was never
+            # invalidated when the user changed their target on the
+            # profile page, so search kept boosting industries derived
+            # from the OLD role until the next voice session).
+            existing = self.supabase.table('user_profiles').select(
+                'user_id, target_role, target_industry, cached_lmr_industries'
+            ).eq('user_id', user_id).execute()
+
             if existing.data and len(existing.data) > 0:
+                # LMR invalidation: if the new payload changes target_role
+                # or target_industry AND the existing row has a cached LMR
+                # list, null the cache so the next ranker call doesn't
+                # apply the stale boost. Cache repopulates on the next
+                # voice session via post_voice_tasks._generate_lmr.
+                _existing_row = existing.data[0]
+                _old_role = _existing_row.get("target_role")
+                _old_industry = _existing_row.get("target_industry")
+                _has_cached_lmr = bool(_existing_row.get("cached_lmr_industries"))
+                _new_role = cleaned_profile_data.get("target_role", _old_role)
+                _new_industry = cleaned_profile_data.get("target_industry", _old_industry)
+                _role_changed = "target_role" in cleaned_profile_data and _new_role != _old_role
+                _industry_changed = (
+                    "target_industry" in cleaned_profile_data and _new_industry != _old_industry
+                )
+                if (_role_changed or _industry_changed) and _has_cached_lmr:
+                    cleaned_profile_data["cached_lmr_industries"] = None
+                    logger.info(
+                        "Invalidating cached_lmr_industries for user=%s (role_changed=%s, industry_changed=%s)",
+                        user_id[:8] if user_id else "?",
+                        _role_changed, _industry_changed,
+                    )
+
                 # Update existing profile
                 print(f"🔄 DB: Updating existing profile for {email}")
                 result = self.supabase.table('user_profiles').update(
