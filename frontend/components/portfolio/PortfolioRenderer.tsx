@@ -16,6 +16,7 @@ import {
 import CareerIntelligenceGrid from './CareerIntelligenceGrid';
 import SalaryBenchmarkWidget from './SalaryBenchmarkWidget';
 import { Button } from '@/components/ui/button';
+import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { debugError, debugLog } from '../../lib/debugLog';
 import { trackEvent } from '@/lib/analytics';
 import { apiClient, ApiError, isApiAbortError } from '@/lib/apiClient';
@@ -433,32 +434,37 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
     );
   };
 
-  // Persona section row — matches GoalTab/PreferencesTab/ResumeTab styling:
-  // 2-column grid with small uppercase header + hint on the left and content
-  // on the right, sans-serif throughout. `icon`, `tag`, and `index` are
-  // accepted for back-compat with prior call sites but not rendered.
   const PersonaSectionRow = ({
+    icon,
     title,
+    tag,
     subtitle,
     children,
   }: {
-    icon?: React.ReactNode;
+    icon: React.ReactNode;
     title: string;
     tag?: string;
     subtitle?: string;
     children: React.ReactNode;
-    index?: number;
   }) => (
     <div className="grid grid-cols-1 gap-5 px-4 py-5 sm:px-5 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-6">
       <div className="min-w-0">
-        <h4 className="text-[12px] font-semibold uppercase tracking-[0.12em] font-card text-foreground">
-          {title}
-        </h4>
-        {subtitle && (
-          <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
-            {subtitle}
-          </p>
-        )}
+        <div className="flex items-start gap-3 min-w-0">
+          {icon}
+          <div className="min-w-0">
+            <h3 className="text-[15px] sm:text-[16px] font-semibold tracking-tight text-foreground leading-tight">
+              {title}
+              {tag && (
+                <span className="ml-2 text-[11px] font-normal text-muted-foreground">({tag})</span>
+              )}
+            </h3>
+            {subtitle && (
+              <p className="mt-1 text-[12.5px] sm:text-[13px] text-secondary-foreground leading-snug">
+                {subtitle}
+              </p>
+            )}
+          </div>
+        </div>
       </div>
       <div className="min-w-0">{children}</div>
     </div>
@@ -564,139 +570,64 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
         : null;
 
 
-  // ─── Hero meta — eyebrow date, glance pills, verification badge. ────
-  const todayLabel = new Date()
-    .toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
-    .toUpperCase();
-
-  const heroGlancePills: { label: string; value: string }[] = [];
-  {
-    const ye = profileData.years_experience;
-    if (ye != null && String(ye).trim() !== '') {
-      const n = typeof ye === 'number' ? ye : parseInt(String(ye), 10);
-      if (!isNaN(n)) heroGlancePills.push({ label: 'Experience', value: `${n}+ yrs` });
-    }
-    const tl = profileData.target_location;
-    if (tl != null && String(tl).trim() !== '') {
-      heroGlancePills.push({ label: 'Location', value: String(tl).trim() });
-    }
-    const ti = profileData.target_industry;
-    if (ti != null && String(ti).trim() !== '') {
-      heroGlancePills.push({ label: 'Industry', value: String(ti).trim() });
-    }
-    const tr = profileData.target_role;
-    if (tr != null && String(tr).trim() !== '') {
-      heroGlancePills.push({ label: 'Target', value: String(tr).trim() });
-    }
-  }
-
   return (
-    <div className="rounded-sm">
+    <div className="portfolio-container rounded-sm p-5 sm:p-6">
       <div className="divide-y divide-border-light rounded-sm border border-border-light bg-card">
-        {/* ─── HERO row ─────────────────────────────────────────────────── */}
-        <div className="px-4 py-5 sm:px-5">
-          <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary font-card text-[18px] font-semibold leading-none text-primary-foreground sm:h-14 sm:w-14 sm:text-[20px]">
-              {(typeof profileData.resume_full_name === 'string' && profileData.resume_full_name.trim()
-                ? profileData.resume_full_name.trim()
-                : 'C').charAt(0).toUpperCase()}
-            </div>
-            <div className="min-w-0 flex-1">
-              {persona.experience_level_tag && (
-                <span
-                  className="inline-block font-card text-[11px] font-semibold uppercase tracking-[0.12em] text-primary"
-                  title={persona.experience_level || undefined}
-                >
-                  {EXPERIENCE_TAG_BADGE[persona.experience_level_tag] || persona.experience_level_tag.replace(/_/g, ' ')}
-                </span>
-              )}
-              <h2 className="mt-1 font-card text-[20px] sm:text-[22px] font-semibold leading-snug tracking-tight text-foreground">
-                {persona.headline}
-              </h2>
-
-              <p className="mt-3 text-[14px] leading-relaxed text-secondary-foreground whitespace-pre-line">
-                {persona.pitch}
-              </p>
-
-              {persona.ai_verified && (() => {
-                const pct = persona.credibility_score !== null ? Math.round(persona.credibility_score * 100) : null;
-                return (
-                  <div className="mt-5 inline-flex items-stretch gap-0 overflow-hidden rounded-sm border border-emerald-300/60 bg-emerald-50/40">
-                    {/* Stamp icon column */}
-                    <div className="flex shrink-0 items-center justify-center border-r border-emerald-200/80 bg-emerald-100/40 px-3">
-                      <BadgeCheck className="h-5 w-5 text-emerald-600" aria-hidden />
-                    </div>
-                    {/* Label + score */}
-                    <div className="flex flex-col justify-center px-4 py-2">
-                      <p className="font-card text-[10px] font-semibold uppercase tracking-[0.18em] leading-none text-emerald-700">
-                        Interview verified
-                      </p>
-                      {pct !== null && (
-                        <p className="mt-1.5 flex items-baseline gap-1.5 leading-none">
-                          <span className="font-serif text-[22px] font-medium tabular-nums text-emerald-900">
-                            {pct}%
-                          </span>
-                          <span className="font-card text-[10px] uppercase tracking-[0.12em] text-emerald-700">
-                            credibility
-                          </span>
-                        </p>
-                      )}
-                    </div>
-                    {/* Optional progress rail mirroring the percentage */}
-                    {pct !== null && (
-                      <div className="hidden w-32 self-stretch border-l border-emerald-200/80 bg-white/40 sm:flex sm:flex-col sm:justify-center sm:px-4">
-                        <div className="h-[2px] w-full bg-emerald-200/70">
-                          <div
-                            className="h-full bg-emerald-500"
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
-                        <p className="mt-2 flex justify-between font-card text-[9px] font-semibold uppercase tracking-[0.14em] text-emerald-700/80">
-                          <span>Start</span>
-                          <span>Verified</span>
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                );
-              })()}
-
-              {heroGlancePills.length > 0 && (
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  {heroGlancePills.map((pill) => (
-                    <span
-                      key={pill.label}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-[11px] uppercase tracking-[0.12em] font-card"
-                    >
-                      <span className="font-semibold text-muted-foreground">{pill.label}</span>
-                      <span className="font-semibold text-foreground tracking-normal normal-case">{pill.value}</span>
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* ─── SECTIONS ─────────────────────────────────────────────────── */}
         <PersonaSectionRow
-          index={1}
           icon={
             <IconBadge tone="slate">
               <UserCircle />
             </IconBadge>
           }
-          title="Skills & identity"
+          title="Who they are"
           tag="who"
-          subtitle="The capabilities and self-description that anchor this candidate."
+          subtitle="The clearest recruiter-facing snapshot of this candidate."
         >
-          {/* Skills chips (matched first) + the identity blurb. */}
           <div className="rounded-sm border border-border bg-background p-4">
-            {persona.skills_identity && (
-              <p className="mb-4 text-[13px] italic leading-relaxed text-secondary-foreground">
-                {persona.skills_identity}
-              </p>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-[18px] sm:text-[20px] font-semibold tracking-tight text-foreground leading-tight">
+                {persona.headline}
+              </h2>
+              {persona.experience_level_tag && (
+                <span
+                  className="text-[11px] font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full border bg-card text-primary border-border"
+                  title={persona.experience_level || undefined}
+                >
+                  {EXPERIENCE_TAG_BADGE[persona.experience_level_tag] || persona.experience_level_tag.replace(/_/g, ' ')}
+                </span>
+              )}
+            </div>
+
+            {(() => {
+              const glancePills: { label: string; value: string }[] = [];
+              const ye = profileData.years_experience;
+              if (ye != null && String(ye).trim() !== '') {
+                const n = typeof ye === 'number' ? ye : parseInt(String(ye), 10);
+                if (!isNaN(n)) glancePills.push({ label: 'Experience', value: `${n}+ yrs` });
+              }
+              const tl = profileData.target_location;
+              if (tl != null && String(tl).trim() !== '') {
+                glancePills.push({ label: 'Location', value: String(tl).trim() });
+              }
+              const ti = profileData.target_industry;
+              if (ti != null && String(ti).trim() !== '') {
+                glancePills.push({ label: 'Industry', value: String(ti).trim() });
+              }
+              if (glancePills.length === 0) return null;
+              return (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {glancePills.map((pill) => (
+                    <span
+                      key={pill.label}
+                      className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wide px-2.5 py-1 rounded-full border bg-card border-border"
+                    >
+                      <span className="font-normal text-muted-foreground">{pill.label}</span>
+                      <span className="font-semibold text-primary">{pill.value}</span>
+                    </span>
+                  ))}
+                </div>
+              );
+            })()}
 
             {(() => {
               const raw = profileData.resume_skills;
@@ -713,78 +644,20 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
               );
               const matched = allSkills.filter(s => matchedNames.has(s.toLowerCase()));
               const rest = allSkills.filter(s => !matchedNames.has(s.toLowerCase()));
+              const skills = [...matched, ...rest];
 
-              const limit = 12;
-              const matchedVisible = matched.slice(0, limit);
-              const restVisible = rest.slice(0, Math.max(0, limit - matchedVisible.length));
-              const remaining = allSkills.length - matchedVisible.length - restVisible.length;
-
-              // Donut math — circumference of r=32 ≈ 201, draw arc proportional to matched ratio
-              const matchedPct = allSkills.length > 0 ? matched.length / allSkills.length : 0;
-              const radius = 32;
-              const circumference = 2 * Math.PI * radius;
-              const matchedArc = circumference * matchedPct;
-
+              const limit = 8;
+              const visible = skills.slice(0, limit);
+              const remaining = skills.length - limit;
               return (
-                <div>
-                  <div className="mb-5 flex items-center gap-5">
-                    <div className="relative shrink-0">
-                      <svg viewBox="0 0 80 80" className="h-20 w-20" aria-hidden>
-                        <circle
-                          cx="40"
-                          cy="40"
-                          r={radius}
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="6"
-                          className="text-border-light"
-                        />
-                        <circle
-                          cx="40"
-                          cy="40"
-                          r={radius}
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="6"
-                          strokeDasharray={`${matchedArc} ${circumference - matchedArc}`}
-                          strokeDashoffset={circumference / 4}
-                          strokeLinecap="round"
-                          className="text-primary"
-                          transform="rotate(-90 40 40)"
-                        />
-                      </svg>
-                      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center leading-none">
-                        <span className="font-serif text-[18px] font-medium tabular-nums text-foreground">
-                          {Math.round(matchedPct * 100)}%
-                        </span>
-                      </div>
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] font-card text-muted-foreground">
-                        Skill match
-                      </p>
-                      <p className="mt-1 text-[14px] leading-snug text-foreground">
-                        <span className="font-semibold tabular-nums">{matched.length}</span>
-                        <span className="text-muted-foreground"> / {allSkills.length}</span> skills overlap with the target role
-                      </p>
-                    </div>
-                  </div>
-
-                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] font-card text-muted-foreground">
-                    Core skills
+                <div className="mt-3">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">
+                    Skills
                   </p>
                   <div className="flex flex-wrap gap-1.5">
-                    {matchedVisible.map((s) => (
+                    {visible.map((s) => (
                       <span
-                        key={`m-${s}`}
-                        className="inline-flex items-center rounded-full bg-primary px-2.5 py-1 text-[12px] font-medium text-primary-foreground"
-                      >
-                        {s}
-                      </span>
-                    ))}
-                    {restVisible.map((s) => (
-                      <span
-                        key={`r-${s}`}
+                        key={s}
                         className="inline-flex items-center rounded-full bg-muted px-2.5 py-1 text-[12px] font-medium text-foreground"
                       >
                         {s}
@@ -799,21 +672,44 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                 </div>
               );
             })()}
+
+            {persona.skills_identity && (
+              <div className="mt-3 rounded-sm border border-border bg-muted/20 px-3.5 py-2.5">
+                <p className="text-[13px] italic text-secondary-foreground">
+                  {persona.skills_identity}
+                </p>
+              </div>
+            )}
+
+            <p className="mt-3 text-[14.5px] text-secondary-foreground leading-relaxed whitespace-pre-line">
+              {persona.pitch}
+            </p>
+
+            {persona.ai_verified && (
+              <div className="mt-4 inline-flex items-center gap-2 rounded-sm border border-emerald-200 bg-emerald-50 px-3 py-2 text-[12.5px] font-semibold text-emerald-800">
+                <BadgeCheck className="w-4 h-4 text-emerald-600" />
+                <span>
+                  Interview verified
+                  {persona.credibility_score !== null ? (
+                    <span className="font-semibold text-emerald-900"> — {Math.round(persona.credibility_score * 100)}%</span>
+                  ) : null}
+                </span>
+              </div>
+            )}
           </div>
         </PersonaSectionRow>
 
         <PersonaSectionRow
-          index={2}
           icon={
             <IconBadge tone="blue">
               <Target />
             </IconBadge>
           }
-          title="Career trajectory"
+          title="What they bring"
           tag="what"
           subtitle={career_intelligence?.transition_type === 'pivot'
-            ? `Path from ${career_intelligence.current_role || 'current role'} to ${career_intelligence.target_role}.`
-            : "Transferable strengths, skill gaps, and what to learn next."}
+            ? `Path from ${career_intelligence.current_role || 'current role'} to ${career_intelligence.target_role}`
+            : "Skill gaps, transferable strengths, and what to learn next."}
         >
           {career_intelligence ? (
             <CareerIntelligenceGrid data={career_intelligence} resumeSkills={profileData.resume_skills as string | string[] | null | undefined} />
@@ -836,45 +732,42 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
           if (motivationEntries.length === 0) return null;
           return (
             <PersonaSectionRow
-              index={3}
               icon={
                 <IconBadge tone="violet">
                   <Zap />
                 </IconBadge>
               }
-              title="Motivation"
+              title="Why they move"
               tag="why"
-              subtitle="What's driving this candidate's next move."
+              subtitle="What's driving this career move and what they're looking for."
             >
-              <dl className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
-                {motivationEntries.map((entry) => (
-                  <div
-                    key={entry.label}
-                    className="border-l-2 border-primary/40 pl-4"
-                  >
-                    <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] font-card text-muted-foreground">
-                      {entry.label}
-                    </dt>
-                    <dd className="mt-2 text-[16px] font-semibold leading-snug text-foreground">
-                      {capitalize(entry.value)}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+              <div className="rounded-sm border border-border bg-background p-4">
+                <div className="space-y-3">
+                  {motivationEntries.map((entry) => (
+                    <div key={entry.label}>
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                        {entry.label}
+                      </p>
+                      <p className="mt-1 text-[14px] text-foreground">
+                        {capitalize(entry.value)}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </PersonaSectionRow>
           );
         })()}
 
         <PersonaSectionRow
-          index={4}
           icon={
             <IconBadge tone={interview_profile ? 'green' : 'amber'}>
               {interview_profile ? <BadgeCheck /> : <Lightbulb />}
             </IconBadge>
           }
-          title="Interview signal"
+          title="How they show up"
           tag="signal"
-          subtitle="Strengths and growth edges surfaced through the voice interview."
+          subtitle="Interview-backed strengths and areas for growth."
         >
           {interview_profile ? (
             <div className="space-y-3">
@@ -888,79 +781,57 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
               {interview_profile.strengths.length > 0 && (
                 <div className="grid gap-3 xl:grid-cols-2">
-                  {interview_profile.strengths.slice(0, 2).map((strength, index) => {
-                    const pct = Math.round(strength.score * 100);
-                    return (
-                      <div key={index} className="rounded-sm border border-emerald-200 bg-emerald-50/70 p-3.5">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="text-[14px] font-semibold leading-snug text-emerald-900">{strength.label}</p>
-                            <p className="mt-1 text-[13px] leading-relaxed text-emerald-800/90">{strength.description}</p>
-                          </div>
-                          <span className="shrink-0 font-serif text-[20px] font-medium leading-none tabular-nums text-emerald-900">
-                            {pct}%
-                          </span>
+                  {interview_profile.strengths.slice(0, 2).map((strength, index) => (
+                    <div key={index} className="rounded-sm border border-emerald-200 bg-emerald-50/70 p-3.5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-[13.5px] font-semibold text-emerald-900">{strength.label}</p>
+                          <p className="mt-1 text-[12.5px] leading-relaxed text-emerald-800/90">{strength.description}</p>
                         </div>
-                        <div className="mt-3 h-[3px] w-full overflow-hidden rounded-full bg-emerald-200/70">
-                          <div
-                            className="h-full bg-emerald-500"
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
+                        <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-1 text-[11px] font-semibold text-emerald-800">
+                          {Math.round(strength.score * 100)}%
+                        </span>
                       </div>
-                    );
-                  })}
+                    </div>
+                  ))}
                 </div>
               )}
 
-              {interview_profile.growth_edge && (() => {
-                const pct = Math.round(interview_profile.growth_edge.score * 100);
-                return (
-                  <div className="rounded-sm border border-amber-200 bg-amber-50/70 p-3.5">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-[14px] font-semibold leading-snug text-amber-900">{interview_profile.growth_edge.label}</p>
-                        <p className="mt-1 text-[13px] leading-relaxed text-amber-800/90">{interview_profile.growth_edge.diagnosis}</p>
-                      </div>
-                      <span className="shrink-0 font-serif text-[20px] font-medium leading-none tabular-nums text-amber-900">
-                        {pct}%
-                      </span>
+              {interview_profile.growth_edge && (
+                <div className="rounded-sm border border-amber-200 bg-amber-50/70 p-3.5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-[13.5px] font-semibold text-amber-900">{interview_profile.growth_edge.label}</p>
+                      <p className="mt-1 text-[12.5px] leading-relaxed text-amber-800/90">{interview_profile.growth_edge.diagnosis}</p>
                     </div>
-                    <div className="mt-3 h-[3px] w-full overflow-hidden rounded-full bg-amber-200/70">
-                      <div
-                        className="h-full bg-amber-500"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                    <div className="mt-3 flex items-start gap-2 rounded-sm bg-amber-100/80 p-2.5">
-                      <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden />
-                      <p className="text-[12px] leading-relaxed text-amber-900">{interview_profile.growth_edge.tip}</p>
-                    </div>
+                    <span className="shrink-0 rounded-full bg-amber-100 px-2 py-1 text-[11px] font-semibold text-amber-800">
+                      {Math.round(interview_profile.growth_edge.score * 100)}%
+                    </span>
                   </div>
-                );
-              })()}
+                  <div className="mt-3 flex items-start gap-2 rounded-sm bg-amber-100/80 p-2.5">
+                    <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden />
+                    <p className="text-[12px] leading-relaxed text-amber-900">{interview_profile.growth_edge.tip}</p>
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
-            <div className="space-y-6">
-              <p className="border-l-2 border-primary/40 pl-4 text-[15px] font-medium leading-relaxed text-foreground">
-                {persona.ai_verified
-                  ? "Your voice session is in progress — one more round to complete your interview signal."
-                  : "Complete a voice session to unlock your full interview signal."}
-                <span className="mt-2 block text-[13px] font-normal leading-relaxed text-muted-foreground">
+            <div className="space-y-3">
+              <div className="rounded-sm border border-border bg-background p-4">
+                <p className="text-[13.5px] font-medium text-foreground">
+                  {persona.ai_verified
+                    ? "Your voice session is in progress — one more round to complete your interview signal."
+                    : "Complete a voice session to unlock your full interview signal."}
+                </p>
+                <p className="mt-2 text-[12.5px] leading-relaxed text-muted-foreground">
                   The AI voice interview assesses you across 8 dimensions. Once complete, this section will show
                   your top strengths, a growth area with actionable advice, and a recruiter-ready summary.
-                </span>
-              </p>
+                </p>
+              </div>
 
-              <div>
-                <div className="flex items-baseline justify-between gap-3">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] font-card text-muted-foreground">
-                    Dimensions assessed
-                  </p>
-                  <p className="text-[11px] font-card text-muted-foreground">8 dimensions</p>
-                </div>
-                <div className="mt-3 h-px w-full bg-border-light" />
-                <ol className="mt-6 grid grid-cols-1 gap-x-10 gap-y-5 sm:grid-cols-2">
+              <div className="rounded-sm border border-border bg-muted/30 p-4">
+                <p className="mb-2.5 text-[11.5px] font-semibold uppercase tracking-wide text-muted-foreground">Dimensions assessed</p>
+                <div className="grid grid-cols-2 gap-x-6 gap-y-1.5">
                   {[
                     'Technical depth',
                     'Domain expertise',
@@ -970,54 +841,26 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                     'Impact evidence',
                     'Communication clarity',
                     'Overall credibility',
-                  ].map((dim, idx) => (
-                    <li
-                      key={dim}
-                      className="grid grid-cols-[36px_minmax(0,1fr)] gap-x-4 sm:grid-cols-[44px_minmax(0,1fr)] sm:gap-x-5"
-                    >
-                      <span
-                        className="font-serif text-[24px] sm:text-[28px] font-medium leading-none tabular-nums text-foreground/25 select-none"
-                        aria-hidden
-                      >
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      <span className="self-center text-[14px] font-medium leading-snug text-foreground">
-                        {dim}
-                      </span>
-                    </li>
+                  ].map((dim) => (
+                    <div key={dim} className="flex items-center gap-2 text-[12.5px] text-muted-foreground">
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-border" aria-hidden />
+                      {dim}
+                    </div>
                   ))}
-                </ol>
+                </div>
               </div>
 
               {personaData.interview_profile_hints && personaData.interview_profile_hints.length > 0 && (
-                <div>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] font-card text-muted-foreground">
-                      Preparation tips
-                    </p>
-                    <p className="text-[11px] font-card text-muted-foreground">
-                      {personaData.interview_profile_hints.slice(0, 3).length} {personaData.interview_profile_hints.slice(0, 3).length === 1 ? 'tip' : 'tips'}
-                    </p>
-                  </div>
-                  <div className="mt-3 h-px w-full bg-border-light" />
-                  <ol className="mt-6 space-y-5">
+                <div className="rounded-sm border border-border bg-background p-4">
+                  <p className="mb-2 text-[11.5px] font-semibold uppercase tracking-wide text-muted-foreground">Preparation tips</p>
+                  <ul className="space-y-2">
                     {personaData.interview_profile_hints.slice(0, 3).map((hint, index) => (
-                      <li
-                        key={index}
-                        className="grid grid-cols-[44px_minmax(0,1fr)] gap-x-5 sm:grid-cols-[56px_minmax(0,1fr)] sm:gap-x-7"
-                      >
-                        <span
-                          className="font-serif text-[28px] sm:text-[34px] font-medium leading-none tabular-nums text-foreground/25 select-none"
-                          aria-hidden
-                        >
-                          {String(index + 1).padStart(2, '0')}
-                        </span>
-                        <p className="self-center text-[14px] leading-relaxed text-secondary-foreground">
-                          {hint.tip}
-                        </p>
+                      <li key={index} className="flex items-start gap-2 text-[13px] text-secondary-foreground">
+                        <span className="mt-[6px] h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" aria-hidden />
+                        <span className="leading-relaxed">{hint.tip}</span>
                       </li>
                     ))}
-                  </ol>
+                  </ul>
                 </div>
               )}
             </div>
@@ -1057,43 +900,35 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
           if (logisticsEntries.length === 0) return null;
           return (
             <PersonaSectionRow
-              index={5}
               icon={
                 <IconBadge tone="slate">
                   <ClipboardList />
                 </IconBadge>
               }
-              title="Working preferences"
+              title="What to expect"
               tag="objections"
-              subtitle="Deal-breakers, location, sponsorship, and availability."
+              subtitle="Deal-breakers, preferences, and logistics."
             >
-              <dl className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
-                {logisticsEntries.map((entry) => {
-                  // Deal breakers can run long — span both columns so they
-                  // don't crowd the smaller fields next to them.
-                  const fullWidth = entry.label === 'Deal Breakers';
-                  return (
-                    <div
-                      key={entry.label}
-                      className={`border-l-2 border-primary/40 pl-4 ${fullWidth ? 'sm:col-span-2' : ''}`}
-                    >
-                      <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] font-card text-muted-foreground">
+              <div className="rounded-sm border border-border bg-background p-4">
+                <div className="space-y-3">
+                  {logisticsEntries.map((entry) => (
+                    <div key={entry.label}>
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                         {entry.label}
-                      </dt>
-                      <dd className="mt-2 text-[16px] font-semibold leading-snug text-foreground">
+                      </p>
+                      <p className="mt-1 text-[14px] text-foreground">
                         {String(entry.value)}
-                      </dd>
+                      </p>
                     </div>
-                  );
-                })}
-              </dl>
+                  ))}
+                </div>
+              </div>
             </PersonaSectionRow>
           );
         })()}
 
         {salaryTargetRole && (
           <PersonaSectionRow
-            index={6}
             icon={
               <IconBadge tone="green">
                 <DollarSign />
@@ -1112,7 +947,6 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
         {market_view && market_view.industries.length > 0 && (
           <PersonaSectionRow
-            index={7}
             icon={
               <IconBadge tone="slate">
                 <BarChart3 />
@@ -1121,111 +955,88 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
             title="Market outlook"
             subtitle="The industries where your current profile appears most viable."
           >
-            <div className="space-y-6">
+            <div className="space-y-3">
               {market_view.recommendation && (
-                <p className="border-l-2 border-primary/40 pl-4 text-[14px] leading-relaxed text-foreground">
-                  {market_view.recommendation}
-                </p>
+                <div className="rounded-sm border border-border bg-background p-4">
+                  <p className="text-[13px] leading-relaxed text-secondary-foreground">
+                    {market_view.recommendation}
+                  </p>
+                </div>
               )}
 
-              {(() => {
-                const maxJobCount = Math.max(...market_view.industries.map(it => it.job_count_90d ?? 0), 1);
-                return (
-                  <ol className="divide-y divide-border-light">
-                    {market_view.industries.map((item, i) => {
-                      const style = OPPORTUNITY_STYLE[item.opportunity_label] ?? OPPORTUNITY_STYLE.tough;
-                      const label = OPPORTUNITY_LABEL_DISPLAY[item.opportunity_label] ?? item.opportunity_label;
-                      const jobs = item.job_count_90d ?? 0;
-                      const barPct = Math.max(2, Math.round((jobs / maxJobCount) * 100));
-                      return (
-                        <li
-                          key={`mv-${i}`}
-                          className="grid grid-cols-[44px_minmax(0,1fr)] gap-x-5 py-5 first:pt-0 last:pb-0 sm:grid-cols-[56px_minmax(0,1fr)] sm:gap-x-7"
-                        >
-                          <span
-                            className="font-serif text-[28px] sm:text-[34px] font-medium leading-none tabular-nums text-foreground/25 select-none"
-                            aria-hidden
-                          >
-                            {String(i + 1).padStart(2, '0')}
-                          </span>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
+                {market_view.industries.map((item, i) => {
+                  const style = OPPORTUNITY_STYLE[item.opportunity_label] ?? OPPORTUNITY_STYLE.tough;
+                  const label = OPPORTUNITY_LABEL_DISPLAY[item.opportunity_label] ?? item.opportunity_label;
+                  return (
+                    <Card
+                      key={`mv-${i}`}
+                      className="rounded-sm border-border/70 bg-background shadow-none"
+                    >
+                      <CardContent className="p-3.5">
+                        <div className="flex items-start gap-3">
+                          <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${style.dot}`} />
 
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                              {onSearchIndustry ? (
-                                <Button
-                                  variant="link"
-                                  onClick={() => onSearchIndustry(item.industry_name)}
-                                  className="h-auto cursor-pointer p-0 text-left text-[17px] sm:text-[18px] font-semibold leading-snug text-foreground hover:text-primary hover:underline"
-                                  title={`Search for companies in ${item.industry_name}`}
-                                >
-                                  {item.industry_name}
-                                </Button>
-                              ) : (
-                                <h4 className="text-[17px] sm:text-[18px] font-semibold leading-snug text-foreground">
-                                  {item.industry_name}
-                                </h4>
-                              )}
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                {onSearchIndustry ? (
+                                  <Button
+                                    variant="link"
+                                    onClick={() => onSearchIndustry(item.industry_name)}
+                                    className="h-auto cursor-pointer p-0 text-left text-[13.5px] font-semibold text-primary hover:text-primary-hover hover:underline"
+                                    title={`Search for companies in ${item.industry_name}`}
+                                  >
+                                    {item.industry_name} &rarr;
+                                  </Button>
+                                ) : (
+                                  <span className="text-[13.5px] pl-0.5 font-semibold text-foreground">{item.industry_name}</span>
+                                )}
+                              </div>
 
-                              <span className={`inline-flex items-center gap-1.5 font-card text-[10px] font-semibold uppercase tracking-[0.14em] ${style.text}`}>
-                                <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} aria-hidden />
+                              <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${style.bg} ${style.text} ${style.border}`}>
                                 {label}
                               </span>
                             </div>
 
-                            <p className="mt-2 text-[13px] leading-relaxed text-secondary-foreground">
+                            <p className="mt-1 text-[12.5px] leading-relaxed text-secondary-foreground">
                               {item.market_hint}
                             </p>
 
-                            {/* Job-count bar — relative to the busiest industry in this list */}
-                            {jobs > 0 && (
-                              <div className="mt-3 flex items-center gap-3">
-                                <div className="flex-1 h-[3px] overflow-hidden rounded-full bg-border-light">
-                                  <div className={`h-full ${style.dot}`} style={{ width: `${barPct}%` }} />
-                                </div>
-                                <span className="shrink-0 font-card text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground tabular-nums">
-                                  {jobs} {jobs === 1 ? 'job' : 'jobs'} · 90d
+                            <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                              <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-hover px-2 py-0.5">
+                                <span className="font-semibold text-secondary-foreground">
+                                  {item.activity === "active_hiring" ? "Active hiring" :
+                                   item.activity === "some_hiring" ? "Some hiring" :
+                                   item.activity === "limited" ? "Limited" : "No data"}
                                 </span>
-                              </div>
-                            )}
-
-                            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-card text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                              <span>
-                                {item.activity === "active_hiring" ? "Active hiring" :
-                                 item.activity === "some_hiring" ? "Some hiring" :
-                                 item.activity === "limited" ? "Limited" : "No data"}
                               </span>
                               {item.employer_count != null && item.employer_count > 0 && (
-                                <span className="tabular-nums">
-                                  · {item.employer_count} employer{item.employer_count !== 1 ? "s" : ""}
+                                <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-hover px-2 py-0.5">
+                                  <span className="font-semibold text-secondary-foreground">{item.employer_count} employer{item.employer_count !== 1 ? "s" : ""}</span>
                                 </span>
                               )}
                             </div>
                           </div>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                );
-              })()}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
             </div>
           </PersonaSectionRow>
         )}
+      </div>
 
-        {/* ─── FOOTER row ─────────────────────────────────────────────── */}
-        <div className="px-4 py-5 sm:px-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.12em] font-card text-muted-foreground">
-              Generated {todayLabel}
-            </div>
-            <Button
-              onClick={handleRetry}
-              className="gap-2 cursor-pointer bg-primary hover:bg-primary-hover text-white"
-            >
-              <RefreshCw size={16} />
-              Regenerate persona
-            </Button>
-          </div>
-        </div>
+      <div className="flex justify-center pt-4">
+        <Button
+          onClick={handleRetry}
+          className="gap-2 cursor-pointer bg-primary hover:bg-primary-hover text-white"
+        >
+          <RefreshCw size={16} />
+          Regenerate persona
+        </Button>
       </div>
     </div>
   );

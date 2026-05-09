@@ -93,39 +93,18 @@ const SalaryBenchmarkWidget: React.FC<SalaryBenchmarkWidgetProps> = ({
   if (!data || !data.stats) return null;
 
   const { stats, role, location } = data;
-  const { currency } = stats;
+  const { p25_usd: low, median_usd: median, p75_usd: high, currency } = stats;
 
-  // Defend against bad/inconsistent percentile data from the backend
-  // (we've seen median < p25 when sample sizes are tiny). Sort the three
-  // canonical numbers and bail out if any is missing.
-  const rawP25 = stats.p25_usd;
-  const rawMedian = stats.median_usd;
-  const rawP75 = stats.p75_usd;
-  if (![rawP25, rawMedian, rawP75].every((n) => Number.isFinite(n) && n > 0)) return null;
-  const sorted = [rawP25, rawMedian, rawP75].sort((a, b) => a - b);
-  const [p25, median, p75] = sorted as [number, number, number];
+  const range = high - low;
+  const medianPct = range > 0 ? ((median - low) / range) * 100 : 50;
 
-  const floor = Number.isFinite(stats.floor_usd ?? NaN) && (stats.floor_usd ?? 0) > 0 && (stats.floor_usd ?? 0) <= p25
-    ? (stats.floor_usd as number)
-    : Math.max(0, Math.round(p25 - (p75 - p25) * 0.6));
-  const ceiling = Number.isFinite(stats.ceiling_usd) && stats.ceiling_usd >= p75
-    ? stats.ceiling_usd
-    : Math.round(p75 + (p75 - p25) * 0.6);
-
-  // Map a salary value to a horizontal position (0–100%) on the floor→ceiling axis.
-  const axisRange = ceiling - floor;
-  const pos = (v: number) =>
-    axisRange > 0 ? Math.min(100, Math.max(0, ((v - floor) / axisRange) * 100)) : 50;
-
-  const floorPct = pos(floor);
-  const p25Pct = pos(p25);
-  const medianPct = pos(median);
-  const p75Pct = pos(p75);
-  const ceilingPct = pos(ceiling);
-  const userPct = targetSalary != null ? pos(targetSalary) : null;
+  const userPct =
+    targetSalary != null && range > 0
+      ? Math.min(100, Math.max(0, ((targetSalary - low) / range) * 100))
+      : null;
 
   const salaryLabel =
-    targetSalary != null
+    userPct !== null && targetSalary != null
       ? targetSalary < median
         ? 'below'
         : targetSalary > median
@@ -134,144 +113,53 @@ const SalaryBenchmarkWidget: React.FC<SalaryBenchmarkWidgetProps> = ({
       : null;
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-baseline justify-between gap-3">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] font-card text-muted-foreground">
-          Market range
-          {role && <span className="normal-case tracking-normal text-foreground/80"> · {role}</span>}
-          {location && <span className="normal-case tracking-normal text-muted-foreground"> · {location}</span>}
+    <div className="rounded-sm border border-border bg-background p-4 space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[13px] font-semibold text-foreground truncate">
+          {role}
+          {location ? <span className="font-normal text-muted-foreground"> · {location}</span> : null}
         </p>
-        <p className="font-card text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground tabular-nums">
-          {data.sample_count} {data.sample_count === 1 ? 'job sampled' : 'jobs sampled'}
-        </p>
-      </div>
-      <div className="h-px w-full bg-border-light" />
-
-      {/* Big serif median */}
-      <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
-        <span className="font-serif text-[44px] sm:text-[64px] font-medium leading-[0.95] tracking-tight text-foreground tabular-nums">
-          {fmt(median, currency)}
-        </span>
-        <span className="font-serif italic text-[18px] sm:text-[22px] leading-[1.15] text-primary">
-          market median.
-        </span>
+        <span className="shrink-0 text-[11px] text-muted-foreground">{data.sample_count} jobs</span>
       </div>
 
-      {/* Box-and-whisker chart */}
-      <div className="pt-6">
-        <div className="relative h-12">
-          {/* Whisker (floor → ceiling baseline) */}
+      {/* Range bar — p25 to p75 with median tick */}
+      <div className="relative h-5">
+        <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-2 rounded-full bg-muted" />
+        <div className="absolute top-1/2 -translate-y-1/2 h-2 rounded-full bg-primary/25 inset-x-0" />
+        {/* Median tick */}
+        <div
+          className="absolute top-0 h-5 w-0.5 rounded-full bg-primary"
+          style={{ left: `${medianPct}%` }}
+          title={`Median: ${fmt(median, currency)}`}
+        />
+        {/* User target pin */}
+        {userPct !== null && (
           <div
-            className="absolute top-1/2 h-px -translate-y-1/2 bg-border"
-            style={{ left: `${floorPct}%`, width: `${ceilingPct - floorPct}%` }}
-            aria-hidden
+            className="absolute top-0 h-5 w-1 rounded-full bg-amber-500"
+            style={{ left: `${userPct}%` }}
+            title={`Your target: ${fmt(targetSalary!, currency)}`}
           />
-          {/* Floor cap */}
-          <div
-            className="absolute top-1/2 h-3 w-px -translate-x-1/2 -translate-y-1/2 bg-border"
-            style={{ left: `${floorPct}%` }}
-            aria-hidden
-          />
-          {/* Ceiling cap */}
-          <div
-            className="absolute top-1/2 h-3 w-px -translate-x-1/2 -translate-y-1/2 bg-border"
-            style={{ left: `${ceilingPct}%` }}
-            aria-hidden
-          />
-          {/* IQR box (P25 → P75) */}
-          <div
-            className="absolute top-1/2 h-6 -translate-y-1/2 border-y border-primary/40 bg-primary/15"
-            style={{ left: `${p25Pct}%`, width: `${p75Pct - p25Pct}%` }}
-            title={`IQR: ${fmt(p25, currency)} – ${fmt(p75, currency)}`}
-            aria-hidden
-          />
-          {/* Median line */}
-          <div
-            className="absolute top-1/2 h-7 w-[2px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary"
-            style={{ left: `${medianPct}%` }}
-            title={`Median: ${fmt(median, currency)}`}
-            aria-hidden
-          />
-          {/* User target pin */}
-          {userPct !== null && (
-            <>
-              <div
-                className="absolute top-0 h-full w-px -translate-x-1/2 bg-amber-500/40"
-                style={{ left: `${userPct}%` }}
-                aria-hidden
-              />
-              <div
-                className="absolute top-0 h-2.5 w-2.5 -translate-x-1/2 rounded-full border-2 border-card bg-amber-500 shadow"
-                style={{ left: `${userPct}%` }}
-                aria-hidden
-              />
-              <div
-                className="absolute -top-5 -translate-x-1/2 whitespace-nowrap font-card text-[10px] font-semibold uppercase tracking-[0.12em] text-amber-700 tabular-nums"
-                style={{ left: `${userPct}%` }}
-              >
-                Your target
-              </div>
-            </>
-          )}
-        </div>
-
-        {/* Scale labels — fixed-anchor layout so percentile labels never overlap.
-            Left: P25 (interquartile lower bound)
-            Center: Median (chart's primary anchor)
-            Right: P75 (interquartile upper bound) */}
-        <div className="mt-3 grid grid-cols-3 gap-2">
-          <div className="text-left">
-            <p className="font-card text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-              P25
-            </p>
-            <p className="mt-0.5 text-[12px] font-medium text-foreground tabular-nums">
-              {fmt(p25, currency)}
-            </p>
-          </div>
-          <div className="text-center">
-            <p className="font-card text-[10px] font-semibold uppercase tracking-[0.12em] text-primary">
-              Median
-            </p>
-            <p className="mt-0.5 text-[12px] font-semibold text-foreground tabular-nums">
-              {fmt(median, currency)}
-            </p>
-          </div>
-          <div className="text-right">
-            <p className="font-card text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-              P75
-            </p>
-            <p className="mt-0.5 text-[12px] font-medium text-foreground tabular-nums">
-              {fmt(p75, currency)}
-            </p>
-          </div>
-        </div>
-
-        {/* Floor / Ceiling — secondary range, smaller and pushed to the edges */}
-        <div className="mt-2 flex justify-between font-card text-[10px] uppercase tracking-[0.12em] text-muted-foreground tabular-nums">
-          <span>Floor · {fmt(floor, currency)}</span>
-          <span>Ceiling · {fmt(ceiling, currency)}</span>
-        </div>
+        )}
       </div>
 
-      {/* Verdict */}
+      {/* Scale labels — p25 / median / p75 */}
+      <div className="flex justify-between text-[11.5px] text-muted-foreground">
+        <span>P25 {fmt(low, currency)}</span>
+        <span className="text-primary font-medium">Median {fmt(median, currency)}</span>
+        <span>P75 {fmt(high, currency)}</span>
+      </div>
+
       {salaryLabel !== null && targetSalary != null && (
-        <div className="flex items-baseline justify-between gap-3 pt-2">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] font-card text-muted-foreground">
-            Your target
-          </p>
-          <p className="text-[14px] tabular-nums text-foreground">
-            <span className="font-semibold">{fmt(targetSalary, currency)}</span>
-            {' · '}
-            {salaryLabel === 'below' ? (
-              <span className="font-semibold text-amber-600">below median</span>
-            ) : salaryLabel === 'above' ? (
-              <span className="font-semibold text-emerald-600">above median</span>
-            ) : (
-              <span className="font-semibold">at median</span>
-            )}
-          </p>
-        </div>
+        <p className="text-[12px] text-secondary-foreground">
+          {'Your target (' + fmt(targetSalary, currency) + ') is '}
+          {salaryLabel === 'below' ? (
+            <span className="text-amber-600 font-medium">below market median</span>
+          ) : salaryLabel === 'above' ? (
+            <span className="text-emerald-600 font-medium">above market median</span>
+          ) : (
+            <span className="font-medium">at market median</span>
+          )}
+        </p>
       )}
     </div>
   );
