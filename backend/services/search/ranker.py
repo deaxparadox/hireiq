@@ -124,6 +124,21 @@ assert abs(_UNIFIED_WEIGHT_TOTAL - 1.0) < 1e-9, (
     f"_UNIFIED_WEIGHTS must sum to 1.0, got {_UNIFIED_WEIGHT_TOTAL:.4f}"
 )
 
+# Audit fix: post-voicebot post_voice_tasks._generate_lmr writes the
+# user's top labor-market-relevant industries to
+# user_profiles.cached_lmr_industries. The normalizer reads them and
+# appends to ctx.expanded_industry_terms (which the retriever uses to
+# BROADEN the candidate set), but until this fix nothing in the ranker
+# read those terms — so LMR-favored companies surfaced but didn't
+# rank higher than equivalent non-LMR companies. The product vision
+# of "LMR-favored industries rank first" was unimplemented.
+#
+# This boost is small enough that it can't override a hard mismatch
+# (skill or role) but is meaningful at the borderline. Not added to
+# _UNIFIED_WEIGHTS because it's an additive nudge applied AFTER the
+# normalized 0-1 weighted sum, with the final cap at 1.0.
+LMR_INDUSTRY_BOOST = 0.05
+
 
 def _select_best_job(
     jobs_by_class: Dict[str, List[Dict]],
@@ -392,6 +407,7 @@ def compute_unified_score(
     assessments: Optional[Dict[str, Any]] = None,
     skills_from_different_role: bool = False,
     onet_prefixes: Optional[List[str]] = None,
+    lmr_favored_industries: Optional[List[str]] = None,
 ) -> Tuple[int, Dict[str, Any]]:
     """Unified composite score (0-100) for any company tier.
 
@@ -442,6 +458,24 @@ def compute_unified_score(
         + career_score * _UNIFIED_WEIGHTS["career_priority"]
     )
 
+    # LMR boost: small additive nudge when this company's industry is
+    # in the user's labor-market-relevant favorites (passed in by
+    # rank_and_filter only when the user didn't pin an industry).
+    # Match is case-insensitive substring either direction so
+    # "Software Development" and "Software" overlap.
+    lmr_boost_applied = 0.0
+    if lmr_favored_industries:
+        company_industry = (company.get("industry") or "").strip().lower()
+        if company_industry:
+            for fav in lmr_favored_industries:
+                fav_norm = (fav or "").strip().lower()
+                if not fav_norm:
+                    continue
+                if fav_norm in company_industry or company_industry in fav_norm:
+                    lmr_boost_applied = LMR_INDUSTRY_BOOST
+                    raw = min(1.0, raw + lmr_boost_applied)
+                    break
+
     final = max(0, min(100, int(round(raw * 100))))
 
     # User preference exclusions (CI-2: explicit industry/company_type exclusions)
@@ -472,6 +506,7 @@ def compute_unified_score(
         "seniority_role":  role_score,
         "freshness":       freshness_score,
         "career_priority": career_score,
+        "lmr_boost":       lmr_boost_applied,
         "null_signals":    sum(1 for n in (sk_n, ha_n, sal_n, sr_n, fr_n, cp_n) if n),
         "raw_weighted_01": round(raw, 4),
         "deal_breaker":    False,
@@ -884,6 +919,21 @@ async def rank_and_filter(
     except Exception as _hs_err:  # noqa: BLE001 — hiring signals enrichment is best-effort; ranking continues with empty _signals_map
         logger.warning("[%s] Hiring signals pre-compute failed: %s", thread_id, _hs_err)
 
+    # Resolve LMR-favored industries for this request. Only applied when
+    # the user did NOT pin an industry (mirrors the gate at
+    # normalizer.py:485 — explicit industry intent always wins). Empty
+    # list disables the boost in compute_unified_score.
+    lmr_favored: List[str] = []
+    if not ctx.industry.is_set:
+        _profile_lmr = user_profile.get("cached_lmr_industries") or []
+        if isinstance(_profile_lmr, list):
+            lmr_favored = [str(t) for t in _profile_lmr if isinstance(t, str) and t.strip()]
+        if lmr_favored:
+            logger.info(
+                "[%s] LMR boost active for %d industries: %s",
+                thread_id, len(lmr_favored), lmr_favored[:5],
+            )
+
     for company in tiered_results:
         _cid = str(company.get("company_id") or company.get("id") or "")
         best_job = _select_best_job(company.get("jobs_by_class") or {}, user_skill_terms)
@@ -897,6 +947,7 @@ async def rank_and_filter(
             assessments=_user_assessments,
             skills_from_different_role=_skills_from_different_role,
             onet_prefixes=onet_prefixes,
+            lmr_favored_industries=lmr_favored or None,
         )
         company["composite_score"] = score
         company["score_breakdown"] = breakdown
