@@ -296,6 +296,7 @@ class HiringSignalsService:
         self,
         target_role: str,
         target_industry: str,
+        industry_keys: Optional[List[str]] = None,
     ) -> IndustryDemand:
         """
         Aggregate hiring demand across all companies in a given industry.
@@ -305,10 +306,17 @@ class HiringSignalsService:
         Args:
             target_role: e.g. "Machine Learning Engineer"
             target_industry: e.g. "Fintech", "Healthcare"
+            industry_keys: Optional ontology keys to expand via
+                get_db_label_terms before querying companies.industry.
+                Pass when the caller has resolved the display name to
+                its underlying ontology key(s); fixes the display-name
+                ILIKE miss documented on _fetch_companies_by_industry.
         """
         try:
-            companies = self._fetch_companies_by_industry(target_industry)
-        except (PostgrestAPIError, Exception) as e:
+            companies = self._fetch_companies_by_industry(
+                target_industry, industry_keys=industry_keys
+            )
+        except (PostgrestAPIError, Exception) as e:  # noqa: BLE001 — best-effort: any failure (typed Postgrest or otherwise) returns empty/no-data so the persona/market view still renders
             logger.warning("HS-LITE: failed to fetch companies for industry=%s: %s", target_industry, e)
             return IndustryDemand(target_role=target_role, target_industry=target_industry)
 
@@ -321,7 +329,7 @@ class HiringSignalsService:
 
         try:
             jobs_by_company = self._fetch_jobs_for_companies(company_ids)
-        except (PostgrestAPIError, Exception) as e:
+        except (PostgrestAPIError, Exception) as e:  # noqa: BLE001 — best-effort: any failure (typed Postgrest or otherwise) returns empty/no-data so the persona/market view still renders
             logger.warning("HS-LITE: failed to fetch jobs for industry=%s: %s", target_industry, e)
             return IndustryDemand(target_role=target_role, target_industry=target_industry)
 
@@ -400,13 +408,13 @@ class HiringSignalsService:
                 .execute()
             )
             company_map = {c["id"]: c for c in (result.data or [])}
-        except (PostgrestAPIError, Exception) as e:
+        except (PostgrestAPIError, Exception) as e:  # noqa: BLE001 — best-effort: any failure (typed Postgrest or otherwise) returns empty/no-data so the persona/market view still renders
             logger.warning("HS-LITE: batch company fetch failed: %s", e)
             company_map = {}
 
         try:
             jobs_by_company = self._fetch_jobs_for_companies(company_ids)
-        except (PostgrestAPIError, Exception) as e:
+        except (PostgrestAPIError, Exception) as e:  # noqa: BLE001 — best-effort: any failure (typed Postgrest or otherwise) returns empty/no-data so the persona/market view still renders
             logger.warning("HS-LITE: batch jobs fetch failed: %s", e)
             jobs_by_company = {}
 
@@ -422,19 +430,38 @@ class HiringSignalsService:
         self,
         target_role: str,
         target_industry: str,
+        industry_keys: Optional[List[str]] = None,
     ) -> Dict[str, Any]:
         """Compute three-axis market signals for a single industry.
 
         Returns dict with keys: activity, job_count_90d, employer_count, fill_speed.
         Cached per industry for 60 minutes — market data changes at most daily.
+
+        When industry_keys is provided, the company-fetch step uses
+        ontology expansion instead of display-name ILIKE — see
+        _fetch_companies_by_industry. The cache key also switches to
+        the sorted set of ontology keys so two callers with the same
+        display name but different upstream keys don't collide.
+
+        NOTE — bumping this code invalidates existing market_signals
+        cache entries because the cache key shape changes when a caller
+        starts passing industry_keys. That's intentional: the legacy
+        display-name path was returning empty results for almost every
+        industry, so cached "no_data" values should not survive.
         """
-        cache_key = target_industry.lower().strip()
+        if industry_keys:
+            cache_key = "|".join(sorted(k.lower() for k in industry_keys if k))
+        else:
+            cache_key = target_industry.lower().strip()
+
         cached = _market_signals_cache.get(cache_key)
         if cached and (_time.time() - cached["ts"]) < _MARKET_SIGNALS_TTL:
-            logger.debug("market_signals cache hit for industry=%s", target_industry)
+            logger.debug("market_signals cache hit for key=%s", cache_key)
             return cached["value"]
 
-        result = self._compute_market_signals_live(target_role, target_industry)
+        result = self._compute_market_signals_live(
+            target_role, target_industry, industry_keys=industry_keys
+        )
         _market_signals_cache[cache_key] = {"value": result, "ts": _time.time()}
         return result
 
@@ -442,11 +469,14 @@ class HiringSignalsService:
         self,
         target_role: str,
         target_industry: str,
+        industry_keys: Optional[List[str]] = None,
     ) -> Dict[str, Any]:
         """Live DB computation — called only on cache miss."""
         try:
-            companies = self._fetch_companies_by_industry(target_industry)
-        except (PostgrestAPIError, Exception) as e:
+            companies = self._fetch_companies_by_industry(
+                target_industry, industry_keys=industry_keys
+            )
+        except (PostgrestAPIError, Exception) as e:  # noqa: BLE001 — best-effort: any failure (typed Postgrest or otherwise) returns empty/no-data so the persona/market view still renders
             logger.warning("HS market_signals: fetch companies failed for %s: %s", target_industry, e)
             return {"activity": "no_data", "job_count_90d": 0, "employer_count": None, "fill_speed": None}
 
@@ -459,7 +489,7 @@ class HiringSignalsService:
 
         try:
             all_jobs = self._fetch_jobs_for_market_signals(company_ids)
-        except (PostgrestAPIError, Exception) as e:
+        except (PostgrestAPIError, Exception) as e:  # noqa: BLE001 — best-effort: any failure (typed Postgrest or otherwise) returns empty/no-data so the persona/market view still renders
             logger.warning("HS market_signals: fetch jobs failed for %s: %s", target_industry, e)
             return {"activity": "no_data", "job_count_90d": 0, "employer_count": None, "fill_speed": None}
 
@@ -525,22 +555,82 @@ class HiringSignalsService:
     # Private helpers
     # ──────────────────────────────────────────────────────────────────────
 
-    def _fetch_companies_by_industry(self, industry: str) -> List[Dict[str, Any]]:
-        """Fetch companies whose industry matches (case-insensitive contains)."""
-        # SEC: escape ILIKE wildcards in user-provided industry so e.g.
-        # industry="%" doesn't return every company. PostgREST parameterizes
-        # the value so this isn't SQLi — purely a result-set-blowup guard.
+    def _fetch_companies_by_industry(
+        self,
+        industry: str,
+        industry_keys: Optional[List[str]] = None,
+    ) -> List[Dict[str, Any]]:
+        """Fetch companies whose industry matches (case-insensitive contains).
+
+        Two modes:
+
+        - When industry_keys is provided, expand each ontology key via
+          OntologyCache.get_db_label_terms() to get the actual LinkedIn
+          labels stored in companies.industry, then build an OR query.
+          This is the path used by the persona market view and any other
+          caller that has resolved ontology keys upstream.
+        - Otherwise, fall back to a raw ILIKE on the display-name string
+          (the legacy behavior). Backward compatible — no caller is
+          required to pass keys.
+
+        The display-name path was the original Market Outlook bug:
+        passing "Retail & E-Commerce" never matched the LinkedIn label
+        "Retail" stored in the DB. Ontology expansion fixes it because
+        get_db_label_terms returns the actual stored labels.
+        """
+        # SEC: escape ILIKE wildcards in user-provided strings so e.g.
+        # "%" doesn't return every company. PostgREST parameterizes the
+        # value so this isn't SQLi — purely a result-set-blowup guard.
         from utils.sql import escape_ilike
-        safe_industry = escape_ilike(industry)
-        if not safe_industry:
-            return []
-        result = (
-            self._db.table("companies")
-            .select("id, employees_min, employees_max, industry")
-            .ilike("industry", f"%{safe_industry}%")
-            .limit(200)
-            .execute()
+
+        search_terms: List[str] = []
+
+        if industry_keys:
+            try:
+                from core.ontology_cache import get_ontology_cache
+
+                cache = get_ontology_cache()
+                seen: set = set()
+                for key in industry_keys:
+                    for term in cache.get_db_label_terms(key, "industry", limit=15):
+                        safe = escape_ilike((term or "").strip())
+                        if safe and safe.lower() not in seen:
+                            seen.add(safe.lower())
+                            search_terms.append(safe)
+            except (ImportError, KeyError, AttributeError, RuntimeError) as e:
+                # TD1-2: typed except — fall back to the raw ILIKE path
+                # if the ontology cache is missing or returns the wrong
+                # shape. Same observable behavior as the legacy code path.
+                logger.debug(
+                    "ontology expansion failed for keys=%s (%s); falling back to raw ILIKE",
+                    industry_keys, e,
+                )
+
+        # Fallback: raw industry string (backward-compat with callers
+        # that never went through ontology resolution).
+        if not search_terms:
+            safe_industry = escape_ilike(industry)
+            if not safe_industry:
+                return []
+            search_terms = [safe_industry]
+
+        # Hard ceiling: PostgREST URL length blows up around a few hundred
+        # OR clauses. Each ontology key contributes up to 15 labels and
+        # the caller may pass a handful of keys; 30 is plenty in practice
+        # and safely under any URL-length cliff.
+        if len(search_terms) > 30:
+            search_terms = search_terms[:30]
+
+        query = self._db.table("companies").select(
+            "id, employees_min, employees_max, industry"
         )
+        if len(search_terms) == 1:
+            query = query.ilike("industry", f"%{search_terms[0]}%")
+        else:
+            or_clauses = ",".join(f"industry.ilike.%{t}%" for t in search_terms)
+            query = query.or_(or_clauses)
+
+        result = query.limit(200).execute()
         return result.data or []
 
     def _fetch_jobs_for_companies(
@@ -669,6 +759,6 @@ def get_hiring_signals_service() -> Optional[HiringSignalsService]:
             return None
         _instance = HiringSignalsService(client)
         return _instance
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — singleton init: any failure disables the feature gracefully (None) rather than crashing import-time
         logger.warning("HS-LITE: failed to init HiringSignalsService: %s", e)
         return None

@@ -203,4 +203,5 @@ jobs:
             tests/unit/services/search/test_retriever_freshness_filter.py \
             tests/unit/services/search/test_pipeline_audit_invariants.py \
             tests/unit/services/search/test_ranker_lmr_boost.py \
+            tests/unit/services/test_hiring_signals_industry_expansion.py \
             tests/unit/test_scoring_weights.py

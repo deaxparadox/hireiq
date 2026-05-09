@@ -1701,27 +1701,32 @@ class PortfolioGeneratorService:
                 logger.info("No P→I edges for %s, skipping market_view", prof_node_id)
                 return None
 
-            items: List[MarketViewItem] = []
-            seen_verticals: set = set()
-
+            # Pass 1: collect ALL ontology keys per display vertical.
+            # The previous one-pass loop deduplicated by display name and
+            # discarded any extra ind_keys that mapped to the same
+            # vertical, which gave the HS service only one key per call.
+            # Now we accumulate every key so HS can expand all of them
+            # via get_db_label_terms in a single OR query.
+            vertical_keys: Dict[str, List[str]] = {}
             for edge in p2i_edges:
                 ind_key = edge.dst.split(":")[1] if ":" in edge.dst else edge.dst
-
                 display_name, _ = _map_to_vertical(ind_key, ind_key)
                 if display_name is None:
                     continue
-                if display_name in seen_verticals:
-                    continue
-                seen_verticals.add(display_name)
+                vertical_keys.setdefault(display_name, []).append(ind_key)
 
+            # Pass 2: compute signals per vertical (all keys at once).
+            items: List[MarketViewItem] = []
+            for display_name, keys in vertical_keys.items():
                 # Real data scores each industry via HS service
                 if hs_service is not None:
                     try:
                         signals = hs_service.compute_market_signals(
                             target_role=display_role,
                             target_industry=display_name,
+                            industry_keys=keys,
                         )
-                    except Exception as hs_err:
+                    except Exception as hs_err:  # noqa: BLE001 — HS is best-effort; fall back to no_data so the persona page still renders
                         logger.debug("HS market_signals failed for %s: %s", display_name, hs_err)
                         signals = {"activity": "no_data", "job_count_90d": 0, "employer_count": None, "fill_speed": None}
                 else:
@@ -1743,7 +1748,7 @@ class PortfolioGeneratorService:
                 )
 
                 items.append(MarketViewItem(
-                    industry_key=ind_key,
+                    industry_key=keys[0],
                     industry_name=display_name,
                     activity=activity,
                     job_count_90d=job_count_90d,
