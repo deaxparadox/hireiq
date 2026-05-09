@@ -15,6 +15,26 @@ concurrency:
   group: backend-${{ github.ref }}
   cancel-in-progress: true
 
+# Audit #41 — backend CI now has four blocking jobs (audit, lint+format,
+# type-check, test) instead of just pip-audit + advisory ruff.
+#
+# Two of the four use a "ratchet" scope to avoid wedging the team on
+# pre-existing debt:
+#
+#  - lint+format runs only on files changed in the PR/push. The
+#    backend has ~110 BLE001 violations and 334 unformatted files
+#    today; running on the full tree would block every PR on legacy
+#    code. New/touched files are held to standard.
+#
+#  - type-check runs mypy on a curated allowlist. Add a module to the
+#    list once it type-checks cleanly. When the whole tree is clean,
+#    replace the list with `mypy .`.
+#
+#  - test runs a curated set of suites known to pass cleanly. The
+#    full tests/unit tree has stale-import collection errors and
+#    pre-existing failures in voice/turn-utils that are out of scope
+#    for this audit. Expand the list as legacy tests are repaired.
+
 jobs:
   audit:
     name: Security Audit (pip-audit)
@@ -41,7 +61,104 @@ jobs:
         run: pip-audit -r requirements.txt --skip-editable
 
   lint:
-    name: Lint
+    name: Lint + Format (changed files)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Need full history so `git diff` against the merge base resolves.
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install ruff
+        run: pip install ruff==0.8.0
+
+      - name: Compute changed and added Python files
+        id: changed
+        # Resolve the base commit for the diff:
+        #   - PRs use the PR base branch
+        #   - Pushes to main compare to the previous commit (github.event.before),
+        #     falling back to HEAD~1 for the first push of a new branch
+        #
+        # Two outputs:
+        #   files       — modified OR added Python files (lint scope)
+        #   added_files — newly added Python files only (format scope)
+        # Format runs on added-only because reformatting a legacy file someone
+        # touched lightly would balloon the diff with unrelated changes.
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch origin "${{ github.base_ref }}" --depth=200 2>/dev/null || true
+            BASE="origin/${{ github.base_ref }}"
+          else
+            BASE="${{ github.event.before }}"
+            if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+              BASE="HEAD~1"
+            fi
+          fi
+          FILES=$(git diff --name-only --diff-filter=AMR "$BASE" HEAD -- 'backend/**/*.py' || true)
+          ADDED=$(git diff --name-only --diff-filter=A   "$BASE" HEAD -- 'backend/**/*.py' || true)
+          {
+            echo "files<<EOF"
+            echo "$FILES"
+            echo "EOF"
+            echo "added_files<<EOF"
+            echo "$ADDED"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+          echo "Modified/added Python files in backend/:"
+          echo "$FILES"
+          echo "Added (new) Python files in backend/:"
+          echo "$ADDED"
+
+      - name: Ruff check (changed files)
+        if: steps.changed.outputs.files != ''
+        run: |
+          set -euo pipefail
+          echo "${{ steps.changed.outputs.files }}" | xargs -r ruff check
+
+      - name: Ruff format --check (added files only)
+        if: steps.changed.outputs.added_files != ''
+        run: |
+          set -euo pipefail
+          echo "${{ steps.changed.outputs.added_files }}" | xargs -r ruff format --check
+
+  type-check:
+    name: mypy (curated scope)
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install mypy
+        run: pip install mypy==1.13.0
+
+      - name: Run mypy on curated allowlist
+        # Add a path here once it type-checks cleanly. When the whole tree
+        # is clean, delete this list and run `mypy .` from backend/.
+        run: |
+          mypy --ignore-missing-imports --follow-imports=silent \
+            services/contacts/usage_tracker.py \
+            utils/background_tasks.py \
+            services/email/constants.py \
+            models/api_response.py
+
+  test:
+    name: pytest (curated suites)
     runs-on: ubuntu-latest
 
     defaults:
@@ -58,8 +175,26 @@ jobs:
           cache: 'pip'
           cache-dependency-path: backend/requirements.txt
 
-      - name: Install dev deps
-        run: pip install ruff
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install pytest pytest-asyncio
 
-      - name: Ruff check
-        run: ruff check . --select E,W,F --ignore E501,E402 || true
+      - name: Run curated test suites
+        # The Settings module validates required env vars at import time —
+        # tests that touch any module which transitively imports settings
+        # need at least these stubs (length-checked by validate_startup_config).
+        env:
+          GOOGLE_API_KEY: ci-stub-google-api-key-1234567890
+          SUPABASE_URL: https://stub.supabase.co
+          SUPABASE_ANON_KEY: ci-stub-supabase-anon-key-1234567890
+          SECRET_KEY: ci-stub-secret-key-must-be-at-least-32-characters-long
+        run: |
+          pytest -q \
+            tests/unit/utils/ \
+            tests/unit/services/email_service/test_email_service.py \
+            tests/unit/services/contacts/test_usage_tracker.py \
+            tests/unit/services/intelligence/ \
+            tests/unit/core/test_llm_observability.py \
+            tests/unit/test_gdpr_delete_plan.py \
+            tests/unit/test_pii_prepare_profile.py

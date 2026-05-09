@@ -295,8 +295,8 @@ class SupabaseJWTValidator:
                 if await is_jti_revoked(revocation_id):
                     logger.info("Token revoked (id=%s, logged out)", revocation_id[:8])
                     return None
-        except Exception:
-            pass  # Blacklist check is best-effort; never block on Redis failure
+        except Exception:  # noqa: BLE001 — blacklist check is best-effort; never block on Redis failure
+            pass
 
         return user
 

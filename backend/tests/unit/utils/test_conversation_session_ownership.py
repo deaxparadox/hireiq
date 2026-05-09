@@ -92,6 +92,7 @@ async def test_update_conversation_session_requires_user_id_argument():
     """Signature regression: removing user_id (or making it optional)
     would silently let callers skip the ownership filter."""
     import inspect
+
     sig = inspect.signature(DatabaseAuthManager.update_conversation_session)
     params = sig.parameters
     assert "user_id" in params
@@ -103,6 +104,7 @@ async def test_update_conversation_session_requires_user_id_argument():
 @pytest.mark.asyncio
 async def test_end_conversation_session_requires_user_id_argument():
     import inspect
+
     sig = inspect.signature(DatabaseAuthManager.end_conversation_session)
     params = sig.parameters
     assert "user_id" in params

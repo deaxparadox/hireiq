@@ -39,8 +39,7 @@ def _legacy_debug_print(*args: Any, **kwargs: Any) -> None:
         message = " ".join(str(a) for a in args)
         if message:
             logger.debug("db_auth legacy print: %s", message)
-    except Exception:
-        # Never raise from a logging shim
+    except Exception:  # noqa: BLE001 — never raise from a logging shim
         pass
 
 

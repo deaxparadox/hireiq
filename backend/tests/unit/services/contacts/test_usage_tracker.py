@@ -45,8 +45,7 @@ async def test_check_contact_budget_returns_used_zero_when_no_row():
 @pytest.mark.asyncio
 async def test_check_contact_budget_blocks_when_over_cap(monkeypatch):
     """When today's lookup_count >= cap, allowed must be False."""
-    monkeypatch.setattr(ut.settings.__class__, "contact_daily_cap",
-                        property(lambda self: 5))
+    monkeypatch.setattr(ut.settings.__class__, "contact_daily_cap", property(lambda self: 5))
     client, _ = _make_supabase_with_select_data(data=[{"lookup_count": 5}])
     with patch.object(ut, "_get_admin_client", return_value=client):
         status = await ut.check_contact_budget("user-1")
@@ -58,8 +57,7 @@ async def test_check_contact_budget_blocks_when_over_cap(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_check_contact_budget_allows_when_under_cap(monkeypatch):
-    monkeypatch.setattr(ut.settings.__class__, "contact_daily_cap",
-                        property(lambda self: 5))
+    monkeypatch.setattr(ut.settings.__class__, "contact_daily_cap", property(lambda self: 5))
     client, _ = _make_supabase_with_select_data(data=[{"lookup_count": 4}])
     with patch.object(ut, "_get_admin_client", return_value=client):
         status = await ut.check_contact_budget("user-1")

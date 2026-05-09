@@ -40,6 +40,7 @@ logger = logging.getLogger(__name__)
 @dataclass(frozen=True)
 class BudgetStatus:
     """Snapshot of a user's daily contact-lookup budget."""
+
     allowed: bool
     used: int
     cap: int
@@ -62,6 +63,7 @@ def _get_admin_client():
     we have a Postgres session bound to auth.uid(). Same for writes.
     """
     from utils.db_auth import get_shared_supabase_service_role
+
     client, err = get_shared_supabase_service_role()
     if client is None:
         logger.warning("CONTACT_BUDGET: service-role client unavailable: %s", err)
@@ -135,22 +137,27 @@ async def record_contact_lookup(user_id: str, company_key: Optional[str] = None)
         )
         if existing.data:
             new_count = int(existing.data[0]["lookup_count"]) + 1
-            client.table("contact_usage_daily").update({
-                "lookup_count": new_count,
-                "last_company_key": (company_key or "")[:200],
-                "updated_at": datetime.now(timezone.utc).isoformat(),
-            }).eq("user_id", user_id).eq("day_utc", today).execute()
+            client.table("contact_usage_daily").update(
+                {
+                    "lookup_count": new_count,
+                    "last_company_key": (company_key or "")[:200],
+                    "updated_at": datetime.now(timezone.utc).isoformat(),
+                }
+            ).eq("user_id", user_id).eq("day_utc", today).execute()
         else:
-            client.table("contact_usage_daily").insert({
-                "user_id": user_id,
-                "day_utc": today,
-                "lookup_count": 1,
-                "last_company_key": (company_key or "")[:200],
-            }).execute()
+            client.table("contact_usage_daily").insert(
+                {
+                    "user_id": user_id,
+                    "day_utc": today,
+                    "lookup_count": 1,
+                    "last_company_key": (company_key or "")[:200],
+                }
+            ).execute()
     except Exception as e:  # noqa: BLE001 — fail-open intentionally
         logger.warning(
             "CONTACT_BUDGET: record_lookup failed user=%s err=%s",
-            user_id[:8], e,
+            user_id[:8],
+            e,
         )
 
 
