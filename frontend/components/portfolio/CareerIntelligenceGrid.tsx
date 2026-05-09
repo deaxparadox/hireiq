@@ -40,14 +40,23 @@ function CareerIntelligenceGrid({ data, resumeSkills }: CareerIntelligenceGridPr
   return (
     <div className="space-y-5">
       {topStrengths.length > 0 && (
-        <p className="text-[14px] text-foreground leading-relaxed">
-          <span className="font-semibold">Strengths:</span>{' '}
-          <span className="text-secondary-foreground">{topStrengths.join('; ')}.</span>
-        </p>
+        <div>
+          <p className="mb-3 text-[14px] font-bold text-foreground">Strengths</p>
+          <div className="flex flex-wrap gap-2">
+            {topStrengths.map((s) => (
+              <span
+                key={s}
+                className="inline-flex items-center rounded-md bg-emerald-100 px-2.5 py-1 text-[12px] font-medium text-emerald-800"
+              >
+                {s}
+              </span>
+            ))}
+          </div>
+        </div>
       )}
 
       <div>
-        <p className="text-[13px] font-semibold text-foreground">Readiness</p>
+        <p className="mb-1 text-[14px] font-bold text-foreground">Readiness</p>
         <div className="mt-2.5 flex items-center gap-3">
           <div
             className="relative h-2 flex-1 overflow-hidden rounded-full bg-primary/10"

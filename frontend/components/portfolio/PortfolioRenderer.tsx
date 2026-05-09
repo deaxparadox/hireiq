@@ -619,9 +619,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
         <PersonaSectionRow
           title="What they bring"
-          subtitle={career_intelligence?.transition_type === 'pivot'
-            ? `Path from ${career_intelligence.current_role || 'current role'} to ${career_intelligence.target_role}`
-            : "Skill gaps, transferable strengths, and what to learn next."}
+          subtitle="Skill gaps, transferable strengths, and what to learn next."
         >
           {(() => {
             const rawSkills = profileData.resume_skills;
@@ -640,7 +638,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
             const overflow = parsed.length - MAX_SHOW;
             return (
               <div className="mb-4">
-                <p className="mb-2 text-[13px] font-semibold text-foreground">Skills</p>
+                <p className="mb-3 text-[14px] font-bold text-foreground">Skills</p>
                 <div className="flex flex-wrap gap-2">
                 {visible.map((skill) => (
                   <span
