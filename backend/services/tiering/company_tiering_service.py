@@ -645,14 +645,14 @@ class CompanyTieringService:
 
         self.logger.info(f"Computing tiers for {len(companies)} companies (origin={origin}, target_role='{target_role}')")
 
-        # SC-8: Fetch assessment data for scoring
-        assessment_data = None
-        if user_profile and user_profile.get("user_id"):
-            try:
-                from utils.db_auth import get_user_assessments
-                assessment_data = await get_user_assessments(user_profile["user_id"])
-            except Exception as e:
-                self.logger.debug(f"Assessment fetch failed (non-fatal): {e}")
+        # Note: there used to be a get_user_assessments fetch here, plumbed
+        # through to compute_apply_now_composite_score. The receiving
+        # function accepted the parameter but never read it — pure dead
+        # I/O on every tiering request. The unified scorer in
+        # services/search/ranker.py:~898 does its own assessments fetch
+        # for the components that actually use it (overall_credibility,
+        # technical_depth, communication_clarity feed into the
+        # seniority_role signal there).
 
         # Separate verified (DB) companies from unverified (LLM) companies
         verified_companies = []
@@ -981,7 +981,6 @@ class CompanyTieringService:
                     user_profile or {},
                     story2_market_view,
                     story2_profession_key,
-                    assessment_data=assessment_data,
                     context=scoring_context,  # CI-2: Pass preferences for exclusion logic
                 )
                 tiered_company["composite_score"] = score
