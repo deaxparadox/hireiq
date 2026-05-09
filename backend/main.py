@@ -37,7 +37,6 @@ from routes import (
     user_routes,
     resume_routes,
     core_routes,
-    schema_routes,
     billing_routes,
     signal_routes,
     digest_routes,
@@ -238,7 +237,6 @@ api_v1_router.include_router(livekit_routes.router)  # LiveKit token service
 api_v1_router.include_router(user_routes.router)
 api_v1_router.include_router(resume_routes.router)
 api_v1_router.include_router(core_routes.router)
-api_v1_router.include_router(schema_routes.router)
 api_v1_router.include_router(billing_routes.router)
 api_v1_router.include_router(signal_routes.router)
 api_v1_router.include_router(digest_routes.router)
@@ -576,7 +574,6 @@ async def shutdown_event():
 # were part of the v1 chat_routes.py which has been removed.
 
 # User/conversations, delete-all-data, data-summary → routes/user_routes.py
-# Schema industries/normalize → routes/schema_routes.py
 
 # ============================================
 # APPLICATION ENTRY POINT
