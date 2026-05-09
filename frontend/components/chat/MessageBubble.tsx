@@ -149,19 +149,23 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                     setCopied(true);
                     setTimeout(() => setCopied(false), 2000);
                   }}
-                  className="h-auto w-auto rounded-full p-1.5 text-landing-text-muted hover:bg-muted cursor-pointer [&_svg]:size-auto"
+                  className="h-6 w-6 rounded-full border border-border/60 bg-muted/20 p-0 leading-none transition-all duration-200 cursor-pointer active:scale-90 text-muted-foreground hover:bg-muted/50 hover:text-foreground [&_svg]:size-auto"
                   title="Copy"
                 >
-                  {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+                  {copied ? (
+                    <Check className="min-h-0 min-w-0 !h-[15px] !w-[15px] stroke-[2] shrink-0 text-green-500" />
+                  ) : (
+                    <Copy className="min-h-0 min-w-0 !h-[15px] !w-[15px] stroke-[2] shrink-0" />
+                  )}
                 </Button>
                 <Button
                   variant="ghost"
                   size="icon"
                   onClick={() => setIsEditing(true)}
-                  className="h-auto w-auto rounded-full p-1.5 text-landing-text-muted hover:bg-muted cursor-pointer [&_svg]:size-auto"
+                  className="h-6 w-6 rounded-full border border-border/60 bg-muted/20 p-0 leading-none transition-all duration-200 cursor-pointer active:scale-90 text-muted-foreground hover:bg-muted/50 hover:text-foreground [&_svg]:size-auto"
                   title="Edit"
                 >
-                  <Pencil className="w-4 h-4" />
+                  <Pencil className="min-h-0 min-w-0 !h-[15px] !w-[15px] stroke-[2] shrink-0" />
                 </Button>
               </div>
             )}

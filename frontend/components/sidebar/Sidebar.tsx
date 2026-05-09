@@ -17,7 +17,7 @@ import {
   Globe,
   HelpCircle,
   Settings,
-  BarChart3,
+  ShieldUser,
   Trash2,
   Zap,
   ChevronRight,
@@ -470,7 +470,7 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
                     <DropdownMenuGroup>
                       <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground uppercase">Admin</DropdownMenuLabel>
                       <DropdownMenuItem onClick={() => handleAdminAction('admin-dashboard')} className="cursor-pointer">
-                        <BarChart3 className="text-muted-foreground" />
+                        <ShieldUser className="text-muted-foreground" />
                         Admin Dashboard
                       </DropdownMenuItem>
                     </DropdownMenuGroup>

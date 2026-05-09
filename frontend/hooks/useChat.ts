@@ -117,6 +117,29 @@ export const useChat = (options?: UseChatOptions) => {
   const [isTyping, setIsTyping] = useState(false);
   const [isLoading, setIsLoading] = useState(!initialBootstrap.hasStoredState);
   const [sessionId, setSessionId] = useState<string | null>(initialBootstrap.sessionId);
+  // Mirror sessionId in a ref so sync code (sendMessage / uploadFile) can
+  // read the latest value even within the same render that just queued a
+  // setSessionId — avoids a race where the user fires off a message before
+  // React has flushed the post-init state update.
+  const sessionIdRef = useRef<string | null>(initialBootstrap.sessionId);
+  useEffect(() => {
+    sessionIdRef.current = sessionId;
+  }, [sessionId]);
+
+  // Synchronously resolve a usable session id. If the state value is still
+  // null (initialize hasn't flushed yet), generate one inline, update the
+  // ref + state, and return it so the call can proceed without dropping.
+  const ensureSessionId = (): string => {
+    if (sessionIdRef.current) return sessionIdRef.current;
+    const stored = typeof window !== 'undefined'
+      ? localStorage.getItem(STORAGE_KEYS.sessionId)
+      : null;
+    const fresh = stored
+      || (Math.random().toString(36).substring(2) + Date.now().toString(36));
+    sessionIdRef.current = fresh;
+    setSessionId(fresh);
+    return fresh;
+  };
   // TypingIndicator always uses its FALLBACK_STEPS animation (SSE endpoint removed)
   const progress = null;
 
@@ -253,7 +276,8 @@ export const useChat = (options?: UseChatOptions) => {
 
   // MODIFIED: Your sendMessage function with panel_data detection
   const sendMessage = async (content: string) => {
-    if (!content.trim() || !sessionId) return;
+    if (!content.trim()) return;
+    const activeSessionId = ensureSessionId();
 
     const userMessage: Message = {
       id: nextMessageId.current++,
@@ -340,7 +364,7 @@ export const useChat = (options?: UseChatOptions) => {
 
       for await (const event of streamChat({
         message: userMessage.content,
-        thread_id: sessionId,
+        thread_id: activeSessionId,
         signal: controller.signal,
       })) {
         if (!mountedRef.current || controller.signal.aborted) return;
@@ -445,11 +469,11 @@ export const useChat = (options?: UseChatOptions) => {
 
   // NEW: File upload function for CV/resume
   const uploadFile = async (file: File) => {
-    if (!sessionId) return;
+    const activeSessionId = ensureSessionId();
 
     const formData = new FormData();
     formData.append('file', file);
-    formData.append('session_id', sessionId);
+    formData.append('session_id', activeSessionId);
     const controller = createTrackedRequest();
 
     try {

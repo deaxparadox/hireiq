@@ -179,7 +179,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   }, [messages, isTyping]);
 
   const handleSend = useCallback(async () => {
-    if (!inputValue.trim() || !sessionId) return;
+    if (!inputValue.trim()) return;
 
     const messageToSend = inputValue;
     setInputValue('');
@@ -195,7 +195,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     }
 
     await sendMessage(messageToSend);
-  }, [hasMessages, inputValue, isTransitioning, sendMessage, sessionId]);
+  }, [hasMessages, inputValue, isTransitioning, sendMessage]);
 
   const handleKeyPress = useCallback((e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {

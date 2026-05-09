@@ -4,17 +4,15 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { 
-  LayoutDashboard, 
-  Users, 
-  ScrollText, 
+import {
+  LayoutDashboard,
+  Users,
+  ScrollText,
   Activity,
   ArrowLeft,
-  ChevronRight,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import { Button } from '@/components/ui/button';
 import { apiClient, isApiAbortError } from '@/lib/apiClient';
 import { debugError } from '@/lib/debugLog';
 
@@ -23,7 +21,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const router = useRouter();
   const { session, loading: authLoading } = useAuth();
   const [authChecked, setAuthChecked] = useState(false);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -65,98 +62,80 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const navItems = [
     { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
-    { name: 'User Directory', href: '/admin/users', icon: Users },
-    { name: 'Security Ledger', href: '/admin/audit-logs', icon: ScrollText },
+    { name: 'Users', href: '/admin/users', icon: Users },
+    { name: 'Audit Logs', href: '/admin/audit-logs', icon: ScrollText },
     { name: 'Health', href: '/admin/health', icon: Activity },
   ];
 
+  const ITEM_HEIGHT = 72;
+  const activeIndex = navItems.findIndex((it) => pathname === it.href);
+
+  const navItemBase =
+    'w-full h-18 py-3 flex flex-col items-center justify-center gap-1.5 transition-colors border-l-2 box-border relative z-10';
+  const navItemClass = (active: boolean) =>
+    `${navItemBase} border-transparent hover:bg-primary/10 ${
+      active ? 'text-primary' : 'text-black hover:text-primary'
+    }`;
+  const navIconClass = 'w-6 h-6 shrink-0';
+  const navLabelClass = 'text-[13px] font-medium leading-none text-center';
+
   return (
     <div className="flex min-h-screen bg-card">
-      {/* Admin Sidebar */}
-      <aside 
-        className={`fixed inset-y-0 left-0 z-50 hidden flex-col border-r border-border bg-card/95 shadow-[8px_0_30px_rgba(15,23,42,0.03)] transition-all duration-300 ease-in-out md:flex ${
-          isSidebarOpen ? 'w-64' : 'w-20'
-        }`}
-      >
-        <div className={`flex h-20 items-center border-b border-border ${isSidebarOpen ? 'px-5' : 'justify-center px-3'}`}>
-          <Link href="/" className={`flex items-center overflow-hidden ${isSidebarOpen ? 'gap-3' : 'flex-col gap-1'}`}>
+      <div className="fixed left-0 top-0 h-full w-20 border-r border-landing-border bg-landing-bg z-30 flex flex-col">
+        <div className="py-5 flex justify-center">
+          <Link
+            href="/"
+            className="w-10 h-10 flex cursor-pointer items-center justify-center transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-landing-cta-bg"
+            aria-label="Go to home"
+          >
             <Image
               src="/TBlack.png"
-              alt="Logo"
-              width={28}
-              height={28}
-              className={`${isSidebarOpen ? 'h-9 w-9' : 'h-8 w-8'} shrink-0 object-contain`}
+              alt="Trajectry"
+              width={40}
+              height={40}
+              className="w-10 h-10 object-contain cursor-pointer"
+              priority
             />
-            {isSidebarOpen ? (
-              <span className="flex min-w-0 flex-col">
-                <span className="whitespace-nowrap text-[15px] font-semibold tracking-tight text-foreground">
-                  Trajectry Admin
-                </span>
-              </span>
-            ) : (
-              <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                Admin
-              </span>
-            )}
           </Link>
         </div>
 
-        <nav className="flex-1 space-y-1 px-3 py-6">
-          {isSidebarOpen && (
-            <p className="mb-3 px-4 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-              Workspace
-            </p>
+        <nav className="flex-1 flex flex-col w-full relative" aria-label="Admin navigation">
+          {activeIndex >= 0 && (
+            <div
+              className="absolute left-0 top-0 w-full h-18 border-l-2 transition-transform duration-300 pointer-events-none z-0 ease-in-out bg-border-light border-landing-cta-bg"
+              style={{ transform: `translateY(${activeIndex * ITEM_HEIGHT}px)` }}
+            />
           )}
+
           {navItems.map((item) => {
             const isActive = pathname === item.href;
             const Icon = item.icon;
-            
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`group flex items-center gap-3 rounded-xl border px-4 py-3 transition-all duration-200 ${
-                  isActive 
-                    ? 'border-primary/20 bg-primary/10 text-primary shadow-sm' 
-                    : 'border-transparent text-muted-foreground hover:border-border hover:bg-muted/60 hover:text-foreground'
-                }`}
+                className={navItemClass(isActive)}
               >
-                <Icon className={`h-5 w-5 shrink-0 ${isActive ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'}`} />
-                {isSidebarOpen && (
-                  <span className="whitespace-nowrap text-sm font-semibold">{item.name}</span>
-                )}
-                {isActive && isSidebarOpen && (
-                  <ChevronRight className="ml-auto h-4 w-4 opacity-70" />
-                )}
+                <Icon className={navIconClass} strokeWidth={1.5} aria-hidden />
+                <span className={navLabelClass}>{item.name}</span>
               </Link>
             );
           })}
         </nav>
 
-        <div className="space-y-3 border-t border-border p-4">
-          
+        <div className="py-4 flex flex-col items-center gap-3">
           <Link
             href="/app"
-            className="group flex items-center gap-3 rounded-xl border border-transparent px-4 py-3 text-muted-foreground transition-all hover:border-border hover:bg-muted/60 hover:text-foreground"
+            className={`${navItemClass(false)} rounded-none p-0`}
+            aria-label="Back to app"
           >
-            <ArrowLeft className="h-5 w-5 shrink-0 transition-transform group-hover:-translate-x-1" />
-            {isSidebarOpen && <span className="text-sm font-semibold">Back to App</span>}
+            <ArrowLeft className={navIconClass} strokeWidth={1.5} aria-hidden />
+            <span className={navLabelClass}>Back</span>
           </Link>
         </div>
-        
-        {/* Toggle Button */}
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          className="absolute -right-3 top-16 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-border bg-card p-0 shadow-sm transition-all hover:shadow-md [&_svg]:size-auto"
-        >
-          <ChevronRight className={`h-3 w-3 text-muted-foreground transition-transform duration-300 ${isSidebarOpen ? 'rotate-180' : ''}`} />
-        </Button>
-      </aside>
+      </div>
 
-      {/* Main Content */}
-      <main className={`flex min-h-screen flex-1 flex-col transition-all duration-300 ${isSidebarOpen ? 'md:pl-64' : 'md:pl-20'}`}>
+      <main className="flex min-h-screen flex-1 flex-col md:pl-20">
         {children}
       </main>
     </div>

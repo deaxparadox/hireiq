@@ -14,26 +14,40 @@ import { Button } from '@/components/ui/button';
 import { getEmbeddableWrapperClass } from '@/lib/embeddableModal';
 import { usePipelineState } from '@/hooks/usePipelineState';
 
-// Toolbar + scroll — visible headings removed (sr-only for a11y); no visible scrollbar
 function KanbanPanel({
   title,
   count,
+  totalCount,
   action,
   children,
+  isAuthenticated,
 }: {
   title: string;
   count?: number;
+  totalCount?: number;
   action?: React.ReactNode;
   children: React.ReactNode;
+  isAuthenticated?: boolean;
 }) {
   const label =
     typeof count === 'number' ? `${title}, ${count} items` : title;
+  const showCount = isAuthenticated && typeof count === 'number';
+  const showToolbar = showCount || Boolean(action);
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <p className="sr-only">{label}</p>
-      {action ? (
-        <div className="flex shrink-0 justify-end pb-1.5">{action}</div>
-      ) : null}
+      {showToolbar && (
+        <div className="mb-3 flex shrink-0 items-center justify-between">
+          {showCount ? (
+            <div className="text-[13px] font-semibold text-secondary-foreground font-card tabular-nums">
+              {typeof totalCount === 'number' && totalCount !== count
+                ? `${count} of ${totalCount} prospects`
+                : `${count} ${count === 1 ? 'prospect' : 'prospects'}`}
+            </div>
+          ) : <span />}
+          {action}
+        </div>
+      )}
       <div className="scrollbar-none min-h-0 flex-1 overflow-y-auto py-0 ">{children}</div>
     </div>
   );
@@ -68,8 +82,6 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
         selectedIndustry={state.selectedIndustry}
         onIndustryChange={state.setSelectedIndustry}
         industries={state.industries}
-        filteredCount={state.filteredCompanies.length}
-        totalCount={state.companies.length}
         isAuthenticated={Boolean(state.session?.access_token)}
         embedInPage={embedInPage}
         onClose={onClose}
@@ -116,12 +128,14 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
                 <KanbanPanel
                   title="Prospects"
                   count={interestedCompanies.length}
+                  totalCount={state.companies.length}
+                  isAuthenticated={Boolean(state.session?.access_token)}
                   action={
                     interestedCompanies.length > 0 ? (
                       <Button
                         variant="ghost"
                         onClick={state.openClearAllConfirm}
-                        className="text-[10px] font-medium hover:opacity-80 hover:bg-transparent h-auto p-0 text-landing-text-muted"
+                        className="text-[12px] font-medium hover:opacity-80 hover:bg-transparent h-auto p-0 text-black"
                         title="Clear"
                       >
                         Clear
