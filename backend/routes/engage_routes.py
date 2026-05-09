@@ -125,12 +125,15 @@ async def generate_email_draft(
     profile = {}
     try:
         profile_result = db_auth_manager.supabase.table("user_profiles") \
-            .select("resume_full_name, target_role, resume_skills, resume_work_experience, current_role, quantified_achievements") \
+            .select(
+                "resume_full_name, target_role, resume_skills, resume_work_experience, "
+                "current_role, quantified_achievements, recruiter_pitch"
+            ) \
             .eq("user_id", user_id) \
             .single() \
             .execute()
         profile = profile_result.data or {}
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — profile load is best-effort; missing data falls through to the per-field defaults below so the draft endpoint still responds
         logger.warning("EMAIL_DRAFT: failed to load user profile, using fallback: %s", e)
 
     # Use current_role from DB column; fall back to deriving from most recent work experience
@@ -147,6 +150,10 @@ async def generate_email_draft(
         "target_role": profile.get("target_role") or None,
         "skills": profile.get("resume_skills") or [],
         "quantified_achievements": profile.get("quantified_achievements") or [],
+        # Audit fix #4 — pass persona pitch through so the LLM can ground
+        # the email in the user's actual elevator pitch instead of writing
+        # generic networking prose. None when the user hasn't done voice.
+        "recruiter_pitch": profile.get("recruiter_pitch") or None,
     }
 
     try:

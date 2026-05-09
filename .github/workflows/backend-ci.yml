@@ -193,6 +193,7 @@ jobs:
           pytest -q \
             tests/unit/utils/ \
             tests/unit/services/email_service/test_email_service.py \
+            tests/unit/services/engage/test_email_draft_persona.py \
             tests/unit/services/contacts/test_usage_tracker.py \
             tests/unit/services/intelligence/ \
             tests/unit/core/test_llm_observability.py \
