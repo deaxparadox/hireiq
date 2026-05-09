@@ -102,6 +102,49 @@ SCENARIOS = [
         "messages": ["find fintech jobs matching my skills"],
         "expect": {"has_companies": True, "no_profile_contamination": True},
     },
+    # ── Audit Part 8: previously-missing scenarios ────────────────────────────
+    {
+        # Multi-field extraction: role + company_type + location + salary in one
+        # query. None of the prior scenarios stressed simultaneous company_type
+        # and salary parsing.
+        "name": "multi-field role+type+location+salary",
+        "messages": ["data scientist at a startup in Amsterdam paying over 80k"],
+        "expect": {"has_companies": True, "no_profile_contamination": True},
+    },
+    {
+        # Skills-only query: no role, no industry. Tests the path where the
+        # agent must rely on skills extraction alone.
+        "name": "skills-only python kubernetes",
+        "messages": ["companies hiring for Python and Kubernetes"],
+        "expect": {"has_companies": True, "no_profile_contamination": True},
+    },
+    {
+        # Company detail lookup: exercises the get_company_details tool path
+        # at chat_agent.py:~224, which had zero coverage in the prior
+        # scenarios. Either the agent returns the specific company OR a
+        # conversational response about it; both are acceptable.
+        "name": "company details lookup bunq",
+        "messages": ["tell me about bunq"],
+        "expect": {"has_companies_or_question": True, "response_contains": "bunq"},
+    },
+    {
+        # Ambiguous role-vs-industry: "consulting" can be either. The agent
+        # should classify it as an industry here (not as a role).
+        # If it ends up in target_role instead, the run still completes —
+        # we just assert the run produces results.
+        "name": "ambiguous consulting NL",
+        "messages": ["consulting in the Netherlands"],
+        "expect": {"has_companies": True, "no_profile_contamination": True},
+    },
+    {
+        # Explicit profile reference: profile injection is the EXPECTED
+        # behavior here, the opposite of every prior contamination check.
+        # Mechanical-engineering profile → manufacturing companies are the
+        # right answer.
+        "name": "profile reference my background",
+        "messages": ["find jobs matching my background"],
+        "expect": {"has_companies": True, "profile_expected": True},
+    },
 ]
 
 
@@ -151,7 +194,7 @@ async def run_scenario(messages: list) -> list:
                 cid = c.get("id") or c.get("company_id")
                 if cid and cid not in shown_ids:
                     shown_ids.append(cid)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — diagnostic harness; capture any failure per turn so the run continues across all scenarios
             logger.error(f"Error on '{msg}': {e}")
             results.append({"message": msg, "companies": [], "has_companies": False, "response": "", "search_context": {}, "error": str(e)})
 
@@ -184,6 +227,21 @@ def _check_turn(result: dict, expect: dict) -> list:
     if "no_profile_contamination" in expect:
         if _is_manufacturing_contaminated(result["companies"]):
             issues.append("profile contamination: returned Manufacturing companies")
+
+    if "profile_expected" in expect:
+        # Inverse of no_profile_contamination: when the user explicitly asks
+        # for jobs matching their background, the profile (Mechanical
+        # Engineer + Manufacturing) SHOULD drive the result. Empty results
+        # or all non-manufacturing both fail this scenario.
+        if not result["companies"]:
+            issues.append("profile_expected: no companies returned")
+        elif not _is_manufacturing_contaminated(result["companies"]):
+            issues.append("profile_expected: dominant industry is not manufacturing")
+
+    if "response_contains" in expect:
+        needle = str(expect["response_contains"]).lower()
+        if needle not in (result.get("response") or "").lower():
+            issues.append(f"response_contains: '{needle}' not in response")
 
     return issues
 
