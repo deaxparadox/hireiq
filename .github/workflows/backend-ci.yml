@@ -205,4 +205,5 @@ jobs:
             tests/unit/services/search/test_ranker_lmr_boost.py \
             tests/unit/services/test_hiring_signals_industry_expansion.py \
             tests/unit/services/test_ontology_type_arg.py \
+            tests/unit/services/test_outreach_limiter_reply_check.py \
             tests/unit/test_scoring_weights.py
