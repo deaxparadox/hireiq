@@ -201,4 +201,5 @@ jobs:
             tests/unit/test_cached_lmr_migration_present.py \
             tests/unit/test_backfill_extracted_skills_cli.py \
             tests/unit/services/search/test_retriever_freshness_filter.py \
+            tests/unit/services/search/test_pipeline_audit_invariants.py \
             tests/unit/test_scoring_weights.py
