@@ -139,6 +139,60 @@ assert abs(_UNIFIED_WEIGHT_TOTAL - 1.0) < 1e-9, (
 # normalized 0-1 weighted sum, with the final cap at 1.0.
 LMR_INDUSTRY_BOOST = 0.05
 
+# Audit fix #2 — assessment dimensions previously unused in ranking.
+# _sig_seniority_role already consumes overall_credibility,
+# technical_depth, and communication_clarity. The other 5 dimensions
+# (domain_expertise, problem_solving_rigor, ownership_accountability,
+# experience_consistency, impact_evidence) are produced by the
+# post-voicebot persona pipeline but were only displayed on the
+# persona page — they had no effect on which companies surfaced or
+# how they ranked.
+#
+# This boost rewards a completed-and-strong assessment without
+# dominating the unified score. Same pattern as LMR_INDUSTRY_BOOST
+# (additive after the weighted sum, capped at 1.0). The actual boost
+# scales with the average strength of these 5 dimensions:
+#   boost = ASSESSMENT_STRENGTH_BOOST_MAX * mean(non-null dims)
+# So a user with average ~0.8 across the 5 gets ~+4 points, a user
+# with ~0.3 gets ~+1.5 points. Users with no assessments get zero.
+ASSESSMENT_STRENGTH_BOOST_MAX = 0.05
+_ASSESSMENT_BOOST_DIMENSIONS: tuple = (
+    "domain_expertise",
+    "problem_solving_rigor",
+    "ownership_accountability",
+    "experience_consistency",
+    "impact_evidence",
+)
+
+
+def _compute_assessment_strength_boost(
+    assessments: Optional[Dict[str, Any]],
+) -> float:
+    """Average the 5 audit-flagged unused assessment dimensions and
+    return a proportional additive boost in [0, ASSESSMENT_STRENGTH_BOOST_MAX].
+
+    Returns 0.0 when assessments are missing or all 5 dims are null —
+    so users without a voice-onboarded assessment get no penalty AND
+    no bonus, exactly the same as before this fix.
+    """
+    if not assessments:
+        return 0.0
+    values: List[float] = []
+    for dim in _ASSESSMENT_BOOST_DIMENSIONS:
+        raw = assessments.get(dim)
+        if raw is None:
+            continue
+        try:
+            v = float(raw)
+        except (TypeError, ValueError):
+            continue
+        # Clamp into [0, 1] so a bad upstream value can't blow up the boost.
+        values.append(max(0.0, min(1.0, v)))
+    if not values:
+        return 0.0
+    avg = sum(values) / len(values)
+    return ASSESSMENT_STRENGTH_BOOST_MAX * avg
+
 
 def _select_best_job(
     jobs_by_class: Dict[str, List[Dict]],
@@ -476,6 +530,14 @@ def compute_unified_score(
                     raw = min(1.0, raw + lmr_boost_applied)
                     break
 
+    # Audit fix #2 — assessment-strength boost from the 5 dimensions
+    # not consumed by _sig_seniority_role. Proportional to the average
+    # of non-null values; zero when no assessments. Applied after LMR
+    # so both can land on the same row.
+    assessment_boost_applied = _compute_assessment_strength_boost(assessments)
+    if assessment_boost_applied:
+        raw = min(1.0, raw + assessment_boost_applied)
+
     final = max(0, min(100, int(round(raw * 100))))
 
     # User preference exclusions (CI-2: explicit industry/company_type exclusions)
@@ -507,6 +569,7 @@ def compute_unified_score(
         "freshness":       freshness_score,
         "career_priority": career_score,
         "lmr_boost":       lmr_boost_applied,
+        "assessment_boost": round(assessment_boost_applied, 4),
         "null_signals":    sum(1 for n in (sk_n, ha_n, sal_n, sr_n, fr_n, cp_n) if n),
         "raw_weighted_01": round(raw, 4),
         "deal_breaker":    False,
