@@ -30,6 +30,7 @@ if str(BASE_DIR.parent) not in sys.path:
 
 # Load .env from project root
 import pathlib
+
 _project_root = pathlib.Path(__file__).resolve().parent.parent.parent
 load_dotenv(_project_root / ".env")
 
@@ -82,19 +83,28 @@ VAD_THRESHOLD = settings.AKIRA_VAD_THRESHOLD
 VAD_PREFIX_PADDING_MS = settings.AKIRA_VAD_PREFIX_MS
 VAD_SILENCE_DURATION_MS = settings.AKIRA_VAD_SILENCE_MS
 
-SESSION_TIMEOUT_SECONDS = 15 * 60      # 15 min hard cap
-IDLE_AFTER_SAVE_TIMEOUT = 60            # disconnect 60s after profile save
-WALL_CLOCK_CAP_FIRST = 8 * 60          # 8 min for new users (need ~6-8 min for 8 fields)
-WALL_CLOCK_CAP_RETURN = 5 * 60         # 5 min for returning users
-WALL_CLOCK_WARN_BEFORE = 60            # warn 60s before cap
+SESSION_TIMEOUT_SECONDS = 15 * 60  # 15 min hard cap
+IDLE_AFTER_SAVE_TIMEOUT = 60  # disconnect 60s after profile save
+WALL_CLOCK_CAP_FIRST = 8 * 60  # 8 min for new users (need ~6-8 min for 8 fields)
+WALL_CLOCK_CAP_RETURN = 5 * 60  # 5 min for returning users
+WALL_CLOCK_WARN_BEFORE = 60  # warn 60s before cap
 
 VOICE_SESSION_LOG_DIR = BASE_DIR.parent / "logs" / "voice_sessions"
 
 # Farewell detection
-_FAREWELL_PHRASES = frozenset([
-    "goodbye", "good luck", "take care", "bye", "best of luck",
-    "talk soon", "all the best", "have a great", "see you",
-])
+_FAREWELL_PHRASES = frozenset(
+    [
+        "goodbye",
+        "good luck",
+        "take care",
+        "bye",
+        "best of luck",
+        "talk soon",
+        "all the best",
+        "have a great",
+        "see you",
+    ]
+)
 
 
 def _is_farewell(text: str) -> bool:
@@ -176,6 +186,7 @@ async def _wait_for_participant(ctx: agents.JobContext, timeout: float = 10) -> 
 # Watchdogs
 # ---------------------------------------------------------------------------
 
+
 async def _idle_watchdog(
     ctx: agents.JobContext,
     state: ConversationState,
@@ -208,10 +219,7 @@ async def _wall_clock_watchdog(
         if ctx.room.isconnected() and session:
             fields_collected = len(state.collected_this_session)
             missing = state.get_missing_required_fields()
-            missing_display = [
-                FIELD_DISPLAY_NAMES.get(f, f)
-                for f in missing[:3]
-            ]
+            missing_display = [FIELD_DISPLAY_NAMES.get(f, f) for f in missing[:3]]
 
             if missing_display:
                 wrap_up = (
@@ -226,7 +234,11 @@ async def _wall_clock_watchdog(
                     f"Thanks for your time! Feel free to call back any time."
                 )
 
-            slog.system("wall_clock_warning", remaining_sec=WALL_CLOCK_WARN_BEFORE, profile_saved=state.profile_saved)
+            slog.system(
+                "wall_clock_warning",
+                remaining_sec=WALL_CLOCK_WARN_BEFORE,
+                profile_saved=state.profile_saved,
+            )
             slog.conversation_event(f"[WALL CLOCK WARNING: {WALL_CLOCK_WARN_BEFORE}s remaining]")
 
             try:
@@ -240,7 +252,7 @@ async def _wall_clock_watchdog(
                     if not ctx.room.isconnected():
                         break
                     await asyncio.sleep(0.5)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 — best-effort wall-clock wrap-up; never crash the live session
                 logger.warning("VOICE: wall clock wrap-up message failed: %s", e)
                 # Don't sleep WALL_CLOCK_WARN_BEFORE again -- the time already
                 # elapsed at the top of this branch; just fall through to the
@@ -258,6 +270,7 @@ async def _wall_clock_watchdog(
 # ---------------------------------------------------------------------------
 # Post-session cleanup
 # ---------------------------------------------------------------------------
+
 
 async def _run_post_session_tasks(
     user_id: str,
@@ -282,6 +295,7 @@ async def _run_post_session_tasks(
 
     async def _assessment() -> None:
         from agents.background_assessment import run_background_assessment
+
         await run_background_assessment(user_id, transcript_text)
         slog.system("background_task_completed", task="assessment")
 
@@ -294,7 +308,7 @@ async def _run_post_session_tasks(
             await asyncio.wait_for(coro, timeout=12)
         except asyncio.TimeoutError:
             slog.system("background_task_timeout", task=name, timeout_sec=12)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — background task wrapper; surface via slog so the live session keeps going
             slog.system("background_task_error", task=name, error=str(e))
 
     # NOTE: post_voice_tasks (persona, LMR) intentionally NOT run here.
@@ -343,19 +357,33 @@ async def _generate_session_summary(
     slog.system("session_summary_generated", summary_len=len(summary_text))
 
     # P0.4: Persist to voice_session_summaries so RETURNING mode works next time.
+    # Audit fix #6: also persist the verbatim transcript so nuanced
+    # verbal preferences ("I'd love consulting but not McKinsey-style
+    # hours") aren't lost in the summary's bullet compression. Capped
+    # at 200K chars so a runaway loop can't send multi-MB JSON.
+    # Requires migration 032 (transcript_text + transcript_lines
+    # columns); writers degrade silently on schema-missing errors.
     try:
         from agents.database import supabase_client
+
         fields_collected = len(state.collected_this_session) if state else 0
+        _TRANSCRIPT_MAX_CHARS = 200_000
+        capped_transcript = (transcript_text or "")[:_TRANSCRIPT_MAX_CHARS]
         payload = {
             "user_id": user_id,
             "session_id": session_id,
             "summary": summary_text,
             "fields_collected": fields_collected,
+            "transcript_text": capped_transcript or None,
+            "transcript_lines": (capped_transcript.count("\n") + 1) if capped_transcript else None,
         }
         supabase_client.table("voice_session_summaries").insert(payload).execute()
-        slog.system("session_summary_persisted", table="voice_session_summaries")
-    except Exception as e:
-        # Non-fatal: log to files still works, RETURNING mode just won't activate for this session.
+        slog.system(
+            "session_summary_persisted",
+            table="voice_session_summaries",
+            transcript_chars=len(capped_transcript),
+        )
+    except Exception as e:  # noqa: BLE001 — best-effort persist; log files still hold the transcript so RETURNING-mode degrades gracefully
         slog.system("session_summary_persist_failed", error=str(e))
         logger.warning("VOICE: failed to persist session summary: %s", e)
     slog.conversation_event(f"[SESSION SUMMARY]\n{summary_text}")
@@ -389,6 +417,7 @@ async def my_agent(ctx: agents.JobContext) -> None:
         # P1.4: Create cost tracker and session row so finalize_and_persist has
         # something to update. Actual usage is pulled from session.usage at end.
         from agents.cost_tracker import SessionCostTracker
+
         cost_tracker = SessionCostTracker(
             user_id=user_id or "anonymous",
             session_id=ctx.room.name,
@@ -417,7 +446,12 @@ async def my_agent(ctx: agents.JobContext) -> None:
 
         # 4. Determine wall-clock cap
         from agents.conversation_state import SessionMode
-        wall_clock_cap = WALL_CLOCK_CAP_RETURN if state.session_mode == SessionMode.RETURNING else WALL_CLOCK_CAP_FIRST
+
+        wall_clock_cap = (
+            WALL_CLOCK_CAP_RETURN
+            if state.session_mode == SessionMode.RETURNING
+            else WALL_CLOCK_CAP_FIRST
+        )
 
         # 5. Create pipeline session: STT + LLM + TTS (separate components).
         #
@@ -481,7 +515,9 @@ async def my_agent(ctx: agents.JobContext) -> None:
 
         @session.on("close")
         def _on_close(event: Any) -> None:
-            reason = getattr(getattr(event, "reason", None), "value", None) or str(getattr(event, "reason", "unknown"))
+            reason = getattr(getattr(event, "reason", None), "value", None) or str(
+                getattr(event, "reason", "unknown")
+            )
             slog.system("session_close", reason=reason)
             if not session_closed.done():
                 session_closed.set_result(reason)
@@ -530,7 +566,7 @@ async def my_agent(ctx: agents.JobContext) -> None:
                 task.cancel()
             await asyncio.gather(*watchdog_tasks, return_exceptions=True)
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — top-level session catch; surface via slog + Sentry so the worker doesn't crash
         slog.system("session_error", error_type=type(e).__name__, error=str(e))
         logger.exception("VOICE: session error: %s", e)
 
@@ -561,19 +597,21 @@ async def my_agent(ctx: agents.JobContext) -> None:
                 if session is not None:
                     try:
                         usage = session.usage
-                        for model_usage in (usage.model_usage or []):
-                            in_tokens = getattr(model_usage, 'input_tokens', 0) or 0
-                            cached_tokens = getattr(model_usage, 'input_cached_tokens', 0) or 0
-                            out_tokens = getattr(model_usage, 'output_tokens', 0) or 0
+                        for model_usage in usage.model_usage or []:
+                            in_tokens = getattr(model_usage, "input_tokens", 0) or 0
+                            cached_tokens = getattr(model_usage, "input_cached_tokens", 0) or 0
+                            out_tokens = getattr(model_usage, "output_tokens", 0) or 0
 
-                            cost_tracker.add_input_tokens(max(in_tokens - cached_tokens, 0), cached=False)
+                            cost_tracker.add_input_tokens(
+                                max(in_tokens - cached_tokens, 0), cached=False
+                            )
                             if cached_tokens:
                                 cost_tracker.add_input_tokens(cached_tokens, cached=True)
                             cost_tracker.add_output_tokens(out_tokens)
                             # Pipeline mode: no session_duration (Realtime-only field).
                             # LLM cost captured via token counts above.
                             # STT/TTS cost is small and tracked separately if needed.
-                    except Exception as usage_err:
+                    except Exception as usage_err:  # noqa: BLE001 — best-effort cost telemetry; never block session finalization on a usage-stat parse failure
                         slog.system("cost_usage_read_failed", error=str(usage_err))
 
                 await cost_tracker.finalize_and_persist()
@@ -582,9 +620,11 @@ async def my_agent(ctx: agents.JobContext) -> None:
                     cost_usd=round(cost_tracker.estimated_cost_usd, 4),
                     tokens_in=cost_tracker.input_tokens,
                     tokens_out=cost_tracker.output_tokens,
-                    audio_sec=round(cost_tracker.audio_input_seconds + cost_tracker.audio_output_seconds, 1),
+                    audio_sec=round(
+                        cost_tracker.audio_input_seconds + cost_tracker.audio_output_seconds, 1
+                    ),
                 )
-            except Exception as cost_err:
+            except Exception as cost_err:  # noqa: BLE001 — best-effort cost finalize; session-end cleanup must always complete
                 slog.system("cost_finalize_failed", error=str(cost_err))
                 logger.warning("VOICE: cost finalize failed: %s", cost_err)
 
