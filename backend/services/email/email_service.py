@@ -253,7 +253,7 @@ class EmailService:
                 .execute()
             )
             return result.data[0]["code"] if result.data else None
-        except Exception:
+        except Exception:  # noqa: BLE001 — referral code is best-effort; missing referral must not block the email send
             return None
 
     def _append_unsubscribe_footer(
@@ -329,6 +329,17 @@ class EmailService:
                 success=False,
                 error="Resend package not installed"
             )
+
+        # Sanitize user-drafted HTML before anything touches it. The
+        # /apiv1/email/send endpoint accepts body_html directly from
+        # the client (the user can edit a draft in the UI), so a
+        # determined user could try to inject scripts, tracking
+        # pixels, or style blocks. utils.html_sanitize runs nh3 with
+        # a tight allowlist tuned for plain-prose outreach. Digest
+        # emails do not pass through this method — they have their
+        # own server-rendered template that's already escaped.
+        from utils.html_sanitize import sanitize_outreach_html
+        body_html = sanitize_outreach_html(body_html)
 
         # Phase 2B.2: Check if contact's email is valid before sending
         if contact_id:
