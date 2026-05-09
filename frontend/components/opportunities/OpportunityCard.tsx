@@ -149,7 +149,7 @@ function OpportunityCard({
       tabIndex={0}
       role="button"
       aria-label={`View ${opportunity.name} - Company`}
-      className={`relative flex flex-col mt-2 overflow-hidden bg-card cursor-pointer transition-all duration-200 group hover:z-30 focus-within:z-30 focus:outline-none ${
+      className={`relative flex flex-col overflow-hidden bg-card mt-2 cursor-pointer transition-all duration-200 group hover:z-30 focus-within:z-30 focus:outline-none ${
         stackedCompact ? 'rounded-[8px]' : 'rounded-md'
       } border-2 ${
         isSelected
@@ -159,12 +159,6 @@ function OpportunityCard({
         !isExpanded
           ? stackedCompact && !isSaved
             ? 'h-[340px] w-full min-w-0'
-            : compact && isSaved
-            // Shortlist (saved) cards: fixed collapsed height so every card
-            // in the row matches, with the value section absorbing slack.
-            // We avoid grid `stretch` here because that would make collapsed
-            // siblings grow when one card is expanded to its full content.
-            ? 'h-[360px] w-full min-w-0 [align-self:start]'
             : compact
             ? 'h-fit max-h-none w-full min-w-0 [align-self:start]'
             : 'min-h-[440px] h-full'
@@ -211,27 +205,21 @@ function OpportunityCard({
           stackedCompact={stackedCompact}
         />
 
-        {/* Value Section.
-            On collapsed shortlist cards we wrap with flex-1 so the section
-            absorbs the row-stretch slack: shorter "Why You Match" text gets
-            empty space below it, taller text fills naturally, and the bottom
-            sections (View Insights / Job Matches) stay aligned across cards. */}
-        <div className={compact && isSaved && !isExpanded ? 'flex-1 min-h-0 flex flex-col' : 'contents'}>
-          <OpportunityValueSection
-            description={opportunity.description}
-            whyYouFit={whyYouFit}
-            tier={tierForTheme}
-            isExpanded={isExpanded}
-            industryFitExplanation={industryFitExplanation}
-            industryFitShare={industryFitShare}
-            showGraphEnrich={showGraphEnrich}
-            showMatchReasonsProminent={prominentMatchValueSection}
-            whyThisWorks={whyThisWorks}
-            compact={compact}
-            stackedCompact={stackedCompact}
-            hideValueHeadings={hideValueHeadings}
-          />
-        </div>
+        {/* Value Section */}
+        <OpportunityValueSection
+          description={opportunity.description}
+          whyYouFit={whyYouFit}
+          tier={tierForTheme}
+          isExpanded={isExpanded}
+          industryFitExplanation={industryFitExplanation}
+          industryFitShare={industryFitShare}
+          showGraphEnrich={showGraphEnrich}
+          showMatchReasonsProminent={prominentMatchValueSection}
+          whyThisWorks={whyThisWorks}
+          compact={compact}
+          stackedCompact={stackedCompact}
+          hideValueHeadings={hideValueHeadings}
+        />
 
         {/* Collapsible Details */}
         <OpportunityDetailsSection
