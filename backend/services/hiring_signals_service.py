@@ -643,7 +643,7 @@ class HiringSignalsService:
         if len(search_terms) == 1:
             query = query.ilike("industry", f"%{search_terms[0]}%")
         else:
-            or_clauses = ",".join(f"industry.ilike.%{t}%" for t in search_terms)
+            or_clauses = ",".join(f'industry.ilike."%{t}%"' for t in search_terms)
             query = query.or_(or_clauses)
 
         result = query.limit(200).execute()
