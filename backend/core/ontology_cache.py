@@ -147,9 +147,11 @@ class DetectedTerm:
     DEPRECATED: This class includes canonical forms which violates separation
     of concerns. Use RawExtraction for extraction, then normalize separately.
 
-    Still used in graph/components/extraction/extraction.py and
-    extraction_predetect.py. Remove once those callers are migrated to
-    RawExtraction + a separate normalization step.
+    The original callers (graph.components.extraction.extraction +
+    extraction_predetect) were removed along with the rest of the legacy
+    extraction module. If nothing inside this module's caller graph
+    constructs a DetectedTerm anymore, this class itself is a candidate
+    for removal — verify before deleting.
     """
     term: str  # Original term found in input
     canonical: str  # Normalized canonical form
