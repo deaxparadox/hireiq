@@ -156,6 +156,33 @@ async def test_path_c_skips_cutoff_when_none():
 # ---------------------------------------------------------------------------
 
 
+def test_max_job_age_days_is_env_driven_via_settings(monkeypatch):
+    """The cutoff days must be read from settings.max_job_age_days
+    (env-driven), not a frozen module constant. Regressing to a
+    hardcoded literal would silently undo the env override."""
+    from config.settings import settings
+
+    # Default holds when the env var is unset.
+    monkeypatch.delenv("MAX_JOB_AGE_DAYS", raising=False)
+    assert settings.max_job_age_days == 30
+
+    # Env override is read fresh on each access.
+    monkeypatch.setenv("MAX_JOB_AGE_DAYS", "5")
+    assert settings.max_job_age_days == 5
+
+
+def test_search_config_no_longer_exports_max_job_age_days():
+    """Regression: the module constant was removed in favor of
+    settings.max_job_age_days. Re-introducing it would mask the env
+    override because the constant is captured at import time."""
+    from config import search_config
+
+    assert not hasattr(search_config, "MAX_JOB_AGE_DAYS"), (
+        "MAX_JOB_AGE_DAYS must live on settings (env-driven), not as a "
+        "module-level constant. See config/settings.py:max_job_age_days."
+    )
+
+
 def test_migration_031_index_file_present_with_composite_index():
     from pathlib import Path
 

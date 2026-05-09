@@ -18,7 +18,7 @@ from typing import Any, Dict, List, Optional, Set
 import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
 
-from config.search_config import MAX_JOB_AGE_DAYS
+from config.settings import settings
 from services.search.normalized_context import NormalizedContext
 from services.search.ontology_translator import (
     translate_industry_to_categories,
@@ -524,7 +524,7 @@ async def retrieve(ctx: NormalizedContext, limit: int = 200, exclude_ids: Option
     onet_codes = _build_onet_set(ctx)
     location = _resolve_location(ctx)
     company_name_val = ctx.company_name.value if ctx.company_name.is_set else None
-    cutoff = (datetime.now(timezone.utc) - timedelta(days=MAX_JOB_AGE_DAYS)).isoformat()
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=settings.max_job_age_days)).isoformat()
 
     # Language filter for SQL jobs query (moved from ranker to retriever)
     lang_filter = (ctx.working_language.value or "").strip() if ctx.working_language and ctx.working_language.value else ""

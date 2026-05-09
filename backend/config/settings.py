@@ -122,6 +122,14 @@ class Settings(BaseSettings):
     def contact_daily_cap(self) -> int:
         return int(os.getenv("CONTACT_DAILY_CAP", "20"))
 
+    # Job freshness gate (days) for the search retriever + ranker. Read
+    # via property so an env change picks up at the next request without
+    # needing a redeploy. Default 30 matches the original SC-1 audit
+    # value; tighten to 3-5 if PredictLeads sync cadence improves.
+    @property
+    def max_job_age_days(self) -> int:
+        return int(os.getenv("MAX_JOB_AGE_DAYS", "30"))
+
     # Session Settings
     session_timeout_minutes: int = 30
     
