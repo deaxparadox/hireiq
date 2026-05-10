@@ -15,7 +15,10 @@ from services.search.normalized_context import (
 )
 from services.search.retriever import (
     _build_category_set,
+    _build_industry_terms,
     _build_onet_set,
+    _apply_common_filters,
+    _apply_job_query_filters,
     _dedupe_by_id,
     _sanitize_ilike,
     _path_a_jobs_backed,
@@ -55,8 +58,14 @@ def _mock_client(tables=None):
         data = tables.get(table_name, [])
 
         # Chain all query methods to return self
-        for method in ("select", "eq", "ilike", "overlaps", "or_", "in_", "limit", "range"):
+        for method in ("select", "eq", "ilike", "overlaps", "or_", "in_", "limit", "range", "gte"):
             getattr(mock_table, method).return_value = mock_table
+
+        # Handle not_ (attribute-style access in PostgREST)
+        not_mock = MagicMock()
+        for method in ("ilike", "eq"):
+            getattr(not_mock, method).return_value = mock_table
+        mock_table.not_ = not_mock
 
         # Execute returns mock result with data
         mock_result = MagicMock()
@@ -224,22 +233,27 @@ class TestPathAJobsBacked:
 class TestPathBIndustryIlike:
     @pytest.mark.asyncio
     async def test_match(self):
-        client = _mock_client({"companies": [{"id": "c1", "name": "Finco", "industry": "Finance"}]})
-        result = await _path_b_industry_ilike(client, "Finance", "", None, 100, "test")
+        client = _mock_client({
+            "companies": [{"id": "c1", "name": "Finco", "industry": "Finance"}],
+            "jobs": [{"company_id": "c1"}],
+        })
+        ctx = _ctx(raw_industry="Finance")
+        result = await _path_b_industry_ilike(client, ctx, "", None, 100, "test")
         assert len(result) == 1
 
     @pytest.mark.asyncio
     async def test_no_raw_returns_empty(self):
         client = _mock_client()
-        result = await _path_b_industry_ilike(client, None, "", None, 100, "test")
+        ctx = _ctx()
+        result = await _path_b_industry_ilike(client, ctx, "", None, 100, "test")
         assert result == []
 
     @pytest.mark.asyncio
     async def test_special_chars_sanitized(self):
-        client = _mock_client({"companies": []})
-        result = await _path_b_industry_ilike(client, "Fin%(ance)", "", None, 100, "test")
+        client = _mock_client({"companies": [], "jobs": []})
+        ctx = _ctx(raw_industry="Fin%(ance)")
+        result = await _path_b_industry_ilike(client, ctx, "", None, 100, "test")
         assert result == []
-        # Verify ilike was called with sanitized term
         client.table.assert_called()
 
 
@@ -404,3 +418,184 @@ class TestRetrieve:
         ctx = _ctx()
         result = await retrieve(ctx, limit=200)
         assert result == []
+
+
+# ── _build_industry_terms ─────────────────────────────────────────
+
+class TestBuildIndustryTerms:
+    @patch("core.ontology_cache.get_ontology_cache", return_value=None)
+    def test_empty_context(self, _):
+        ctx = _ctx()
+        assert _build_industry_terms(ctx) == []
+
+    @patch("core.ontology_cache.get_ontology_cache", return_value=None)
+    def test_raw_industry(self, _):
+        ctx = _ctx(raw_industry="fintech")
+        terms = _build_industry_terms(ctx)
+        assert "fintech" in terms
+
+    @patch("core.ontology_cache.get_ontology_cache", return_value=None)
+    def test_canonical_industry(self, _):
+        ctx = _ctx(industry=_tagged("Financial Services"))
+        terms = _build_industry_terms(ctx)
+        assert "Financial Services" in terms
+
+    @patch("core.ontology_cache.get_ontology_cache", return_value=None)
+    def test_dedup_raw_and_canonical(self, _):
+        ctx = _ctx(raw_industry="Finance", industry=_tagged("Finance"))
+        terms = _build_industry_terms(ctx)
+        assert terms.count("Finance") == 1
+
+    @patch("core.ontology_cache.get_ontology_cache", return_value=None)
+    def test_cap_respected(self, _):
+        ctx = _ctx(raw_industry="a,b,c,d,e,f,g,h,i,j")
+        terms = _build_industry_terms(ctx, cap=3)
+        assert len(terms) == 3
+
+
+# ── _apply_common_filters ─────────────────────────────────────────
+
+class TestApplyCommonFilters:
+    def test_empty_input(self):
+        assert _apply_common_filters([]) == []
+
+    def test_no_filters_passthrough(self):
+        companies = [{"id": "1", "industry": "Tech"}]
+        assert _apply_common_filters(companies) == companies
+
+    @pytest.mark.parametrize("industry,terms,expected", [
+        ("Financial Services", ["financial"], True),
+        ("Utilities", ["financial", "fintech"], False),
+        ("Fintech Platform", ["fintech"], True),
+        ("", ["fintech"], False),
+    ])
+    def test_industry_filter(self, industry, terms, expected):
+        companies = [{"id": "1", "industry": industry}]
+        result = _apply_common_filters(companies, industry_terms=terms)
+        assert (len(result) == 1) == expected
+
+    def test_excluded_industry(self):
+        companies = [
+            {"id": "1", "industry": "Gambling"},
+            {"id": "2", "industry": "Finance"},
+        ]
+        result = _apply_common_filters(companies, excluded_industry_terms=["gambling"])
+        assert len(result) == 1
+        assert result[0]["id"] == "2"
+
+    def test_exclude_ids(self):
+        companies = [
+            {"id": "1", "industry": "Tech"},
+            {"id": "2", "industry": "Tech"},
+        ]
+        result = _apply_common_filters(companies, exclude_ids={"1"})
+        assert len(result) == 1
+        assert result[0]["id"] == "2"
+
+    def test_combined_filters(self):
+        companies = [
+            {"id": "1", "industry": "Financial Services"},
+            {"id": "2", "industry": "Utilities"},
+            {"id": "3", "industry": "Financial Technology"},
+        ]
+        result = _apply_common_filters(
+            companies,
+            industry_terms=["financial"],
+            excluded_industry_terms=["technology"],
+        )
+        assert len(result) == 1
+        assert result[0]["id"] == "1"
+
+    def test_no_industry_field_excluded(self):
+        companies = [{"id": "1"}]
+        result = _apply_common_filters(companies, industry_terms=["tech"])
+        assert result == []
+
+    def test_no_industry_field_kept_without_filter(self):
+        companies = [{"id": "1"}]
+        result = _apply_common_filters(companies)
+        assert len(result) == 1
+
+
+# ── Path C industry filter regression ─────────────────────────────
+
+class TestPathCIndustryFilter:
+    @pytest.mark.asyncio
+    async def test_industry_terms_excludes_off_industry(self):
+        """Regression: Path C with industry_terms should filter out companies
+        whose industry doesn't match, even if they have matching job titles."""
+        client = MagicMock()
+        jobs_table = MagicMock()
+        companies_table = MagicMock()
+
+        for m in ("select", "eq", "ilike", "or_", "in_", "limit", "gte"):
+            getattr(jobs_table, m).return_value = jobs_table
+            getattr(companies_table, m).return_value = companies_table
+        not_mock_j = MagicMock()
+        not_mock_j.ilike.return_value = jobs_table
+        jobs_table.not_ = not_mock_j
+        not_mock_c = MagicMock()
+        not_mock_c.ilike.return_value = companies_table
+        companies_table.not_ = not_mock_c
+
+        jobs_result = MagicMock()
+        jobs_result.data = [{"company_id": "c1"}, {"company_id": "c2"}, {"company_id": "c3"}]
+        jobs_table.execute.return_value = jobs_result
+
+        companies_result = MagicMock()
+        companies_result.data = [
+            {"id": "c1", "name": "FintechCo", "industry": "Financial Technology"},
+            {"id": "c2", "name": "UtilityCo", "industry": "Utilities"},
+            {"id": "c3", "name": "AdCo", "industry": "Advertising"},
+        ]
+        companies_table.execute.return_value = companies_result
+
+        def table_switch(name):
+            return jobs_table if name == "jobs" else companies_table
+        client.table.side_effect = table_switch
+
+        result = await _path_c_job_title_ilike(
+            client, "Product Owner", "", None, 100, "test",
+            industry_terms=["fintech", "financial"],
+        )
+        ids = [c["id"] for c in result]
+        assert "c1" in ids
+        assert "c2" not in ids
+        assert "c3" not in ids
+
+    @pytest.mark.asyncio
+    async def test_no_industry_terms_returns_all(self):
+        """Without industry_terms, Path C returns all matching companies."""
+        client = MagicMock()
+        jobs_table = MagicMock()
+        companies_table = MagicMock()
+
+        for m in ("select", "eq", "ilike", "or_", "in_", "limit", "gte"):
+            getattr(jobs_table, m).return_value = jobs_table
+            getattr(companies_table, m).return_value = companies_table
+        not_mock_j = MagicMock()
+        not_mock_j.ilike.return_value = jobs_table
+        jobs_table.not_ = not_mock_j
+        not_mock_c = MagicMock()
+        not_mock_c.ilike.return_value = companies_table
+        companies_table.not_ = not_mock_c
+
+        jobs_result = MagicMock()
+        jobs_result.data = [{"company_id": "c1"}, {"company_id": "c2"}]
+        jobs_table.execute.return_value = jobs_result
+
+        companies_result = MagicMock()
+        companies_result.data = [
+            {"id": "c1", "name": "TechCo", "industry": "Tech"},
+            {"id": "c2", "name": "UtilityCo", "industry": "Utilities"},
+        ]
+        companies_table.execute.return_value = companies_result
+
+        def table_switch(name):
+            return jobs_table if name == "jobs" else companies_table
+        client.table.side_effect = table_switch
+
+        result = await _path_c_job_title_ilike(
+            client, "Engineer", "", None, 100, "test",
+        )
+        assert len(result) == 2
