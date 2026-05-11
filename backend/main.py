@@ -43,6 +43,7 @@ from routes import (
     referral_routes,
     salary_routes,
     notifications_routes,
+    retention_routes,
 )
 from routes.chat_routes import router as chat_router
 
@@ -244,6 +245,7 @@ api_v1_router.include_router(digest_routes.router)
 api_v1_router.include_router(referral_routes.router)
 api_v1_router.include_router(salary_routes.router)
 api_v1_router.include_router(notifications_routes.router)
+api_v1_router.include_router(retention_routes.router)
 
 app.include_router(api_v1_router)
 
@@ -279,6 +281,7 @@ _api_legacy_router.include_router(digest_routes.router)
 _api_legacy_router.include_router(referral_routes.router)
 _api_legacy_router.include_router(salary_routes.router)
 _api_legacy_router.include_router(notifications_routes.router)
+_api_legacy_router.include_router(retention_routes.router)
 app.include_router(_api_legacy_router, include_in_schema=False)
 
 # Root-level /health for monitoring and tests (no /apiv1 prefix)

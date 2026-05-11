@@ -1,0 +1,64 @@
+name: Data Retention Cron
+
+# Weekly trigger for POST /apiv1/cron/purge-old-data.
+#
+# Audit B3: privacy policy promises 12-month retention for conversation
+# logs. The endpoint deletes rows older than retention_days (default 365)
+# from conversation_sessions, interaction_logs, and text_llm_calls.
+#
+# Failure semantics: per-table failures are reported but don't block the
+# other tables. The next run picks up anything still over the cutoff.
+#
+# Required repo secrets (already used by digest-cron + saved-search-cron):
+#   BACKEND_URL  — e.g. https://api.trajectry.com (no trailing slash)
+#   SECRET_KEY   — same value as the backend's SECRET_KEY env var
+
+on:
+  schedule:
+    # 04:00 UTC every Monday — off-peak globally, and weekly is enough
+    # for retention compliance (we're not deleting near-real-time data).
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      retention_days:
+        description: "Override retention window (default 365)"
+        required: false
+        default: "365"
+
+concurrency:
+  group: retention-cron
+  cancel-in-progress: false
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: POST /cron/purge-old-data
+        env:
+          BACKEND_URL: ${{ secrets.BACKEND_URL }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
+          RETENTION_DAYS: ${{ github.event.inputs.retention_days || '365' }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BACKEND_URL:-}" ]; then
+            echo "::error::BACKEND_URL secret is not set"
+            exit 1
+          fi
+          if [ -z "${SECRET_KEY:-}" ]; then
+            echo "::error::SECRET_KEY secret is not set"
+            exit 1
+          fi
+          response=$(curl --fail-with-body --silent --show-error \
+            --max-time 120 \
+            -X POST "${BACKEND_URL}/apiv1/cron/purge-old-data?retention_days=${RETENTION_DAYS}" \
+            -H "X-Cron-Key: ${SECRET_KEY}" \
+            -H "Content-Type: application/json")
+          echo "Response: ${response}"
+          total=$(echo "${response}" | python3 -c "import json,sys; print(json.load(sys.stdin).get('total_deleted', '?'))" 2>/dev/null || echo "?")
+          echo "## Retention purge" >> "$GITHUB_STEP_SUMMARY"
+          echo "Retention window: ${RETENTION_DAYS} days" >> "$GITHUB_STEP_SUMMARY"
+          echo "Total rows deleted: ${total}" >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          echo "${response}" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
