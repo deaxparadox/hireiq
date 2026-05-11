@@ -796,7 +796,7 @@ class DatabaseAuthManager:
             return {"error": "No database connection"}
         
         try:
-            cutoff_date = (datetime.now() - timedelta(days=days)).isoformat()
+            cutoff_date = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
             
             # Get search-related interactions
             result = self.supabase.table('interaction_logs')\
@@ -833,7 +833,7 @@ class DatabaseAuthManager:
             return {"error": "No database connection"}
         
         try:
-            cutoff_date = (datetime.now() - timedelta(days=days)).isoformat()
+            cutoff_date = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
             
             # Get interactions with messages
             result = self.supabase.table('interaction_logs')\

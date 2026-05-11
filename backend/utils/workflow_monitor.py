@@ -4,7 +4,7 @@ Workflow monitoring system to track all node executions with real-time broadcast
 import logging
 import asyncio
 from typing import Dict, List
-from datetime import datetime
+from datetime import datetime, timezone
 import json
 import httpx
 
@@ -80,7 +80,7 @@ class WorkflowMonitor:
     async def cleanup_stale_logs(self, max_age_seconds: int = EXECUTION_LOG_TTL_SECONDS):
         """Remove execution logs/subscribers older than max_age_seconds."""
         # TD1-3: Prevent execution_logs dict from growing forever.
-        now = datetime.now()
+        now = datetime.now(timezone.utc)
         stale_thread_ids: List[str] = []
         for tid, log in list(self.execution_logs.items()):
             started_at = log.get("started_at")
@@ -120,14 +120,14 @@ class WorkflowMonitor:
         """Track node execution with detailed logging and broadcast"""
         if thread_id not in self.execution_logs:
             self.execution_logs[thread_id] = {
-                "started_at": datetime.now().isoformat(),
+                "started_at": datetime.now(timezone.utc).isoformat(),
                 "nodes": []
             }
 
         node_info = {
             "node": node_name,
             "status": status,
-            "timestamp": datetime.now().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "data": data or {}
         }
 
@@ -180,14 +180,14 @@ class WorkflowMonitor:
         """Async version of track_node_execution for use in async contexts"""
         if thread_id not in self.execution_logs:
             self.execution_logs[thread_id] = {
-                "started_at": datetime.now().isoformat(),
+                "started_at": datetime.now(timezone.utc).isoformat(),
                 "nodes": []
             }
 
         node_info = {
             "node": node_name,
             "status": status,
-            "timestamp": datetime.now().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "data": data or {}
         }
 
@@ -219,7 +219,7 @@ class WorkflowMonitor:
         """Broadcast completion event"""
         event = {
             "type": "complete",
-            "timestamp": datetime.now().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
         await self._broadcast(thread_id, event)
 

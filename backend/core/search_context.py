@@ -294,7 +294,7 @@ import traceback
 from dataclasses import dataclass as dc_dataclass, field as dc_field
 from typing import Set
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timezone
 
 # Dedicated logger for deprecation tracking - separate from main logger
 _deprecation_logger = logging.getLogger("deprecated.state_access")
@@ -316,7 +316,7 @@ class DeprecationTracker:
     # Unique caller locations
     _unique_callers: Set[str] = dc_field(default_factory=set)
     # When tracking started
-    _started_at: str = dc_field(default_factory=lambda: datetime.now().isoformat())
+    _started_at: str = dc_field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
     def record_access(self, caller_file: str, caller_line: int, access_type: str) -> None:
         """Record a deprecated access pattern."""

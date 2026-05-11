@@ -22,7 +22,7 @@ import logging
 import uuid
 from dataclasses import dataclass, field
 from typing import Dict, Any, List, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 
 logger = logging.getLogger(__name__)
 
@@ -122,7 +122,7 @@ async def run_conversation(
         logger.info(f"Session: {turn_session}")
         logger.info(f"{'='*60}")
 
-        start_time = datetime.now()
+        start_time = datetime.now(timezone.utc)
 
         # Build input for workflow
         input_data = {
@@ -150,7 +150,7 @@ async def run_conversation(
             output = await workflow.ainvoke(input_data, config=config)
 
             # Calculate duration
-            duration_ms = (datetime.now() - start_time).total_seconds() * 1000
+            duration_ms = (datetime.now(timezone.utc) - start_time).total_seconds() * 1000
 
             # Extract response
             response = output.get("response", "")

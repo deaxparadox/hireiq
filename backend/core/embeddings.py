@@ -7,7 +7,7 @@ Optimized for performance with LRU caching and lightweight models
 import logging
 from typing import Dict, List, Optional, Tuple
 import hashlib
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import numpy as np
 
 logger = logging.getLogger(__name__)
@@ -46,7 +46,7 @@ class EmbeddingCache:
         
         if key in self.cache:
             embedding, timestamp = self.cache[key]
-            if datetime.now() - timestamp < self.ttl:
+            if datetime.now(timezone.utc) - timestamp < self.ttl:
                 return embedding
             else:
                 # Expired, remove from cache
@@ -65,11 +65,11 @@ class EmbeddingCache:
                            key=lambda k: self.cache[k][1])
             del self.cache[oldest_key]
         
-        self.cache[key] = (embedding, datetime.now())
+        self.cache[key] = (embedding, datetime.now(timezone.utc))
     
     def clear_expired(self):
         """Clean up expired entries"""
-        now = datetime.now()
+        now = datetime.now(timezone.utc)
         expired_keys = [
             key for key, (_, timestamp) in self.cache.items()
             if now - timestamp >= self.ttl

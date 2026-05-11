@@ -18,7 +18,7 @@ Performance Impact:
 import hashlib
 import json
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, Optional
 
 logger = logging.getLogger(__name__)
@@ -51,7 +51,7 @@ class EnrichmentCache:
         """Sweep expired entries; if still over max_size, drop oldest by expiry."""
         if len(self.cache) <= self.max_size:
             return
-        now = datetime.now()
+        now = datetime.now(timezone.utc)
         expired = [k for k, (_, exp) in self.cache.items() if now >= exp]
         for k in expired:
             del self.cache[k]
@@ -116,7 +116,7 @@ class EnrichmentCache:
 
         if cache_key in self.cache:
             data, expiry = self.cache[cache_key]
-            if datetime.now() < expiry:
+            if datetime.now(timezone.utc) < expiry:
                 logger.info(f"✅ Cache HIT for {company_id} (key: {cache_key})")
                 return data
             logger.info(f"⏰ Cache EXPIRED for {company_id} (key: {cache_key})")
@@ -134,7 +134,7 @@ class EnrichmentCache:
     ):
         profile_hash = self._hash_profile(user_profile)
         cache_key = self._get_cache_key(user_id, company_id, profile_hash)
-        expiry = datetime.now() + self.ttl
+        expiry = datetime.now(timezone.utc) + self.ttl
         self.cache[cache_key] = (enriched_data, expiry)
         self._evict_if_over_capacity()
         logger.info(f"💾 Cached enrichment for {company_id} (key: {cache_key}, expires: {expiry.strftime('%Y-%m-%d %H:%M')})")
@@ -157,7 +157,7 @@ class EnrichmentCache:
                 logger.info("✅ Redis cache HIT for %s", company_id)
                 data = json.loads(raw)
                 # Also warm local memory so next sync get() is instant
-                self.cache[cache_key] = (data, datetime.now() + self.ttl)
+                self.cache[cache_key] = (data, datetime.now(timezone.utc) + self.ttl)
                 return data
         except Exception as e:
             logger.debug("Redis aget error (falling back): %s", e)
@@ -194,7 +194,7 @@ class EnrichmentCache:
         Returns:
             Dictionary with cache size and active entries count
         """
-        now = datetime.now()
+        now = datetime.now(timezone.utc)
         active_count = sum(1 for _, (data, expiry) in self.cache.items() if now < expiry)
         expired_count = len(self.cache) - active_count
 

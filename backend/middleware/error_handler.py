@@ -8,7 +8,7 @@ import traceback
 import time
 import uuid
 from typing import Dict, Any, List, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 from fastapi import Request
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -103,7 +103,7 @@ class StructuredError:
         self.thread_id = thread_id
         self.stack_trace = stack_trace
         self.context = context or {}
-        self.timestamp = datetime.now().isoformat()
+        self.timestamp = datetime.now(timezone.utc).isoformat()
     
     def to_dict(self) -> Dict[str, Any]:
         return {

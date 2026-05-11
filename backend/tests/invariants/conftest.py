@@ -8,7 +8,7 @@ import asyncio
 import sys
 from pathlib import Path
 from typing import Dict, Any
-from datetime import datetime
+from datetime import datetime, timezone
 
 # Ensure backend is in path
 backend_path = Path(__file__).parent.parent.parent
@@ -102,7 +102,7 @@ def create_full_test_state(thread_id: str = "test-full") -> Dict[str, Any]:
                 "industry": "Artificial Intelligence",
                 "last_updated_turn": 1,
             },
-            "last_update": datetime.now().isoformat(),
+            "last_update": datetime.now(timezone.utc).isoformat(),
         },
         "extracted_fields": {
             "target_industry": "AI",
@@ -147,13 +147,13 @@ def create_full_test_state(thread_id: str = "test-full") -> Dict[str, Any]:
 @pytest.fixture
 def initial_state():
     """Fixture providing a fresh initial state."""
-    return create_initial_state(f"test-{datetime.now().timestamp()}")
+    return create_initial_state(f"test-{datetime.now(timezone.utc).timestamp()}")
 
 
 @pytest.fixture
 def full_state():
     """Fixture providing a fully populated state."""
-    return create_full_test_state(f"test-full-{datetime.now().timestamp()}")
+    return create_full_test_state(f"test-full-{datetime.now(timezone.utc).timestamp()}")
 
 
 # Make helpers available to tests

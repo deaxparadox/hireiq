@@ -185,9 +185,9 @@ class BrowseService:
         Returns:
             BrowseResult with companies and metadata
         """
-        from datetime import datetime
+        from datetime import datetime, timezone
 
-        start_time = datetime.now()
+        start_time = datetime.now(timezone.utc)
         thread_id = f"browse_{user_id or 'anon'}"
 
         logger.info(f"🔍 BrowseService.browse_companies called (UNIFIED core_search_service)")
@@ -283,7 +283,7 @@ class BrowseService:
                 sort=sort
             )
 
-            processing_time = (datetime.now() - start_time).total_seconds()
+            processing_time = (datetime.now(timezone.utc) - start_time).total_seconds()
 
             # Extract normalized term from result metadata
             normalized_term = result.normalized_fields.get("target_industry")
