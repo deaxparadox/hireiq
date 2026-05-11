@@ -154,9 +154,9 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                   aria-label={copied ? 'Copied to clipboard' : 'Copy message'}
                 >
                   {copied ? (
-                    <Check className="min-h-0 min-w-0 !h-[15px] !w-[15px] stroke-[2] shrink-0 text-green-500" />
+                    <Check className="h-4 w-4 stroke-2 shrink-0 text-green-500" />
                   ) : (
-                    <Copy className="min-h-0 min-w-0 !h-[15px] !w-[15px] stroke-[2] shrink-0" />
+                    <Copy className="h-4 w-4 stroke-2 shrink-0" />
                   )}
                 </Button>
                 <Button
@@ -167,7 +167,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                   title="Edit"
                   aria-label="Edit message"
                 >
-                  <Pencil className="min-h-0 min-w-0 !h-[15px] !w-[15px] stroke-[2] shrink-0" />
+                  <Pencil className="h-4 w-4 stroke-2 shrink-0" />
                 </Button>
               </div>
             )}

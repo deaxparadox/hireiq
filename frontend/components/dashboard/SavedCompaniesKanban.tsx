@@ -135,7 +135,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
                       <Button
                         variant="ghost"
                         onClick={state.openClearAllConfirm}
-                        className="text-[12px] font-medium hover:opacity-80 hover:bg-transparent h-auto p-0 text-black"
+                        className="text-[12px] font-medium hover:opacity-80 hover:bg-transparent h-auto p-0 text-foreground"
                         title="Clear"
                       >
                         Clear

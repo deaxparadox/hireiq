@@ -74,18 +74,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     'w-full h-18 py-3 flex flex-col items-center justify-center gap-1.5 transition-colors border-l-2 box-border relative z-10';
   const navItemClass = (active: boolean) =>
     `${navItemBase} border-transparent hover:bg-primary/10 ${
-      active ? 'text-primary' : 'text-black hover:text-primary'
+      active ? 'text-primary' : 'text-foreground hover:text-primary'
     }`;
   const navIconClass = 'w-6 h-6 shrink-0';
   const navLabelClass = 'text-[13px] font-medium leading-none text-center';
 
   return (
     <div className="flex min-h-screen bg-card">
-      <div className="fixed left-0 top-0 h-full w-20 border-r border-landing-border bg-landing-bg z-30 flex flex-col">
+      <div className="fixed left-0 top-0 h-full w-20 border-r border-border bg-card z-30 flex flex-col">
         <div className="py-5 flex justify-center">
           <Link
             href="/"
-            className="w-10 h-10 flex cursor-pointer items-center justify-center transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-landing-cta-bg"
+            className="w-10 h-10 flex cursor-pointer items-center justify-center transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
             aria-label="Go to home"
           >
             <Image
@@ -102,7 +102,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <nav className="flex-1 flex flex-col w-full relative" aria-label="Admin navigation">
           {activeIndex >= 0 && (
             <div
-              className="absolute left-0 top-0 w-full h-18 border-l-2 transition-transform duration-300 pointer-events-none z-0 ease-in-out bg-border-light border-landing-cta-bg"
+              className="absolute left-0 top-0 w-full h-18 border-l-2 transition-transform duration-300 pointer-events-none z-0 ease-in-out bg-primary/10 border-primary"
               style={{ transform: `translateY(${activeIndex * ITEM_HEIGHT}px)` }}
             />
           )}

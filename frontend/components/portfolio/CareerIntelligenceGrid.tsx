@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ArrowRight, BadgeCheck, ExternalLink } from 'lucide-react';
+import { BadgeCheck, ExternalLink } from 'lucide-react';
 import type {
   CareerIntelligence,
 } from './PortfolioRenderer';
@@ -39,8 +39,24 @@ function CareerIntelligenceGrid({ data, resumeSkills }: CareerIntelligenceGridPr
 
   return (
     <div className="space-y-5">
+      {topStrengths.length > 0 && (
+        <div>
+          <p className="mb-3 text-[14px] font-bold text-foreground">Strengths</p>
+          <div className="flex flex-wrap gap-2">
+            {topStrengths.map((s) => (
+              <span
+                key={s}
+                className="inline-flex items-center rounded-md bg-emerald-100 px-2.5 py-1 text-[12px] font-medium text-emerald-800"
+              >
+                {s}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div>
-        <p className="text-[13px] font-semibold text-foreground">Readiness</p>
+        <p className="mb-1 text-[14px] font-bold text-foreground">Readiness</p>
         <div className="mt-2.5 flex items-center gap-3">
           <div
             className="relative h-2 flex-1 overflow-hidden rounded-full bg-primary/10"
@@ -67,15 +83,6 @@ function CareerIntelligenceGrid({ data, resumeSkills }: CareerIntelligenceGridPr
           )}
         </div>
       </div>
-
-      <div className="h-px w-full bg-border-light" />
-
-      {topStrengths.length > 0 && (
-        <p className="text-[14px] text-foreground leading-relaxed">
-          <span className="font-semibold">Strengths:</span>{' '}
-          <span className="text-secondary-foreground">{topStrengths.join('; ')}.</span>
-        </p>
-      )}
 
       {primaryGaps.length > 0 && (
         <div>
@@ -133,7 +140,7 @@ function CareerIntelligenceGrid({ data, resumeSkills }: CareerIntelligenceGridPr
 
       {data.proof_gaps.length > 0 && (
         <div>
-          <p className="mb-3 text-[14px] font-semibold text-foreground">Proof gaps</p>
+          <p className="mb-3 text-[14px] font-bold text-foreground">Proof gaps</p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {data.proof_gaps.map((pg, i) => (
               <div key={i} className="rounded-md border border-border-light bg-card p-3.5">
@@ -147,29 +154,6 @@ function CareerIntelligenceGrid({ data, resumeSkills }: CareerIntelligenceGridPr
               </div>
             ))}
           </div>
-        </div>
-      )}
-
-      {data.next_moves.length > 0 && (
-        <div className="rounded-md border border-border-light bg-card p-4 sm:p-5">
-          <div className="mb-4 flex items-center gap-2">
-            <ArrowRight className="h-4 w-4 text-primary" strokeWidth={2.5} />
-            <p className="text-[14px] font-semibold text-foreground">Next moves</p>
-          </div>
-          <ul className="relative space-y-3 border-l-2 border-border-light pl-5">
-            {data.next_moves.map((move, i) => (
-              <li key={i} className="relative">
-                <span
-                  className="absolute -left-[27px] top-[5px] h-2.5 w-2.5 rounded-full bg-primary ring-4 ring-card"
-                  aria-hidden
-                />
-                <p className="text-[13px] leading-relaxed text-foreground">
-                  <span className="font-semibold">{move.timeframe}</span>
-                  <span className="text-secondary-foreground"> – {move.action}</span>
-                </p>
-              </li>
-            ))}
-          </ul>
         </div>
       )}
 

@@ -573,15 +573,16 @@ def _build_headline(
     target_role: Optional[str],
     target_industry: Optional[str],
 ) -> str:
-    """Build headline string from profile fields. Pure function."""
-    if current_role and target_role and target_industry:
-        return f"{current_role} \u2192 {target_role} in {target_industry}"
-    if current_role and target_role:
-        return f"{current_role} \u2192 {target_role}"
-    if target_role:
-        return f"Aspiring {target_role}"
+    """Build LinkedIn-style headline from profile fields. Pure function."""
+    parts: list[str] = []
     if current_role:
-        return f"{current_role} exploring new opportunities"
+        parts.append(current_role)
+    if target_role and target_role != current_role:
+        parts.append(f"Targeting {target_role}")
+    if target_industry:
+        parts.append(target_industry)
+    if parts:
+        return " | ".join(parts)
     return "Career explorer"
 
 

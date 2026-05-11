@@ -102,6 +102,11 @@ const SalaryBenchmarkWidget: React.FC<SalaryBenchmarkWidgetProps> = ({
   const range = p75 - p25;
   const medianPct = range > 0 ? Math.max(0, Math.min(100, ((median - p25) / range) * 100)) : 50;
 
+  const userPct =
+    targetSalary != null && range > 0
+      ? Math.min(100, Math.max(0, ((targetSalary - p25) / range) * 100))
+      : null;
+
   const salaryLabel =
     targetSalary != null
       ? targetSalary < median
@@ -114,7 +119,7 @@ const SalaryBenchmarkWidget: React.FC<SalaryBenchmarkWidgetProps> = ({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[14px] font-semibold text-foreground">{role}</p>
+        <p className="text-[14px] font-semibold text-foreground">{role}{data.location ? ` · ${data.location}` : null}</p>
         <span className="text-[12px] text-muted-foreground">{data.sample_count} jobs</span>
       </div>
 
@@ -135,26 +140,27 @@ const SalaryBenchmarkWidget: React.FC<SalaryBenchmarkWidgetProps> = ({
             style={{ left: '100%' }}
             aria-hidden
           />
+          {userPct !== null && (
+            <span
+              className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-500 shadow-sm ring-2 ring-white"
+              style={{ left: `${userPct}%` }}
+              aria-label="Your target salary"
+            />
+          )}
         </div>
 
-        <div className="relative mt-4 h-5">
-          <span
-            className="absolute -translate-x-1/2 text-[13px] text-foreground tabular-nums"
-            style={{ left: '0%' }}
-          >
-            P25 {fmt(p25, currency)}
+        <div className="relative mt-4 flex h-5 items-start justify-between">
+          <span className="text-[13px] text-muted-foreground tabular-nums">
+            Low {fmt(p25, currency)}
           </span>
           <span
-            className="absolute -translate-x-1/2 text-[13px] text-foreground tabular-nums"
+            className="absolute -translate-x-1/2 text-[13px] text-foreground font-semibold tabular-nums"
             style={{ left: `${medianPct}%` }}
           >
             Median {fmt(median, currency)}
           </span>
-          <span
-            className="absolute -translate-x-1/2 text-[13px] text-foreground tabular-nums"
-            style={{ left: '100%' }}
-          >
-            P75 {fmt(p75, currency)}
+          <span className="text-[13px] text-muted-foreground tabular-nums text-right">
+            High {fmt(p75, currency)}
           </span>
         </div>
       </div>
