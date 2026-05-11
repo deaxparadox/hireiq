@@ -67,8 +67,15 @@ interface ResumeTabProps {
   highlightSkillsRequired?: boolean;
 }
 
-// Generate unique IDs
-const generateId = () => Math.random().toString(36).substr(2, 9);
+// Generate unique IDs. crypto.randomUUID() is the standard browser API for
+// non-collidable IDs (avoids the Math.random hydration-risk pattern flagged
+// in audit F8). Falls back if the runtime is too old.
+const generateId = () => {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return Math.random().toString(36).slice(2, 11);
+};
 
 // Year options for dropdowns
 const currentYear = new Date().getFullYear();

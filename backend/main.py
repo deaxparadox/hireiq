@@ -42,6 +42,8 @@ from routes import (
     digest_routes,
     referral_routes,
     salary_routes,
+    notifications_routes,
+    retention_routes,
 )
 from routes.chat_routes import router as chat_router
 
@@ -110,6 +112,13 @@ from middleware.rate_limit import limiter, GlobalRateLimitMiddleware, rate_limit
 from middleware.security_headers import SecurityHeadersMiddleware
 from middleware.request_size import RequestSizeMiddleware
 from middleware.subscription import SubscriptionMiddleware
+from middleware.request_id import RequestIDMiddleware, configure_logging, current_request_id
+
+# Audit D7: configure structured logging + request_id filter at import time
+# so the very early startup log lines (Sentry init, ontology cache, etc.)
+# also pick up the right format. Idempotent — startup_event re-runs it
+# safely and prod sets LOG_FORMAT=json there too.
+configure_logging(level=logging.INFO)
 
 # Import ontology system for profession detection
 from ontologies.schema_manager import CrossIndustrySchemaManager
@@ -213,6 +222,13 @@ app.add_middleware(
     expose_headers=["X-Request-ID"],
 )
 
+# Audit D7: RequestIDMiddleware sits OUTERMOST (added last = runs first) so
+# every inner middleware (auth, errors, rate limiting, CORS preflight) logs
+# under the right request_id. The middleware also echoes the ID on the
+# response header — CORS expose_headers above already includes it so the
+# frontend can read X-Request-ID from cross-origin responses.
+app.add_middleware(RequestIDMiddleware)
+
 # SEC-3: OptionsPreflightMiddleware removed - CORSMiddleware handles OPTIONS with correct origins
 
 # prefix the routers with /apiv1
@@ -242,16 +258,73 @@ api_v1_router.include_router(signal_routes.router)
 api_v1_router.include_router(digest_routes.router)
 api_v1_router.include_router(referral_routes.router)
 api_v1_router.include_router(salary_routes.router)
+api_v1_router.include_router(notifications_routes.router)
+api_v1_router.include_router(retention_routes.router)
 
 app.include_router(api_v1_router)
+
+# Audit E1: legacy /apiv1/api/* alias. The router definitions no longer carry
+# a redundant /api/ prefix — paths are now /apiv1/<resource>/... — but
+# external integrations still pointing at /apiv1/api/<resource>/... (Stripe
+# webhook, GitHub Actions cron, mobile clients that haven't redeployed)
+# must keep working through the transition. We re-include every router
+# under /apiv1/api so the old URLs continue to serve. Once all external
+# consumers are migrated, delete this block.
+_api_legacy_router = APIRouter(prefix="/apiv1/api")
+_api_legacy_router.include_router(auth_routes.router)
+_api_legacy_router.include_router(application_materials_routes.router)
+_api_legacy_router.include_router(user_interactions_routes.router)
+_api_legacy_router.include_router(portfolio_routes.router)
+_api_legacy_router.include_router(admin_routes.router)
+_api_legacy_router.include_router(chat_router)
+_api_legacy_router.include_router(companies_routes.router)
+_api_legacy_router.include_router(jobs_routes.router)
+_api_legacy_router.include_router(contacts_routes.router)
+_api_legacy_router.include_router(engage_routes.router)
+_api_legacy_router.include_router(tracking_routes.router)
+_api_legacy_router.include_router(email_routes.router)
+_api_legacy_router.include_router(email_webhooks.router)
+_api_legacy_router.include_router(unsubscribe_routes.router)
+_api_legacy_router.include_router(livekit_routes.router)
+_api_legacy_router.include_router(user_routes.router)
+_api_legacy_router.include_router(resume_routes.router)
+_api_legacy_router.include_router(core_routes.router)
+_api_legacy_router.include_router(billing_routes.router)
+_api_legacy_router.include_router(signal_routes.router)
+_api_legacy_router.include_router(digest_routes.router)
+_api_legacy_router.include_router(referral_routes.router)
+_api_legacy_router.include_router(salary_routes.router)
+_api_legacy_router.include_router(notifications_routes.router)
+_api_legacy_router.include_router(retention_routes.router)
+app.include_router(_api_legacy_router, include_in_schema=False)
 
 # Root-level /health for monitoring and tests (no /apiv1 prefix)
 @app.get("/health")
 @limiter.exempt
 async def root_health_check():
-    """Health at root path for load balancers and tests (TD1-4: verifies DB connectivity)."""
+    """Health probe used by Railway / load balancers.
+
+    Audit CR-8: probes the three dependencies that, when missing,
+    materially degrade request handling:
+
+      - DB (Supabase): a pod with no DB is fully broken → 503.
+      - Redis: distributed locks + slowapi rate limiting fall back to
+        no-op / in-memory when Redis is gone. The pod still serves
+        traffic, but per-pod counters lose their shared meaning.
+        Returns `status="degraded"` (200) so the LB keeps routing but
+        ops sees the signal.
+      - Gemini: only a config check (`bool(settings.google_api_key)`);
+        an actual API call here would be expensive on every probe.
+
+    Response shape:
+      { "status": "healthy" | "degraded" | "unhealthy",
+        "version": ..., "checks": { "database": ..., "redis": ...,
+        "gemini": ... } }
+    """
+    checks: dict[str, str] = {}
+
+    # DB — hard requirement
     try:
-        # TD1-4: Verify real DB connectivity (not just client object existence).
         from utils.db_auth import get_shared_supabase
 
         db, err = get_shared_supabase()
@@ -262,13 +335,49 @@ async def root_health_check():
             return db.table("user_profiles").select("id").limit(1).execute()
 
         await asyncio.wait_for(asyncio.to_thread(_probe), timeout=3.0)
-        return {"status": "healthy", "version": API_VERSION, "database": "connected"}
+        checks["database"] = "ok"
     except asyncio.TimeoutError:
-        raise HTTPException(status_code=503, detail={"status": "unhealthy", "database": "timeout"})
-    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
-        # TD1-2: Avoid blind exception handling; health probe can fail for expected dependency/transport/state issues.
-        logger.exception("Root health check failed")
-        raise HTTPException(status_code=503, detail={"status": "unhealthy", "database": "Service unavailable"})
+        checks["database"] = "timeout"
+        raise HTTPException(
+            status_code=503,
+            detail={"status": "unhealthy", "checks": checks, "version": API_VERSION},
+        )
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError):
+        logger.exception("Root health check: DB probe failed")
+        checks["database"] = "error"
+        raise HTTPException(
+            status_code=503,
+            detail={"status": "unhealthy", "checks": checks, "version": API_VERSION},
+        )
+
+    # Redis — soft requirement (degraded, not unhealthy)
+    try:
+        from utils.redis_client import get_redis
+
+        r = await asyncio.wait_for(get_redis(), timeout=1.0)
+        if r is None:
+            # REDIS_URL absent OR initial connect failed earlier; either
+            # way, locks + rate limit are running on their fallbacks.
+            checks["redis"] = "unavailable"
+        else:
+            pong = await asyncio.wait_for(r.ping(), timeout=0.2)
+            checks["redis"] = "ok" if pong else "no-pong"
+    except (asyncio.TimeoutError, RuntimeError, ConnectionError, OSError):
+        # Don't log.exception — Redis being down isn't a 503 condition
+        # and we don't want to spam Sentry every health probe.
+        checks["redis"] = "error"
+
+    # Gemini — config-only check (no API call per probe)
+    try:
+        from config.settings import settings
+
+        checks["gemini"] = "configured" if settings.google_api_key else "missing"
+    except (ImportError, AttributeError, RuntimeError):
+        checks["gemini"] = "error"
+
+    degraded = any(v not in {"ok", "configured"} for v in checks.values())
+    status = "degraded" if degraded else "healthy"
+    return {"status": status, "version": API_VERSION, "checks": checks}
 
 
 # ============================================
@@ -321,8 +430,12 @@ async def run_cleanup_tasks(request: Request):
 async def startup_event():
     """Initialize async components with comprehensive validation and enhanced workflow logging"""
 
-    # Configure comprehensive logging for startup
-    logging.basicConfig(level=logging.INFO, format='%(message)s')
+    # Audit D7: structured logging + per-request correlation. configure_logging
+    # is idempotent — safe to re-run on startup. Format is plain-text by
+    # default; set LOG_FORMAT=json in prod env for JSON output that log
+    # aggregators (Datadog/Loki/CloudWatch) can index by request_id, user_id,
+    # called_from, etc.
+    configure_logging(level=logging.INFO)
     startup_logger = logging.getLogger(__name__)
 
     # Initialize Redis (graceful — no-op if REDIS_URL unset)
@@ -332,6 +445,50 @@ async def startup_event():
         startup_logger.info("✅ Redis: connection probed at startup")
     except Exception as e:
         startup_logger.warning("⚠️ Redis startup probe failed (continuing without Redis): %s", e)
+
+    # Audit CR-9 / A2: probe for the four tables that code paths reference
+    # but that may not exist in this environment. Each call site already
+    # try/excepts → degrades silently — that's how the audit found the
+    # gap. Probing here turns silent into loud: ops sees one ERROR line
+    # at startup naming the missing table + the feature it gates, instead
+    # of users hitting "feature looks like it worked" at runtime.
+    try:
+        from utils.db_auth import get_shared_supabase
+
+        db_client, db_err = get_shared_supabase()
+        if db_client is None:
+            startup_logger.warning(
+                "⚠️ A2 startup probe skipped — Supabase client unavailable (%s)", db_err
+            )
+        else:
+            OPTIONAL_TABLES: list[tuple[str, str]] = [
+                ("referral_codes",      "referral codes (Trajectry CTA in outreach footer)"),
+                ("referral_clicks",     "referral click tracking"),
+                ("digest_preferences",  "weekly/daily digest scheduler"),
+                ("job_pipeline",        "intent-tracking on apply/save_for_later"),
+            ]
+            for table, feature in OPTIONAL_TABLES:
+                try:
+                    db_client.table(table).select("*").limit(1).execute()
+                    startup_logger.info("✅ Optional table present: %s", table)
+                except (PostgrestAPIError, httpx.HTTPError, RuntimeError, ValueError, KeyError) as probe_exc:
+                    msg = str(probe_exc).lower()
+                    if "does not exist" in msg or "schema cache" in msg or "could not find" in msg:
+                        startup_logger.error(
+                            "❌ MISSING_OPTIONAL_TABLE table=%s feature=%r — "
+                            "code paths referencing this table will silently no-op. "
+                            "Either ship a CREATE TABLE migration or remove the code path.",
+                            table, feature,
+                        )
+                    else:
+                        # Some other error (transient network, RLS, etc.) —
+                        # don't turn that into a missing-table assertion.
+                        startup_logger.warning(
+                            "⚠️ A2 probe for %s returned an unexpected error (likely transient): %s",
+                            table, probe_exc,
+                        )
+    except Exception as exc:  # noqa: BLE001 — diagnostic; never fail startup
+        startup_logger.warning("⚠️ A2 startup probe failed: %s", exc)
 
     # CA.3: Refuse to boot if DEBUG=true in any non-dev environment. The auth
     # middleware skips JWT signature verification when DEBUG is on (see
@@ -514,6 +671,24 @@ async def startup_event():
     startup_logger.info(f"✅ CAREER ADVISOR API READY")
     startup_logger.info(f"✅ User-Approved Profile Management Active")
     startup_logger.info(f"✅ All systems operational")
+
+    # Audit D1 + D2: register job-queue handlers (decorators fire at import
+    # time) and launch the polling worker. Stash the task on app.state so
+    # the shutdown hook can cancel it cleanly.
+    try:
+        from services import job_handlers  # noqa: F401 — registers handlers
+        from services.job_queue import launch_worker_at_startup, JOB_HANDLERS
+
+        app.state.job_queue_worker = launch_worker_at_startup()
+        startup_logger.info(
+            "✅ Job queue worker started (handlers: %s)",
+            sorted(JOB_HANDLERS.keys()),
+        )
+    except Exception as e:
+        # Worker startup MUST NOT block the API. Auto-prep degrades to
+        # "user does it on demand" — the regular endpoints still work.
+        startup_logger.warning("⚠️ Job queue worker failed to start: %s", e)
+
     startup_logger.info(f"{'✅' * 80}\n")
 
 @app.on_event("shutdown")
@@ -521,6 +696,17 @@ async def shutdown_event():
     """Graceful shutdown: close async HTTP clients and flush pending tasks."""
     shutdown_logger = logging.getLogger(__name__)
     shutdown_logger.info("🔻 Graceful shutdown initiated")
+
+    # Cancel the job queue worker first so it stops claiming new jobs while
+    # we tear down the HTTP clients it depends on.
+    worker_task = getattr(app.state, "job_queue_worker", None)
+    if worker_task is not None and not worker_task.done():
+        worker_task.cancel()
+        try:
+            await worker_task
+        except (asyncio.CancelledError, Exception):
+            pass
+        shutdown_logger.info("   Job queue worker cancelled")
 
     try:
         from services.contacts.contact_service import get_contact_service

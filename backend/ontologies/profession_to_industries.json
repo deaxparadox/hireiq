@@ -4748,7 +4748,48 @@
             "to_key": "finance_insurance"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Health Care & Social Assistance",
+            "confidence": 0.8,
+            "role_type": "data_science",
+            "description": "Data Scientist roles in healthcare (clinical analytics, EHR data, drug discovery)",
+            "to_name": "Health Care & Social Assistance",
+            "to_key": "healthcare_social"
+          },
+          {
+            "industry": "Manufacturing",
+            "confidence": 0.75,
+            "role_type": "data_science",
+            "description": "Data Scientist roles in manufacturing (predictive maintenance, supply chain, quality)",
+            "to_name": "Manufacturing",
+            "to_key": "manufacturing"
+          },
+          {
+            "industry": "Retail Trade",
+            "confidence": 0.75,
+            "role_type": "data_science",
+            "description": "Data Scientist roles in retail (recommendation, demand forecasting, pricing)",
+            "to_name": "Retail Trade",
+            "to_key": "retail_trade"
+          },
+          {
+            "industry": "Energy & Utilities",
+            "confidence": 0.7,
+            "role_type": "data_science",
+            "description": "Data Scientist roles in energy and utilities (grid optimisation, load forecasting)",
+            "to_name": "Energy & Utilities",
+            "to_key": "utilities"
+          },
+          {
+            "industry": "Public Administration",
+            "confidence": 0.7,
+            "role_type": "data_science",
+            "description": "Data Scientist roles in government (policy analytics, fraud detection, civic data)",
+            "to_name": "Public Administration",
+            "to_key": "public_administration"
+          }
+        ]
       }
     },
     "bi_analyst": {

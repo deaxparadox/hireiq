@@ -58,7 +58,7 @@ class TailoredResumeResponse(BaseModel):
     from_cache: bool = False
 
 
-@router.post("/api/application-materials/cover-letter", response_model=CoverLetterResponse)
+@router.post("/application-materials/cover-letter", response_model=CoverLetterResponse)
 @limiter.limit("5/minute")
 async def generate_cover_letter(request: Request, body: CoverLetterGenerateRequest):
     """Generate a tailored cover letter from canonical DB records."""
@@ -86,7 +86,7 @@ async def generate_cover_letter(request: Request, body: CoverLetterGenerateReque
         raise HTTPException(status_code=500, detail="Failed to generate cover letter") from exc
 
 
-@router.post("/api/application-materials/resume", response_model=TailoredResumeResponse)
+@router.post("/application-materials/resume", response_model=TailoredResumeResponse)
 @limiter.limit("5/minute")
 async def generate_tailored_resume(request: Request, body: TailoredResumeRequest):
     """Generate a role-tailored resume from canonical DB records."""

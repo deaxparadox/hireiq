@@ -170,13 +170,52 @@ async def trigger_post_voice_tasks(
     Trigger post-voice background tasks (persona summary + LMR industry expansion)
     for the authenticated user. Runs asynchronously — returns 202 immediately.
 
-    Call this from the frontend after the voice session ends.
+    Audit G4: previously used FastAPI background_tasks.add_task, which is
+    in-process — if the API worker restarted between the voice session
+    ending and persona persistence completing, the user's session data
+    was silently lost. Now enqueued into the D1 background_jobs queue so
+    the work survives worker restarts (stale-running rescue covers the
+    case where a worker dies mid-execution).
+
+    Fallback: if the queue enqueue fails for any reason, we run the task
+    in-process via background_tasks as before so users don't lose
+    persona generation on top of a Redis/Supabase blip.
     """
-    from agents.post_voice_tasks import run_post_voice_tasks
     user_id = current_user.id
+    from datetime import datetime, timezone
+    from services.job_queue import enqueue
+
+    try:
+        # Idempotency window: one enqueue per (user, minute). The frontend
+        # retries this POST on flaky network — without the key, every retry
+        # would queue another full persona regen.
+        idempotency_key = (
+            f"voice_post_tasks:{user_id}:"
+            f"{datetime.now(timezone.utc).strftime('%Y%m%d%H%M')}"
+        )
+        row = await enqueue(
+            "run_post_voice_tasks",
+            {"user_id": user_id},
+            user_id=user_id,
+            idempotency_key=idempotency_key,
+            max_attempts=3,
+        )
+        if row is not None:
+            logger.info(
+                "POST_VOICE_TASKS_ENQUEUED user=%s job=%s",
+                (user_id[:8] + "...") if user_id else "?", row.get("id"),
+            )
+            return {"status": "accepted", "queued": True, "job_id": row.get("id")}
+        # row is None → idempotent collision OR service-role unavailable.
+        # Fall back to in-process so we never silently drop the request.
+        logger.warning("POST_VOICE_TASKS_ENQUEUE_NOOP user=%s — falling back in-process", user_id[:8])
+    except Exception:
+        logger.exception("POST_VOICE_TASKS_ENQUEUE_ERROR user=%s — falling back in-process", user_id[:8])
+
+    from agents.post_voice_tasks import run_post_voice_tasks
     background_tasks.add_task(run_post_voice_tasks, user_id)
-    logger.info("post-voice tasks enqueued user_id=%s", (user_id[:8] + "...") if user_id else "?")
-    return {"status": "accepted"}
+    logger.info("POST_VOICE_TASKS_INPROCESS user=%s", (user_id[:8] + "...") if user_id else "?")
+    return {"status": "accepted", "queued": False}
 
 
 @router.get("/health")

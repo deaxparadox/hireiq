@@ -15,7 +15,7 @@ Contains 7 endpoints:
 import asyncio
 import json
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import httpx
@@ -37,6 +37,69 @@ logger = logging.getLogger(__name__)
 router = APIRouter(tags=["companies"])
 
 
+# ---- Response models ---- #
+
+class SaveCompanyResult(BaseModel):
+    """POST /companies/save. `id` is only set on first save (action='saved');
+    `status` echoes the requested kanban status. extra='allow' covers
+    future analytics fields."""
+
+    class Config:
+        extra = "allow"
+
+    success: bool
+    message: str
+    action: str = Field(..., description="'saved' on first write, 'updated' on subsequent status changes")
+    company_name: str
+    status: Optional[str] = None
+    id: Optional[str] = None
+
+
+class CompanyEnrichmentResult(BaseModel):
+    """GET /companies/{id}/enrichment. Inner fields come from
+    CompanyEnrichmentService.get_full_enrichment; extra='allow' so
+    additive sections (e.g. salary benchmark, transferable_industries)
+    don't break callers."""
+
+    class Config:
+        extra = "allow"
+
+    success: bool
+    company_id: str
+    match_reasons: Optional[List[Any]] = None
+    positioning_advice: Optional[Dict[str, Any]] = None
+    career_intelligence: Optional[Dict[str, Any]] = None
+
+
+class UpdateCompanyStatusResult(BaseModel):
+    success: bool
+    message: str
+    company_id: str
+    new_status: str
+
+
+class DeleteSavedCompanyResult(BaseModel):
+    success: bool
+    message: str
+    company_name: str
+    deleted_id: str
+
+
+class CompanyJobsResult(BaseModel):
+    """POST /companies/{name}/jobs — jobs + per-company context."""
+
+    class Config:
+        extra = "allow"
+
+    success: bool
+    company_name: str
+    source: str = Field(..., description="'db' (preferred) or 'live' (fallback)")
+    structured_jobs: Dict[str, Any]
+    job_count: int = 0
+    search_context: Dict[str, Any] = Field(default_factory=dict)
+    timestamp: Optional[str] = None
+
+
 async def _log_activity(
     user_id: str,
     activity_type: str,
@@ -56,6 +119,71 @@ async def _log_activity(
         }).execute()
     except Exception:
         pass
+
+
+# Audit D2: which match-quality values trigger auto-prep. `explore` / None
+# saves don't enqueue — they're speculative bookmarks and we don't want to
+# spend Apollo+Prospeo credits on them.
+_AUTO_PREP_MATCH_QUALITIES = frozenset({"role_match", "skills_match"})
+
+
+async def _maybe_enqueue_contact_prep(
+    *,
+    user_id: str,
+    request: "SaveCompanyRequest",
+    company_name: str,
+    company_industry: Optional[str],
+) -> None:
+    """Enqueue prepare_company_contacts after a save when the company has
+    strong-enough match quality and a stable company_id. Failures here MUST
+    NOT bubble up — auto-prep is best-effort; the user's save still succeeded.
+    """
+    try:
+        match_quality = request.company_data.get("match_quality")
+        if match_quality not in _AUTO_PREP_MATCH_QUALITIES:
+            return
+        # Contact waterfall keys off company_id; LLM-only companies have no
+        # stable id and would force a name-only lookup with much worse hit rate.
+        if request.source != "db" or not request.company_id:
+            return
+
+        from services.job_queue import enqueue
+        from services.search.apply_now_contract import internal_tier_from_public_match_quality
+
+        tier = internal_tier_from_public_match_quality(match_quality)
+
+        # Idempotency: same (user, company) on a second save MUST NOT
+        # re-enqueue (avoids credit burn on repeat clicks).
+        idempotency_key = f"contacts:{user_id}:{request.company_id}"
+
+        target_role = (
+            request.search_context.get("filters", {}).get("target_role")
+            if isinstance(request.search_context.get("filters"), dict)
+            else None
+        )
+
+        await enqueue(
+            "prepare_company_contacts",
+            {
+                "company_name": company_name,
+                "tier": tier,
+                "company_id": str(request.company_id),
+                "company_data": request.company_data,
+                "target_role": target_role,
+                "industry": company_industry,
+            },
+            user_id=user_id,
+            idempotency_key=idempotency_key,
+            max_attempts=3,
+        )
+        logger.info(
+            "AUTO_PREP_ENQUEUED user=%s company_id=%s tier=%s match_quality=%s",
+            user_id[:8], request.company_id, tier, match_quality,
+        )
+    except Exception:
+        # Worst case: contacts aren't pre-warmed. The on-demand fetch still
+        # works when the user opens the panel. Never block the save.
+        logger.exception("AUTO_PREP_ENQUEUE_FAILED user=%s", user_id[:8])
 
 # CA.11.5: Use shared singleton so browse/matches endpoints see the same
 # cached enrichment data as anywhere else in the process.
@@ -84,7 +212,7 @@ class JobsRequest(BaseModel):
 # CRM: SAVE COMPANY ENDPOINT
 # ============================================
 
-@router.post("/api/companies/save")
+@router.post("/companies/save", response_model=SaveCompanyResult)
 async def save_company(request: SaveCompanyRequest, http_request: Request):
     """
     Save company from chat interface for CRM tracking
@@ -200,7 +328,7 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
             # Update existing entry
             update_data = {
                 'status': request.status,
-                'status_updated_at': datetime.utcnow().isoformat(),
+                'status_updated_at': datetime.now(timezone.utc).isoformat(),
                 'company_data': request.company_data,  # Update company data
                 'search_context': request.search_context  # Update search context
             }
@@ -228,8 +356,8 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
             'search_context': request.search_context,
             'status': request.status,
             'source': request.source,
-            'saved_at': datetime.utcnow().isoformat(),
-            'status_updated_at': datetime.utcnow().isoformat()
+            'saved_at': datetime.now(timezone.utc).isoformat(),
+            'status_updated_at': datetime.now(timezone.utc).isoformat()
         }
         
         logger.info(f"   - Inserting new save record")
@@ -264,6 +392,37 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
                 ),
                 name="log_activity:company_saved",
             )
+
+            # Audit D2: auto-prep contacts on save so the contacts panel hits
+            # a warm cache when the user opens the company later. Gated on
+            # match_quality being role_match OR skills_match — for
+            # `explore`/None we skip to avoid spending Apollo+Prospeo credits
+            # on speculative saves. LLM-only companies (no company_id) are
+            # also skipped because the contact waterfall keys off company_id.
+            await _maybe_enqueue_contact_prep(
+                user_id=user_id,
+                request=request,
+                company_name=company_name,
+                company_industry=company_industry,
+            )
+
+            # Audit G1: positive feedback signal — write a company_reaction
+            # row + industry/type signals so future searches rank similar
+            # companies higher. Best-effort; never blocks the save.
+            try:
+                from utils.db_auth import record_company_save_preference
+                safe_create_task(
+                    record_company_save_preference(
+                        user_id=user_id,
+                        company_id=str(request.company_id) if request.company_id else None,
+                        industry=company_industry,
+                        company_type=request.company_data.get("company_type"),
+                    ),
+                    name="record_company_save_preference",
+                )
+            except Exception:
+                logger.exception("RECORD_PREFERENCE_ENQUEUE_FAILED user=%s", user_id[:8])
+
             return {
                 "success": True,
                 "message": f"Saved {company_name} to your list",
@@ -333,7 +492,7 @@ def _refresh_saved_company_snapshots(
     return saved_companies
 
 
-@router.get("/api/companies/saved")
+@router.get("/companies/saved", response_model=ApiListResponse)
 async def get_saved_companies(request: Request, limit: int = 100):
     """
     Get user's saved companies for CRM dashboard
@@ -443,14 +602,15 @@ async def get_saved_companies(request: Request, limit: int = 100):
         logger.exception("GET_SAVED_COMPANIES FAILED")
         raise HTTPException(status_code=500, detail="Failed to get saved companies")
 
-@router.get("/api/companies/browse")
+@router.get("/companies/browse", response_model=ApiListResponse)
 async def browse_companies(
     request: Request,
     limit: int = 10,
     sort: Optional[str] = "best_match",
     industry: Optional[str] = None,
     search: Optional[str] = None,
-    enrich: bool = False  # Sprint 3b Story 4: default lazy (no LLM); set True for legacy batch enrich
+    enrich: bool = False,  # Sprint 3b Story 4: default lazy (no LLM); set True for legacy batch enrich
+    shown_ids: Optional[str] = None,  # Audit H1: comma-separated company IDs to exclude
 ):
     """
     Browse companies from the database (public endpoint for discovery)
@@ -465,12 +625,29 @@ async def browse_companies(
     - search: Search query to filter by company name or description
     - enrich: If True, run LLM enrichment for every row (legacy). Default False — use
       GET /api/companies/{company_id}/enrichment on card expand (Story 4).
+    - shown_ids: Audit H1 — comma-separated company IDs the user already saw on
+      the chat side. Forwarded to the ranker as exclude_ids so the same cards
+      don't reappear when the user opens browse. Capped at 100 entries and
+      string-trimmed; values that don't parse are silently dropped.
     """
     from services.user.browse_service import get_browse_service
 
+    # Audit H1: parse the comma-separated shown_ids query param into a bounded
+    # set. The cap defends against an attacker stuffing a huge list to slow
+    # the ranker's exclusion filter — 100 covers a power-user session amply.
+    parsed_shown_ids: Optional[set[str]] = None
+    if shown_ids:
+        raw = [s.strip() for s in shown_ids.split(",") if s.strip()]
+        if raw:
+            parsed_shown_ids = set(raw[:100])
+
     try:
         logger.info(f"🔍 BROWSE_COMPANIES: Fetching companies from database")
-        logger.info(f"   - Params: limit={limit}, sort={sort}, industry={industry}, search={search}, enrich={enrich}")
+        logger.info(
+            f"   - Params: limit={limit}, sort={sort}, industry={industry}, "
+            f"search={search}, enrich={enrich}, "
+            f"shown_ids_count={len(parsed_shown_ids) if parsed_shown_ids else 0}"
+        )
 
         # Get user profile for personalized scoring/enrichment
         user_profile = None
@@ -500,7 +677,8 @@ async def browse_companies(
             user_profile=profile_for_browse,
             enrich=enrich,
             user_id=user_id,
-            enrichment_cache=enrichment_cache
+            enrichment_cache=enrichment_cache,
+            exclude_ids=parsed_shown_ids,  # Audit H1
         )
 
         if not result.success:
@@ -536,7 +714,7 @@ async def browse_companies(
         )
 
 
-@router.get("/api/companies/{company_id}/enrichment")
+@router.get("/companies/{company_id}/enrichment", response_model=CompanyEnrichmentResult)
 async def get_company_lazy_enrichment(request: Request, company_id: str):
     """
     Sprint 3b Story 4: on-demand LLM enrichment for one company (lazy browse).
@@ -591,7 +769,7 @@ async def get_company_lazy_enrichment(request: Request, company_id: str):
         raise HTTPException(status_code=500, detail="Enrichment failed") from e
 
 
-@router.get("/api/companies/matches")
+@router.get("/companies/matches", response_model=ApiListResponse)
 async def get_profile_matches(request: Request, limit: int = 10):
     """
     Profile-driven company matches endpoint.
@@ -691,6 +869,13 @@ async def get_profile_matches(request: Request, limit: int = 10):
 
         # 5. CALL UNIFIED SEARCH PIPELINE
         from services.search.core_search_service import execute_core_search, CoreSearchInput
+        from utils.db_auth import get_user_preferences
+
+        # Audit G1: fetch the user's preference rows (positive industry/type
+        # signals from prior saves + any exclusions) so the ranker can apply
+        # personal boost/penalty. Empty list for anon users / DB hiccups —
+        # ranker treats as "no preferences", behaviour unchanged.
+        user_preferences = await get_user_preferences(user_id) if user_id else []
 
         search_input = CoreSearchInput(
             raw_fields=raw_fields,
@@ -702,6 +887,7 @@ async def get_profile_matches(request: Request, limit: int = 10):
             search_input=search_input,
             mode="browse",
             user_profile=profile,
+            user_preferences=user_preferences,
             limit=limit * 3,
             thread_id=request_id,
         )
@@ -784,7 +970,7 @@ class UpdateCompanyStatusRequest(BaseModel):
     model_config = {"extra": "forbid"}  # reject unknown keys
 
 
-@router.patch("/api/companies/saved/{company_id}/status")
+@router.patch("/companies/saved/{company_id}/status", response_model=UpdateCompanyStatusResult)
 async def update_company_status(
     company_id: str,
     request: Request,
@@ -817,8 +1003,8 @@ async def update_company_status(
         # Build update data
         update_data = {
             'status': new_status,
-            'status_updated_at': datetime.utcnow().isoformat(),
-            'last_activity_at': datetime.utcnow().isoformat(),
+            'status_updated_at': datetime.now(timezone.utc).isoformat(),
+            'last_activity_at': datetime.now(timezone.utc).isoformat(),
         }
 
         # Story 13 (reduced): store rejection reason on close-out statuses
@@ -832,20 +1018,20 @@ async def update_company_status(
                 .eq('user_id', user_id)\
                 .execute()
             if current.data and not current.data[0].get('rejected_at'):
-                update_data["rejected_at"] = datetime.utcnow().isoformat()
+                update_data["rejected_at"] = datetime.now(timezone.utc).isoformat()
 
         # Auto-set contacted_at when status changes to 'contacted' (if not already set)
         if new_status == 'contacted':
             current = db_auth_manager.supabase.table('saved_companies').select('contacted_at').eq('id', company_id).eq('user_id', user_id).execute()
             if current.data and not current.data[0].get('contacted_at'):
-                update_data['contacted_at'] = datetime.utcnow().isoformat()
+                update_data['contacted_at'] = datetime.now(timezone.utc).isoformat()
                 logger.info(f"   - Auto-setting contacted_at timestamp")
 
         # Auto-set applied_at and applied_job_id when status changes to 'applied'
         if new_status == 'applied':
             current = db_auth_manager.supabase.table('saved_companies').select('applied_at').eq('id', company_id).eq('user_id', user_id).execute()
             if current.data and not current.data[0].get('applied_at'):
-                update_data['applied_at'] = datetime.utcnow().isoformat()
+                update_data['applied_at'] = datetime.now(timezone.utc).isoformat()
                 logger.info(f"   - Auto-setting applied_at timestamp")
             # Store the specific job ID that was applied to — this is the reliable path.
             # The fire-and-forget activities POST can fail; this column cannot be lost
@@ -884,7 +1070,7 @@ async def update_company_status(
         logger.exception("UPDATE_COMPANY_STATUS FAILED")
         raise HTTPException(status_code=500, detail="Failed to update status")
 
-@router.delete("/api/companies/saved/remove")
+@router.delete("/companies/saved/remove", response_model=DeleteSavedCompanyResult)
 async def delete_saved_company(request: Request):
     """
     Delete a saved company from user's dashboard by company name and chat_id
@@ -1001,7 +1187,7 @@ async def delete_saved_company(request: Request):
 # JOBS ENDPOINTS
 # ============================================
 
-@router.post("/api/companies/{company_name}/jobs")
+@router.post("/companies/{company_name}/jobs", response_model=CompanyJobsResult)
 async def get_company_jobs_with_context(company_name: str, jobs_request: JobsRequest, request: Request):
     """
     Get jobs for a specific company from the database.
@@ -1082,8 +1268,8 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
 
         # Step 3: Query jobs table for open jobs within last 60 days
         # Calculate 60 days ago from now
-        from datetime import timedelta
-        cutoff_date = (datetime.utcnow() - timedelta(days=60)).isoformat()
+        from datetime import timedelta, timezone
+        cutoff_date = (datetime.now(timezone.utc) - timedelta(days=60)).isoformat()
 
         try:
             # Include required_skills and seniority for job matching (compute_job_relevance_reason expects these)
@@ -1194,7 +1380,7 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
             "structured_jobs": structured_jobs,
             "job_count": len(formatted_jobs),
             "search_context": search_context,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
 
     except HTTPException:

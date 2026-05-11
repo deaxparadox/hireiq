@@ -182,7 +182,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
 
     try {
       const currentOffset = reset ? 0 : offset;
-      let url = `/api/tracking/activities?limit=${LIMIT}&offset=${currentOffset}`;
+      let url = `/tracking/activities?limit=${LIMIT}&offset=${currentOffset}`;
 
       if (filterType) {
         url += `&activity_type=${filterType}`;

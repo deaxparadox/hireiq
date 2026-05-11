@@ -150,6 +150,7 @@ export default function ContactCard({ contact, className = '', onDraftEmail }: C
               onClick={() => onDraftEmail(contact)}
               className="h-auto w-auto p-1.5 text-primary hover:bg-accent"
               title="Draft email"
+              aria-label={`Draft email to ${contact.full_name || 'contact'}`}
             >
               <Mail className="w-4 h-4" />
             </Button>
@@ -164,6 +165,7 @@ export default function ContactCard({ contact, className = '', onDraftEmail }: C
                 onClick={handleOpenLinkedIn}
                 className="h-auto w-auto p-1.5 text-primary hover:bg-accent"
                 title="Open LinkedIn profile"
+                aria-label={`Open LinkedIn profile for ${contact.full_name || 'contact'}`}
               >
                 <Linkedin className="w-4 h-4" />
               </Button>
@@ -179,6 +181,7 @@ export default function ContactCard({ contact, className = '', onDraftEmail }: C
                     : 'text-muted-foreground hover:bg-muted'
                 }`}
                 title={copied ? 'Copied!' : 'Copy LinkedIn URL'}
+                aria-label={copied ? 'LinkedIn URL copied' : 'Copy LinkedIn URL'}
               >
                 {copied ? (
                   <CheckCircle className="w-4 h-4" />

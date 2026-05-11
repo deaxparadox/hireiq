@@ -134,13 +134,26 @@ class ReferralService:
                 return False
 
             click_id = result.data[0]["id"]
-            from datetime import datetime
+            from datetime import datetime, timezone
 
-            db_auth_manager.supabase.table("referral_clicks").update({
-                "converted": True,
-                "converted_at": datetime.utcnow().isoformat(),
-                "referred_user_id": referred_user_id,
-            }).eq("id", click_id).execute()
+            # Atomic guard: only update if still unconverted. If another concurrent
+            # request claimed the click between our SELECT and UPDATE, the .eq filter
+            # matches zero rows and result.data is empty — we report not-converted
+            # so callers don't double-credit the referrer.
+            update_result = (
+                db_auth_manager.supabase.table("referral_clicks")
+                .update({
+                    "converted": True,
+                    "converted_at": datetime.now(timezone.utc).isoformat(),
+                    "referred_user_id": referred_user_id,
+                })
+                .eq("id", click_id)
+                .eq("converted", False)
+                .execute()
+            )
+            if not update_result.data:
+                logger.info("REFERRAL_CONVERT_RACE_LOST code=%s click_id=%s", code, click_id)
+                return False
 
             logger.info("REFERRAL_CONVERTED code=%s referred_user=%s", code, referred_user_id)
             return True

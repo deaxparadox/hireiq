@@ -128,6 +128,11 @@ jobs:
           set -euo pipefail
           echo "${{ steps.changed.outputs.added_files }}" | xargs -r ruff format --check
 
+      - name: Env-var drift check
+        # Fails if settings.py references an env var that .env.example
+        # doesn't document. Catches missed deploy-checklist updates.
+        run: python backend/scripts/check_env_drift.py
+
   type-check:
     name: mypy (curated scope)
     runs-on: ubuntu-latest
@@ -155,7 +160,18 @@ jobs:
             services/contacts/usage_tracker.py \
             utils/background_tasks.py \
             services/email/constants.py \
-            models/api_response.py
+            models/api_response.py \
+            models/apply_now.py \
+            models/portfolio_schemas.py \
+            models/user_interactions.py \
+            middleware/request_id.py \
+            middleware/error_handler.py \
+            middleware/rate_limit.py \
+            utils/pii.py \
+            utils/redis_client.py \
+            utils/distributed_lock.py \
+            utils/audit_log.py \
+            utils/html_sanitize.py
 
   test:
     name: pytest (curated suites)
@@ -178,12 +194,17 @@ jobs:
       - name: Install dependencies
         run: |
           pip install -r requirements.txt
-          pip install pytest pytest-asyncio
+          pip install pytest pytest-asyncio pytest-cov
 
-      - name: Run curated test suites
+      - name: Run curated test suites with coverage
         # The Settings module validates required env vars at import time —
         # tests that touch any module which transitively imports settings
         # need at least these stubs (length-checked by validate_startup_config).
+        #
+        # Audit CR-18: --cov-fail-under=22 locks in the current floor so a
+        # PR that nukes a chunk of testable surface area fails CI. Baseline
+        # was 23% on 2026-05-11 against the curated suite below; bump the
+        # threshold as new tests are added (do NOT bump speculatively).
         env:
           GOOGLE_API_KEY: ci-stub-google-api-key-1234567890
           SUPABASE_URL: https://stub.supabase.co
@@ -191,6 +212,11 @@ jobs:
           SECRET_KEY: ci-stub-secret-key-must-be-at-least-32-characters-long
         run: |
           pytest -q \
+            --cov=. \
+            --cov-report=term \
+            --cov-report=html:coverage-html \
+            --cov-report=xml:coverage.xml \
+            --cov-fail-under=22 \
             tests/unit/utils/ \
             tests/unit/services/email_service/test_email_service.py \
             tests/unit/services/engage/test_email_draft_persona.py \
@@ -212,3 +238,19 @@ jobs:
             tests/unit/services/test_ontology_type_arg.py \
             tests/unit/services/test_outreach_limiter_reply_check.py \
             tests/unit/test_scoring_weights.py
+
+      - name: Upload coverage HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage-html
+          path: backend/coverage-html
+          retention-days: 14
+
+      - name: Upload coverage XML (for downstream tooling)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage-xml
+          path: backend/coverage.xml
+          retention-days: 14

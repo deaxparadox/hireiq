@@ -176,7 +176,7 @@ def _convert_to_api_response(
 # ENDPOINTS - FIX #3: company_id as primary lookup
 # ============================================
 
-@router.get("/api/companies/{company_id}/contacts", response_model=ApiResponse[ContactsListResponse])
+@router.get("/companies/{company_id}/contacts", response_model=ApiResponse[ContactsListResponse])
 @limiter.limit("10/minute")  # SEC-9: Apollo/Prospeo have API credit limits
 async def get_company_contacts(
     request: Request,  # SEC-9: Required for rate limiter
@@ -322,7 +322,7 @@ async def get_company_contacts(
         )
 
 
-@router.get("/api/companies/by-name/{company_name}/contacts", response_model=ApiResponse[ContactsListResponse])
+@router.get("/companies/by-name/{company_name}/contacts", response_model=ApiResponse[ContactsListResponse])
 async def get_llm_company_contacts(
     request: Request,
     company_name: str,
@@ -431,7 +431,7 @@ async def get_llm_company_contacts(
         )
 
 
-@router.post("/api/contacts/seed")
+@router.post("/contacts/seed")
 async def seed_contacts(
     seed_request: SeedContactRequest,
     _admin: AuthenticatedUser = Depends(require_admin),
@@ -480,7 +480,7 @@ async def seed_contacts(
         )
 
 
-@router.get("/api/contacts/linkedin-search")
+@router.get("/contacts/linkedin-search")
 async def get_linkedin_search_urls(
     request: Request,
     company_name: str = Query(..., description="Company name"),

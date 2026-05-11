@@ -6,8 +6,10 @@ Extracted from main.py to slim main (client feedback refactor).
 
 import asyncio
 import logging
+from typing import Dict, List
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
 
 import httpx
 from config.settings import settings
@@ -23,7 +25,46 @@ from config.version import APP_VERSION as API_VERSION
 router = APIRouter(tags=["core"])
 
 
-@router.get("/")
+# ---- Response models ---- #
+
+class RootInfo(BaseModel):
+    """Documented contract for GET /."""
+
+    class Config:
+        extra = "allow"  # tolerate `features` / `capabilities` growth without breaking
+
+    api: str
+    message: str
+    version: str
+    status: str
+    features: Dict[str, str]
+    capabilities: List[str]
+
+
+class HealthResult(BaseModel):
+    """Documented contract for GET /health."""
+
+    status: str = Field(..., description="'healthy' on 200, 'unhealthy' on 503")
+    version: str
+    database: str = Field(..., description="'connected' on success; 'timeout' / error string on failure")
+
+
+class ReadyResult(BaseModel):
+    """Documented contract for GET /ready.
+
+    The `checks` map is per-dependency. Known keys today: supabase,
+    gemini, redis, livekit. `extra="allow"` so adding a new dependency
+    probe doesn't break callers parsing the existing keys.
+    """
+
+    class Config:
+        extra = "allow"
+
+    status: str = Field(..., description="'ready' (200) or 'not_ready' (503)")
+    checks: Dict[str, str] = Field(..., description="Per-dependency status string.")
+
+
+@router.get("/", response_model=RootInfo)
 @limiter.exempt
 def read_root():
     """API root endpoint with comprehensive status"""
@@ -52,7 +93,7 @@ def read_root():
     }
 
 
-@router.get("/health")
+@router.get("/health", response_model=HealthResult)
 @limiter.exempt
 async def health_check():
     """Health check: verifies database connectivity (TD1-4)."""
@@ -74,7 +115,7 @@ async def health_check():
         raise HTTPException(status_code=503, detail={"status": "unhealthy", "database": "Service unavailable"})
 
 
-@router.get("/ready")
+@router.get("/ready", response_model=ReadyResult)
 @limiter.exempt
 async def ready_check():
     """
@@ -124,6 +165,32 @@ async def ready_check():
         logger.exception("Readiness check: Gemini failed")
         checks["gemini"] = "Service unavailable"
         all_ok = False
+
+    # Audit H5: Redis is a soft dependency (auth-JTI blacklist + rate limiting).
+    # When REDIS_URL is unset the app falls back to in-memory state, so we
+    # report "skipped" rather than failing readiness. When REDIS_URL IS set,
+    # the LB should pull the instance out if Redis is unreachable (rate
+    # limiting + JTI revocation would silently degrade otherwise).
+    redis_url = (settings.redis_url or "").strip() if hasattr(settings, "redis_url") else ""
+    if not redis_url:
+        checks["redis"] = "skipped"
+    else:
+        try:
+            from utils.redis_client import get_redis
+            redis = await asyncio.wait_for(get_redis(), timeout=2.0)
+            if redis is None:
+                checks["redis"] = "unreachable"
+                all_ok = False
+            else:
+                await asyncio.wait_for(redis.ping(), timeout=2.0)
+                checks["redis"] = "ok"
+        except asyncio.TimeoutError:
+            checks["redis"] = "timeout"
+            all_ok = False
+        except (ImportError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            logger.exception("Readiness check: Redis failed")
+            checks["redis"] = "Service unavailable"
+            all_ok = False
 
     livekit_url = (settings.LIVEKIT_URL or "").strip()
     if not livekit_url:

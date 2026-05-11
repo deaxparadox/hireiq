@@ -20,7 +20,7 @@ import asyncio
 import json
 import logging
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from threading import Lock
 from typing import Dict, Optional
 
@@ -233,7 +233,7 @@ class JobSignalExtractor:
         # Check cache
         if job_id in self._cache:
             cached = self._cache[job_id]
-            if datetime.utcnow() - cached.extracted_at < self._cache_ttl:
+            if datetime.now(timezone.utc) - cached.extracted_at < self._cache_ttl:
                 logger.debug(f"JOB_SIGNALS_CACHE_HIT job_id={job_id}")
                 telemetry.record(cached, from_cache=True)
                 return cached

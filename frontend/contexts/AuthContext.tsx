@@ -6,6 +6,36 @@ import { User, Session, AuthError } from '@supabase/supabase-js'
 import { debugLog, debugError } from '../lib/debugLog'
 import { BACKEND_URL } from '../lib/config'
 import { signOutCurrentSession, syncBackendSessionCookie } from '../lib/authSession'
+import { trackReturnSession } from '../lib/analytics'
+
+// Track the timestamp of the last SIGNED_IN locally so we can compute
+// `days_since_last_session` on the next one. Pure-client telemetry; no PII.
+const LAST_SESSION_AT_KEY = 'analytics_last_session_at'
+const RETURN_SESSION_FIRED_KEY = 'analytics_return_session_fired'
+
+function fireReturnSessionOnce(): void {
+  if (typeof window === 'undefined') return
+  try {
+    // Only fire once per browser-session so refreshes don't double-count.
+    if (window.sessionStorage.getItem(RETURN_SESSION_FIRED_KEY)) return
+    window.sessionStorage.setItem(RETURN_SESSION_FIRED_KEY, '1')
+
+    const previousIso = window.localStorage.getItem(LAST_SESSION_AT_KEY)
+    let daysSince: number | null = null
+    if (previousIso) {
+      const prev = Date.parse(previousIso)
+      if (!Number.isNaN(prev)) {
+        const diffMs = Date.now() - prev
+        // Clamp to [0, 365] to bound cardinality in PostHog.
+        daysSince = Math.max(0, Math.min(365, Math.floor(diffMs / (24 * 60 * 60 * 1000))))
+      }
+    }
+    trackReturnSession({ days_since_last_session: daysSince })
+    window.localStorage.setItem(LAST_SESSION_AT_KEY, new Date().toISOString())
+  } catch {
+    // Storage unavailable (private mode) — drop telemetry, don't break auth.
+  }
+}
 
 interface AuthState {
   user: User | null
@@ -69,6 +99,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (event === 'SIGNED_IN') {
         setError(null)
+
+        // Audit G2: fire `return_session` once per browser session so we can
+        // measure DAU + days-since-last-session distributions in PostHog.
+        fireReturnSessionOnce()
 
         // GDPR Art 7(1): if signup set the pending-terms flag, persist
         // acceptance now that we have an authenticated session. Server

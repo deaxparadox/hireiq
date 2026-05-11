@@ -13,6 +13,7 @@ import {
   type TailoredResumeResponse,
 } from '@/lib/applicationMaterialsApi';
 import { debugError, debugLog } from '@/lib/debugLog';
+import { trackApplicationStarted } from '@/lib/analytics';
 import { Button } from '@/components/ui/button';
 import ErrorAlert from '../custom-ui/ErrorAlert';
 import { useRateLimitCooldown } from '@/hooks/useRateLimitCooldown';
@@ -127,8 +128,19 @@ export default function ApplicationMaterialsModal({
       setResumeData(null);
       setResumeLoading(false);
       setResumeError(null);
+      return;
     }
-  }, [isOpen]);
+    // Audit G2: fire `application_started` exactly when the user opens the
+    // modal for a specific company. Source is opaque to this component, so
+    // we report 'saved_company' (the only path that opens this modal today).
+    if (companyId) {
+      trackApplicationStarted({
+        company_id: companyId,
+        job_id: jobId ?? undefined,
+        source: 'saved_company',
+      });
+    }
+  }, [isOpen, companyId, jobId]);
 
   useEffect(() => {
     if (!isOpen || !companyId || !jobId) return;
@@ -373,7 +385,7 @@ export default function ApplicationMaterialsModal({
 </html>`;
     printHtmlAsPdf(html, (message) => setError(message));
 
-    apiClient('/api/tracking/activities', {
+    apiClient('/tracking/activities', {
       method: 'POST',
       body: JSON.stringify({
         activity_type: 'document_downloaded',

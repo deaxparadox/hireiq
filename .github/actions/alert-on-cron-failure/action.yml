@@ -1,0 +1,65 @@
+name: Alert on cron failure
+description: >
+  Composite action that opens (or comments on) a GitHub Issue when a cron
+  job fails, so silent overnight failures stop being invisible.
+  Deduplicates by reusing the open issue with the same title so the issue
+  tracker doesn't get spammed if a cron is consistently broken.
+
+inputs:
+  cron-name:
+    description: Human-readable cron identifier used in the issue title.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Open or update failure issue
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const cronName = `${{ inputs.cron-name }}`;
+          const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+          const title = `[cron-failure] ${cronName}`;
+          const body = [
+            `**Workflow:** ${context.workflow}`,
+            `**Run:** ${runUrl}`,
+            `**Failed at:** ${new Date().toISOString()}`,
+            `**Event:** ${context.eventName}${context.payload.schedule ? ` (schedule: ${context.payload.schedule})` : ''}`,
+            ``,
+            `One of the curl steps above exited non-zero. Click through to`,
+            `the failed step for the response body / HTTP code.`,
+            ``,
+            `If the failure happened **before** the POST, no data action`,
+            `was taken — the cron is a thin trigger. If the POST returned`,
+            `2xx but the response contained a job-level error, the`,
+            `backend route logged details under request_id printed in the`,
+            `step summary.`,
+          ].join('\n');
+
+          // Dedupe: re-use an existing open issue with the same title so
+          // consistently-failing crons produce one issue with a thread of
+          // comments rather than spamming the tracker.
+          const { data: existing } = await github.rest.search.issuesAndPullRequests({
+            q: `repo:${context.repo.owner}/${context.repo.repo} is:issue is:open in:title "${title}"`,
+            per_page: 1,
+          });
+
+          if (existing.total_count > 0) {
+            const number = existing.items[0].number;
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: number,
+              body: `Another failure occurred.\n\n${body}`,
+            });
+            core.info(`Appended failure comment to issue #${number}`);
+          } else {
+            const { data: created } = await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title,
+              body,
+              labels: ['cron-failure', 'ops'],
+            });
+            core.info(`Opened issue #${created.number}`);
+          }

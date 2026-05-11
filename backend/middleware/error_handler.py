@@ -8,7 +8,7 @@ import traceback
 import time
 import uuid
 from typing import Dict, Any, List, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 from fastapi import Request
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -16,6 +16,19 @@ from starlette.middleware.base import BaseHTTPMiddleware
 logger = logging.getLogger(__name__)
 
 from utils.pii import scrub_context_for_sentry
+
+
+def _get_request_id(request: Request) -> str:
+    """Pull the request_id off request.state (set by RequestIDMiddleware)
+    or fall back to the contextvar, or empty string. Audit D7."""
+    rid = getattr(request.state, "request_id", "") if hasattr(request, "state") else ""
+    if rid:
+        return rid
+    try:
+        from middleware.request_id import current_request_id
+        return current_request_id() or ""
+    except Exception:
+        return ""
 
 
 def sentry_before_send(event: Dict[str, Any], hint: Dict[str, Any]) -> Optional[Dict[str, Any]]:
@@ -49,6 +62,18 @@ def _report_to_sentry(error: Exception, error_id: str, node_name: Optional[str],
         import sentry_sdk
         with sentry_sdk.configure_scope() as scope:
             scope.set_tag("error_id", error_id)
+            # Audit D7: tag the Sentry event with the same request_id we
+            # echo on the response header + use in log lines. Lets an
+            # incident responder jump from Sentry → log aggregator with
+            # one filter.
+            try:
+                from middleware.request_id import current_request_id
+                rid = current_request_id()
+                if rid:
+                    scope.set_tag("request_id", rid)
+            except Exception:
+                # The Sentry tag is best-effort. Never block reporting.
+                pass
             if node_name:
                 scope.set_tag("node_name", node_name)
             if thread_id:
@@ -78,7 +103,7 @@ class StructuredError:
         self.thread_id = thread_id
         self.stack_trace = stack_trace
         self.context = context or {}
-        self.timestamp = datetime.now().isoformat()
+        self.timestamp = datetime.now(timezone.utc).isoformat()
     
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -223,16 +248,20 @@ class ErrorHandlerMiddleware(BaseHTTPMiddleware):
                     "method": request.method,
                     "path": str(request.url.path),
                     "query_params": dict(request.query_params),
-                    "client_host": request.client.host if request.client else None
+                    "client_host": request.client.host if request.client else None,
+                    "request_id": _get_request_id(request),
                 }
             )
+            rid = _get_request_id(request)
             return JSONResponse(
                 status_code=500,
                 content={
                     "error": "Internal server error",
                     "error_id": error_id,
+                    "request_id": rid,
                     "message": "An error occurred while processing your request"
-                }
+                },
+                headers={"X-Request-ID": rid} if rid else None,
             )
         except Exception as e:
             # Catch-all for everything else: PostgrestAPIError, httpx.HTTPError,
@@ -250,19 +279,23 @@ class ErrorHandlerMiddleware(BaseHTTPMiddleware):
                     "query_params": dict(request.query_params),
                     "client_host": request.client.host if request.client else None,
                     "exception_class": type(e).__name__,
+                    "request_id": _get_request_id(request),
                 }
             )
             logger.exception(
                 "UNHANDLED_EXCEPTION error_id=%s path=%s class=%s",
                 error_id, request.url.path, type(e).__name__,
             )
+            rid = _get_request_id(request)
             return JSONResponse(
                 status_code=500,
                 content={
                     "error": "Internal server error",
                     "error_id": error_id,
+                    "request_id": rid,
                     "message": "An unexpected error occurred. Please try again or contact support with this ID.",
                 },
+                headers={"X-Request-ID": rid} if rid else None,
             )
 
 class NodeErrorHandler:

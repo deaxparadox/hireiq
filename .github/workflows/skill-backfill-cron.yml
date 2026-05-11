@@ -1,0 +1,111 @@
+name: Extracted Skills Backfill Cron
+
+# Every-3-days trigger for backend/scripts/backfill_extracted_skills.py.
+#
+# The script extracts skills tags from job descriptions via Gemini and
+# writes them to jobs.extracted_skills. Without this running on a
+# schedule, the ranker falls back to low-quality PL tags for the bulk
+# of jobs (coverage was stuck at 0.7% before this workflow landed).
+#
+# The script is idempotent (--all loops until 0 rows remain) and
+# write-only (it never updates an already-filled row), so re-running
+# is safe.
+#
+# Required repo secrets:
+#   SUPABASE_URL                 — Supabase project URL
+#   SUPABASE_SERVICE_ROLE_KEY    — service-role key (bypasses RLS, needed
+#                                  because the script writes to jobs)
+#   GOOGLE_API_KEY               — Gemini key for extraction
+
+on:
+  schedule:
+    # 03:00 UTC every 3rd day at minute 0 — off-peak for both US and EU.
+    - cron: "0 3 */3 * *"
+  workflow_dispatch:
+    # Manual trigger for testing / one-off backfills.
+    inputs:
+      batch_size:
+        description: "Jobs per Gemini batch (default 200)"
+        required: false
+        default: "200"
+      max_batches:
+        description: "Cap on consecutive batches (default 50)"
+        required: false
+        default: "50"
+
+concurrency:
+  group: skill-backfill-cron
+  cancel-in-progress: false
+
+# Audit CR-17: needed by alert-on-cron-failure to open / comment on a
+# GitHub Issue when the cron fails.
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    # The script drains until 0 jobs remain or max_batches is hit.
+    # 50 batches × ~30s = ~25min, plus install overhead; cap at 60.
+    timeout-minutes: 60
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run backfill_extracted_skills.py
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          # Manual-dispatch overrides; scheduled runs fall back to the defaults.
+          BATCH_SIZE: ${{ github.event.inputs.batch_size || '200' }}
+          MAX_BATCHES: ${{ github.event.inputs.max_batches || '50' }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_URL:-}" ] || [ -z "${SUPABASE_SERVICE_ROLE_KEY:-}" ] || [ -z "${GOOGLE_API_KEY:-}" ]; then
+            echo "::error::SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, and GOOGLE_API_KEY secrets must all be set"
+            exit 1
+          fi
+          python scripts/backfill_extracted_skills.py \
+            --all \
+            --batch-size "${BATCH_SIZE}" \
+            --max-batches "${MAX_BATCHES}" \
+            | tee backfill.log
+
+      - name: Summarize
+        if: always()
+        run: |
+          set +e
+          if [ -f backend/backfill.log ]; then
+            # Surface the last few lines so the Actions tab shows a quick
+            # before/after count without opening the full step log.
+            echo "## Skill backfill" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 30 backend/backfill.log >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # Audit CR-17: if any step above failed, open / comment on the
+      # dedup'd cron-failure issue so silent overnight breakage is loud.
+      # `defaults.run.working-directory` only affects `run:` steps; `uses:`
+      # steps resolve the composite from the repo root automatically.
+      - name: Alert on failure
+        if: failure()
+        uses: ./.github/actions/alert-on-cron-failure
+        with:
+          cron-name: skill-backfill-cron

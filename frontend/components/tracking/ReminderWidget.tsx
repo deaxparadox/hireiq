@@ -109,7 +109,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, o
     setError(null);
 
     try {
-      let url = `/api/tracking/reminders`;
+      let url = `/tracking/reminders`;
       if (companyId) {
         url += `?company_id=${companyId}`;
       }
@@ -136,7 +136,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, o
     try {
       const dueAt = new Date(`${formDueDate}T${formDueTime}`).toISOString();
 
-      await apiClient('/api/tracking/reminders', {
+      await apiClient('/tracking/reminders', {
         method: 'POST',
         body: JSON.stringify({
           reminder_type: formType,
@@ -164,7 +164,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, o
     if (!session?.access_token) return;
 
     try {
-      await apiClient(`/api/tracking/reminders/${id}/complete`, {
+      await apiClient(`/tracking/reminders/${id}/complete`, {
         method: 'POST',
       });
 
@@ -181,7 +181,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, o
     try {
       const snoozeUntil = new Date(Date.now() + hours * 3600000).toISOString();
 
-      await apiClient(`/api/tracking/reminders/${id}/snooze`, {
+      await apiClient(`/tracking/reminders/${id}/snooze`, {
         method: 'POST',
         body: JSON.stringify({ snooze_until: snoozeUntil }),
       });
@@ -202,7 +202,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, o
     if (!deleteReminderId || !session?.access_token) return;
     const id = deleteReminderId;
     try {
-      await apiClient(`/api/tracking/reminders/${id}`, {
+      await apiClient(`/tracking/reminders/${id}`, {
         method: 'DELETE',
       });
       toast.success('Reminder deleted', 'Reminder has been removed.');

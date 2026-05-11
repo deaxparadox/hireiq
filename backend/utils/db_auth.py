@@ -7,7 +7,7 @@ Profile sync uses 20 profile fields (post 012 profile schema migration).
 import logging
 from contextvars import ContextVar
 from typing import Dict, Any, Optional, List
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from supabase import create_client, Client
 import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
@@ -268,8 +268,8 @@ class DatabaseAuthManager:
                 'user_id': user_id,
                 'is_anonymous': False,
                 'migrated_from_anonymous': False,
-                'started_at': datetime.utcnow().isoformat(),
-                'last_activity': datetime.utcnow().isoformat()
+                'started_at': datetime.now(timezone.utc).isoformat(),
+                'last_activity': datetime.now(timezone.utc).isoformat()
             }
             
             print(f"🔍 DB: Session data: {session_data}")
@@ -677,7 +677,7 @@ class DatabaseAuthManager:
                     update_data[field] = updates[field]
 
             # Always update last_activity
-            update_data['last_activity'] = datetime.utcnow().isoformat()
+            update_data['last_activity'] = datetime.now(timezone.utc).isoformat()
 
             print(f"🔍 DB: Updating session {thread_id} with {len(update_data)} fields")
             print(f"🔍 DB: Update fields: {list(update_data.keys())}")
@@ -726,8 +726,8 @@ class DatabaseAuthManager:
                 .execute()
 
             update_data = {
-                'ended_at': datetime.utcnow().isoformat(),
-                'last_activity': datetime.utcnow().isoformat()
+                'ended_at': datetime.now(timezone.utc).isoformat(),
+                'last_activity': datetime.now(timezone.utc).isoformat()
             }
 
             if summary:
@@ -738,7 +738,7 @@ class DatabaseAuthManager:
                 started_at = session_result.data[0].get('started_at')
                 if started_at:
                     start_time = datetime.fromisoformat(started_at.replace('Z', '+00:00'))
-                    duration = (datetime.utcnow() - start_time.replace(tzinfo=None)).total_seconds()
+                    duration = (datetime.now(timezone.utc) - start_time.replace(tzinfo=None)).total_seconds()
                     update_data['session_duration_seconds'] = int(duration)
 
             result = self.supabase.table('conversation_sessions')\
@@ -796,7 +796,7 @@ class DatabaseAuthManager:
             return {"error": "No database connection"}
         
         try:
-            cutoff_date = (datetime.now() - timedelta(days=days)).isoformat()
+            cutoff_date = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
             
             # Get search-related interactions
             result = self.supabase.table('interaction_logs')\
@@ -833,7 +833,7 @@ class DatabaseAuthManager:
             return {"error": "No database connection"}
         
         try:
-            cutoff_date = (datetime.now() - timedelta(days=days)).isoformat()
+            cutoff_date = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
             
             # Get interactions with messages
             result = self.supabase.table('interaction_logs')\
@@ -1056,7 +1056,7 @@ async def log_user_interaction(thread_id: str, user_id: Optional[str], interacti
     full_data = {
         'thread_id': thread_id,
         'user_id': user_id,
-        'timestamp': datetime.utcnow().isoformat(),
+        'timestamp': datetime.now(timezone.utc).isoformat(),
         'turn_number': 1,  # Default value for required field
         **interaction_data
     }
@@ -1112,6 +1112,116 @@ async def get_user_industry_patterns(user_id: str, days: int = 30) -> Dict[str, 
 async def get_user_engagement_metrics(user_id: str) -> Dict[str, Any]:
     """Get user engagement patterns (PRESERVED)"""
     return await db_auth_manager.get_user_engagement_metrics(user_id)
+
+
+async def get_user_preferences(
+    user_id: Optional[str],
+    *,
+    active_only: bool = True,
+    limit: int = 200,
+) -> List[Dict[str, Any]]:
+    """Fetch the user's active user_preferences rows for ranker boost/penalty.
+
+    Audit G1: ranker.rank_and_filter has user_preferences plumbing
+    (exclusions on industry/company_type, negative company_reactions). No
+    caller fetched the rows, so the arg was always None — preferences
+    were dead code. This helper is the missing read path.
+
+    Returns:
+        A list of preference dicts with keys: preference_type, category,
+        value, company_id, sentiment, reason, confidence, is_active.
+        Empty list on any failure (callers treat as "no preferences").
+        Empty list also returned for anonymous users (user_id is None).
+    """
+    if not user_id:
+        return []
+    if not db_auth_manager.is_available():
+        return []
+    try:
+        query = (
+            db_auth_manager.supabase.table("user_preferences")
+            .select(
+                "id, preference_type, category, value, company_id, sentiment, "
+                "reason, confidence, is_active"
+            )
+            .eq("user_id", user_id)
+        )
+        if active_only:
+            query = query.eq("is_active", True)
+        result = query.limit(limit).execute()
+        return result.data or []
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # Ranker treats missing preferences as "no preferences" — never
+        # block a search because the preference lookup blipped.
+        logger.warning("USER_PREFERENCES_FETCH_ERROR user=%s: %s", user_id[:8], e)
+        return []
+
+
+async def record_company_save_preference(
+    *,
+    user_id: str,
+    company_id: Optional[str],
+    industry: Optional[str],
+    company_type: Optional[str],
+) -> None:
+    """When a user saves a company, write a positive `company_reaction` row
+    and a positive industry/type signal row so the next search ranks
+    similar companies higher.
+
+    Audit G1 phase 1. This is the WRITE side of the feedback loop — the
+    READ side is `get_user_preferences` above. The ranker already knows
+    how to weight 'company_reaction' rows with sentiment='positive' and
+    industry/type matches.
+
+    Best-effort: never raises. The user's save MUST NOT fail because the
+    preference write failed.
+    """
+    if not user_id:
+        return
+    if not db_auth_manager.is_available():
+        return
+    try:
+        rows: List[Dict[str, Any]] = []
+        if company_id:
+            rows.append({
+                "user_id": user_id,
+                "preference_type": "company_reaction",
+                "category": None,
+                "value": str(company_id),
+                "company_id": str(company_id),
+                "sentiment": "positive",
+                "reason": "user saved this company",
+                "confidence": 1.0,
+                "is_active": True,
+            })
+        if industry:
+            rows.append({
+                "user_id": user_id,
+                "preference_type": "industry_signal",
+                "category": "industry",
+                "value": industry,
+                "sentiment": "positive",
+                "reason": "user saved a company in this industry",
+                "confidence": 0.7,
+                "is_active": True,
+            })
+        if company_type:
+            rows.append({
+                "user_id": user_id,
+                "preference_type": "company_type_signal",
+                "category": "company_type",
+                "value": company_type,
+                "sentiment": "positive",
+                "reason": "user saved a company of this type",
+                "confidence": 0.7,
+                "is_active": True,
+            })
+        if not rows:
+            return
+        db_auth_manager.supabase.table("user_preferences").insert(rows).execute()
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError):
+        logger.exception("RECORD_PREFERENCE_FAILED user=%s", user_id[:8])
+
 
 def is_database_available() -> bool:
     """Check if database operations are available (PRESERVED)"""

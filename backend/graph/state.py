@@ -2,7 +2,7 @@
 from typing import TypedDict, List, Dict, Any, Optional, Annotated
 from langgraph.graph import add_messages
 from langchain_core.messages import BaseMessage
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
 # P1-2 REFACTOR: Removed 'from collections import deque' - CircularBuffer was removed
 
@@ -340,7 +340,7 @@ def initialize_trajectory(maxsize: int = 10) -> Dict[str, Any]:
         "confidence_scores": [],  # Bounded list, maxsize enforced in update_trajectory()
         "timestamps": [],  # Bounded list, maxsize enforced in update_trajectory()
         "maxsize": maxsize,
-        "initialized_at": datetime.now().isoformat()
+        "initialized_at": datetime.now(timezone.utc).isoformat()
     }
 
 def initialize_active_context() -> Dict[str, Any]:
@@ -357,7 +357,7 @@ def initialize_active_context() -> Dict[str, Any]:
             "industry": None,
             "last_updated_turn": None
         },
-        "last_update": datetime.now().isoformat()
+        "last_update": datetime.now(timezone.utc).isoformat()
     }
 
 def update_trajectory(trajectory: Dict[str, Any], action: str, intent: str, 
@@ -376,14 +376,14 @@ def update_trajectory(trajectory: Dict[str, Any], action: str, intent: str,
         trajectory["intents"].append(intent)
         trajectory["entities"].append(entities)
         trajectory["confidence_scores"].append(confidence)
-        trajectory["timestamps"].append(datetime.now().isoformat())
+        trajectory["timestamps"].append(datetime.now(timezone.utc).isoformat())
     else:
         # Working with serialized list format, maintain maxsize manually
         trajectory["actions"] = (trajectory["actions"] + [action])[-maxsize:]
         trajectory["intents"] = (trajectory["intents"] + [intent])[-maxsize:]
         trajectory["entities"] = (trajectory["entities"] + [entities])[-maxsize:]
         trajectory["confidence_scores"] = (trajectory["confidence_scores"] + [confidence])[-maxsize:]
-        trajectory["timestamps"] = (trajectory["timestamps"] + [datetime.now().isoformat()])[-maxsize:]
+        trajectory["timestamps"] = (trajectory["timestamps"] + [datetime.now(timezone.utc).isoformat()])[-maxsize:]
     
     return trajectory
 
@@ -412,7 +412,7 @@ def update_active_context(active_context: Dict[str, Any], **updates) -> Dict[str
         if key in active_context:
             active_context[key] = value
     
-    active_context["last_update"] = datetime.now().isoformat()
+    active_context["last_update"] = datetime.now(timezone.utc).isoformat()
     
     return active_context
 
@@ -426,12 +426,12 @@ def add_filter_to_stack(active_context: Dict[str, Any], filter_name: str,
     filter_entry = {
         "name": filter_name,
         "value": filter_value,
-        "applied_at": applied_at or datetime.now().isoformat()
+        "applied_at": applied_at or datetime.now(timezone.utc).isoformat()
     }
     
     active_context["filter_stack"].append(filter_entry)
     active_context["active_filters"][filter_name] = filter_value
-    active_context["last_update"] = datetime.now().isoformat()
+    active_context["last_update"] = datetime.now(timezone.utc).isoformat()
     
     return active_context
 

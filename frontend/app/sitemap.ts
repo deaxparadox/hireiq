@@ -1,20 +1,5 @@
 import type { MetadataRoute } from 'next';
-
-/**
- * Canonical origin for absolute URLs in sitemap.xml.
- * Prefer NEXT_PUBLIC_SITE_URL in production (e.g. https://trajectry.ai).
- */
-function getBaseUrl(): string {
-  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (explicit) {
-    return explicit.replace(/\/$/, '');
-  }
-  if (process.env.VERCEL_URL) {
-    const host = process.env.VERCEL_URL.replace(/^https?:\/\//, '').replace(/\/$/, '');
-    return `https://${host}`;
-  }
-  return 'http://localhost:3000';
-}
+import { getSiteBaseUrl } from '@/lib/siteUrl';
 
 /**
  * Public, indexable routes (marketing + legal + auth entry).
@@ -36,7 +21,7 @@ const PUBLIC_PATHS: Array<{
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = getBaseUrl();
+  const base = getSiteBaseUrl();
   const now = new Date();
 
   return PUBLIC_PATHS.map(({ path, changeFrequency, priority }) => ({

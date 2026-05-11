@@ -20,7 +20,7 @@ export function useSavedCompanyIds(trigger?: boolean) {
   const [savedCompanyIds, setSavedCompanyIds] = useState<(string | number)[]>([]);
   const shouldFetch = trigger !== false && Boolean(session?.access_token);
   const { data, error, mutate } = useApiQuery<{ data?: SavedCompanyRef[] }>(
-    shouldFetch ? '/api/companies/saved' : null,
+    shouldFetch ? '/companies/saved' : null,
   );
 
   useEffect(() => {

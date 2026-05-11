@@ -4,8 +4,13 @@ Background assessment scoring — runs on a cheap text model after voice session
 Replaces the assess_candidate_performance Realtime function_tool.
 Saves ~15-20 seconds of Realtime audio cost per session (~$0.01-0.02).
 
-Called as fire-and-forget from voice_agent.py after session disconnect:
-    asyncio.create_task(run_background_assessment(user_id, transcript))
+Called sequentially from voice_agent.py after session disconnect:
+    await run_background_assessment(user_id, transcript)
+
+If the disconnect path becomes latency-sensitive, prefer
+`safe_create_task(run_background_assessment(...), name="background_assessment")`
+over `asyncio.create_task(...)` so failures surface in logs instead of
+being silently GC'd (audit CR-1 + utils/background_tasks.py).
 
 Falls back gracefully — assessment is nice-to-have, not critical path.
 """

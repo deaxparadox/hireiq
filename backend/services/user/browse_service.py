@@ -155,6 +155,7 @@ class BrowseService:
             enrich: bool = False,
         user_id: Optional[str] = None,
         enrichment_cache: Optional[Any] = None,
+        exclude_ids: Optional[set] = None,
     ) -> BrowseResult:
         """
         Browse companies using UNIFIED core_search_service.
@@ -184,9 +185,9 @@ class BrowseService:
         Returns:
             BrowseResult with companies and metadata
         """
-        from datetime import datetime
+        from datetime import datetime, timezone
 
-        start_time = datetime.now()
+        start_time = datetime.now(timezone.utc)
         thread_id = f"browse_{user_id or 'anon'}"
 
         logger.info(f"🔍 BrowseService.browse_companies called (UNIFIED core_search_service)")
@@ -233,7 +234,10 @@ class BrowseService:
                 mode="browse",
                 user_profile=user_profile,
                 limit=limit,
-                thread_id=thread_id
+                thread_id=thread_id,
+                # Audit H1: exclude companies the user already saw on the
+                # chat side so cross-view navigation never serves a duplicate.
+                exclude_ids=exclude_ids or None,
             )
 
             if not result.success:
@@ -279,7 +283,7 @@ class BrowseService:
                 sort=sort
             )
 
-            processing_time = (datetime.now() - start_time).total_seconds()
+            processing_time = (datetime.now(timezone.utc) - start_time).total_seconds()
 
             # Extract normalized term from result metadata
             normalized_term = result.normalized_fields.get("target_industry")

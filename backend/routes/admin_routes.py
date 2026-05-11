@@ -6,9 +6,9 @@ metrics, and debug. Extracted from main.py for better separation of concerns.
 
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import Any, Dict, Optional
 import json
 import logging
 import os
@@ -26,6 +26,27 @@ logger = logging.getLogger(__name__)
 
 # Create router with admin prefix
 router = APIRouter(tags=["admin"])
+
+
+class AdminResult(BaseModel):
+    """Generic envelope for /admin/* endpoints.
+
+    Admin responses are consumed by ops humans + the future ops UI, not
+    by a hot-path typed client. Rather than ship 11 nearly-identical
+    Pydantic shapes for the same `{success, data, ...}` pattern, one
+    permissive envelope documents the contract surface (success/message
+    are conventional) and `extra='allow'` keeps each endpoint's
+    additional fields visible in the OpenAPI doc.
+
+    Per-endpoint shape lives in each handler's docstring + `return {…}`.
+    """
+
+    class Config:
+        extra = "allow"
+
+    success: Optional[bool] = None
+    message: Optional[str] = None
+    data: Optional[Any] = None
 
 
 def _get_current_user_role(request: Request) -> tuple:
@@ -84,7 +105,7 @@ class SetRoleRequest(BaseModel):
 # ADMINISTRATIVE AND DEBUG ENDPOINTS
 # ============================================
 
-@router.get("/admin/migration-status")
+@router.get("/admin/migration-status", response_model=AdminResult)
 async def get_migration_status(
     request: Request,
     _admin: AuthenticatedUser = Depends(require_admin),
@@ -111,7 +132,7 @@ async def get_migration_status(
         raise HTTPException(status_code=500, detail="Failed to get status")
 
 
-@router.get("/admin/deprecation-report")
+@router.get("/admin/deprecation-report", response_model=AdminResult)
 async def get_deprecation_report_endpoint(
     request: Request,
     _admin: AuthenticatedUser = Depends(require_admin),
@@ -156,7 +177,7 @@ async def get_deprecation_report_endpoint(
         raise HTTPException(status_code=500, detail="Failed to get report")
 
 
-@router.post("/admin/set-role")
+@router.post("/admin/set-role", response_model=AdminResult)
 async def set_user_role(role_request: SetRoleRequest, request: Request):
     """
     Set a user's role in app_metadata (admin only)
@@ -205,11 +226,20 @@ async def set_user_role(role_request: SetRoleRequest, request: Request):
 # ADMIN USER MANAGEMENT ENDPOINTS
 # ============================================
 
-@router.get("/admin/users")
-async def get_all_users(request: Request):
+@router.get("/admin/users", response_model=AdminResult)
+async def get_all_users(
+    request: Request,
+    page: int = Query(1, ge=1, description="1-based page number for pagination."),
+    per_page: int = Query(50, ge=1, le=200, description="Rows per page (1-200)."),
+):
     """
-    Get all users with their roles (admin only)
+    Get all users with their roles (admin only).
     Returns user list with email, role, last sign in, etc.
+
+    Audit E4: paginated. The Supabase admin SDK takes 1-based page + per_page,
+    so we expose those directly. The response `count` is the size of the
+    returned page (not the global total — gotrue does not return a total in
+    the SDK response); clients page forward until they get less than per_page.
     """
     current_user = require_admin(request)
     try:
@@ -218,7 +248,7 @@ async def get_all_users(request: Request):
         admin_client, err = get_shared_supabase_service_role()
         if not admin_client:
             raise HTTPException(status_code=500, detail=err or "Service key not configured")
-        users_response = admin_client.auth.admin.list_users()
+        users_response = admin_client.auth.admin.list_users(page=page, per_page=per_page)
 
         users = []
         for user in users_response:
@@ -232,7 +262,10 @@ async def get_all_users(request: Request):
                 "is_current_user": user.id == current_user.id
             })
 
-        logger.info(f"✅ ADMIN: Listed {len(users)} users")
+        logger.info(
+            "ADMIN: Listed users page=%d per_page=%d returned=%d",
+            page, per_page, len(users),
+        )
         # TD1-7: Standardize list endpoints to {data, count}.
         return ApiListResponse(data=users, count=len(users))
 
@@ -248,7 +281,7 @@ async def get_all_users(request: Request):
 # AUDIT LOGS ENDPOINTS
 # ============================================
 
-@router.get("/admin/audit-logs")
+@router.get("/admin/audit-logs", response_model=AdminResult)
 async def get_audit_logs(
     request: Request,
     limit: int = 50,
@@ -276,7 +309,7 @@ async def get_audit_logs(
         raise HTTPException(status_code=500, detail="Failed to get audit logs")
 
 
-@router.get("/admin/analytics")
+@router.get("/admin/analytics", response_model=AdminResult)
 async def get_admin_analytics(request: Request):
     """
     Get platform analytics (admin only)
@@ -336,7 +369,7 @@ async def get_admin_analytics(request: Request):
                     "database_configured": bool(settings.supabase_url and settings.supabase_key)
                 }
             },
-            "generated_at": datetime.utcnow().isoformat()
+            "generated_at": datetime.now(timezone.utc).isoformat()
         }
 
     except HTTPException:
@@ -351,7 +384,7 @@ async def get_admin_analytics(request: Request):
 # PIPELINE FUNNEL
 # ============================================
 
-@router.get("/admin/pipeline-funnel")
+@router.get("/admin/pipeline-funnel", response_model=AdminResult)
 async def get_pipeline_funnel(request: Request):
     """
     Aggregate saved_companies by status + email send/open counts.
@@ -405,7 +438,7 @@ async def get_pipeline_funnel(request: Request):
 # ADMIN FEEDBACK ANALYTICS
 # ============================================
 
-@router.get("/admin/feedback/analytics")
+@router.get("/admin/feedback/analytics", response_model=AdminResult)
 async def get_admin_feedback_analytics(request: Request):
     """
     Platform-wide feedback analytics (admin only).
@@ -443,7 +476,7 @@ async def get_admin_feedback_analytics(request: Request):
 # GROWTH — DAILY SIGNUPS (LAST 30 DAYS)
 # ============================================
 
-@router.get("/admin/growth")
+@router.get("/admin/growth", response_model=AdminResult)
 async def get_admin_growth(request: Request):
     """
     Daily new signup counts for the last 30 days.
@@ -491,7 +524,7 @@ async def get_admin_growth(request: Request):
 # TEST/DEBUG ENDPOINTS
 # ============================================
 
-@router.get("/test/db-connection")
+@router.get("/test/db-connection", response_model=AdminResult)
 async def test_db_connection(request: Request):
     """Test database connection and operations. Debug mode only."""
     # SEC-6: Restrict to debug mode and require admin auth
@@ -548,7 +581,7 @@ async def test_db_connection(request: Request):
 # METRICS & DEBUG (moved from main.py for slimmer main)
 # ============================================
 
-@router.get("/debug/context/{thread_id}")
+@router.get("/debug/context/{thread_id}", response_model=AdminResult)
 async def debug_get_context(
     thread_id: str,
     _admin: AuthenticatedUser = Depends(require_admin),
@@ -577,7 +610,7 @@ async def debug_get_context(
                     "current_search": state.get("conversation_context", {}).get("current_search", {}),
                     "shown_companies": state.get("conversation_context", {}).get("shown_companies", []),
                     "turn_count": state.get("conversation_context", {}).get("turn_count", 0),
-                    "timestamp": datetime.utcnow().isoformat()
+                    "timestamp": datetime.now(timezone.utc).isoformat()
                 }
         return {
             "thread_id": thread_id,
@@ -587,12 +620,12 @@ async def debug_get_context(
             "shown_companies": [],
             "turn_count": 0,
             "error": "No conversation state found for this thread",
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
     except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; debug context fetch can fail for expected transport/state issues.
         return {
             "thread_id": thread_id,
             "error": "Failed to retrieve context",
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }

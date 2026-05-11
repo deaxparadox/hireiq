@@ -11,7 +11,7 @@ from middleware.error_handler import get_error_handler
 from typing import Dict, Any, List, Optional
 import logging
 import re
-from datetime import datetime
+from datetime import datetime, timezone
 
 from graph.components.normalization.normalization_cached import (
     _get_cached_ontologies,
@@ -147,7 +147,7 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
     logger.info(f"Input Fields: {list(extracted.keys())}")
     logger.info(f"{'='*80}")
 
-    normalization_start_time = datetime.now()
+    normalization_start_time = datetime.now(timezone.utc)
 
     try:
         # ============================================================================
@@ -376,7 +376,7 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
             logger.warning(f"[{thread_id}] FALLBACK USED for fields: {fields_using_fallback}")
 
         # Calculate processing time
-        processing_time = (datetime.now() - normalization_start_time).total_seconds()
+        processing_time = (datetime.now(timezone.utc) - normalization_start_time).total_seconds()
         normalization_metadata["processing_time"] = processing_time
 
         # 🔍 DEBUG LOGGING: Critical Industry Change Detection (2024-12-02)

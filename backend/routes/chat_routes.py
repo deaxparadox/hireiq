@@ -8,11 +8,11 @@ import json
 import logging
 import os
 import uuid
-from typing import Optional
+from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from middleware.auth import require_auth, AuthenticatedUser
 from utils.background_tasks import safe_create_task
@@ -34,7 +34,20 @@ class ChatRequest(BaseModel):
     thread_id: Optional[str] = None
 
 
-@router.post("/chat")
+class ChatResponse(BaseModel):
+    """Non-streaming /chat response. panel_data shape is described in
+    services/chat/response_builder; extra='allow' so adding fields
+    (search_context echo, follow-up suggestions) doesn't break callers."""
+
+    class Config:
+        extra = "allow"
+
+    message: str
+    panel_data: Dict[str, Any] = Field(default_factory=dict)
+    thread_id: str
+
+
+@router.post("/chat", response_model=ChatResponse)
 async def chat(
     request: Request,
     body: ChatRequest,
@@ -42,6 +55,20 @@ async def chat(
 ):
     user_id = current_user.id
     thread_id = body.thread_id or str(uuid.uuid4())
+
+    # Audit B4: gate per-user daily text-LLM spend. Fails open if Supabase
+    # is unavailable so a budget-check outage never blocks chat.
+    from core.llm import check_user_daily_text_budget, PER_USER_DAILY_TEXT_CAP_USD
+    if not await check_user_daily_text_budget(user_id):
+        from fastapi import HTTPException
+        logger.warning("CHAT_BUDGET_BLOCKED user=%s", user_id[:8])
+        raise HTTPException(
+            status_code=429,
+            detail=(
+                f"Daily chat usage limit reached "
+                f"(${PER_USER_DAILY_TEXT_CAP_USD:.2f}/day). Resets at midnight UTC."
+            ),
+        )
 
     profile = await get_user_profile(user_id) or {}
 
@@ -156,6 +183,7 @@ async def chat_stream(
         final_companies: list = []
         final_search_context: dict = {}
         text_was_reset = False
+        client_disconnected = False
 
         yield _sse("thread_id", {"thread_id": thread_id})
 
@@ -172,8 +200,20 @@ async def chat_stream(
             # since LLM token gaps can legitimately stall a few seconds.
             async def _run_stream():
                 nonlocal accumulated_text, final_panel_data, final_companies
-                nonlocal final_search_context, text_was_reset
+                nonlocal final_search_context, text_was_reset, client_disconnected
                 async for event in stream:
+                    # Audit H6: if the client closed the SSE connection while
+                    # we were waiting on the LLM, stop forwarding events.
+                    # Closing `stream` here (via the surrounding try/finally)
+                    # cancels the bound astream so we don't keep burning
+                    # tokens on a request nobody is listening to anymore.
+                    if await request.is_disconnected():
+                        client_disconnected = True
+                        logger.info(
+                            "chat SSE client disconnected mid-stream thread=%s",
+                            thread_id,
+                        )
+                        break
                     etype = event.get("type")
                     if etype == "text":
                         chunk = event.get("chunk", "")
@@ -200,6 +240,20 @@ async def chat_stream(
             except asyncio.TimeoutError:
                 logger.warning("chat stream timed out for thread=%s", thread_id)
                 yield _sse("error", {"message": "Request took too long. Please try again."})
+                return
+            finally:
+                # Explicitly close the inner generator so the underlying
+                # astream is cancelled promptly when we stop consuming it
+                # (client disconnect, timeout, or normal completion).
+                try:
+                    await stream.aclose()
+                except Exception:  # noqa: BLE001 — best-effort cleanup
+                    pass
+
+            if client_disconnected:
+                # Skip state persistence + activity log on disconnect; we
+                # don't know what the user actually saw, and a partial
+                # turn would pollute thread history.
                 return
 
             # Persist updated state once (atomic at stream end).

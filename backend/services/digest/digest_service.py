@@ -19,7 +19,7 @@ import logging
 import os
 import statistics
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Set
 from urllib.parse import quote as url_quote
 
@@ -128,7 +128,7 @@ class DigestService:
         # Ensure row exists
         self.get_or_create_preferences(user_id)
 
-        updates: Dict[str, Any] = {"updated_at": datetime.utcnow().isoformat()}
+        updates: Dict[str, Any] = {"updated_at": datetime.now(timezone.utc).isoformat()}
         if frequency is not None:
             if frequency not in _FREQUENCY_DAYS:
                 raise ValueError(f"frequency must be one of {list(_FREQUENCY_DAYS)}")
@@ -171,7 +171,7 @@ class DigestService:
             return []
 
         due: List[str] = []
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         for row in result.data or []:
             days = _FREQUENCY_DAYS.get(row.get("frequency", _DEFAULT_FREQUENCY), 7)
             last_sent = row.get("last_sent_at")
@@ -221,6 +221,16 @@ class DigestService:
         except Exception:
             logger.warning("DIGEST_EXCLUDED_IDS_ERROR user_id=%s", user_id, exc_info=True)
 
+        # Audit G1: feed user_preferences (positive industry/type signals
+        # from past saves + any exclusions) so the digest matches the
+        # user's preferred set, not just the raw role+location query.
+        from utils.db_auth import get_user_preferences
+        try:
+            user_preferences = await get_user_preferences(user_id)
+        except Exception:
+            user_preferences = []
+            logger.warning("DIGEST_USER_PREFS_ERROR user_id=%s", user_id, exc_info=True)
+
         # Run search
         search_input = CoreSearchInput(
             raw_fields={
@@ -235,6 +245,7 @@ class DigestService:
                 search_input=search_input,
                 mode="browse",
                 user_profile=profile,
+                user_preferences=user_preferences,
                 limit=_TOP_N + len(excluded_ids) + 5,
                 thread_id=f"digest-{user_id[:8]}",
                 exclude_ids=excluded_ids,
@@ -325,8 +336,8 @@ class DigestService:
 
         try:
             db_auth_manager.supabase.table("digest_preferences").update({
-                "last_sent_at": datetime.utcnow().isoformat(),
-                "updated_at": datetime.utcnow().isoformat(),
+                "last_sent_at": datetime.now(timezone.utc).isoformat(),
+                "updated_at": datetime.now(timezone.utc).isoformat(),
             }).eq("user_id", user_id).execute()
         except Exception:
             logger.warning("DIGEST_LAST_SENT_UPDATE_ERROR user_id=%s", user_id, exc_info=True)

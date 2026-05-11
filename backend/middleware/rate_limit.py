@@ -93,7 +93,54 @@ def get_user_or_ip(request: Request) -> str:
 # under concurrent load), slowapi logs it and lets the request through instead of re-raising.
 # Without this, the RuntimeError propagates to _rate_limit_exceeded_handler which crashes trying
 # to access exc.detail → AttributeError → 500 on all requests including /auth/session.
-limiter = Limiter(key_func=get_user_or_ip, default_limits=["300/minute"], swallow_errors=True)
+#
+# Audit D6: when REDIS_URL is set, slowapi uses Redis as the limit store so
+# multiple workers / instances share counts. When it's unset (or the URL is
+# malformed — see utils/redis_client._normalize_redis_url for the error
+# diagnostics), slowapi falls back to its default in-memory store. This is
+# Phase 1: the GlobalRateLimitMiddleware below still uses an in-memory dict
+# (its windowing is bespoke; Redis switch is Phase 2).
+def _slowapi_storage_uri() -> Optional[str]:
+    """Return a slowapi-friendly storage URI when REDIS_URL is usable.
+
+    slowapi/limits expects a redis URL with the `redis://` scheme. We
+    reuse the same URL-normalisation as utils/redis_client so the env
+    behaviour stays consistent between the two systems.
+    """
+    raw = os.getenv("REDIS_URL", "").strip()
+    if not raw:
+        return None
+    try:
+        from utils.redis_client import _normalize_redis_url
+        normalised = _normalize_redis_url(raw)
+        if not normalised:
+            return None
+        # Sanity: the normaliser guarantees a scheme prefix.
+        if not normalised.startswith(("redis://", "rediss://", "unix://")):
+            return None
+        return normalised
+    except Exception:
+        # If we can't even normalise, fall back to in-memory. Real
+        # connection health is verified later by slowapi itself.
+        return None
+
+
+_RATE_LIMIT_STORAGE_URI = _slowapi_storage_uri()
+if _RATE_LIMIT_STORAGE_URI:
+    logger.info("rate_limit storage: Redis-backed via slowapi")
+    limiter = Limiter(
+        key_func=get_user_or_ip,
+        default_limits=["300/minute"],
+        swallow_errors=True,
+        storage_uri=_RATE_LIMIT_STORAGE_URI,
+    )
+else:
+    logger.info("rate_limit storage: in-memory (REDIS_URL not configured)")
+    limiter = Limiter(
+        key_func=get_user_or_ip,
+        default_limits=["300/minute"],
+        swallow_errors=True,
+    )
 
 
 class GlobalRateLimitMiddleware(BaseHTTPMiddleware):

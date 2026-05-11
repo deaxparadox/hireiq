@@ -79,10 +79,18 @@ known_first_party = ["backend"]
 # TD1-2: Ruff config lives in pyproject.toml so lint gates can run in CI.
 target-version = "py39"
 line-length = 100
+# Audit CR-2: operator scripts under backend/scripts/ are one-off ontology
+# tooling, not request-path code. They print local-time timestamps for
+# console output and don't participate in TTL math, so the naive
+# datetime.now() rule (DTZ005) is over-eager for that subtree.
+extend-exclude = ["backend/scripts"]
 
 [tool.ruff.lint]
 # TD1-2: Prevent blind `except:` blocks (they swallow SystemExit/KeyboardInterrupt).
-select = ["BLE001"]
+# Audit CR-2: DTZ005 forbids naive datetime.now() — TZ-dependent TTL math
+# (embeddings cache, workflow monitor, browse_service) silently breaks
+# when server local TZ ≠ UTC. Use datetime.now(timezone.utc) instead.
+select = ["BLE001", "DTZ005"]
 
 [tool.mypy]
 python_version = "3.9"

@@ -32,7 +32,7 @@ Usage:
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional, Protocol, runtime_checkable
 
@@ -246,7 +246,7 @@ class CircuitBreakerState:
 
         # Check if timeout elapsed (half-open state)
         if self.opened_at:
-            elapsed = (datetime.now() - self.opened_at).total_seconds()
+            elapsed = (datetime.now(timezone.utc) - self.opened_at).total_seconds()
             return elapsed >= timeout_seconds
 
         return False
@@ -267,7 +267,7 @@ class CircuitBreakerState:
         self.failure_count += 1
         if self.failure_count >= threshold:
             self.is_open = True
-            self.opened_at = datetime.now()
+            self.opened_at = datetime.now(timezone.utc)
 
     def get_retry_after(self, timeout_seconds: float) -> Optional[float]:
         """
@@ -281,7 +281,7 @@ class CircuitBreakerState:
         """
         if not self.is_open or not self.opened_at:
             return None
-        elapsed = (datetime.now() - self.opened_at).total_seconds()
+        elapsed = (datetime.now(timezone.utc) - self.opened_at).total_seconds()
         remaining = timeout_seconds - elapsed
         return max(0.0, remaining)
 

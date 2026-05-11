@@ -3,7 +3,7 @@
 import hashlib
 import json
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from fastapi import APIRouter, HTTPException, Request
 from typing import Any, Dict, Optional
 import httpx
@@ -52,7 +52,7 @@ def _l1_get(user_id: str, profile_hash: str) -> Optional[PersonaSummaryResponse]
         logger.info("SC-13: L1 cache hash mismatch for user=%s — invalidating", user_id[:8])
         del _persona_l1_cache[user_id]
         return None
-    age = (datetime.now() - datetime.fromisoformat(entry["cached_at"])).total_seconds()
+    age = (datetime.now(timezone.utc) - datetime.fromisoformat(entry["cached_at"])).total_seconds()
     if age > _L1_CACHE_TTL_SECONDS:
         del _persona_l1_cache[user_id]
         return None
@@ -68,7 +68,7 @@ def _l1_put(user_id: str, response: PersonaSummaryResponse, profile_hash: str) -
     """Write to L1 in-process cache with profile hash."""
     _persona_l1_cache[user_id] = {
         "response": response.dict(),
-        "cached_at": datetime.now().isoformat(),
+        "cached_at": datetime.now(timezone.utc).isoformat(),
         "profile_hash": profile_hash,
     }
 

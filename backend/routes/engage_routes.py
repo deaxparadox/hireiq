@@ -24,7 +24,7 @@ from services.search.apply_now_contract import internal_tier_from_public_match_q
 logger = logging.getLogger(__name__)
 
 # Initialize router
-router = APIRouter(prefix="/api/engage", tags=["engage"])
+router = APIRouter(prefix="/engage", tags=["engage"])
 
 
 # ============================================

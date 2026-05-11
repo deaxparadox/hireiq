@@ -7,7 +7,7 @@ Sends emails via Resend API, stores records, and auto-updates company status.
 Design decisions (from GPT5.2 review):
 1. status is DELIVERY-ONLY: sent | failed | delivered | bounced
 2. Auto-update company status is SAFE - only if NO prior email_sent activity exists
-3. Use datetime.utcnow().isoformat(), NOT 'now()' strings
+3. Use datetime.now(timezone.utc).isoformat(), NOT 'now()' strings
 4. Store body_hash instead of full body for privacy
 
 Following CODING_STANDARDS.md:
@@ -22,7 +22,7 @@ import os
 import uuid
 import hashlib
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, Optional, List, Tuple
 
 from utils.pii import mask_email
@@ -71,7 +71,12 @@ _RESEND_TRANSIENT_ERRORS = (
 )
 
 
-async def _send_via_resend_with_retry(resend_module: Any, payload: Dict[str, Any]) -> Any:
+async def _send_via_resend_with_retry(
+    resend_module: Any,
+    payload: Dict[str, Any],
+    *,
+    idempotency_key: Optional[str] = None,
+) -> Any:
     """Run the synchronous resend.Emails.send in a worker thread with a
     per-attempt timeout and bounded retries on transient errors.
 
@@ -79,14 +84,30 @@ async def _send_via_resend_with_retry(resend_module: Any, payload: Dict[str, Any
     can supply a mock; in production it's the lazy-loaded module returned
     by EmailService._get_resend().
 
+    When `idempotency_key` is provided, it is forwarded to Resend as the
+    `Idempotency-Key` header via SendOptions (SDK >= 2.30). Resend dedupes
+    server-side within a 24h window — so two racing requests with the
+    same key won't double-charge or double-deliver, even if our app-level
+    distributed lock is bypassed (e.g. Redis unavailable). Audit #25.
+
     Raises the last transient exception if all attempts time out / fail
     transiently. Re-raises any non-transient exception immediately.
     """
+    # SendOptions is the kw the SDK uses for non-payload knobs like the
+    # idempotency key. Older SDKs that don't accept it would 500 on the
+    # extra positional, so only pass when we have a key.
+    options = {"idempotency_key": idempotency_key} if idempotency_key else None
+
     last_exc: Optional[BaseException] = None
     for attempt in range(1, RESEND_MAX_ATTEMPTS + 1):
         try:
+            if options is None:
+                return await asyncio.wait_for(
+                    asyncio.to_thread(resend_module.Emails.send, payload),
+                    timeout=RESEND_PER_ATTEMPT_TIMEOUT_S,
+                )
             return await asyncio.wait_for(
-                asyncio.to_thread(resend_module.Emails.send, payload),
+                asyncio.to_thread(resend_module.Emails.send, payload, options),
                 timeout=RESEND_PER_ATTEMPT_TIMEOUT_S,
             )
         except _RESEND_TRANSIENT_ERRORS as exc:
@@ -101,6 +122,26 @@ async def _send_via_resend_with_retry(resend_module: Any, payload: Dict[str, Any
 
     assert last_exc is not None  # only path that breaks the loop
     raise last_exc
+
+
+def _compute_email_idempotency_key(user_id: str, to_email: str, body_hash: str) -> str:
+    """Stable idempotency key for a (user, recipient, content) triple.
+
+    Same body to same recipient from same user → same key → Resend
+    dedupes server-side within its 24h window. Different body (intentional
+    follow-up with rewritten copy) → different key → goes through. The
+    app-level 24h dedup query and DB-level UNIQUE on
+    (user_id, to_email, sent_at) cover the same-content-different-time
+    case.
+
+    sha256 hex is 64 chars; Resend accepts up to 256."""
+    h = hashlib.sha256()
+    h.update(user_id.encode("utf-8"))
+    h.update(b":")
+    h.update(to_email.lower().encode("utf-8"))
+    h.update(b":")
+    h.update(body_hash.encode("utf-8"))
+    return h.hexdigest()
 
 
 class EmailService:
@@ -365,29 +406,82 @@ class EmailService:
                 error=f"Cannot send: recipient suppressed ({suppression_reason})",
             )
 
-        # Deduplication: block same (user_id, to_email) within 24 hours
-        try:
-            service_client = self._get_service_client()
-            if service_client is not None:
-                from datetime import timedelta
-                cutoff = (datetime.utcnow() - timedelta(hours=24)).isoformat()
-                dup_check = (
-                    service_client.table("sent_emails")
-                    .select("id")
-                    .eq("user_id", user_id)
-                    .eq("to_email", to_email)
-                    .gte("created_at", cutoff)
-                    .limit(1)
-                    .execute()
+        # Audit D3: distributed lock around dedup + send + insert. Two
+        # concurrent send-email requests for the same (user, recipient)
+        # would otherwise both pass the 24h check, both call Resend (real
+        # email delivered twice), and only the second INSERT would fail
+        # against the C4 UNIQUE on sent_emails. The lock collapses the
+        # race window to a single in-flight send per (user, recipient);
+        # when Redis is unavailable the C4 UNIQUE still blocks the second
+        # row but the duplicate Resend send is unrecoverable.
+        from utils.distributed_lock import acquire_lock
+
+        lock_key = f"email:send:{user_id}:{to_email.lower()}"
+        async with acquire_lock(lock_key, ttl_seconds=15) as got_lock:
+            if not got_lock:
+                logger.warning(
+                    "SEND_BLOCKED_LOCK_HELD",
+                    extra={"user_id": user_id, "to_email": mask_email(to_email)},
                 )
-                if dup_check.data:
-                    logger.warning("SEND_BLOCKED_DUPLICATE", extra={"user_id": user_id, "to_email": mask_email(to_email)})
-                    return EmailResult(
-                        success=False,
-                        error="Cannot send: duplicate email to same recipient within 24 hours",
+                return EmailResult(
+                    success=False,
+                    error="Cannot send: another email to this recipient is already in flight",
+                )
+
+            # Deduplication: block same (user_id, to_email) within 24 hours
+            try:
+                service_client = self._get_service_client()
+                if service_client is not None:
+                    from datetime import timedelta, timezone
+                    cutoff = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
+                    dup_check = (
+                        service_client.table("sent_emails")
+                        .select("id")
+                        .eq("user_id", user_id)
+                        .eq("to_email", to_email)
+                        .gte("created_at", cutoff)
+                        .limit(1)
+                        .execute()
                     )
-        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
-            logger.warning("DEDUP_CHECK_ERROR", extra={"error": str(e)})
+                    if dup_check.data:
+                        logger.warning("SEND_BLOCKED_DUPLICATE", extra={"user_id": user_id, "to_email": mask_email(to_email)})
+                        return EmailResult(
+                            success=False,
+                            error="Cannot send: duplicate email to same recipient within 24 hours",
+                        )
+            except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+                logger.warning("DEDUP_CHECK_ERROR", extra={"error": str(e)})
+
+            return await self._do_send_and_record(
+                user_id=user_id,
+                user_name=user_name,
+                user_email=user_email,
+                to_email=to_email,
+                subject=subject,
+                body_html=body_html,
+                contact_id=contact_id,
+                company_id=company_id,
+                resend=resend,
+            )
+
+    async def _do_send_and_record(
+        self,
+        *,
+        user_id: str,
+        user_name: str,
+        user_email: str,
+        to_email: str,
+        subject: str,
+        body_html: str,
+        contact_id: Optional[str],
+        company_id: Optional[str],
+        resend,
+    ) -> "EmailResult":
+        """Inner send path. Extracted so the lock context manager in
+        send_email reads as one straight-through flow. All side effects
+        (Resend call + DB insert + activity log + status update) run
+        inside the same lock window held by the caller.
+        """
 
         # Generate email ID first
         email_id = str(uuid.uuid4())
@@ -399,27 +493,42 @@ class EmailService:
             to_email, body_html, referral_code=referral_code
         )
 
+        # Audit #25: stable idempotency key for the Resend send. Resend
+        # dedupes server-side within a 24h window, so even if the app-
+        # level distributed lock is bypassed (Redis down) and two racing
+        # requests both pass the 24h DB check, Resend will only deliver
+        # one email and return the same response to both callers. The
+        # subsequent DB INSERT race is blocked by the UNIQUE constraint
+        # (sent_emails_user_recipient_sent_at_unique) added in 035.
+        body_hash = hashlib.sha256(body_with_footer.encode()).hexdigest()
+        idempotency_key = _compute_email_idempotency_key(user_id, to_email, body_hash)
+
         try:
             # Send via Resend (with per-attempt timeout + bounded retries
             # — see _send_via_resend_with_retry above)
-            response = await _send_via_resend_with_retry(resend, {
-                "from": from_email,
-                "to": to_email,
-                "subject": subject,
-                "html": body_with_footer,
-                "reply_to": user_email,
-                "headers": {
-                    CUSTOM_HEADER_EMAIL_ID: email_id,
-                    "List-Unsubscribe": list_unsubscribe_header,
-                }
-            })
+            response = await _send_via_resend_with_retry(
+                resend,
+                {
+                    "from": from_email,
+                    "to": to_email,
+                    "subject": subject,
+                    "html": body_with_footer,
+                    "reply_to": user_email,
+                    "headers": {
+                        CUSTOM_HEADER_EMAIL_ID: email_id,
+                        "List-Unsubscribe": list_unsubscribe_header,
+                    },
+                },
+                idempotency_key=idempotency_key,
+            )
 
             external_id = (
                 response.get("id") if isinstance(response, dict)
                 else getattr(response, 'id', None)
             )
 
-            # Create typed record
+            # Create typed record (reuse body_hash computed for the
+            # idempotency key above so we hash the body once, not twice).
             record = SentEmailRecord(
                 id=email_id,
                 user_id=user_id,
@@ -427,7 +536,7 @@ class EmailService:
                 company_id=company_id,
                 to_email=to_email,
                 subject=subject,
-                body_hash=hashlib.sha256(body_with_footer.encode()).hexdigest(),
+                body_hash=body_hash,
                 external_id=external_id,
                 status=EmailStatus.SENT,
             )
@@ -482,7 +591,7 @@ class EmailService:
             return
 
         try:
-            now = datetime.utcnow().isoformat()
+            now = datetime.now(timezone.utc).isoformat()
 
             service_client.table('sent_emails').insert({
                 'id': record.id,
@@ -594,7 +703,7 @@ class EmailService:
                 .execute()
 
             if result.data and result.data[0].get('status') == 'interested':
-                now = datetime.utcnow().isoformat()
+                now = datetime.now(timezone.utc).isoformat()
 
                 service_client.table('saved_companies')\
                     .update({
@@ -672,6 +781,15 @@ class EmailService:
                         status=row.get('status', EmailStatus.SENT.value),
                         sent_at=row.get('sent_at'),
                         created_at=row.get('created_at'),
+                        # Audit G3: forward Phase-2B engagement fields so
+                        # the response shape carries delivery / open /
+                        # click / bounce data without a second query.
+                        delivered_at=row.get('delivered_at'),
+                        first_opened_at=row.get('first_opened_at'),
+                        open_count=row.get('open_count') or 0,
+                        first_clicked_at=row.get('first_clicked_at'),
+                        click_count=row.get('click_count') or 0,
+                        bounced_at=row.get('bounced_at'),
                     ))
                 except (ValueError, TypeError, KeyError) as e:
                     # TD1-2: Avoid blind exception handling; record parsing errors should be explicit.

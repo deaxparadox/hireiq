@@ -17,7 +17,10 @@ Following CODING_STANDARDS.md:
 """
 
 import logging
+from typing import Optional
+
 from fastapi import APIRouter, Request, HTTPException
+from pydantic import BaseModel
 
 import httpx
 from services.email.webhook_service import webhook_service
@@ -30,7 +33,25 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/webhooks", tags=["webhooks"])
 
 
-@router.post("/resend")
+class ResendWebhookResult(BaseModel):
+    """Response for POST /webhooks/resend.
+
+    Always returns 200 OK so Resend doesn't retry; the `status` field
+    distinguishes success vs internal error (logged + monitored, but
+    Resend should not back off)."""
+    status: str
+    message: Optional[str] = None
+    email_id: Optional[str] = None
+    event_type: Optional[str] = None
+
+
+class WebhookHealth(BaseModel):
+    status: str
+    endpoint: str
+    signature_verification: bool
+
+
+@router.post("/resend", response_model=ResendWebhookResult)
 async def resend_webhook(request: Request):
     """
     Handle Resend webhook events.
@@ -45,7 +66,7 @@ async def resend_webhook(request: Request):
     IMPORTANT (from GPT5.2 review):
     - status is DELIVERY-ONLY: sent | delivered | bounced | failed
     - opened/clicked are tracked via counters, NOT status
-    - Use datetime.utcnow().isoformat(), NOT 'now()' strings
+    - Use datetime.now(timezone.utc).isoformat(), NOT 'now()' strings
 
     Returns:
         Always 200 OK to prevent Resend retries.
@@ -112,7 +133,7 @@ async def resend_webhook(request: Request):
         return {"status": "error", "message": "Internal processing error"}
 
 
-@router.get("/resend/health")
+@router.get("/resend/health", response_model=WebhookHealth)
 async def webhook_health():
     """
     Health check for webhook endpoint.

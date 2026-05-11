@@ -6,7 +6,7 @@ HTTP payloads use match_quality and apply_now_distribution — not internal tier
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Literal, Optional
+from typing import List, Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -28,6 +28,27 @@ class MatchQualityBreakdown(BaseModel):
     explore: int = 0
 
 
+class MatchingJob(BaseModel):
+    """
+    Minimum job shape that ranker/tiering surfaces emit on
+    ApplyNowCompanyCard.matching_jobs. Extras are tolerated (some callers
+    push category, score, urls) via `extra="allow"`, but the named fields
+    are the documented contract.
+    """
+
+    class Config:
+        extra = "allow"
+
+    id: Optional[str] = None
+    title: Optional[str] = None
+    company_id: Optional[str] = None
+    last_seen_at: Optional[str] = None
+    category: Optional[str] = Field(None, description="A/B/C class assigned by the tiering pass")
+    extracted_skills: Optional[List[str]] = None
+    url: Optional[str] = None
+    location: Optional[str] = None
+
+
 class ApplyNowCompanyCard(BaseModel):
     """
     Subset of company JSON guaranteed for Apply Now surfaces after sanitization.
@@ -45,4 +66,11 @@ class ApplyNowCompanyCard(BaseModel):
     has_matching_jobs: Optional[bool] = None
     role_match_job_count: Optional[int] = None
     skills_match_job_count: Optional[int] = None
-    matching_jobs: Optional[List[Dict[str, Any]]] = None
+    matching_jobs: Optional[List[MatchingJob]] = Field(
+        None,
+        description=(
+            "Job rows attached to this card. Order is rank-descending. "
+            "Capped to ~10 by the ranker; over-large lists indicate a bug."
+        ),
+        max_length=50,
+    )

@@ -5,6 +5,7 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { debugError } from '@/lib/debugLog';
+import { safeSetItem, safeRemoveItem } from '@/lib/safeStorage';
 
 interface Settings {
   theme: 'light' | 'dark' | 'system';
@@ -54,10 +55,12 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     setIsInitialized(true);
   }, []);
 
-  // Save settings to localStorage when they change
+  // Save settings to localStorage when they change. Audit CR-14: wrap
+  // through safeSetItem so a Safari private-mode QuotaExceededError
+  // doesn't bubble up and crash the settings modal.
   useEffect(() => {
     if (isInitialized) {
-      localStorage.setItem('user-settings', JSON.stringify(settings));
+      safeSetItem('local', 'user-settings', JSON.stringify(settings));
     }
   }, [settings, isInitialized]);
 
@@ -67,7 +70,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   const resetSettings = () => {
     setSettings(defaultSettings);
-    localStorage.removeItem('user-settings');
+    safeRemoveItem('local', 'user-settings');
   };
 
   return (

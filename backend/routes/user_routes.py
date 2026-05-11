@@ -394,7 +394,7 @@ async def delete_all_user_data(request: Request):
         user_id = current_user.id
         email = current_user.email
 
-        logger.info(f"🗑️ GDPR DELETE: Starting complete data deletion for {email}")
+        logger.info("🗑️ GDPR DELETE: Starting complete data deletion for user=%s", user_id[:8])
 
         deletion_results = {}
         retained_tables = {
@@ -494,7 +494,7 @@ async def delete_all_user_data(request: Request):
             # TD1-2: Avoid blind exception handling; audit log is best-effort.
             logger.warning("Audit log GDPR_DELETE failed: %s", audit_err)
 
-        logger.info(f"✅ GDPR DELETE: Completed for {email}")
+        logger.info("✅ GDPR DELETE: Completed for user=%s", user_id[:8])
         logger.info(f"   - Tables processed: {len(GDPR_DELETE_OPERATIONS)}")
         logger.info(f"   - Successful deletions: {success_count}")
         logger.info(f"   - Total records deleted: {total_deleted}")
@@ -768,5 +768,22 @@ async def accept_terms(request: Request):
         }
 
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # If the columns aren't there yet (migration 028 not applied to this
+        # deployment), surface a clear 503 + loud log so ops can act instead
+        # of an opaque 500 that the signup flow would silently swallow.
+        msg = str(e).lower()
+        if ("terms_accepted_at" in msg or "terms_version" in msg) and (
+            "column" in msg and ("does not exist" in msg or "not found" in msg or "schema cache" in msg)
+        ):
+            logger.error(
+                "TERMS_ACCEPT_MIGRATION_MISSING: user=%s — migration "
+                "028_terms_consent.sql must be applied (cols terms_accepted_at "
+                "+ terms_version missing on user_profiles). Underlying error: %s",
+                current_user.id[:8], e,
+            )
+            raise HTTPException(
+                status_code=503,
+                detail="Terms acceptance is temporarily unavailable; database schema is being migrated. Please retry shortly.",
+            )
         logger.error("TERMS_ACCEPT FAILED: %s", e)
         raise HTTPException(status_code=500, detail="Failed to record terms acceptance")

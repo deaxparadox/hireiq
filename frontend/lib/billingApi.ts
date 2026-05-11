@@ -13,18 +13,18 @@ export type BillingStatus = {
 };
 
 export async function getBillingStatus(signal?: AbortSignal): Promise<BillingStatus> {
-  return await apiClient<BillingStatus>('/api/billing/status', { signal });
+  return await apiClient<BillingStatus>('/billing/status', { signal });
 }
 
 export async function createCheckoutSession(plan: BillingPlan): Promise<{ url: string; session_id: string }> {
-  return await apiClient<{ url: string; session_id: string }>('/api/billing/checkout', {
+  return await apiClient<{ url: string; session_id: string }>('/billing/checkout', {
     method: 'POST',
     body: JSON.stringify({ plan }),
   });
 }
 
 export async function createBillingPortalSession(): Promise<{ url: string }> {
-  return await apiClient<{ url: string }>('/api/billing/portal', {
+  return await apiClient<{ url: string }>('/billing/portal', {
     method: 'POST',
   });
 }

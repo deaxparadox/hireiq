@@ -104,8 +104,8 @@ export default function SuggestedContacts({
 
       // FIX #3: Use company_id as primary lookup, fallback to by-name endpoint
       const endpoint = companyId
-        ? `/api/companies/${companyId}/contacts?${params}`
-        : `/api/companies/by-name/${encodeURIComponent(companyName)}/contacts?${params}`;
+        ? `/companies/${companyId}/contacts?${params}`
+        : `/companies/by-name/${encodeURIComponent(companyName)}/contacts?${params}`;
 
       debugLog('🌐 Fetching from endpoint:', endpoint);
 
@@ -209,6 +209,7 @@ export default function SuggestedContacts({
             disabled={loading}
             className="p-1 text-muted-foreground hover:text-secondary-foreground hover:bg-muted rounded transition-colors disabled:opacity-50 h-auto w-auto [&_svg]:size-auto"
             title="Refresh contacts"
+            aria-label={loading ? 'Refreshing contacts' : 'Refresh contacts'}
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </Button>

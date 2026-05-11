@@ -266,7 +266,10 @@ RULES:
 - Total length across all sections: 220-300 words. Strictly enforce this — each section is SHORT.
 - Opening: 2 sentences only. Mention company and role. Do NOT open with "I am writing to apply".
 - Value proposition: 2 sentences only. Connect ONE job requirement to ONE thing from the candidate's background.
-- Achievements: 2 sentences only. One specific metric or outcome. If no metric, describe scope briefly.
+- Achievements: 2 sentences only. Use the STAR framework implicitly — state the
+  Situation/Task briefly, the Action the candidate took, and the quantifiable
+  Result. Lead with the Result (the metric) so it lands first. If no metric is
+  available, describe the scope and outcome concretely. Never fabricate.
 - Closing: 1 sentence only. Express interest in next step.
 - Do NOT say the candidate's background is "unconventional", that they are "pivoting", or that their experience "might seem" wrong for the role.
 - Do NOT fabricate metrics, skills, employers, or dates.

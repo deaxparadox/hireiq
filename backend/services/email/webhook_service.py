@@ -7,7 +7,7 @@ Processes incoming Resend webhooks to track email delivery and engagement.
 Design decisions (from GPT5.2 review):
 1. status is DELIVERY-ONLY: sent | delivered | bounced | failed
 2. "opened" and "clicked" are derived from counters, NOT stored as status
-3. Use datetime.utcnow().isoformat(), NOT 'now()' strings
+3. Use datetime.now(timezone.utc).isoformat(), NOT 'now()' strings
 4. Log activities for opens/bounces to enable follow-up rules
 
 Following CODING_STANDARDS.md:
@@ -23,7 +23,7 @@ import hmac
 import hashlib
 import logging
 from collections.abc import Mapping
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional, Dict, Any, Tuple
 
 import httpx
@@ -383,7 +383,7 @@ class WebhookService:
                     resend_event_id=resend_event_id,
                 )
 
-            now = datetime.utcnow().isoformat()
+            now = datetime.now(timezone.utc).isoformat()
 
             # Store raw event WITH resend_event_id for idempotency
             await self._store_event(
@@ -693,7 +693,7 @@ class WebhookService:
                 'event_type': event_type.value,
                 'metadata': metadata,
                 'occurred_at': occurred_at,
-                'created_at': datetime.utcnow().isoformat(),
+                'created_at': datetime.now(timezone.utc).isoformat(),
             }
 
             # Phase 2B.2: Include resend_event_id for idempotency

@@ -2,9 +2,20 @@
 
 import React, { Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import UnifiedSettingsModal from '@/components/settings/UnifiedSettingsModal';
+import dynamic from 'next/dynamic';
 import type { SettingsTabKey } from '@/components/settings/UnifiedSettingsModal';
 import { useAuth } from '@/hooks/useAuth';
+
+// Audit F5: SettingsModal + SettingsLayout drag in language-selector, help-center,
+// upgrade/billing UI, etc. — most users land on /chat first and never open
+// settings. Splitting it off keeps the initial app shell lighter.
+const UnifiedSettingsModal = dynamic(
+  () => import('@/components/settings/UnifiedSettingsModal'),
+  {
+    ssr: false,
+    loading: () => <SettingsPageSkeleton />,
+  },
+);
 
 const VALID_TABS: SettingsTabKey[] = ['settings', 'help', 'language', 'upgrade'];
 

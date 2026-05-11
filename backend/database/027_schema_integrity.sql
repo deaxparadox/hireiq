@@ -66,6 +66,8 @@ END $$;
 -- cascade behavior. If no FK exists yet, the DROP IF EXISTS is a no-op.
 
 DO $$
+DECLARE
+  rec RECORD;
 BEGIN
   -- Drop whatever FK currently constrains sent_emails.user_id (name varies
   -- by how the original migration was written). We look up the constraint

@@ -6,7 +6,7 @@ Comprehensive metrics and observability system with LangSmith integration
 import time
 import logging
 from typing import Dict, Any, Optional, List
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from collections import defaultdict, deque
 from dataclasses import dataclass, field
 from enum import Enum
@@ -103,7 +103,7 @@ class MetricsCollector:
                     run_id=run_id,
                     name=node_name,
                     run_type="chain",
-                    start_time=datetime.now().isoformat(),
+                    start_time=datetime.now(timezone.utc).isoformat(),
                     end_time="",
                     inputs=inputs,
                     outputs={},
@@ -145,13 +145,13 @@ class MetricsCollector:
             
             # Update error rate
             metrics.error_rate = metrics.failed_executions / metrics.total_executions
-            metrics.last_execution = datetime.now()
+            metrics.last_execution = datetime.now(timezone.utc)
             
             # Update LangSmith trace
             if self.langsmith_enabled:
                 for trace in self.langsmith_traces:
                     if trace.run_id == run_id:
-                        trace.end_time = datetime.now().isoformat()
+                        trace.end_time = datetime.now(timezone.utc).isoformat()
                         trace.outputs = outputs
                         if error:
                             trace.error = {
@@ -168,7 +168,7 @@ class MetricsCollector:
         with self.lock:
             self.conversation_metrics[thread_id] = ConversationMetrics(
                 thread_id=thread_id,
-                start_time=datetime.now()
+                start_time=datetime.now(timezone.utc)
             )
             # CA.8: Opportunistic cleanup so we don't grow beyond the cap
             # even if nothing else ever calls cleanup_old_metrics().
@@ -364,7 +364,7 @@ class MetricsCollector:
     def export_metrics(self) -> Dict[str, Any]:
         """Export all metrics for external systems"""
         return {
-            "timestamp": datetime.now().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "node_metrics": {
                 name: {
                     "total_executions": metrics.total_executions,
@@ -398,7 +398,7 @@ class MetricsCollector:
 
     def _cleanup_old_metrics_locked(self):
         """Internal cleanup that assumes self.lock is already held."""
-        cutoff = datetime.now() - timedelta(days=self.metrics_retention_days)
+        cutoff = datetime.now(timezone.utc) - timedelta(days=self.metrics_retention_days)
 
         # Clean up old conversations past retention window.
         old_conversations = [

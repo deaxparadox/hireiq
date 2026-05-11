@@ -8,7 +8,7 @@ When DEBUG=true, uses unverified decode for local development.
 import logging
 import time
 from contextvars import ContextVar
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional, Dict, Any
 
 import jwt
@@ -111,7 +111,7 @@ class AuthenticatedUser:
         if not self.id or not self.email:
             return False
         if self.exp:
-            return datetime.utcnow().timestamp() < self.exp
+            return datetime.now(timezone.utc).timestamp() < self.exp
         return True
 
     def to_dict(self) -> Dict[str, Any]:
@@ -277,7 +277,7 @@ class SupabaseJWTValidator:
         if "sub" not in payload or "email" not in payload:
             logger.warning("JWT token missing required claims (sub, email)")
             return None
-        if "exp" in payload and datetime.utcnow().timestamp() >= payload["exp"]:
+        if "exp" in payload and datetime.now(timezone.utc).timestamp() >= payload["exp"]:
             logger.warning("JWT token has expired")
             return None
         user = AuthenticatedUser(payload)

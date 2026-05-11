@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import Link from 'next/link';
 import { RefreshCw, Copy, Check, ExternalLink, Linkedin, X, Mail, Send } from 'lucide-react';
 import { debugError } from '../../lib/debugLog';
 import { apiClient, ApiError, isApiAbortError } from '@/lib/apiClient';
@@ -136,7 +137,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
     setSendError(null);
 
     try {
-      const data = await apiClient<{ subject: string; body: string; metadata: { used_signals?: string[] } }>('/api/engage/email-draft', {
+      const data = await apiClient<{ subject: string; body: string; metadata: { used_signals?: string[] } }>('/engage/email-draft', {
         method: 'POST',
         signal,
         body: JSON.stringify({
@@ -263,7 +264,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
     const controller = new AbortController();
     const checkEmailService = async () => {
       try {
-        const data = await apiClient<{ configured?: boolean }>('/api/emails/status', {
+        const data = await apiClient<{ configured?: boolean }>('/emails/status', {
           signal: controller.signal,
         });
         setEmailServiceAvailable(Boolean(data.configured));
@@ -285,7 +286,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
     setSendSuccess(false);
 
     try {
-      await apiClient('/api/emails/send', {
+      await apiClient('/emails/send', {
         method: 'POST',
         body: JSON.stringify({
           to_email: contact.email,
@@ -301,7 +302,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
       onEmailSent?.();
 
       // Fire-and-forget — company_name in metadata, not top-level
-      apiClient('/api/tracking/activities', {
+      apiClient('/tracking/activities', {
         method: 'POST',
         body: JSON.stringify({
           activity_type: 'email_sent',
@@ -318,7 +319,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
       // Fire-and-forget — 3-day follow-up reminder
       const followUpDate = new Date();
       followUpDate.setDate(followUpDate.getDate() + 3);
-      apiClient('/api/tracking/reminders', {
+      apiClient('/tracking/reminders', {
         method: 'POST',
         body: JSON.stringify({
           reminder_type: 'follow_up_email',
@@ -529,11 +530,17 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
               <ErrorAlert message={sendError} icon className="rounded-md px-3 py-2 text-xs" />
             )}
 
-            {/* Success message with tracked info */}
+            {/* Success message with tracked info + audit-G3 deep-link to /app/emails */}
             {sendSuccess && (
-              <div className="flex items-center gap-2 text-green-700 text-xs bg-green-50 px-3 py-2 rounded-md">
-                <Check className="w-4 h-4 flex-shrink-0" />
+              <div className="flex flex-wrap items-center gap-2 text-green-700 text-xs bg-green-50 px-3 py-2 rounded-md">
+                <Check className="w-4 h-4 flex-shrink-0" aria-hidden />
                 <span>Email sent and tracked! Activity logged.</span>
+                <Link
+                  href="/app/emails"
+                  className="ml-auto inline-flex items-center gap-1 text-green-700 underline hover:text-green-800"
+                >
+                  View all sent emails
+                </Link>
               </div>
             )}
 

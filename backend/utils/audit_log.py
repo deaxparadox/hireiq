@@ -4,7 +4,7 @@ Writes to audit_logs table when DB is available; otherwise keeps in-memory buffe
 """
 
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import httpx
@@ -30,7 +30,7 @@ def log_audit_event(
     """
     event = {
         "id": None,
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "action": action,
         "actor": {"id": actor_id, "email": actor_email},
         "target": {"type": target_type, "id": target_id},

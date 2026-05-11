@@ -8,13 +8,15 @@ import {
   Zap,
   Clock3,
   CheckCircle2,
+  Activity,
+  Compass,
 } from 'lucide-react';
 import CareerIntelligenceGrid from './CareerIntelligenceGrid';
 import SalaryBenchmarkWidget from './SalaryBenchmarkWidget';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { debugError, debugLog } from '../../lib/debugLog';
-import { trackEvent } from '@/lib/analytics';
+import { trackEvent, trackInterviewQualitySignal } from '@/lib/analytics';
 import { apiClient, ApiError, isApiAbortError } from '@/lib/apiClient';
 import PersonaSkeleton from './PersonaSkeleton';
 import '../../styles/Portfolio.css';
@@ -397,6 +399,24 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
     }
   }, [onCacheClear]);
 
+  // Audit G2: fire `interview_quality_signal` once per loaded persona so we
+  // can correlate credibility-score distributions with retention. Guarded
+  // against double-fire on re-renders with the same persona payload.
+  const lastTrackedPersonaRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!personaData) return;
+    const score = personaData.persona?.credibility_score;
+    if (score === null || score === undefined) return;
+    const fingerprint = `${personaData.metadata?.resolved_profession_key ?? ''}:${score}`;
+    if (lastTrackedPersonaRef.current === fingerprint) return;
+    lastTrackedPersonaRef.current = fingerprint;
+    const dimensions = personaData.interview_profile?.strengths?.length ?? 0;
+    trackInterviewQualitySignal({
+      credibility_score: Math.round(score * 100),
+      dimensions_complete: dimensions,
+    });
+  }, [personaData]);
+
   const handleRetry = () => {
     setPersonaData(null);
     setError(null);
@@ -528,7 +548,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
   // SUCCESS STATE — profile-style persona layout
   // ═══════════════════════════════════════════════════════════════════════
 
-  const { persona, interview_profile, career_intelligence, market_view, metadata } = personaData;
+  const { persona, interview_profile, career_intelligence, market_view, metadata, transferable_industries } = personaData;
 
   const resolvedProfessionKey = metadata?.resolved_profession_key ?? null;
   const salaryTargetRole = typeof profileData.target_role === 'string' ? profileData.target_role : '';
@@ -670,6 +690,84 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
             </div>
           )}
         </PersonaSectionRow>
+
+        {/* Audit F10: Where they could fit — surfaces the transferable_industries
+            payload the API already returns but that the renderer was ignoring.
+            Only renders when at least one of primary/also_fits has entries. */}
+        {transferable_industries && (
+          (transferable_industries.primary?.length ?? 0) +
+            (transferable_industries.also_fits?.length ?? 0) > 0
+        ) && (
+          <PersonaSectionRow
+            icon={
+              <IconBadge tone="green">
+                <Compass />
+              </IconBadge>
+            }
+            title="Where they could fit"
+            tag="fit"
+            subtitle="Industries with strong demand for this skill stack — primary fits plus adjacent options worth exploring."
+          >
+            <div className="space-y-4">
+              {transferable_industries.primary && transferable_industries.primary.length > 0 && (
+                <div>
+                  <h3 className="mb-2 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    Primary fits
+                  </h3>
+                  <ul className="space-y-2">
+                    {transferable_industries.primary.slice(0, 4).map((fit, idx) => (
+                      <li
+                        key={`tindp-${idx}-${fit.industry}`}
+                        className="rounded-sm border border-border bg-background p-3"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="text-[14px] font-semibold text-foreground">
+                              {fit.industry}
+                            </p>
+                            {fit.reason && (
+                              <p className="mt-1 text-[12.5px] leading-relaxed text-secondary-foreground">
+                                {fit.reason}
+                              </p>
+                            )}
+                            {fit.example_roles && fit.example_roles.length > 0 && (
+                              <p className="mt-1.5 text-[12px] text-muted-foreground">
+                                Example roles: {fit.example_roles.slice(0, 3).join(', ')}
+                              </p>
+                            )}
+                          </div>
+                          {fit.demand_level && (
+                            <span className="inline-flex items-center rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary whitespace-nowrap">
+                              {fit.demand_level} demand
+                            </span>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {transferable_industries.also_fits && transferable_industries.also_fits.length > 0 && (
+                <div>
+                  <h3 className="mb-2 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    Also fits
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    {transferable_industries.also_fits.slice(0, 6).map((fit, idx) => (
+                      <span
+                        key={`tinda-${idx}-${fit.industry}`}
+                        className="inline-flex items-center rounded-md bg-secondary/40 px-2.5 py-1 text-[12px] font-medium text-secondary-foreground"
+                        title={fit.reason || undefined}
+                      >
+                        {fit.industry}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </PersonaSectionRow>
+        )}
 
         {(() => {
           const capitalize = (v: unknown) => {

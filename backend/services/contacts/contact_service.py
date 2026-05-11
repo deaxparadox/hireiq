@@ -35,6 +35,7 @@ Usage:
     )
 """
 
+import asyncio
 import logging
 import uuid
 import hashlib
@@ -208,8 +209,20 @@ class ContactService:
                 continue
             try:
                 await close()
-            except Exception as e:
-                logger.warning("ContactService.close: %s failed: %s", type(provider).__name__, e)
+            except (
+                httpx.HTTPError,
+                ConnectionError,
+                RuntimeError,
+                asyncio.CancelledError,
+            ) as e:
+                # CR-3: provider close paths fail on transport / lifecycle
+                # issues. A coding bug (e.g. close() raises AttributeError)
+                # should still surface so shutdown ordering bugs aren't
+                # hidden.
+                logger.warning(
+                    "ContactService.close: %s failed: %s",
+                    type(provider).__name__, e,
+                )
 
     async def get_contacts_for_company(
         self,
