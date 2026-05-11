@@ -546,7 +546,8 @@ async def browse_companies(
     sort: Optional[str] = "best_match",
     industry: Optional[str] = None,
     search: Optional[str] = None,
-    enrich: bool = False  # Sprint 3b Story 4: default lazy (no LLM); set True for legacy batch enrich
+    enrich: bool = False,  # Sprint 3b Story 4: default lazy (no LLM); set True for legacy batch enrich
+    shown_ids: Optional[str] = None,  # Audit H1: comma-separated company IDs to exclude
 ):
     """
     Browse companies from the database (public endpoint for discovery)
@@ -561,12 +562,29 @@ async def browse_companies(
     - search: Search query to filter by company name or description
     - enrich: If True, run LLM enrichment for every row (legacy). Default False — use
       GET /api/companies/{company_id}/enrichment on card expand (Story 4).
+    - shown_ids: Audit H1 — comma-separated company IDs the user already saw on
+      the chat side. Forwarded to the ranker as exclude_ids so the same cards
+      don't reappear when the user opens browse. Capped at 100 entries and
+      string-trimmed; values that don't parse are silently dropped.
     """
     from services.user.browse_service import get_browse_service
 
+    # Audit H1: parse the comma-separated shown_ids query param into a bounded
+    # set. The cap defends against an attacker stuffing a huge list to slow
+    # the ranker's exclusion filter — 100 covers a power-user session amply.
+    parsed_shown_ids: Optional[set[str]] = None
+    if shown_ids:
+        raw = [s.strip() for s in shown_ids.split(",") if s.strip()]
+        if raw:
+            parsed_shown_ids = set(raw[:100])
+
     try:
         logger.info(f"🔍 BROWSE_COMPANIES: Fetching companies from database")
-        logger.info(f"   - Params: limit={limit}, sort={sort}, industry={industry}, search={search}, enrich={enrich}")
+        logger.info(
+            f"   - Params: limit={limit}, sort={sort}, industry={industry}, "
+            f"search={search}, enrich={enrich}, "
+            f"shown_ids_count={len(parsed_shown_ids) if parsed_shown_ids else 0}"
+        )
 
         # Get user profile for personalized scoring/enrichment
         user_profile = None
@@ -596,7 +614,8 @@ async def browse_companies(
             user_profile=profile_for_browse,
             enrich=enrich,
             user_id=user_id,
-            enrichment_cache=enrichment_cache
+            enrichment_cache=enrichment_cache,
+            exclude_ids=parsed_shown_ids,  # Audit H1
         )
 
         if not result.success:
