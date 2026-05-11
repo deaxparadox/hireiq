@@ -302,9 +302,29 @@ app.include_router(_api_legacy_router, include_in_schema=False)
 @app.get("/health")
 @limiter.exempt
 async def root_health_check():
-    """Health at root path for load balancers and tests (TD1-4: verifies DB connectivity)."""
+    """Health probe used by Railway / load balancers.
+
+    Audit CR-8: probes the three dependencies that, when missing,
+    materially degrade request handling:
+
+      - DB (Supabase): a pod with no DB is fully broken → 503.
+      - Redis: distributed locks + slowapi rate limiting fall back to
+        no-op / in-memory when Redis is gone. The pod still serves
+        traffic, but per-pod counters lose their shared meaning.
+        Returns `status="degraded"` (200) so the LB keeps routing but
+        ops sees the signal.
+      - Gemini: only a config check (`bool(settings.google_api_key)`);
+        an actual API call here would be expensive on every probe.
+
+    Response shape:
+      { "status": "healthy" | "degraded" | "unhealthy",
+        "version": ..., "checks": { "database": ..., "redis": ...,
+        "gemini": ... } }
+    """
+    checks: dict[str, str] = {}
+
+    # DB — hard requirement
     try:
-        # TD1-4: Verify real DB connectivity (not just client object existence).
         from utils.db_auth import get_shared_supabase
 
         db, err = get_shared_supabase()
@@ -315,13 +335,49 @@ async def root_health_check():
             return db.table("user_profiles").select("id").limit(1).execute()
 
         await asyncio.wait_for(asyncio.to_thread(_probe), timeout=3.0)
-        return {"status": "healthy", "version": API_VERSION, "database": "connected"}
+        checks["database"] = "ok"
     except asyncio.TimeoutError:
-        raise HTTPException(status_code=503, detail={"status": "unhealthy", "database": "timeout"})
-    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
-        # TD1-2: Avoid blind exception handling; health probe can fail for expected dependency/transport/state issues.
-        logger.exception("Root health check failed")
-        raise HTTPException(status_code=503, detail={"status": "unhealthy", "database": "Service unavailable"})
+        checks["database"] = "timeout"
+        raise HTTPException(
+            status_code=503,
+            detail={"status": "unhealthy", "checks": checks, "version": API_VERSION},
+        )
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError):
+        logger.exception("Root health check: DB probe failed")
+        checks["database"] = "error"
+        raise HTTPException(
+            status_code=503,
+            detail={"status": "unhealthy", "checks": checks, "version": API_VERSION},
+        )
+
+    # Redis — soft requirement (degraded, not unhealthy)
+    try:
+        from utils.redis_client import get_redis
+
+        r = await asyncio.wait_for(get_redis(), timeout=1.0)
+        if r is None:
+            # REDIS_URL absent OR initial connect failed earlier; either
+            # way, locks + rate limit are running on their fallbacks.
+            checks["redis"] = "unavailable"
+        else:
+            pong = await asyncio.wait_for(r.ping(), timeout=0.2)
+            checks["redis"] = "ok" if pong else "no-pong"
+    except (asyncio.TimeoutError, RuntimeError, ConnectionError, OSError):
+        # Don't log.exception — Redis being down isn't a 503 condition
+        # and we don't want to spam Sentry every health probe.
+        checks["redis"] = "error"
+
+    # Gemini — config-only check (no API call per probe)
+    try:
+        from config.settings import settings
+
+        checks["gemini"] = "configured" if settings.google_api_key else "missing"
+    except (ImportError, AttributeError, RuntimeError):
+        checks["gemini"] = "error"
+
+    degraded = any(v not in {"ok", "configured"} for v in checks.values())
+    status = "degraded" if degraded else "healthy"
+    return {"status": status, "version": API_VERSION, "checks": checks}
 
 
 # ============================================
@@ -389,6 +445,50 @@ async def startup_event():
         startup_logger.info("✅ Redis: connection probed at startup")
     except Exception as e:
         startup_logger.warning("⚠️ Redis startup probe failed (continuing without Redis): %s", e)
+
+    # Audit CR-9 / A2: probe for the four tables that code paths reference
+    # but that may not exist in this environment. Each call site already
+    # try/excepts → degrades silently — that's how the audit found the
+    # gap. Probing here turns silent into loud: ops sees one ERROR line
+    # at startup naming the missing table + the feature it gates, instead
+    # of users hitting "feature looks like it worked" at runtime.
+    try:
+        from utils.db_auth import get_shared_supabase
+
+        db_client, db_err = get_shared_supabase()
+        if db_client is None:
+            startup_logger.warning(
+                "⚠️ A2 startup probe skipped — Supabase client unavailable (%s)", db_err
+            )
+        else:
+            OPTIONAL_TABLES: list[tuple[str, str]] = [
+                ("referral_codes",      "referral codes (Trajectry CTA in outreach footer)"),
+                ("referral_clicks",     "referral click tracking"),
+                ("digest_preferences",  "weekly/daily digest scheduler"),
+                ("job_pipeline",        "intent-tracking on apply/save_for_later"),
+            ]
+            for table, feature in OPTIONAL_TABLES:
+                try:
+                    db_client.table(table).select("*").limit(1).execute()
+                    startup_logger.info("✅ Optional table present: %s", table)
+                except (PostgrestAPIError, httpx.HTTPError, RuntimeError, ValueError, KeyError) as probe_exc:
+                    msg = str(probe_exc).lower()
+                    if "does not exist" in msg or "schema cache" in msg or "could not find" in msg:
+                        startup_logger.error(
+                            "❌ MISSING_OPTIONAL_TABLE table=%s feature=%r — "
+                            "code paths referencing this table will silently no-op. "
+                            "Either ship a CREATE TABLE migration or remove the code path.",
+                            table, feature,
+                        )
+                    else:
+                        # Some other error (transient network, RLS, etc.) —
+                        # don't turn that into a missing-table assertion.
+                        startup_logger.warning(
+                            "⚠️ A2 probe for %s returned an unexpected error (likely transient): %s",
+                            table, probe_exc,
+                        )
+    except Exception as exc:  # noqa: BLE001 — diagnostic; never fail startup
+        startup_logger.warning("⚠️ A2 startup probe failed: %s", exc)
 
     # CA.3: Refuse to boot if DEBUG=true in any non-dev environment. The auth
     # middleware skips JWT signature verification when DEBUG is on (see
