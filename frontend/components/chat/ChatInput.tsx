@@ -49,7 +49,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
         className={`
           relative overflow-hidden border bg-card/95 backdrop-blur-sm transition-all duration-300 ease-out
           rounded-3xl [box-shadow:0_12px_30px_var(--color-panel-shadow-elevated)]
-          ${isLarge ? 'px-5 pt-4 pb-3.5' : 'px-4 pt-3 pb-2.5'}
+          ${isLarge ? 'px-4 pt-3 pb-2.5 sm:px-5 sm:pt-4 sm:pb-3.5' : 'px-3 pt-2.5 pb-2 sm:px-4 sm:pt-3 sm:pb-2.5'}
           ${isFocused
             ? 'border-primary/30 ring-2 ring-primary/10 [box-shadow:0_16px_36px_var(--color-accent-shadow-soft)]'
             : 'border-border/70 hover:border-border'
@@ -115,17 +115,24 @@ const ChatInput: React.FC<ChatInputProps> = ({
                   <Mic className="h-4 w-4" />
                 </Button>
 
+                {/* Audit F4: tooltip used `absolute right-full` which overflowed
+                    off the left edge on narrow viewports. Now anchored above the
+                    button on <sm screens (top-full + mt) and shifted left of it
+                    from sm upward (the original desktop layout). */}
                 <div className={`
-                  absolute right-full top-1/2 mr-3 -translate-y-1/2 px-3 py-1.5
+                  absolute z-50 px-3 py-1.5
                   text-white text-[12px] font-bold rounded-lg
-                  transition-all duration-300 whitespace-nowrap z-50 shadow-xl pointer-events-none
+                  transition-all duration-300 whitespace-nowrap shadow-xl pointer-events-none
+                  bottom-full mb-2 right-0
+                  sm:bottom-auto sm:mb-0 sm:right-full sm:top-1/2 sm:mr-3 sm:-translate-y-1/2
                   ${showTooltip
                     ? 'opacity-100 visible translate-x-0'
                     : 'opacity-0 invisible translate-x-2'
                   }
                 bg-foreground`}>
                   Talk to Akira
-                  <div className="absolute right-[-4px] top-1/2 h-2 w-2 -translate-y-1/2 rotate-45 bg-foreground" />
+                  {/* Arrow: points down on <sm (under tooltip), points right on sm+ (between tooltip + button) */}
+                  <div className="absolute right-3 bottom-[-4px] sm:right-[-4px] sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 h-2 w-2 rotate-45 bg-foreground" />
                 </div>
               </div>
 

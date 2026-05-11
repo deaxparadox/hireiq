@@ -144,8 +144,12 @@ const SettingsLayout: React.FC<SettingsLayoutProps> = ({
         </>
       )}
 
-      <div className="flex-1 flex overflow-hidden">
-        <div className="w-72 flex-shrink-0 p-8 border-r border-border bg-card">
+      {/* Audit F4: layout was a fixed w-72 sidebar + flex-1 panel that
+          forced horizontal scroll below ~768px. On <md screens the sidebar
+          collapses into a short header above the panel; from md upward it
+          returns to the desktop side-by-side layout. */}
+      <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
+        <div className="w-full md:w-72 flex-shrink-0 px-6 py-4 md:p-8 border-b md:border-b-0 md:border-r border-border bg-card">
           <h2 className="text-lg font-semibold text-foreground mb-2 font-serif">
             {sidebarTitle}
           </h2>
@@ -157,7 +161,7 @@ const SettingsLayout: React.FC<SettingsLayoutProps> = ({
 
         <div
           id={`settings-inner-panel-${activeTab}`}
-          className="flex-1 overflow-y-auto p-8 bg-landing-bg"
+          className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 bg-landing-bg"
           role="tabpanel"
           aria-labelledby={`settings-inner-tab-${activeTab}`}
         >

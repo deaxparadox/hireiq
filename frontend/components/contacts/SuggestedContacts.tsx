@@ -209,6 +209,7 @@ export default function SuggestedContacts({
             disabled={loading}
             className="p-1 text-muted-foreground hover:text-secondary-foreground hover:bg-muted rounded transition-colors disabled:opacity-50 h-auto w-auto [&_svg]:size-auto"
             title="Refresh contacts"
+            aria-label={loading ? 'Refreshing contacts' : 'Refresh contacts'}
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </Button>

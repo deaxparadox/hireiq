@@ -151,6 +151,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                   }}
                   className="h-6 w-6 rounded-full border border-border/60 bg-muted/20 p-0 leading-none transition-all duration-200 cursor-pointer active:scale-90 text-muted-foreground hover:bg-muted/50 hover:text-foreground [&_svg]:size-auto"
                   title="Copy"
+                  aria-label={copied ? 'Copied to clipboard' : 'Copy message'}
                 >
                   {copied ? (
                     <Check className="min-h-0 min-w-0 !h-[15px] !w-[15px] stroke-[2] shrink-0 text-green-500" />
@@ -164,6 +165,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                   onClick={() => setIsEditing(true)}
                   className="h-6 w-6 rounded-full border border-border/60 bg-muted/20 p-0 leading-none transition-all duration-200 cursor-pointer active:scale-90 text-muted-foreground hover:bg-muted/50 hover:text-foreground [&_svg]:size-auto"
                   title="Edit"
+                  aria-label="Edit message"
                 >
                   <Pencil className="min-h-0 min-w-0 !h-[15px] !w-[15px] stroke-[2] shrink-0" />
                 </Button>
