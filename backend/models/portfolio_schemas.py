@@ -1,12 +1,29 @@
 # backend/models/portfolio_schemas.py
 
-from typing import List, Optional, Dict, Any
-from pydantic import BaseModel
+from typing import Any, Dict, List, Optional
+from pydantic import BaseModel, Field
 
 class PortfolioRequest(BaseModel):
-    """Request model for persona summary generation"""
-    profile_data: Dict[str, Any]  # Complete profile data
-    session_id: Optional[str] = None
+    """Request model for persona summary generation.
+
+    profile_data is the candidate's full UserProfile JSON. Pydantic's
+    `Dict[str, Any]` accepts it but doesn't cap shape — set a reasonable
+    upper bound so a malformed/bombed payload doesn't get past validation
+    and into the LLM prompt. The hot path lives in routes/portfolio_routes
+    which then slices fields via pii.prepare_profile_for_llm, so over-
+    permissive nested shapes don't reach the model — but defence in depth
+    is cheap.
+    """
+
+    class Config:
+        extra = "allow"
+
+    profile_data: Dict[str, Any] = Field(
+        ...,
+        description="Candidate UserProfile JSON. ≤200 keys at the top level.",
+        max_length=200,
+    )
+    session_id: Optional[str] = Field(None, max_length=128)
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
