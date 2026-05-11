@@ -33,6 +33,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import sys
 import uuid
 from contextvars import ContextVar
@@ -141,6 +142,30 @@ _RESERVED_LOGRECORD_ATTRS = frozenset({
 })
 
 
+# Audit CR-10: scrub PII (email-like substrings) from log payloads before
+# they hit stdout/Sentry/Loki. logger.exception() in particular tends to
+# include Supabase's response text which can carry the user's email.
+# Centralising at the formatter means every code path benefits without
+# touching individual log sites.
+_PII_EMAIL_RE = re.compile(
+    r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"
+)
+
+
+def _scrub_pii(value: Any) -> Any:
+    """Replace email-like substrings with '<email>' in any string.
+
+    Recurses into dicts and lists so a promoted extra={"context": {...}}
+    is cleaned too. Non-string scalars are passed through unchanged."""
+    if isinstance(value, str):
+        return _PII_EMAIL_RE.sub("<email>", value)
+    if isinstance(value, dict):
+        return {k: _scrub_pii(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_scrub_pii(v) for v in value]
+    return value
+
+
 class JsonFormatter(logging.Formatter):
     """Minimal structured JSON formatter.
 
@@ -160,12 +185,14 @@ class JsonFormatter(logging.Formatter):
             "ts": self.formatTime(record, "%Y-%m-%dT%H:%M:%S.%fZ"),
             "level": record.levelname,
             "logger": record.name,
-            "msg": record.getMessage(),
+            "msg": _scrub_pii(record.getMessage()),
             "request_id": getattr(record, "request_id", "") or "",
         }
         # Promote any custom `extra={...}` keys to top-level. We skip the
         # stdlib reserved attrs and anything starting with `_` (treated
-        # as private by convention).
+        # as private by convention). Each promoted value is PII-scrubbed
+        # in case a caller passed a free-text string or a nested dict
+        # (audit CR-10).
         for key, value in record.__dict__.items():
             if key in _RESERVED_LOGRECORD_ATTRS:
                 continue
@@ -173,15 +200,17 @@ class JsonFormatter(logging.Formatter):
                 continue
             try:
                 json.dumps(value)
-                payload[key] = value
+                payload[key] = _scrub_pii(value)
             except (TypeError, ValueError):
-                payload[key] = repr(value)
+                payload[key] = _scrub_pii(repr(value))
 
         if record.exc_info:
             payload["exc_type"] = record.exc_info[0].__name__ if record.exc_info[0] else None
-            payload["exc"] = self.formatException(record.exc_info)
+            # Tracebacks tend to carry Supabase response text and bare
+            # user emails. Scrub before they reach Sentry / Loki.
+            payload["exc"] = _scrub_pii(self.formatException(record.exc_info))
         if record.stack_info:
-            payload["stack"] = self.formatStack(record.stack_info)
+            payload["stack"] = _scrub_pii(self.formatStack(record.stack_info))
 
         return json.dumps(payload, ensure_ascii=False, default=str)
 

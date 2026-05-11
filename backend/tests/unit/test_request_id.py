@@ -206,3 +206,68 @@ def test_json_formatter_includes_exception_info():
         obj = json.loads(out)
         assert obj["exc_type"] == "ValueError"
         assert "boom" in obj["exc"]
+
+
+# ---- Audit CR-10: PII scrubber ------------------------------------------ #
+
+def test_json_formatter_scrubs_email_in_msg():
+    """An email-like substring in the rendered message must be redacted
+    before the line reaches stdout / log aggregator."""
+    record = logging.getLogger("svc.pii").makeRecord(
+        "svc.pii", logging.INFO, __file__, 1,
+        "user %s did the thing", ("alice@example.com",), None,
+    )
+    out = JsonFormatter().format(record)
+    obj = json.loads(out)
+    assert "alice@example.com" not in obj["msg"]
+    assert "<email>" in obj["msg"]
+
+
+def test_json_formatter_scrubs_email_in_exception_traceback():
+    """Supabase error messages often carry the user email verbatim. The
+    formatted traceback must not contain raw email addresses."""
+    import sys
+    try:
+        raise RuntimeError("user bob.smith@example.com not found")
+    except RuntimeError:
+        exc_info = sys.exc_info()
+        record = logging.getLogger("svc.exc").makeRecord(
+            "svc.exc", logging.ERROR, __file__, 1, "lookup failed", (), exc_info,
+        )
+        out = JsonFormatter().format(record)
+        obj = json.loads(out)
+        assert "bob.smith@example.com" not in obj["exc"]
+        assert "<email>" in obj["exc"]
+
+
+def test_json_formatter_scrubs_email_in_promoted_extras():
+    """A caller that puts free text into extra={'context': ...} should
+    still get the email scrubbed, recursing into nested dicts."""
+    record = logging.getLogger("svc.extras").makeRecord(
+        "svc.extras", logging.INFO, __file__, 1, "context-rich event", (), None,
+        extra={
+            "raw_text": "ping me at carol@example.com later",
+            "nested": {"user_email": "dave@example.com", "count": 3},
+            "list_of_strings": ["evan@example.com", "no email here"],
+        },
+    )
+    out = JsonFormatter().format(record)
+    obj = json.loads(out)
+    assert obj["raw_text"] == "ping me at <email> later"
+    assert obj["nested"] == {"user_email": "<email>", "count": 3}
+    assert obj["list_of_strings"] == ["<email>", "no email here"]
+
+
+def test_json_formatter_leaves_non_pii_unchanged():
+    """Sanity: the scrubber must not over-redact. Plain UUIDs, durations,
+    and 'word @ word' style chat content stays as-is."""
+    record = logging.getLogger("svc.safe").makeRecord(
+        "svc.safe", logging.INFO, __file__, 1,
+        "request_id=12345678-1234-1234-1234-123456789012 took 142ms; saw @mention",
+        (), None,
+    )
+    out = JsonFormatter().format(record)
+    obj = json.loads(out)
+    assert "12345678-1234-1234-1234-123456789012" in obj["msg"]
+    assert "142ms" in obj["msg"]
+    assert "@mention" in obj["msg"]
