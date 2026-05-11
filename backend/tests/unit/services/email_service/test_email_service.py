@@ -367,3 +367,125 @@ def test_invariant_status_is_delivery_only():
     assert "opened" not in all_statuses
     assert "clicked" not in all_statuses
     assert "read" not in all_statuses
+
+
+# ============================================
+# Audit G3 — engagement fields propagation
+# ============================================
+
+@pytest.mark.asyncio
+async def test_get_sent_emails_returns_engagement_fields():
+    """G3: get_sent_emails must surface delivered/open/click/bounce data."""
+    # Build a fake Supabase response shaped like the real `sent_emails` row.
+    row = {
+        "id": "email-1",
+        "user_id": "user-1",
+        "to_email": "to@example.com",
+        "subject": "Hi",
+        "status": "delivered",
+        "sent_at": "2026-05-01T10:00:00Z",
+        "delivered_at": "2026-05-01T10:00:05Z",
+        "first_opened_at": "2026-05-01T11:00:00Z",
+        "open_count": 3,
+        "first_clicked_at": "2026-05-01T11:05:00Z",
+        "click_count": 1,
+        "bounced_at": None,
+    }
+
+    fake_query = Mock()
+    fake_query.select.return_value = fake_query
+    fake_query.eq.return_value = fake_query
+    fake_query.order.return_value = fake_query
+    fake_query.limit.return_value = fake_query
+    fake_query.execute.return_value = Mock(data=[row])
+
+    fake_client = Mock()
+    fake_client.table.return_value = fake_query
+
+    service = EmailService()
+    service._get_db_manager = Mock(return_value=Mock(is_available=Mock(return_value=True)))
+    service._get_service_client = Mock(return_value=fake_client)
+
+    records = await service.get_sent_emails(user_id="user-1", limit=10)
+
+    assert len(records) == 1
+    r = records[0]
+    assert r.delivered_at == "2026-05-01T10:00:05Z"
+    assert r.first_opened_at == "2026-05-01T11:00:00Z"
+    assert r.open_count == 3
+    assert r.first_clicked_at == "2026-05-01T11:05:00Z"
+    assert r.click_count == 1
+    assert r.bounced_at is None
+
+
+@pytest.mark.asyncio
+async def test_get_sent_emails_handles_missing_engagement_fields():
+    """G3: rows without engagement columns must default to 0 counts / None timestamps."""
+    row = {
+        "id": "email-2",
+        "user_id": "user-1",
+        "to_email": "to@example.com",
+        "subject": "Hi",
+        "status": "sent",
+        "sent_at": "2026-05-01T10:00:00Z",
+        # No engagement columns at all
+    }
+
+    fake_query = Mock()
+    fake_query.select.return_value = fake_query
+    fake_query.eq.return_value = fake_query
+    fake_query.order.return_value = fake_query
+    fake_query.limit.return_value = fake_query
+    fake_query.execute.return_value = Mock(data=[row])
+
+    fake_client = Mock()
+    fake_client.table.return_value = fake_query
+
+    service = EmailService()
+    service._get_db_manager = Mock(return_value=Mock(is_available=Mock(return_value=True)))
+    service._get_service_client = Mock(return_value=fake_client)
+
+    records = await service.get_sent_emails(user_id="user-1", limit=10)
+
+    assert len(records) == 1
+    r = records[0]
+    assert r.delivered_at is None
+    assert r.first_opened_at is None
+    assert r.open_count == 0
+    assert r.first_clicked_at is None
+    assert r.click_count == 0
+    assert r.bounced_at is None
+
+
+@pytest.mark.asyncio
+async def test_get_sent_emails_coerces_null_counter_to_zero():
+    """G3: a NULL open_count / click_count from the DB must coerce to 0 (not None)."""
+    row = {
+        "id": "email-3",
+        "user_id": "user-1",
+        "to_email": "to@example.com",
+        "subject": "Hi",
+        "status": "delivered",
+        "sent_at": "2026-05-01T10:00:00Z",
+        "open_count": None,
+        "click_count": None,
+    }
+
+    fake_query = Mock()
+    fake_query.select.return_value = fake_query
+    fake_query.eq.return_value = fake_query
+    fake_query.order.return_value = fake_query
+    fake_query.limit.return_value = fake_query
+    fake_query.execute.return_value = Mock(data=[row])
+
+    fake_client = Mock()
+    fake_client.table.return_value = fake_query
+
+    service = EmailService()
+    service._get_db_manager = Mock(return_value=Mock(is_available=Mock(return_value=True)))
+    service._get_service_client = Mock(return_value=fake_client)
+
+    records = await service.get_sent_emails(user_id="user-1", limit=10)
+
+    assert records[0].open_count == 0
+    assert records[0].click_count == 0

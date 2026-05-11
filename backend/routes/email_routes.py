@@ -53,7 +53,12 @@ class SendEmailResponse(BaseModel):
 
 
 class SentEmail(BaseModel):
-    """Model for a sent email record."""
+    """Model for a sent email record.
+
+    Audit G3: includes Phase-2B engagement fields so the frontend
+    /app/emails page can render delivery status + opens + clicks +
+    bounce reasons without a second round-trip.
+    """
     id: str
     to_email: str
     subject: str
@@ -61,6 +66,13 @@ class SentEmail(BaseModel):
     sent_at: str
     contact_id: Optional[str] = None
     company_id: Optional[str] = None
+    # Engagement tracking (populated by Resend webhooks → email_events).
+    delivered_at: Optional[str] = None
+    first_opened_at: Optional[str] = None
+    open_count: int = 0
+    first_clicked_at: Optional[str] = None
+    click_count: int = 0
+    bounced_at: Optional[str] = None
 
 
 class SentEmailsResponse(BaseModel):
@@ -195,7 +207,9 @@ async def get_sent_emails(
 
         logger.info(f"   - Found {len(emails)} sent emails")
 
-        # Transform to response model (emails are now SentEmailRecord objects)
+        # Transform to response model (emails are now SentEmailRecord objects).
+        # Audit G3: forward engagement fields too so the frontend can render
+        # delivered/opened/clicked badges from a single payload.
         sent_emails = [
             SentEmail(
                 id=e.id,
@@ -205,6 +219,12 @@ async def get_sent_emails(
                 sent_at=e.sent_at or "",
                 contact_id=e.contact_id,
                 company_id=e.company_id,
+                delivered_at=e.delivered_at,
+                first_opened_at=e.first_opened_at,
+                open_count=e.open_count or 0,
+                first_clicked_at=e.first_clicked_at,
+                click_count=e.click_count or 0,
+                bounced_at=e.bounced_at,
             )
             for e in emails
         ]

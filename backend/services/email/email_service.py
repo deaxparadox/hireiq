@@ -725,6 +725,15 @@ class EmailService:
                         status=row.get('status', EmailStatus.SENT.value),
                         sent_at=row.get('sent_at'),
                         created_at=row.get('created_at'),
+                        # Audit G3: forward Phase-2B engagement fields so
+                        # the response shape carries delivery / open /
+                        # click / bounce data without a second query.
+                        delivered_at=row.get('delivered_at'),
+                        first_opened_at=row.get('first_opened_at'),
+                        open_count=row.get('open_count') or 0,
+                        first_clicked_at=row.get('first_clicked_at'),
+                        click_count=row.get('click_count') or 0,
+                        bounced_at=row.get('bounced_at'),
                     ))
                 except (ValueError, TypeError, KeyError) as e:
                     # TD1-2: Avoid blind exception handling; record parsing errors should be explicit.

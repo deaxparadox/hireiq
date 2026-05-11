@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import Link from 'next/link';
 import { RefreshCw, Copy, Check, ExternalLink, Linkedin, X, Mail, Send } from 'lucide-react';
 import { debugError } from '../../lib/debugLog';
 import { apiClient, ApiError, isApiAbortError } from '@/lib/apiClient';
@@ -529,11 +530,17 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
               <ErrorAlert message={sendError} icon className="rounded-md px-3 py-2 text-xs" />
             )}
 
-            {/* Success message with tracked info */}
+            {/* Success message with tracked info + audit-G3 deep-link to /app/emails */}
             {sendSuccess && (
-              <div className="flex items-center gap-2 text-green-700 text-xs bg-green-50 px-3 py-2 rounded-md">
-                <Check className="w-4 h-4 flex-shrink-0" />
+              <div className="flex flex-wrap items-center gap-2 text-green-700 text-xs bg-green-50 px-3 py-2 rounded-md">
+                <Check className="w-4 h-4 flex-shrink-0" aria-hidden />
                 <span>Email sent and tracked! Activity logged.</span>
+                <Link
+                  href="/app/emails"
+                  className="ml-auto inline-flex items-center gap-1 text-green-700 underline hover:text-green-800"
+                >
+                  View all sent emails
+                </Link>
               </div>
             )}
 
