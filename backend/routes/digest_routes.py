@@ -7,11 +7,11 @@ POST /api/digest/run                — trigger digest run for all due users (cr
 GET  /api/digest/unsubscribe        — one-click unsubscribe via signed token
 """
 import logging
-from typing import Optional
+from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from middleware.auth import require_auth
 from utils.background_tasks import safe_create_task
@@ -26,11 +26,39 @@ class DigestPrefsUpdate(BaseModel):
     enabled: Optional[bool] = None
 
 
+# ---- Response models ---- #
+
+class DigestPreferencesEnvelope(BaseModel):
+    """Wrapper for the user's digest preferences row.
+
+    The inner dict shape comes from the digest_preferences table and is
+    documented in services/digest. extra="allow" so additive columns
+    (last_sent_at, locale, etc.) don't break callers as the schema grows.
+    """
+
+    class Config:
+        extra = "allow"
+
+    preferences: Dict[str, Any] = Field(
+        ..., description="Current digest preferences for the authenticated user."
+    )
+
+
+class DigestRunResult(BaseModel):
+    """Cron summary — POST /digest/run returns the count queued."""
+
+    queued: int = Field(
+        ...,
+        ge=0,
+        description="Number of users whose send window had elapsed and were queued for digest delivery.",
+    )
+
+
 # ------------------------------------------------------------------ #
 # GET /api/digest/preferences
 # ------------------------------------------------------------------ #
 
-@router.get("/digest/preferences")
+@router.get("/digest/preferences", response_model=DigestPreferencesEnvelope)
 async def get_digest_preferences(current_user=Depends(require_auth)):
     from services.digest import get_digest_service
 
@@ -42,7 +70,7 @@ async def get_digest_preferences(current_user=Depends(require_auth)):
 # PATCH /api/digest/preferences
 # ------------------------------------------------------------------ #
 
-@router.patch("/digest/preferences")
+@router.patch("/digest/preferences", response_model=DigestPreferencesEnvelope)
 async def update_digest_preferences(
     body: DigestPrefsUpdate,
     current_user=Depends(require_auth),
@@ -65,7 +93,7 @@ async def update_digest_preferences(
 # POST /api/digest/run  (cron — protected by X-Cron-Key header)
 # ------------------------------------------------------------------ #
 
-@router.post("/digest/run", status_code=202)
+@router.post("/digest/run", status_code=202, response_model=DigestRunResult)
 async def run_digest(
     request: Request,
     x_cron_key: Optional[str] = Header(None, alias="X-Cron-Key"),
