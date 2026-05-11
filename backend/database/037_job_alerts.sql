@@ -99,12 +99,19 @@ CREATE INDEX IF NOT EXISTS idx_notifications_user_created
 -- the second insert on accidental re-claim of a queue job within the
 -- same minute. Outside that window we tolerate duplicates because new
 -- matches really can appear back-to-back as the index changes.
+--
+-- created_at is TIMESTAMPTZ; DATE_TRUNC(text, timestamptz) is STABLE
+-- (depends on session timezone) and cannot appear in an index expression.
+-- Casting `AT TIME ZONE 'UTC'` first yields a plain TIMESTAMP, and both
+-- AT TIME ZONE 'UTC' and DATE_TRUNC(text, timestamp) are IMMUTABLE — so
+-- the composite expression is index-eligible while still producing the
+-- same minute bucket regardless of session timezone.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_notifications_new_match_dedup
     ON notifications (
         user_id,
         notification_type,
         (payload->>'saved_search_id'),
-        DATE_TRUNC('minute', created_at)
+        (DATE_TRUNC('minute', created_at AT TIME ZONE 'UTC'))
     )
     WHERE notification_type = 'new_match';
 
