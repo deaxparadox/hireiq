@@ -16,5 +16,6 @@ To add a new handler:
 """
 
 from . import prepare_company_contacts  # noqa: F401 — registers handler at import
+from . import diff_saved_search  # noqa: F401 — registers handler at import
 
-__all__ = ["prepare_company_contacts"]
+__all__ = ["prepare_company_contacts", "diff_saved_search"]

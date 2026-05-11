@@ -1,0 +1,56 @@
+name: Saved Search Diff Cron
+
+# Daily trigger for POST /apiv1/cron/diff-saved-searches.
+#
+# Audit D4. The endpoint loops every active saved_search and enqueues a
+# diff_saved_search job per stale entry (default: last_run_at older than
+# 20h). Workers process the queue asynchronously; this cron only fans
+# out the enqueue. Workflow returns 202 + {queued, candidates_scanned}.
+#
+# Required repo secrets (already used by digest-cron.yml):
+#   BACKEND_URL  — e.g. https://api.trajectry.com (no trailing slash)
+#   SECRET_KEY   — same value as the backend's SECRET_KEY env var
+
+on:
+  schedule:
+    # 13:00 UTC — runs an hour before the digest so any new notifications
+    # are visible in the digest if a user has both enabled. Adjust to taste.
+    - cron: "0 13 * * *"
+  workflow_dispatch:
+    # Manual run for testing — visible in Actions tab.
+
+concurrency:
+  group: saved-search-cron
+  cancel-in-progress: false
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: POST /cron/diff-saved-searches
+        env:
+          BACKEND_URL: ${{ secrets.BACKEND_URL }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BACKEND_URL:-}" ]; then
+            echo "::error::BACKEND_URL secret is not set"
+            exit 1
+          fi
+          if [ -z "${SECRET_KEY:-}" ]; then
+            echo "::error::SECRET_KEY secret is not set"
+            exit 1
+          fi
+          # Backend mounts every router under /apiv1; route path is
+          # /cron/diff-saved-searches → /apiv1/cron/diff-saved-searches.
+          response=$(curl --fail-with-body --silent --show-error \
+            --max-time 60 \
+            -X POST "${BACKEND_URL}/apiv1/cron/diff-saved-searches" \
+            -H "X-Cron-Key: ${SECRET_KEY}" \
+            -H "Content-Type: application/json")
+          echo "Response: ${response}"
+          queued=$(echo "${response}" | python3 -c "import json,sys; print(json.load(sys.stdin).get('queued', '?'))" 2>/dev/null || echo "?")
+          scanned=$(echo "${response}" | python3 -c "import json,sys; print(json.load(sys.stdin).get('candidates_scanned', '?'))" 2>/dev/null || echo "?")
+          echo "## Saved-search diff cron" >> "$GITHUB_STEP_SUMMARY"
+          echo "Queued: ${queued} (from ${scanned} candidates)" >> "$GITHUB_STEP_SUMMARY"
