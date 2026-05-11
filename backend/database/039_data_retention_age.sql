@@ -52,13 +52,43 @@ BEGIN
 END $$;
 
 -- ── Indexes that make the retention purge fast ──────────────────────────────
--- conversation_sessions: likely already has an index on created_at; the
--- IF NOT EXISTS guard makes this a no-op when so.
-CREATE INDEX IF NOT EXISTS idx_conversation_sessions_created_at
-    ON conversation_sessions (created_at);
+-- Column names differ between these two tables in the live schema:
+--   conversation_sessions → created_at
+--   interaction_logs      → timestamp  (NOT created_at — see retention_routes.py:42)
+-- Wrapped in DO blocks that check the column exists before creating the
+-- index, so this migration is robust to further schema drift.
 
-CREATE INDEX IF NOT EXISTS idx_interaction_logs_created_at
-    ON interaction_logs (created_at);
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema='public' AND table_name='conversation_sessions'
+          AND column_name='created_at'
+    ) THEN
+        CREATE INDEX IF NOT EXISTS idx_conversation_sessions_created_at
+            ON conversation_sessions (created_at);
+    ELSE
+        RAISE NOTICE 'conversation_sessions.created_at missing; skipping retention index. Verify retention cron purge column.';
+    END IF;
+
+    IF EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema='public' AND table_name='interaction_logs'
+          AND column_name='timestamp'
+    ) THEN
+        CREATE INDEX IF NOT EXISTS idx_interaction_logs_timestamp
+            ON interaction_logs ("timestamp");
+    ELSIF EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema='public' AND table_name='interaction_logs'
+          AND column_name='created_at'
+    ) THEN
+        CREATE INDEX IF NOT EXISTS idx_interaction_logs_created_at
+            ON interaction_logs (created_at);
+    ELSE
+        RAISE NOTICE 'interaction_logs has neither timestamp nor created_at; skipping retention index.';
+    END IF;
+END $$;
 
 -- text_llm_calls already has an index from 038 (user_id + created_at).
 -- The retention cron also purges this table.
