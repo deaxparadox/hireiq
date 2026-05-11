@@ -8,11 +8,11 @@ import json
 import logging
 import os
 import uuid
-from typing import Optional
+from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from middleware.auth import require_auth, AuthenticatedUser
 from utils.background_tasks import safe_create_task
@@ -34,7 +34,20 @@ class ChatRequest(BaseModel):
     thread_id: Optional[str] = None
 
 
-@router.post("/chat")
+class ChatResponse(BaseModel):
+    """Non-streaming /chat response. panel_data shape is described in
+    services/chat/response_builder; extra='allow' so adding fields
+    (search_context echo, follow-up suggestions) doesn't break callers."""
+
+    class Config:
+        extra = "allow"
+
+    message: str
+    panel_data: Dict[str, Any] = Field(default_factory=dict)
+    thread_id: str
+
+
+@router.post("/chat", response_model=ChatResponse)
 async def chat(
     request: Request,
     body: ChatRequest,

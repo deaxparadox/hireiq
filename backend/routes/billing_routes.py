@@ -1,4 +1,5 @@
 import logging
+from typing import Optional
 
 import httpx
 from fastapi import APIRouter, HTTPException, Request
@@ -17,7 +18,37 @@ class CheckoutRequest(BaseModel):
     plan: str = Field(..., pattern="^(monthly|annual)$")
 
 
-@router.get("/billing/status")
+# ---- Response models ---- #
+
+class BillingStatus(BaseModel):
+    """Snapshot of the user's Stripe subscription state."""
+
+    class Config:
+        extra = "allow"
+
+    subscription_status: Optional[str] = None
+    stripe_customer_id: Optional[str] = None
+    stripe_subscription_id: Optional[str] = None
+    stripe_price_id: Optional[str] = None
+    trial_expires_at: Optional[str] = None
+    current_period_end: Optional[str] = None
+    access_allowed: bool = False
+
+
+class CheckoutSessionResult(BaseModel):
+    url: str
+    session_id: str
+
+
+class PortalSessionResult(BaseModel):
+    url: str
+
+
+class StripeWebhookResult(BaseModel):
+    status: str
+
+
+@router.get("/billing/status", response_model=BillingStatus)
 async def get_billing_status(request: Request):
     current_user = get_current_user(request)
     if not current_user:
@@ -42,7 +73,7 @@ async def get_billing_status(request: Request):
         raise HTTPException(status_code=500, detail="Failed to load billing status")
 
 
-@router.post("/billing/checkout")
+@router.post("/billing/checkout", response_model=CheckoutSessionResult)
 async def create_checkout_session(request: Request, body: CheckoutRequest):
     current_user = get_current_user(request)
     if not current_user:
@@ -63,7 +94,7 @@ async def create_checkout_session(request: Request, body: CheckoutRequest):
         raise HTTPException(status_code=500, detail="Failed to create checkout session")
 
 
-@router.post("/billing/portal")
+@router.post("/billing/portal", response_model=PortalSessionResult)
 async def create_billing_portal_session(request: Request):
     current_user = get_current_user(request)
     if not current_user:
@@ -83,7 +114,7 @@ async def create_billing_portal_session(request: Request):
         raise HTTPException(status_code=500, detail="Failed to create billing portal session")
 
 
-@router.post("/billing/webhook")
+@router.post("/billing/webhook", response_model=StripeWebhookResult)
 async def stripe_webhook(request: Request):
     # CA.10: Catch specific Stripe exceptions explicitly (signature
     # verification, invalid payload) so we can log/respond differently
