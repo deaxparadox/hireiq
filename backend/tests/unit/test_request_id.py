@@ -271,3 +271,38 @@ def test_json_formatter_leaves_non_pii_unchanged():
     assert "12345678-1234-1234-1234-123456789012" in obj["msg"]
     assert "142ms" in obj["msg"]
     assert "@mention" in obj["msg"]
+
+
+# ---- Emoji stripping ---------------------------------------------------- #
+
+def test_json_formatter_strips_emoji_from_msg():
+    """Emoji in log lines makes JSON shippers and Sentry heuristics
+    flaky. Strip at the formatter so prod output is clean ASCII while
+    dev plain-text keeps the icons."""
+    record = logging.getLogger("svc.emoji").makeRecord(
+        "svc.emoji", logging.INFO, __file__, 1,
+        "✅ SAVE_COMPANY ok user=u-1", (), None,
+    )
+    out = JsonFormatter().format(record)
+    obj = json.loads(out)
+    assert "✅" not in obj["msg"]
+    assert "SAVE_COMPANY ok user=u-1" == obj["msg"]
+
+
+def test_json_formatter_strips_emoji_from_extras_and_exc():
+    """Same scrub recurses through promoted extras and formatted
+    tracebacks."""
+    import sys
+    try:
+        raise RuntimeError("💥 something broke")
+    except RuntimeError:
+        exc_info = sys.exc_info()
+        record = logging.getLogger("svc.boom").makeRecord(
+            "svc.boom", logging.ERROR, __file__, 1, "❌ failed", (), exc_info,
+            extra={"detail": "⚠️ warning text"},
+        )
+        out = JsonFormatter().format(record)
+        obj = json.loads(out)
+        assert "❌" not in obj["msg"]
+        assert "💥" not in obj["exc"]
+        assert "⚠️" not in obj["detail"]

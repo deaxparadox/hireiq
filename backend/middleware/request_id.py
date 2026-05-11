@@ -166,6 +166,37 @@ def _scrub_pii(value: Any) -> Any:
     return value
 
 
+# Strip emoji + other supplementary-plane symbols from JSON log lines.
+# Multi-byte runes survive UTF-8 fine, but several log shippers (older
+# Fluent Bit, Logstash with default codecs) and Sentry's PII heuristics
+# choke on them — easier to strip at the formatter than ban them in
+# every logger.info() across the codebase. Dev plain-text output is
+# unaffected because this only runs inside JsonFormatter.format.
+_EMOJI_RE = re.compile(
+    "["
+    "\U0001F300-\U0001FAFF"  # symbols + pictographs, transport, supplemental
+    "\U00002600-\U000027BF"  # misc symbols + dingbats (✅ ⚠️ etc.)
+    "\U00002300-\U000023FF"  # technical (⏰ ⏳)
+    "\U0001F000-\U0001F02F"  # mahjong + dominos (rare but cheap)
+    "\U0001F0A0-\U0001F0FF"  # playing cards
+    "\U0001F100-\U0001F1FF"  # enclosed alphanumerics
+    "\U0001F200-\U0001F2FF"  # enclosed CJK
+    "]+",
+    flags=re.UNICODE,
+)
+
+
+def _strip_emoji(value: Any) -> Any:
+    """Remove emoji and supplementary-plane symbols from strings."""
+    if isinstance(value, str):
+        return _EMOJI_RE.sub("", value).strip()
+    if isinstance(value, dict):
+        return {k: _strip_emoji(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_strip_emoji(v) for v in value]
+    return value
+
+
 class JsonFormatter(logging.Formatter):
     """Minimal structured JSON formatter.
 
@@ -181,18 +212,23 @@ class JsonFormatter(logging.Formatter):
     """
 
     def format(self, record: logging.LogRecord) -> str:  # noqa: D401
+        # Pipeline order: emoji-strip → PII-scrub. Strip first so the
+        # PII regex doesn't trip over zero-width joiner sequences inside
+        # an emoji rune cluster.
+        def _clean(v: Any) -> Any:
+            return _scrub_pii(_strip_emoji(v))
+
         payload: dict[str, Any] = {
             "ts": self.formatTime(record, "%Y-%m-%dT%H:%M:%S.%fZ"),
             "level": record.levelname,
             "logger": record.name,
-            "msg": _scrub_pii(record.getMessage()),
+            "msg": _clean(record.getMessage()),
             "request_id": getattr(record, "request_id", "") or "",
         }
         # Promote any custom `extra={...}` keys to top-level. We skip the
         # stdlib reserved attrs and anything starting with `_` (treated
-        # as private by convention). Each promoted value is PII-scrubbed
-        # in case a caller passed a free-text string or a nested dict
-        # (audit CR-10).
+        # as private by convention). Each promoted value is emoji-stripped
+        # then PII-scrubbed (audit CR-10 + CR-11).
         for key, value in record.__dict__.items():
             if key in _RESERVED_LOGRECORD_ATTRS:
                 continue
@@ -200,17 +236,17 @@ class JsonFormatter(logging.Formatter):
                 continue
             try:
                 json.dumps(value)
-                payload[key] = _scrub_pii(value)
+                payload[key] = _clean(value)
             except (TypeError, ValueError):
-                payload[key] = _scrub_pii(repr(value))
+                payload[key] = _clean(repr(value))
 
         if record.exc_info:
             payload["exc_type"] = record.exc_info[0].__name__ if record.exc_info[0] else None
             # Tracebacks tend to carry Supabase response text and bare
-            # user emails. Scrub before they reach Sentry / Loki.
-            payload["exc"] = _scrub_pii(self.formatException(record.exc_info))
+            # user emails. Clean before they reach Sentry / Loki.
+            payload["exc"] = _clean(self.formatException(record.exc_info))
         if record.stack_info:
-            payload["stack"] = _scrub_pii(self.formatStack(record.stack_info))
+            payload["stack"] = _clean(self.formatStack(record.stack_info))
 
         return json.dumps(payload, ensure_ascii=False, default=str)
 
