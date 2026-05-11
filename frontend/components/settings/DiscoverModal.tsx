@@ -5,6 +5,7 @@
 
 import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import { X, Building2, Sparkles, Target, RefreshCw, SlidersHorizontal, ChevronDown } from 'lucide-react';
+import { safeSetItem } from '@/lib/safeStorage';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useAuth } from '../../hooks/useAuth';
@@ -297,8 +298,11 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
   }, [matchesCacheKey]);
 
   const writeCachedCompanies = useCallback((nextCompanies: Company[]) => {
-    if (!matchesCacheKey || typeof window === 'undefined') return;
-    sessionStorage.setItem(matchesCacheKey, JSON.stringify({ companies: nextCompanies }));
+    if (!matchesCacheKey) return;
+    // Audit CR-14: safeSetItem swallows QuotaExceededError (Safari
+    // private mode) so a cache-miss on browse never escalates to
+    // a render error.
+    safeSetItem('session', matchesCacheKey, JSON.stringify({ companies: nextCompanies }));
   }, [matchesCacheKey]);
 
   const handleSaveCompany = async (company: Company) => {

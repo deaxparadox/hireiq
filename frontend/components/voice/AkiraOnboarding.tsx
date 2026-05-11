@@ -317,6 +317,8 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
                   : "bg-card/70 border-border text-foreground hover:bg-card hover:shadow-xl hover:scale-110 active:scale-95"
                 }`}
               title={isMuted ? "Unmute" : "Mute"}
+              aria-label={isMuted ? "Unmute microphone" : "Mute microphone"}
+              aria-pressed={isMuted}
             >
               {!isCompact && <span className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition duration-300 bg-gradient-to-tr from-white/20 to-transparent"></span>}
 
