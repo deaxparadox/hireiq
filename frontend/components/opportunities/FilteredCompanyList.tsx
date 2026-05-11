@@ -3,10 +3,15 @@
 
 "use client";
 
-import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { SlidersHorizontal, X, ChevronDown } from 'lucide-react';
 import OpportunityCard from './OpportunityCard';
 import type { Company } from '../../types';
+import { trackMatchShown, trackFirstMatchAt } from '@/lib/analytics';
+import { useDebounce } from '@/hooks/useDebounce';
+
+// Session-scoped flag so `first_match_at` fires exactly once per session.
+const FIRST_MATCH_SESSION_KEY = 'analytics_first_match_fired';
 
 type CompanySizeFilter = 'startup' | 'mid' | 'enterprise';
 type PostedDateFilter = '24h' | '7d' | '30d';
@@ -120,6 +125,10 @@ export default function FilteredCompanyList({
     return null;
   }, [getBestJob]);
 
+  // Audit F6: debounce the free-text search so each keystroke doesn't trigger
+  // a full filter+sort re-evaluation. 300ms felt instant in manual testing.
+  const debouncedSearchText = useDebounce(searchText, 300);
+
   const filtered = useMemo(() => {
     const now = Date.now();
     const salaryMin = typeof minSalary === 'number' ? minSalary : undefined;
@@ -131,8 +140,8 @@ export default function FilteredCompanyList({
       null;
 
     let result = companies.filter(c => {
-      if (searchText) {
-        const q = searchText.toLowerCase();
+      if (debouncedSearchText) {
+        const q = debouncedSearchText.toLowerCase();
         const hay = [c.name, c.industry, c.description, c.location]
           .filter(Boolean).join(' ').toLowerCase();
         if (!hay.includes(q)) return false;
@@ -188,12 +197,46 @@ export default function FilteredCompanyList({
 
     return result;
   }, [
-    companies, searchText, industryFilter, companySizeFilters, minSalary, maxSalary,
+    companies, debouncedSearchText, industryFilter, companySizeFilters, minSalary, maxSalary,
     postedDate, workModes, sortBy, inferCompanySize, getJobSalaryRange, getJobDate, inferWorkMode,
   ]);
 
   const visible = showAll ? filtered : filtered.slice(0, INITIAL_DISPLAY);
   const hiddenCount = filtered.length - visible.length;
+
+  // Audit G2: fire `match_shown` once per company id per mount of this list
+  // (re-renders driven by filter changes don't re-fire — only newly-visible
+  // companies are tracked). Also fire `first_match_at` exactly once per
+  // session the first time any match is visible.
+  const trackedIdsRef = useRef<Set<string>>(new Set());
+  const mountedAtRef = useRef<number>(typeof performance !== 'undefined' ? performance.now() : Date.now());
+  useEffect(() => {
+    if (visible.length === 0) return;
+    for (let i = 0; i < visible.length; i += 1) {
+      const company = visible[i];
+      const id = String(company.id ?? '');
+      if (!id || trackedIdsRef.current.has(id)) continue;
+      trackedIdsRef.current.add(id);
+      trackMatchShown({
+        company_id: id,
+        position: i,
+        source: 'chat',
+      });
+    }
+    if (typeof window !== 'undefined') {
+      try {
+        if (!window.sessionStorage.getItem(FIRST_MATCH_SESSION_KEY)) {
+          window.sessionStorage.setItem(FIRST_MATCH_SESSION_KEY, '1');
+          const elapsed = Math.round(
+            (typeof performance !== 'undefined' ? performance.now() : Date.now()) - mountedAtRef.current,
+          );
+          trackFirstMatchAt({ elapsed_ms: Math.max(elapsed, 0), source: 'chat' });
+        }
+      } catch {
+        // sessionStorage can throw in private mode — swallow.
+      }
+    }
+  }, [visible]);
 
   return (
     <div className="space-y-3">

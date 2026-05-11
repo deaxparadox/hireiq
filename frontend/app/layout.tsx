@@ -40,6 +40,7 @@ import { WebVitalsReporter } from "@/components/analytics/WebVitalsReporter";
 import { AkiraFloatingVoiceGate } from "@/components/voice/AkiraFloatingVoiceGate";
 import CookieConsentBanner from "@/components/custom-ui/CookieConsentBanner";
 import SubscriptionRetryBridge from "@/components/custom-ui/SubscriptionRetryBridge";
+import { RootErrorBoundary } from "@/components/custom-ui/RootErrorBoundary";
 
 export const metadata: Metadata = {
   title: "Trajectry",
@@ -70,22 +71,24 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${figtree.variable} ${sourceSerif.variable} ${dmSans.variable} ${playfairDisplay.variable}`}>
       <body className="antialiased">
-        <AuthProvider>
-          <SettingsProvider>
-            <SWRProvider>
-              <PostHogProvider>
-                <PostHogPageView />
-                <WebVitalsReporter />
-                <ToastProvider>
-                  <SubscriptionRetryBridge />
-                  {children}
-                  <CookieConsentBanner />
-                  <AkiraFloatingVoiceGate />
-                </ToastProvider>
-              </PostHogProvider>
-            </SWRProvider>
-          </SettingsProvider>
-        </AuthProvider>
+        <RootErrorBoundary>
+          <AuthProvider>
+            <SettingsProvider>
+              <SWRProvider>
+                <PostHogProvider>
+                  <PostHogPageView />
+                  <WebVitalsReporter />
+                  <ToastProvider>
+                    <SubscriptionRetryBridge />
+                    {children}
+                    <CookieConsentBanner />
+                    <AkiraFloatingVoiceGate />
+                  </ToastProvider>
+                </PostHogProvider>
+              </SWRProvider>
+            </SettingsProvider>
+          </AuthProvider>
+        </RootErrorBoundary>
       </body>
     </html>
   );

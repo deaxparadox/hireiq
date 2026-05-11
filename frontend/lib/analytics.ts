@@ -123,3 +123,89 @@ export function trackWebVital(metric: NextWebVitalsMetric): void {
     metric_rating: getWebVitalRating(metric),
   });
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Conversion-funnel events (audit G2).
+//
+// Each helper wraps `trackEvent` with a stable event name + typed properties
+// so call sites stay consistent. No PII — pass company IDs / counts /
+// position indices only.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Track when a match (company card) renders in the user's view.
+ * Call from CompaniesPanel / FilteredCompanyList on first render of each card.
+ *
+ * Properties:
+ *   - company_id: the matched company's id (NOT name, to keep cardinality bounded)
+ *   - position: 0-based index in the rendered list (useful for "top result CTR")
+ *   - source: where the match came from — 'chat' | 'browse' | 'digest' | 'saved_search'
+ *   - score: optional ranker score 0-100
+ */
+export function trackMatchShown(props: {
+  company_id: string;
+  position: number;
+  source: 'chat' | 'browse' | 'digest' | 'saved_search';
+  score?: number;
+}): void {
+  trackEvent('match_shown', { ...props });
+}
+
+/**
+ * Track when the user starts an application flow (opens ApplicationMaterialsModal,
+ * triggers cover-letter / resume generation for a specific company).
+ */
+export function trackApplicationStarted(props: {
+  company_id: string;
+  job_id?: string;
+  source: 'saved_company' | 'browse_card' | 'chat_card';
+}): void {
+  trackEvent('application_started', { ...props });
+}
+
+/**
+ * Track the moment the user sees their first match in a session — "time to
+ * first match" is one of the most useful onboarding metrics. Call ONCE per
+ * session, gated by a session-scoped flag (e.g. sessionStorage).
+ *
+ * Properties:
+ *   - elapsed_ms: time since session start (or app load)
+ *   - source: 'chat' | 'browse' | 'digest'
+ */
+export function trackFirstMatchAt(props: {
+  elapsed_ms: number;
+  source: 'chat' | 'browse' | 'digest';
+}): void {
+  trackEvent('first_match_at', { ...props });
+}
+
+/**
+ * Track that a returning user landed in the app (auth restore detected).
+ * Call once per session, on the App layout / auth-bootstrap path.
+ *
+ * Properties:
+ *   - days_since_last_session: integer (clamped to 0..365) — null on first session
+ */
+export function trackReturnSession(props: {
+  days_since_last_session: number | null;
+}): void {
+  trackEvent('return_session', {
+    days_since_last_session:
+      props.days_since_last_session === null ? -1 : props.days_since_last_session,
+  });
+}
+
+/**
+ * Track quality signals about an interview-profile / credibility-score view.
+ * Useful for understanding which dimensions correlate with retention.
+ *
+ * Properties:
+ *   - credibility_score: 0-100 overall score
+ *   - dimensions_complete: how many of the 8 voice dimensions have data
+ */
+export function trackInterviewQualitySignal(props: {
+  credibility_score: number;
+  dimensions_complete: number;
+}): void {
+  trackEvent('interview_quality_signal', { ...props });
+}

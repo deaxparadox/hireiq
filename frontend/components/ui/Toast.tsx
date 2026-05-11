@@ -33,8 +33,16 @@ interface ToastContextType {
 
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
-// Generate unique ID
-const generateId = () => `toast-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+// Generate unique ID. crypto.randomUUID() is the standard browser API for
+// non-collidable IDs; falls back to a time-plus-random combo if the runtime
+// lacks it (very old browsers, Safari before HTTPS). Audit F8 — removes the
+// Math.random/Date.now mix that flagged as a hydration risk.
+const generateId = () => {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `toast-${crypto.randomUUID()}`;
+  }
+  return `toast-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
+};
 
 // Toast Provider Component
 export function ToastProvider({ children }: { children: React.ReactNode }) {
