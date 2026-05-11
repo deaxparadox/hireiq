@@ -8,6 +8,8 @@ from datetime import datetime
 import json
 import httpx
 
+from utils.background_tasks import safe_create_task
+
 logger = logging.getLogger(__name__)
 
 # TD1-3: Prevent SSE memory leak by bounding per-subscriber queues.
@@ -155,12 +157,21 @@ class WorkflowMonitor:
                 "timestamp": node_info["timestamp"]
             }
 
-            # Use asyncio.create_task if we're in an async context
+            # Schedule broadcast + opportunistic cleanup via safe_create_task
+            # so any failure in _broadcast / cleanup_stale_logs is logged
+            # instead of being silently swallowed by Python's GC of the
+            # task object (audit CR-1).
             try:
-                loop = asyncio.get_running_loop()
-                loop.create_task(self._broadcast(thread_id, event))
+                asyncio.get_running_loop()
+                safe_create_task(
+                    self._broadcast(thread_id, event),
+                    name=f"workflow_monitor_broadcast:{thread_id[:8]}",
+                )
                 # TD1-3: Opportunistic cleanup in hot path (best-effort).
-                loop.create_task(self.cleanup_stale_logs())
+                safe_create_task(
+                    self.cleanup_stale_logs(),
+                    name="workflow_monitor_cleanup_stale_logs",
+                )
             except RuntimeError:
                 # No running loop, skip broadcast
                 pass
