@@ -128,6 +128,11 @@ jobs:
           set -euo pipefail
           echo "${{ steps.changed.outputs.added_files }}" | xargs -r ruff format --check
 
+      - name: Env-var drift check
+        # Fails if settings.py references an env var that .env.example
+        # doesn't document. Catches missed deploy-checklist updates.
+        run: python backend/scripts/check_env_drift.py
+
   type-check:
     name: mypy (curated scope)
     runs-on: ubuntu-latest
