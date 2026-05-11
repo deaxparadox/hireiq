@@ -768,5 +768,22 @@ async def accept_terms(request: Request):
         }
 
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # If the columns aren't there yet (migration 028 not applied to this
+        # deployment), surface a clear 503 + loud log so ops can act instead
+        # of an opaque 500 that the signup flow would silently swallow.
+        msg = str(e).lower()
+        if ("terms_accepted_at" in msg or "terms_version" in msg) and (
+            "column" in msg and ("does not exist" in msg or "not found" in msg or "schema cache" in msg)
+        ):
+            logger.error(
+                "TERMS_ACCEPT_MIGRATION_MISSING: user=%s — migration "
+                "028_terms_consent.sql must be applied (cols terms_accepted_at "
+                "+ terms_version missing on user_profiles). Underlying error: %s",
+                current_user.id[:8], e,
+            )
+            raise HTTPException(
+                status_code=503,
+                detail="Terms acceptance is temporarily unavailable; database schema is being migrated. Please retry shortly.",
+            )
         logger.error("TERMS_ACCEPT FAILED: %s", e)
         raise HTTPException(status_code=500, detail="Failed to record terms acceptance")
