@@ -343,6 +343,23 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
                 company_industry=company_industry,
             )
 
+            # Audit G1: positive feedback signal — write a company_reaction
+            # row + industry/type signals so future searches rank similar
+            # companies higher. Best-effort; never blocks the save.
+            try:
+                from utils.db_auth import record_company_save_preference
+                safe_create_task(
+                    record_company_save_preference(
+                        user_id=user_id,
+                        company_id=str(request.company_id) if request.company_id else None,
+                        industry=company_industry,
+                        company_type=request.company_data.get("company_type"),
+                    ),
+                    name="record_company_save_preference",
+                )
+            except Exception:
+                logger.exception("RECORD_PREFERENCE_ENQUEUE_FAILED user=%s", user_id[:8])
+
             return {
                 "success": True,
                 "message": f"Saved {company_name} to your list",
@@ -770,6 +787,13 @@ async def get_profile_matches(request: Request, limit: int = 10):
 
         # 5. CALL UNIFIED SEARCH PIPELINE
         from services.search.core_search_service import execute_core_search, CoreSearchInput
+        from utils.db_auth import get_user_preferences
+
+        # Audit G1: fetch the user's preference rows (positive industry/type
+        # signals from prior saves + any exclusions) so the ranker can apply
+        # personal boost/penalty. Empty list for anon users / DB hiccups —
+        # ranker treats as "no preferences", behaviour unchanged.
+        user_preferences = await get_user_preferences(user_id) if user_id else []
 
         search_input = CoreSearchInput(
             raw_fields=raw_fields,
@@ -781,6 +805,7 @@ async def get_profile_matches(request: Request, limit: int = 10):
             search_input=search_input,
             mode="browse",
             user_profile=profile,
+            user_preferences=user_preferences,
             limit=limit * 3,
             thread_id=request_id,
         )

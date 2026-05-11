@@ -224,10 +224,18 @@ async def _search_companies_tool(
         explicit_fields=explicit_fields,
     )
 
+    # Audit G1: ranker applies exclusions + positive-reaction boosts from
+    # user_preferences. Fetch them best-effort; an empty list keeps prior
+    # behaviour. user_id comes off the profile dict because the chat
+    # handler doesn't have it in scope here.
+    from utils.db_auth import get_user_preferences
+    user_preferences = await get_user_preferences(profile.get("user_id"))
+
     result = await execute_core_search(
         search_input=search_input,
         mode="chat",
         user_profile=profile,
+        user_preferences=user_preferences,
         limit=10,
         thread_id=thread_id,
         exclude_ids=exclude_ids if exclude_ids else None,
