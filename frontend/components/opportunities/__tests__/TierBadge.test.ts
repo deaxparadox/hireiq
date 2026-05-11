@@ -71,7 +71,11 @@ describe('getTierBadgeConfig', () => {
       const config = getTierBadgeConfig(input);
 
       expect(config.label).toBe('Hiring · 5 skill matches');
-      expect(config.showPulse).toBeUndefined();
+      // Tier B (skills match) gets a pulse to signal active hiring,
+      // same as role match. The pulse colour distinguishes the two:
+      // amber for skills, primary for role.
+      expect(config.showPulse).toBe(true);
+      expect(config.pulseColor).toBe('bg-amber-500');
       expect(config.bgClass).toBe('bg-amber-50');
       expect(config.textClass).toBe('text-amber-700');
     });

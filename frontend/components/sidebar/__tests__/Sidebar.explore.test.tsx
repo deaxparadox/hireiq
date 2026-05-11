@@ -60,6 +60,10 @@ jest.mock('@/lib/apiClient', () => ({
 jest.mock('@/lib/profileJourney', () => ({
   getAppEntryRoute: () => '/app/chat',
   canProceedToMatches: () => true,
+  // Sidebar.tsx:204 calls calculateProfileCompletion(profile) — without this
+  // mock the import resolves to undefined and the Sidebar render throws
+  // "TypeError: profileJourney_1.calculateProfileCompletion is not a function".
+  calculateProfileCompletion: () => 50,
 }));
 
 jest.mock('@/lib/debugLog', () => ({
