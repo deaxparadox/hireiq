@@ -394,7 +394,7 @@ async def delete_all_user_data(request: Request):
         user_id = current_user.id
         email = current_user.email
 
-        logger.info(f"🗑️ GDPR DELETE: Starting complete data deletion for {email}")
+        logger.info("🗑️ GDPR DELETE: Starting complete data deletion for user=%s", user_id[:8])
 
         deletion_results = {}
         retained_tables = {
@@ -494,7 +494,7 @@ async def delete_all_user_data(request: Request):
             # TD1-2: Avoid blind exception handling; audit log is best-effort.
             logger.warning("Audit log GDPR_DELETE failed: %s", audit_err)
 
-        logger.info(f"✅ GDPR DELETE: Completed for {email}")
+        logger.info("✅ GDPR DELETE: Completed for user=%s", user_id[:8])
         logger.info(f"   - Tables processed: {len(GDPR_DELETE_OPERATIONS)}")
         logger.info(f"   - Successful deletions: {success_count}")
         logger.info(f"   - Total records deleted: {total_deleted}")

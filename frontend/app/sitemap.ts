@@ -13,6 +13,11 @@ function getBaseUrl(): string {
     const host = process.env.VERCEL_URL.replace(/^https?:\/\//, '').replace(/\/$/, '');
     return `https://${host}`;
   }
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(
+      'NEXT_PUBLIC_SITE_URL or VERCEL_URL must be set in production — refusing to emit a sitemap with a localhost origin',
+    );
+  }
   return 'http://localhost:3000';
 }
 

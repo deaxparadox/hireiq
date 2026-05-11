@@ -42,7 +42,11 @@ const nextConfig: NextConfig = {
           "img-src 'self' data: blob: https:",
           "font-src 'self' data:",
           "style-src 'self' 'unsafe-inline'",
-          "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+          // 'unsafe-eval' is a Next/React dev requirement (HMR, React Refresh, etc.).
+          // Production builds must NOT allow eval — Next emits no eval() in prod bundles.
+          isProd
+            ? "script-src 'self' 'unsafe-inline'"
+            : "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
           // Dev needs http://localhost:* (backend) and ws:// for tooling; keep prod strict.
           isProd
             ? "connect-src 'self' https: wss:"

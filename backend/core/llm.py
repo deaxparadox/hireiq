@@ -326,6 +326,121 @@ llm = _LLMProxy(is_structured=False)
 structured_llm = _LLMProxy(is_structured=True)
 llm_lite = _LLMProxy(is_structured=False, is_lite=True)
 
+
+# ---------------------------------------------------------------------------
+# Audit B5: helpers for callers that need proxy semantics on runnables the
+# proxy itself cannot intercept — chiefly `instance.bind_tools(...)` which
+# returns a fresh runnable not routed through `_LLMProxy.ainvoke`.
+#
+# These mirror the proxy's semaphore / timeout / retry / cost-logging
+# behaviour. No fallback model — the bound runnable usually carries
+# model-specific state (tools, schema) that the caller decided on, and
+# silently swapping the model would surprise them.
+# ---------------------------------------------------------------------------
+
+
+async def protected_ainvoke(runnable: Any, *args: Any, model_name: str, **kwargs: Any) -> Any:
+    """Run `runnable.ainvoke(*args, **kwargs)` with proxy semantics.
+
+    Use for `bind_tools()` / `with_structured_output()` runnables that the
+    `_LLMProxy.ainvoke` path cannot intercept. Behaviour:
+      - semaphore: respects _get_llm_semaphore (concurrency cap)
+      - timeout: settings.llm_timeout_seconds per attempt
+      - retry: up to _LLM_MAX_RETRIES with exponential backoff on 429 / rate /
+        quota / resource_exhausted; raises immediately on 400 / invalid
+      - cost logging: emits a structured LLM_CALL log on each attempt
+    """
+    sem = _get_llm_semaphore()
+    timeout = settings.llm_timeout_seconds
+    last_error: Optional[BaseException] = None
+    for attempt in range(_LLM_MAX_RETRIES):
+        started = time.perf_counter()
+        try:
+            async with sem:
+                result = await asyncio.wait_for(
+                    runnable.ainvoke(*args, **kwargs),
+                    timeout=timeout,
+                )
+                _log_llm_call(
+                    model=model_name,
+                    duration_ms=(time.perf_counter() - started) * 1000.0,
+                    status="ok",
+                    response=result,
+                )
+                return result
+        except asyncio.TimeoutError:
+            last_error = TimeoutError(f"LLM call timed out after {timeout}s")
+            logger.warning("LLM(bind) timeout (attempt %s/%s)", attempt + 1, _LLM_MAX_RETRIES)
+            _log_llm_call(
+                model=model_name,
+                duration_ms=(time.perf_counter() - started) * 1000.0,
+                status="timeout",
+                error=last_error,
+            )
+        except (GoogleAPIError, RuntimeError, ValueError, TypeError) as e:
+            last_error = e
+            _log_llm_call(
+                model=model_name,
+                duration_ms=(time.perf_counter() - started) * 1000.0,
+                status="error",
+                error=e,
+            )
+            err_str = str(e).lower()
+            if "429" in err_str or "rate" in err_str or "quota" in err_str or "resource_exhausted" in err_str:
+                delay = _LLM_BASE_DELAY * (2 ** attempt)
+                logger.warning("LLM(bind) rate limited (attempt %s/%s), retrying in %ss", attempt + 1, _LLM_MAX_RETRIES, delay)
+                await asyncio.sleep(delay)
+                continue
+            if "400" in err_str or "invalid" in err_str:
+                raise
+            delay = _LLM_BASE_DELAY * (2 ** attempt)
+            logger.warning("LLM(bind) error (attempt %s/%s): %s, retrying in %ss", attempt + 1, _LLM_MAX_RETRIES, e, delay)
+            await asyncio.sleep(delay)
+
+    raise last_error or RuntimeError("LLM(bind) call failed after all retries")
+
+
+async def protected_astream(runnable: Any, *args: Any, model_name: str, **kwargs: Any):
+    """Stream `runnable.astream(*args, **kwargs)` with semaphore + wall-clock
+    timeout + cost logging at end-of-stream.
+
+    No retry: a partial stream cannot be re-attempted without duplicating
+    output to the user. Callers can fall back to `protected_ainvoke` on
+    failure if desired (see chat_agent.handle_chat_message_stream).
+    """
+    sem = _get_llm_semaphore()
+    timeout = settings.llm_timeout_seconds
+    started = time.perf_counter()
+    aggregated: Any = None
+    try:
+        async with sem:
+            async with asyncio.timeout(timeout):
+                async for chunk in runnable.astream(*args, **kwargs):
+                    aggregated = chunk if aggregated is None else aggregated + chunk
+                    yield chunk
+        _log_llm_call(
+            model=model_name,
+            duration_ms=(time.perf_counter() - started) * 1000.0,
+            status="ok",
+            response=aggregated,
+        )
+    except asyncio.TimeoutError as e:
+        _log_llm_call(
+            model=model_name,
+            duration_ms=(time.perf_counter() - started) * 1000.0,
+            status="timeout",
+            error=e,
+        )
+        raise
+    except (GoogleAPIError, RuntimeError, ValueError, TypeError) as e:
+        _log_llm_call(
+            model=model_name,
+            duration_ms=(time.perf_counter() - started) * 1000.0,
+            status="error",
+            error=e,
+        )
+        raise
+
 # ✅ GROUNDED SEARCH: Exact implementation from official Google documentation
 # Reference: https://ai.google.dev/gemini-api/docs/google-search
 logger.info("Implementing grounded search exactly as per Google documentation...")

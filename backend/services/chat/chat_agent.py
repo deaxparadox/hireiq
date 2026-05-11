@@ -11,7 +11,8 @@ from typing import Any, Dict, List, Optional
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
-from core.llm import llm
+from config.settings import settings
+from core.llm import llm, protected_ainvoke, protected_astream
 from services.chat.tools import CHAT_TOOLS
 from services.search.core_search_service import CoreSearchInput, execute_core_search
 
@@ -84,18 +85,41 @@ def _build_profile_summary(profile: Dict[str, Any]) -> str:
     return "\n".join(parts) if parts else "No profile details."
 
 
+# ~4 chars/token is a safe rule-of-thumb across Gemini/OpenAI tokenizers.
+# 8000 token budget = ~32000 chars of recent history, keeps total prompt size
+# bounded even when individual messages are very long.
+_HISTORY_MAX_MESSAGES = 10
+_HISTORY_MAX_CHARS = 32_000
+
+
 def _format_history(history: List[Dict[str, Any]]) -> list:
-    """Convert history dicts to LangChain messages, keep last 10."""
-    messages = []
-    for item in history[-10:]:
+    """Convert history dicts to LangChain messages with count + char-budget caps.
+
+    The prior implementation capped on message count only. A user could send
+    10 long messages (50k+ chars each) and bloat the prompt to ~500k tokens,
+    pushing latency and cost. We walk from newest -> oldest, accumulating a
+    char budget, and stop once either the message cap or char cap is reached.
+    """
+    messages: list = []
+    char_budget = _HISTORY_MAX_CHARS
+    for item in reversed(history[-_HISTORY_MAX_MESSAGES:]):
         role = item.get("role", "user")
         content = item.get("content", "")
         if not content:
             continue
+        if len(content) > char_budget:
+            # Truncating mid-message preserves recency over completeness.
+            content = content[-char_budget:]
+            char_budget = 0
+        else:
+            char_budget -= len(content)
         if role == "user":
             messages.append(HumanMessage(content=content))
         else:
             messages.append(AIMessage(content=content))
+        if char_budget <= 0:
+            break
+    messages.reverse()
     return messages
 
 
@@ -198,12 +222,13 @@ async def handle_chat_message(
     history_msgs = _format_history(history)
     all_messages = [SystemMessage(content=system_prompt)] + history_msgs + [HumanMessage(content=message)]
 
-    # NOTE: _get_instance().bind_tools() bypasses the _LLMProxy retry/semaphore wrapper.
-    # bind_tools returns a new runnable that the proxy cannot intercept, so we call
-    # _get_instance() directly here. Acceptable for MVP; revisit if retry semantics
-    # are needed for tool-calling paths.
+    # bind_tools returns a new runnable that the proxy cannot intercept directly,
+    # so we route the call through `protected_ainvoke` (core/llm.py) to re-apply
+    # the proxy's semaphore / retry / timeout / cost-logging semantics. Audit B5.
     llm_with_tools = llm._get_instance().bind_tools(CHAT_TOOLS)
-    ai_response = await llm_with_tools.ainvoke(all_messages)
+    ai_response = await protected_ainvoke(
+        llm_with_tools, all_messages, model_name=settings.llm_model
+    )
 
     tool_calls = getattr(ai_response, "tool_calls", []) or []
 
@@ -304,7 +329,10 @@ async def handle_chat_message_stream(
     history_msgs = _format_history(history)
     all_messages = [SystemMessage(content=system_prompt)] + history_msgs + [HumanMessage(content=message)]
 
-    # bind_tools bypasses _LLMProxy (same caveat as handle_chat_message).
+    # bind_tools wrapped via `protected_astream` so the stream is bounded by the
+    # proxy's semaphore + wall-clock timeout, with end-of-stream cost logging.
+    # Audit B5 — no retry on streams (a partial stream cannot be safely retried
+    # without duplicating output), so on failure we fall back to protected_ainvoke.
     llm_with_tools = llm._get_instance().bind_tools(CHAT_TOOLS)
 
     # Stream the tool-decision call. With Gemini, when a tool is going to be
@@ -314,7 +342,9 @@ async def handle_chat_message_stream(
     streamed_text_parts: List[str] = []
     aggregated = None
     try:
-        async for chunk in llm_with_tools.astream(all_messages):
+        async for chunk in protected_astream(
+            llm_with_tools, all_messages, model_name=settings.llm_model
+        ):
             aggregated = chunk if aggregated is None else aggregated + chunk
             # Forward content tokens only if no tool call has materialized yet.
             current_tool_calls = getattr(aggregated, "tool_calls", None) or []
@@ -325,9 +355,11 @@ async def handle_chat_message_stream(
                     yield {"type": "text", "chunk": text}
     except Exception as e:
         # Stream failure: fall through to non-streaming path below so the
-        # user still gets *some* response. We re-run the call via ainvoke.
+        # user still gets *some* response. protected_ainvoke re-applies retry.
         logger.warning("chat stream failed mid-tool-decision (%s); falling back", e)
-        aggregated = await llm_with_tools.ainvoke(all_messages)
+        aggregated = await protected_ainvoke(
+            llm_with_tools, all_messages, model_name=settings.llm_model
+        )
 
     tool_calls = getattr(aggregated, "tool_calls", []) or []
 

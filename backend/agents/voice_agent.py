@@ -45,6 +45,7 @@ from agents.prompts import build_prompt
 from agents.greeting import build_greeting
 from agents.transcript_handler import TranscriptHandler
 from agents.session_logger import SessionLogger
+from utils.background_tasks import safe_create_task
 
 logger = logging.getLogger(__name__)
 logging.getLogger("hpack").setLevel(logging.WARNING)
@@ -508,7 +509,7 @@ async def my_agent(ctx: agents.JobContext) -> None:
                     if ctx.room.isconnected():
                         await ctx.room.disconnect()
 
-                asyncio.create_task(_delayed_disconnect())
+                safe_create_task(_delayed_disconnect(), name="voice_delayed_disconnect")
 
         # Track session close
         session_closed = asyncio.get_running_loop().create_future()
@@ -553,8 +554,11 @@ async def my_agent(ctx: agents.JobContext) -> None:
 
         # 8. Start watchdogs and wait for session to end
         watchdog_tasks = [
-            asyncio.create_task(_idle_watchdog(ctx, state, slog)),
-            asyncio.create_task(_wall_clock_watchdog(ctx, wall_clock_cap, state, slog, session)),
+            safe_create_task(_idle_watchdog(ctx, state, slog), name="voice_idle_watchdog"),
+            safe_create_task(
+                _wall_clock_watchdog(ctx, wall_clock_cap, state, slog, session),
+                name="voice_wall_clock_watchdog",
+            ),
         ]
 
         try:
