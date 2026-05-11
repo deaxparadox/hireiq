@@ -308,9 +308,16 @@ async def handle_chat_message(
     # bind_tools returns a new runnable that the proxy cannot intercept directly,
     # so we route the call through `protected_ainvoke` (core/llm.py) to re-apply
     # the proxy's semaphore / retry / timeout / cost-logging semantics. Audit B5.
+    # Audit B4: forward user_id + called_from so each call is recorded in
+    # text_llm_calls under the right owner and can be summed for daily-spend gating.
+    chat_user_id = profile.get("user_id")
     llm_with_tools = llm._get_instance().bind_tools(CHAT_TOOLS)
     ai_response = await protected_ainvoke(
-        llm_with_tools, all_messages, model_name=settings.llm_model
+        llm_with_tools,
+        all_messages,
+        model_name=settings.llm_model,
+        user_id=chat_user_id,
+        called_from="chat",
     )
 
     tool_calls = getattr(ai_response, "tool_calls", []) or []
@@ -418,6 +425,8 @@ async def handle_chat_message_stream(
     # proxy's semaphore + wall-clock timeout, with end-of-stream cost logging.
     # Audit B5 — no retry on streams (a partial stream cannot be safely retried
     # without duplicating output), so on failure we fall back to protected_ainvoke.
+    # Audit B4: forward user_id + called_from to text_llm_calls.
+    chat_user_id = profile.get("user_id")
     llm_with_tools = llm._get_instance().bind_tools(CHAT_TOOLS)
 
     # Stream the tool-decision call. With Gemini, when a tool is going to be
@@ -428,7 +437,11 @@ async def handle_chat_message_stream(
     aggregated = None
     try:
         async for chunk in protected_astream(
-            llm_with_tools, all_messages, model_name=settings.llm_model
+            llm_with_tools,
+            all_messages,
+            model_name=settings.llm_model,
+            user_id=chat_user_id,
+            called_from="chat",
         ):
             aggregated = chunk if aggregated is None else aggregated + chunk
             # Forward content tokens only if no tool call has materialized yet.
@@ -443,7 +456,11 @@ async def handle_chat_message_stream(
         # user still gets *some* response. protected_ainvoke re-applies retry.
         logger.warning("chat stream failed mid-tool-decision (%s); falling back", e)
         aggregated = await protected_ainvoke(
-            llm_with_tools, all_messages, model_name=settings.llm_model
+            llm_with_tools,
+            all_messages,
+            model_name=settings.llm_model,
+            user_id=chat_user_id,
+            called_from="chat_fallback",
         )
 
     tool_calls = getattr(aggregated, "tool_calls", []) or []

@@ -83,23 +83,32 @@ def _log_llm_call(
     status: str,
     response: Any = None,
     error: Optional[BaseException] = None,
+    user_id: Optional[str] = None,
+    called_from: Optional[str] = None,
 ) -> None:
     """Emit one structured log per LLM call. Always includes model and
     latency so SREs can chart p50/p95 without distributed tracing. Includes
-    token counts and estimated cost when usage_metadata is available."""
+    token counts and estimated cost when usage_metadata is available.
+
+    Audit B4: when status=='ok' AND usage is available, also persists a
+    row to `text_llm_calls` so we can sum per-user daily spend and gate
+    further calls at the cap. Persistence is fire-and-forget — DB
+    unavailability never blocks the LLM call's return path.
+    """
     if status != "ok":
         logger.info(
-            "LLM_CALL model=%s status=%s duration_ms=%.0f error=%s",
+            "LLM_CALL model=%s status=%s duration_ms=%.0f error=%s user=%s",
             model, status, duration_ms,
             type(error).__name__ if error is not None else "",
+            (user_id or "")[:8],
         )
         return
 
     usage = _extract_usage(response)
     if usage is None:
         logger.info(
-            "LLM_CALL model=%s status=ok duration_ms=%.0f tokens=unknown",
-            model, duration_ms,
+            "LLM_CALL model=%s status=ok duration_ms=%.0f tokens=unknown user=%s",
+            model, duration_ms, (user_id or "")[:8],
         )
         return
 
@@ -107,11 +116,127 @@ def _log_llm_call(
     log_fn = logger.warning if cost >= _LLM_COST_WARN_USD else logger.info
     log_fn(
         "LLM_CALL model=%s status=ok duration_ms=%.0f "
-        "tokens_in=%d tokens_out=%d tokens_total=%d est_cost_usd=%.5f",
+        "tokens_in=%d tokens_out=%d tokens_total=%d est_cost_usd=%.5f user=%s caller=%s",
         model, duration_ms,
         usage["input_tokens"], usage["output_tokens"], usage["total_tokens"],
-        cost,
+        cost, (user_id or "")[:8], called_from or "?",
     )
+
+    # Audit B4: persist to text_llm_calls for daily-budget aggregation.
+    # Best-effort + fire-and-forget so any DB hiccup never bubbles into
+    # the caller's LLM result. Lazy imports to avoid circular dep on
+    # the safe_create_task helper module + supabase client.
+    coro = None
+    try:
+        # Skip scheduling when no event loop is running (unit tests, sync
+        # contexts). Without this guard, asyncio.create_task raises and
+        # the unawaited coroutine triggers a noisy RuntimeWarning.
+        asyncio.get_running_loop()
+        from utils.background_tasks import safe_create_task
+
+        coro = _persist_text_llm_call(
+            user_id=user_id,
+            model=model,
+            input_tokens=usage["input_tokens"],
+            output_tokens=usage["output_tokens"],
+            est_cost_usd=cost,
+            duration_ms=int(duration_ms),
+            called_from=called_from,
+        )
+        safe_create_task(coro, name="persist_text_llm_call")
+        coro = None  # ownership handed to the task; don't close.
+    except Exception:
+        # Logging + cost tracking are independent — never block the call.
+        logger.debug("PERSIST_TEXT_LLM_CALL_ENQUEUE_FAILED", exc_info=True)
+    finally:
+        # If the coroutine was created but never scheduled (sync path,
+        # scheduling failure), close it explicitly to suppress the
+        # "coroutine was never awaited" warning.
+        if coro is not None:
+            coro.close()
+
+
+async def _persist_text_llm_call(
+    *,
+    user_id: Optional[str],
+    model: str,
+    input_tokens: int,
+    output_tokens: int,
+    est_cost_usd: float,
+    duration_ms: int,
+    called_from: Optional[str],
+) -> None:
+    """Insert one row into text_llm_calls. Best-effort, swallows errors."""
+    try:
+        from utils.db_auth import get_shared_supabase_service_role
+
+        client, err = get_shared_supabase_service_role()
+        if client is None:
+            return
+        client.table("text_llm_calls").insert({
+            "user_id": user_id,
+            "model": model,
+            "input_tokens": input_tokens,
+            "output_tokens": output_tokens,
+            "est_cost_usd": round(est_cost_usd, 6),
+            "duration_ms": duration_ms,
+            "called_from": called_from,
+        }).execute()
+    except Exception:
+        # Spend tracking is observability — never block work for it.
+        logger.debug("TEXT_LLM_CALL_PERSIST_FAILED", exc_info=True)
+
+
+# Audit B4: daily cap on text LLM spend per user. Higher than voice's
+# $1/day because chat is heavier traffic. Raise via env if needed.
+PER_USER_DAILY_TEXT_CAP_USD = 2.00
+
+
+async def check_user_daily_text_budget(user_id: Optional[str]) -> bool:
+    """Return True if the user has remaining text-LLM budget today.
+
+    Anonymous / system calls (user_id is None) always pass — they don't
+    count against any user's quota and we don't want to block cron / digest
+    work on a per-user cap.
+
+    Fails OPEN on DB errors: a budget-check outage MUST NOT block users
+    from chatting. The downside is the cap doesn't apply during the outage;
+    that's preferable to denying service.
+    """
+    if not user_id:
+        return True
+    try:
+        from utils.db_auth import get_shared_supabase_service_role
+        from datetime import datetime, timezone
+
+        client, _ = get_shared_supabase_service_role()
+        if client is None:
+            return True
+
+        today_midnight = datetime.now(timezone.utc).replace(
+            hour=0, minute=0, second=0, microsecond=0
+        ).isoformat()
+        result = (
+            client.table("text_llm_calls")
+            .select("est_cost_usd")
+            .eq("user_id", user_id)
+            .gte("created_at", today_midnight)
+            .execute()
+        )
+        total = sum(
+            float(r.get("est_cost_usd") or 0.0)
+            for r in (result.data or [])
+        )
+        if total >= PER_USER_DAILY_TEXT_CAP_USD:
+            logger.warning(
+                "TEXT_BUDGET_EXCEEDED user=%s today=$%.4f cap=$%.2f",
+                user_id[:8], total, PER_USER_DAILY_TEXT_CAP_USD,
+            )
+            return False
+        return True
+    except Exception:
+        logger.warning("TEXT_BUDGET_CHECK_FAILED user=%s — fail-open", user_id[:8], exc_info=True)
+        return True
 
 
 def _is_server_error(error: Exception) -> bool:
@@ -339,7 +464,14 @@ llm_lite = _LLMProxy(is_structured=False, is_lite=True)
 # ---------------------------------------------------------------------------
 
 
-async def protected_ainvoke(runnable: Any, *args: Any, model_name: str, **kwargs: Any) -> Any:
+async def protected_ainvoke(
+    runnable: Any,
+    *args: Any,
+    model_name: str,
+    user_id: Optional[str] = None,
+    called_from: Optional[str] = None,
+    **kwargs: Any,
+) -> Any:
     """Run `runnable.ainvoke(*args, **kwargs)` with proxy semantics.
 
     Use for `bind_tools()` / `with_structured_output()` runnables that the
@@ -349,6 +481,9 @@ async def protected_ainvoke(runnable: Any, *args: Any, model_name: str, **kwargs
       - retry: up to _LLM_MAX_RETRIES with exponential backoff on 429 / rate /
         quota / resource_exhausted; raises immediately on 400 / invalid
       - cost logging: emits a structured LLM_CALL log on each attempt
+      - Audit B4: when user_id is provided, the successful call writes a
+        row to text_llm_calls so per-user daily spend can be summed.
+        called_from is a free-form caller tag (e.g. 'chat', 'cover_letter').
     """
     sem = _get_llm_semaphore()
     timeout = settings.llm_timeout_seconds
@@ -366,6 +501,8 @@ async def protected_ainvoke(runnable: Any, *args: Any, model_name: str, **kwargs
                     duration_ms=(time.perf_counter() - started) * 1000.0,
                     status="ok",
                     response=result,
+                    user_id=user_id,
+                    called_from=called_from,
                 )
                 return result
         except asyncio.TimeoutError:
@@ -376,6 +513,8 @@ async def protected_ainvoke(runnable: Any, *args: Any, model_name: str, **kwargs
                 duration_ms=(time.perf_counter() - started) * 1000.0,
                 status="timeout",
                 error=last_error,
+                user_id=user_id,
+                called_from=called_from,
             )
         except (GoogleAPIError, RuntimeError, ValueError, TypeError) as e:
             last_error = e
@@ -384,6 +523,8 @@ async def protected_ainvoke(runnable: Any, *args: Any, model_name: str, **kwargs
                 duration_ms=(time.perf_counter() - started) * 1000.0,
                 status="error",
                 error=e,
+                user_id=user_id,
+                called_from=called_from,
             )
             err_str = str(e).lower()
             if "429" in err_str or "rate" in err_str or "quota" in err_str or "resource_exhausted" in err_str:
@@ -400,13 +541,24 @@ async def protected_ainvoke(runnable: Any, *args: Any, model_name: str, **kwargs
     raise last_error or RuntimeError("LLM(bind) call failed after all retries")
 
 
-async def protected_astream(runnable: Any, *args: Any, model_name: str, **kwargs: Any):
+async def protected_astream(
+    runnable: Any,
+    *args: Any,
+    model_name: str,
+    user_id: Optional[str] = None,
+    called_from: Optional[str] = None,
+    **kwargs: Any,
+):
     """Stream `runnable.astream(*args, **kwargs)` with semaphore + wall-clock
     timeout + cost logging at end-of-stream.
 
     No retry: a partial stream cannot be re-attempted without duplicating
     output to the user. Callers can fall back to `protected_ainvoke` on
     failure if desired (see chat_agent.handle_chat_message_stream).
+
+    Audit B4: end-of-stream cost-logging includes user_id + called_from
+    so the streamed call is recorded in text_llm_calls just like a
+    non-streaming protected_ainvoke call.
     """
     sem = _get_llm_semaphore()
     timeout = settings.llm_timeout_seconds
@@ -423,6 +575,8 @@ async def protected_astream(runnable: Any, *args: Any, model_name: str, **kwargs
             duration_ms=(time.perf_counter() - started) * 1000.0,
             status="ok",
             response=aggregated,
+            user_id=user_id,
+            called_from=called_from,
         )
     except asyncio.TimeoutError as e:
         _log_llm_call(
@@ -430,6 +584,8 @@ async def protected_astream(runnable: Any, *args: Any, model_name: str, **kwargs
             duration_ms=(time.perf_counter() - started) * 1000.0,
             status="timeout",
             error=e,
+            user_id=user_id,
+            called_from=called_from,
         )
         raise
     except (GoogleAPIError, RuntimeError, ValueError, TypeError) as e:
@@ -438,6 +594,8 @@ async def protected_astream(runnable: Any, *args: Any, model_name: str, **kwargs
             duration_ms=(time.perf_counter() - started) * 1000.0,
             status="error",
             error=e,
+            user_id=user_id,
+            called_from=called_from,
         )
         raise
 
