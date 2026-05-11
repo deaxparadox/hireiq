@@ -112,6 +112,13 @@ from middleware.rate_limit import limiter, GlobalRateLimitMiddleware, rate_limit
 from middleware.security_headers import SecurityHeadersMiddleware
 from middleware.request_size import RequestSizeMiddleware
 from middleware.subscription import SubscriptionMiddleware
+from middleware.request_id import RequestIDMiddleware, configure_logging, current_request_id
+
+# Audit D7: configure structured logging + request_id filter at import time
+# so the very early startup log lines (Sentry init, ontology cache, etc.)
+# also pick up the right format. Idempotent — startup_event re-runs it
+# safely and prod sets LOG_FORMAT=json there too.
+configure_logging(level=logging.INFO)
 
 # Import ontology system for profession detection
 from ontologies.schema_manager import CrossIndustrySchemaManager
@@ -214,6 +221,13 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type", "X-Requested-With"],
     expose_headers=["X-Request-ID"],
 )
+
+# Audit D7: RequestIDMiddleware sits OUTERMOST (added last = runs first) so
+# every inner middleware (auth, errors, rate limiting, CORS preflight) logs
+# under the right request_id. The middleware also echoes the ID on the
+# response header — CORS expose_headers above already includes it so the
+# frontend can read X-Request-ID from cross-origin responses.
+app.add_middleware(RequestIDMiddleware)
 
 # SEC-3: OptionsPreflightMiddleware removed - CORSMiddleware handles OPTIONS with correct origins
 
@@ -360,8 +374,12 @@ async def run_cleanup_tasks(request: Request):
 async def startup_event():
     """Initialize async components with comprehensive validation and enhanced workflow logging"""
 
-    # Configure comprehensive logging for startup
-    logging.basicConfig(level=logging.INFO, format='%(message)s')
+    # Audit D7: structured logging + per-request correlation. configure_logging
+    # is idempotent — safe to re-run on startup. Format is plain-text by
+    # default; set LOG_FORMAT=json in prod env for JSON output that log
+    # aggregators (Datadog/Loki/CloudWatch) can index by request_id, user_id,
+    # called_from, etc.
+    configure_logging(level=logging.INFO)
     startup_logger = logging.getLogger(__name__)
 
     # Initialize Redis (graceful — no-op if REDIS_URL unset)
