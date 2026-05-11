@@ -38,7 +38,7 @@ export async function generateCoverLetter(params: {
   feedback?: string;
   signal?: AbortSignal;
 }): Promise<CoverLetterResponse> {
-  return apiClient<CoverLetterResponse>('/api/application-materials/cover-letter', {
+  return apiClient<CoverLetterResponse>('/application-materials/cover-letter', {
     method: 'POST',
     signal: params.signal,
     body: JSON.stringify({
@@ -56,7 +56,7 @@ export async function generateTailoredResume(params: {
   jobId: string;
   signal?: AbortSignal;
 }): Promise<TailoredResumeResponse> {
-  return apiClient<TailoredResumeResponse>('/api/application-materials/resume', {
+  return apiClient<TailoredResumeResponse>('/application-materials/resume', {
     method: 'POST',
     signal: params.signal,
     body: JSON.stringify({

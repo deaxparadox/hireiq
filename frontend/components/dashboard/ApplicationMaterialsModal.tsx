@@ -385,7 +385,7 @@ export default function ApplicationMaterialsModal({
 </html>`;
     printHtmlAsPdf(html, (message) => setError(message));
 
-    apiClient('/api/tracking/activities', {
+    apiClient('/tracking/activities', {
       method: 'POST',
       body: JSON.stringify({
         activity_type: 'document_downloaded',

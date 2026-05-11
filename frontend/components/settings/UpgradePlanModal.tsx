@@ -67,7 +67,7 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
     data: billingStatusResponse,
     error: billingStatusError,
     isLoading: isLoadingStatus,
-  } = useApiQuery<BillingStatus>(isOpen ? '/api/billing/status' : null);
+  } = useApiQuery<BillingStatus>(isOpen ? '/billing/status' : null);
 
   const checkoutState = searchParams?.get('checkout');
 

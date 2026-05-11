@@ -26,7 +26,7 @@ class ConvertRequest(BaseModel):
 # GET /api/referral/click  (no auth — public redirect)
 # ------------------------------------------------------------------ #
 
-@router.get("/api/referral/click")
+@router.get("/referral/click")
 async def referral_click(
     code: str = Query(..., min_length=1, max_length=8),
     request: Request = None,
@@ -53,7 +53,7 @@ async def referral_click(
 # POST /api/referral/convert  (requires auth — called after signup)
 # ------------------------------------------------------------------ #
 
-@router.post("/api/referral/convert", status_code=200)
+@router.post("/referral/convert", status_code=200)
 async def convert_referral(
     body: ConvertRequest,
     current_user=Depends(require_auth),
@@ -73,7 +73,7 @@ async def convert_referral(
 # GET /api/referral/stats  (requires auth)
 # ------------------------------------------------------------------ #
 
-@router.get("/api/referral/stats")
+@router.get("/referral/stats")
 async def referral_stats(current_user=Depends(require_auth)):
     from services.referral import get_referral_service
 

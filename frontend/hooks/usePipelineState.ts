@@ -135,7 +135,7 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
   const fetchAppliedJobIds = async (signal?: AbortSignal): Promise<Set<string>> => {
     try {
       const data = await apiClient<{ data?: AppliedActivity[] }>(
-        '/api/tracking/activities?activity_type=applied',
+        '/tracking/activities?activity_type=applied',
         { method: 'GET', signal }
       );
 
@@ -165,7 +165,7 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
     setError(null);
 
     try {
-      const data = await apiClient<{ data?: SavedCompany[] }>('/api/companies/saved', {
+      const data = await apiClient<{ data?: SavedCompany[] }>('/companies/saved', {
         method: 'GET',
         signal,
       });
@@ -210,7 +210,7 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
     }
 
     try {
-      await apiClient('/api/companies/saved/remove', {
+      await apiClient('/companies/saved/remove', {
         method: 'DELETE',
         body: JSON.stringify({
           company_name: company.company_data.name,
@@ -254,7 +254,7 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
     const controller = createTrackedRequest();
 
     try {
-      const data = await apiClient<CompanyJobsResponse>(`/api/companies/${encodeURIComponent(companyName)}/jobs`, {
+      const data = await apiClient<CompanyJobsResponse>(`/companies/${encodeURIComponent(companyName)}/jobs`, {
         method: 'POST',
         signal: controller.signal,
         body: JSON.stringify({ search_context: searchContext }),
@@ -430,7 +430,7 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
 
     // Block 1: Status update — blocking, rollback on failure
     try {
-      await apiClient(`/api/companies/saved/${companyId}/status`, {
+      await apiClient(`/companies/saved/${companyId}/status`, {
         method: 'PATCH',
         body: JSON.stringify({
           status: newStatus,
@@ -447,7 +447,7 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
     }
 
     // Block 2: Activity log — fire-and-forget, never rolls back UX
-    apiClient('/api/tracking/activities', {
+    apiClient('/tracking/activities', {
       method: 'POST',
       body: JSON.stringify({
         activity_type: 'company_status_changed',
@@ -474,7 +474,7 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
     const controller = createTrackedRequest();
 
     try {
-      const data = await apiClient<NetworkingGuidanceItem | NetworkingGuidanceItem[]>('/api/jobs/connect-engage', {
+      const data = await apiClient<NetworkingGuidanceItem | NetworkingGuidanceItem[]>('/jobs/connect-engage', {
         method: 'POST',
         signal: controller.signal,
         body: JSON.stringify({ shortlisted_job_ids: [job.id] }),
@@ -516,7 +516,7 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
     const controller = createTrackedRequest();
 
     try {
-      const data = await apiClient<NetworkingGuidanceItem | NetworkingGuidanceItem[]>('/api/jobs/connect-engage', {
+      const data = await apiClient<NetworkingGuidanceItem | NetworkingGuidanceItem[]>('/jobs/connect-engage', {
         method: 'POST',
         signal: controller.signal,
         body: JSON.stringify({ shortlisted_job_ids: [] }),
@@ -584,7 +584,7 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
 
     const controller = createTrackedRequest();
     try {
-      const data = await apiClient<CompanyJobsResponse>(`/api/companies/${encodeURIComponent(company.company_data.name)}/jobs`, {
+      const data = await apiClient<CompanyJobsResponse>(`/companies/${encodeURIComponent(company.company_data.name)}/jobs`, {
         method: 'POST',
         signal: controller.signal,
         body: JSON.stringify({ search_context: company.search_context }),
@@ -662,7 +662,7 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
     setAppliedJobs(prev => new Set([...prev, appliedJobKey]));
 
     // Fire-and-forget — log the apply action with job context
-    apiClient('/api/tracking/activities', {
+    apiClient('/tracking/activities', {
       method: 'POST',
       body: JSON.stringify({
         activity_type: 'applied',

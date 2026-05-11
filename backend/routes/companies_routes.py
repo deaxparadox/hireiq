@@ -84,7 +84,7 @@ class JobsRequest(BaseModel):
 # CRM: SAVE COMPANY ENDPOINT
 # ============================================
 
-@router.post("/api/companies/save")
+@router.post("/companies/save")
 async def save_company(request: SaveCompanyRequest, http_request: Request):
     """
     Save company from chat interface for CRM tracking
@@ -333,7 +333,7 @@ def _refresh_saved_company_snapshots(
     return saved_companies
 
 
-@router.get("/api/companies/saved")
+@router.get("/companies/saved")
 async def get_saved_companies(request: Request, limit: int = 100):
     """
     Get user's saved companies for CRM dashboard
@@ -443,7 +443,7 @@ async def get_saved_companies(request: Request, limit: int = 100):
         logger.exception("GET_SAVED_COMPANIES FAILED")
         raise HTTPException(status_code=500, detail="Failed to get saved companies")
 
-@router.get("/api/companies/browse")
+@router.get("/companies/browse")
 async def browse_companies(
     request: Request,
     limit: int = 10,
@@ -536,7 +536,7 @@ async def browse_companies(
         )
 
 
-@router.get("/api/companies/{company_id}/enrichment")
+@router.get("/companies/{company_id}/enrichment")
 async def get_company_lazy_enrichment(request: Request, company_id: str):
     """
     Sprint 3b Story 4: on-demand LLM enrichment for one company (lazy browse).
@@ -591,7 +591,7 @@ async def get_company_lazy_enrichment(request: Request, company_id: str):
         raise HTTPException(status_code=500, detail="Enrichment failed") from e
 
 
-@router.get("/api/companies/matches")
+@router.get("/companies/matches")
 async def get_profile_matches(request: Request, limit: int = 10):
     """
     Profile-driven company matches endpoint.
@@ -784,7 +784,7 @@ class UpdateCompanyStatusRequest(BaseModel):
     model_config = {"extra": "forbid"}  # reject unknown keys
 
 
-@router.patch("/api/companies/saved/{company_id}/status")
+@router.patch("/companies/saved/{company_id}/status")
 async def update_company_status(
     company_id: str,
     request: Request,
@@ -884,7 +884,7 @@ async def update_company_status(
         logger.exception("UPDATE_COMPANY_STATUS FAILED")
         raise HTTPException(status_code=500, detail="Failed to update status")
 
-@router.delete("/api/companies/saved/remove")
+@router.delete("/companies/saved/remove")
 async def delete_saved_company(request: Request):
     """
     Delete a saved company from user's dashboard by company name and chat_id
@@ -1001,7 +1001,7 @@ async def delete_saved_company(request: Request):
 # JOBS ENDPOINTS
 # ============================================
 
-@router.post("/api/companies/{company_name}/jobs")
+@router.post("/companies/{company_name}/jobs")
 async def get_company_jobs_with_context(company_name: str, jobs_request: JobsRequest, request: Request):
     """
     Get jobs for a specific company from the database.

@@ -149,7 +149,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
     setError(null);
 
     try {
-      const data = await apiClient<TrackingSummary>('/api/tracking/summary', {
+      const data = await apiClient<TrackingSummary>('/tracking/summary', {
         signal,
       });
       setSummary(data);
@@ -177,7 +177,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
     if (followUpNumber < 2) {
       const nextDue = new Date();
       nextDue.setDate(nextDue.getDate() + 3);
-      apiClient('/api/tracking/reminders', {
+      apiClient('/tracking/reminders', {
         method: 'POST',
         body: JSON.stringify({
           reminder_type: 'follow_up_email',

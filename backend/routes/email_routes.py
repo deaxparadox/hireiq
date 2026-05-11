@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 outreach_limiter = OutreachLimiterService()
 
 # Initialize router
-router = APIRouter(prefix="/api/emails", tags=["emails"])
+router = APIRouter(prefix="/emails", tags=["emails"])
 
 
 # ============================================

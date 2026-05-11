@@ -43,7 +43,7 @@ class IntentGradeResponse(BaseModel):
 
 # ── Endpoints ────────────────────────────────────────────────────
 
-@router.get("/api/signals/company/{company_id}", response_model=ApiResponse[HiringSignalsResponse])
+@router.get("/signals/company/{company_id}", response_model=ApiResponse[HiringSignalsResponse])
 async def get_company_signals(company_id: str, request: Request):
     """Get raw hiring signals for a company."""
     current_user = get_current_user(request)
@@ -69,7 +69,7 @@ async def get_company_signals(company_id: str, request: Request):
         raise HTTPException(status_code=500, detail="Failed to compute hiring signals")
 
 
-@router.get("/api/signals/company/{company_id}/intent", response_model=ApiResponse[IntentGradeResponse])
+@router.get("/signals/company/{company_id}/intent", response_model=ApiResponse[IntentGradeResponse])
 async def get_company_intent(company_id: str, request: Request):
     """Get A-F intent grade + score for a company."""
     current_user = get_current_user(request)

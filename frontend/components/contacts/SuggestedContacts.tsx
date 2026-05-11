@@ -104,8 +104,8 @@ export default function SuggestedContacts({
 
       // FIX #3: Use company_id as primary lookup, fallback to by-name endpoint
       const endpoint = companyId
-        ? `/api/companies/${companyId}/contacts?${params}`
-        : `/api/companies/by-name/${encodeURIComponent(companyName)}/contacts?${params}`;
+        ? `/companies/${companyId}/contacts?${params}`
+        : `/companies/by-name/${encodeURIComponent(companyName)}/contacts?${params}`;
 
       debugLog('🌐 Fetching from endpoint:', endpoint);
 

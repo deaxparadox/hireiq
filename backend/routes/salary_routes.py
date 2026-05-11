@@ -22,7 +22,7 @@ _MAX_ROWS = 500
 _MIN_SAMPLE = 3  # Return 422 if fewer data points than this
 
 
-@router.get("/api/salary/benchmark")
+@router.get("/salary/benchmark")
 async def salary_benchmark(
     role: str = Query(..., min_length=2, description="Job title / role to benchmark"),
     location: Optional[str] = Query(None, description="Location filter (optional)"),

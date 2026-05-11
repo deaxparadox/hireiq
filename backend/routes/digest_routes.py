@@ -30,7 +30,7 @@ class DigestPrefsUpdate(BaseModel):
 # GET /api/digest/preferences
 # ------------------------------------------------------------------ #
 
-@router.get("/api/digest/preferences")
+@router.get("/digest/preferences")
 async def get_digest_preferences(current_user=Depends(require_auth)):
     from services.digest import get_digest_service
 
@@ -42,7 +42,7 @@ async def get_digest_preferences(current_user=Depends(require_auth)):
 # PATCH /api/digest/preferences
 # ------------------------------------------------------------------ #
 
-@router.patch("/api/digest/preferences")
+@router.patch("/digest/preferences")
 async def update_digest_preferences(
     body: DigestPrefsUpdate,
     current_user=Depends(require_auth),
@@ -65,7 +65,7 @@ async def update_digest_preferences(
 # POST /api/digest/run  (cron — protected by X-Cron-Key header)
 # ------------------------------------------------------------------ #
 
-@router.post("/api/digest/run", status_code=202)
+@router.post("/digest/run", status_code=202)
 async def run_digest(
     request: Request,
     x_cron_key: Optional[str] = Header(None, alias="X-Cron-Key"),
@@ -110,7 +110,7 @@ async def run_digest(
 # GET /api/digest/unsubscribe  (one-click, no auth required)
 # ------------------------------------------------------------------ #
 
-@router.get("/api/digest/unsubscribe", response_class=HTMLResponse)
+@router.get("/digest/unsubscribe", response_class=HTMLResponse)
 async def unsubscribe_digest(token: str = Query(...)):
     user_id = decode_digest_token(token)
     if not user_id:

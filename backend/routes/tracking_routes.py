@@ -48,7 +48,7 @@ from models.api_response import ApiListResponse
 logger = logging.getLogger(__name__)
 
 # Initialize router
-router = APIRouter(prefix="/api/tracking", tags=["tracking"])
+router = APIRouter(prefix="/tracking", tags=["tracking"])
 
 
 # ============================================

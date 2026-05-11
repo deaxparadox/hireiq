@@ -17,7 +17,7 @@ class CheckoutRequest(BaseModel):
     plan: str = Field(..., pattern="^(monthly|annual)$")
 
 
-@router.get("/api/billing/status")
+@router.get("/billing/status")
 async def get_billing_status(request: Request):
     current_user = get_current_user(request)
     if not current_user:
@@ -42,7 +42,7 @@ async def get_billing_status(request: Request):
         raise HTTPException(status_code=500, detail="Failed to load billing status")
 
 
-@router.post("/api/billing/checkout")
+@router.post("/billing/checkout")
 async def create_checkout_session(request: Request, body: CheckoutRequest):
     current_user = get_current_user(request)
     if not current_user:
@@ -63,7 +63,7 @@ async def create_checkout_session(request: Request, body: CheckoutRequest):
         raise HTTPException(status_code=500, detail="Failed to create checkout session")
 
 
-@router.post("/api/billing/portal")
+@router.post("/billing/portal")
 async def create_billing_portal_session(request: Request):
     current_user = get_current_user(request)
     if not current_user:
@@ -83,7 +83,7 @@ async def create_billing_portal_session(request: Request):
         raise HTTPException(status_code=500, detail="Failed to create billing portal session")
 
 
-@router.post("/api/billing/webhook")
+@router.post("/billing/webhook")
 async def stripe_webhook(request: Request):
     # CA.10: Catch specific Stripe exceptions explicitly (signature
     # verification, invalid payload) so we can log/respond differently

@@ -120,14 +120,14 @@ class UserInteractionsApi {
   // ============================================
 
   async submitFeedback(feedback: FeedbackRequest): Promise<ApiResponse> {
-    return this.makeRequest('/api/feedback', {
+    return this.makeRequest('/feedback', {
       method: 'POST',
       body: JSON.stringify(feedback),
     });
   }
 
   async getFeedbackHistory(limit: number = 50): Promise<ApiResponse<FeedbackHistoryResponse>> {
-    return this.makeRequest(`/api/feedback/history?limit=${limit}`);
+    return this.makeRequest(`/feedback/history?limit=${limit}`);
   }
 
   // ============================================
@@ -135,7 +135,7 @@ class UserInteractionsApi {
   // ============================================
 
   async createBookmark(bookmark: BookmarkRequest): Promise<ApiResponse> {
-    return this.makeRequest('/api/bookmarks', {
+    return this.makeRequest('/bookmarks', {
       method: 'POST',
       body: JSON.stringify(bookmark),
     });
@@ -155,20 +155,20 @@ class UserInteractionsApi {
     if (params.per_page) searchParams.set('per_page', params.per_page.toString());
 
     const queryString = searchParams.toString();
-    const endpoint = `/api/bookmarks${queryString ? `?${queryString}` : ''}`;
+    const endpoint = `/bookmarks${queryString ? `?${queryString}` : ''}`;
     
     return this.makeRequest(endpoint);
   }
 
   async updateBookmark(bookmarkId: string, updates: BookmarkUpdateRequest): Promise<ApiResponse> {
-    return this.makeRequest(`/api/bookmarks/${bookmarkId}`, {
+    return this.makeRequest(`/bookmarks/${bookmarkId}`, {
       method: 'PUT',
       body: JSON.stringify(updates),
     });
   }
 
   async deleteBookmark(bookmarkId: string): Promise<ApiResponse> {
-    return this.makeRequest(`/api/bookmarks/${bookmarkId}`, {
+    return this.makeRequest(`/bookmarks/${bookmarkId}`, {
       method: 'DELETE',
     });
   }
@@ -178,14 +178,14 @@ class UserInteractionsApi {
   // ============================================
 
   async submitReport(report: ReportRequest): Promise<ApiResponse> {
-    return this.makeRequest('/api/reports', {
+    return this.makeRequest('/reports', {
       method: 'POST',
       body: JSON.stringify(report),
     });
   }
 
   async getReportStatus(reportId: string): Promise<ApiResponse> {
-    return this.makeRequest(`/api/reports/${reportId}/status`);
+    return this.makeRequest(`/reports/${reportId}/status`);
   }
 
   // ============================================
@@ -193,7 +193,7 @@ class UserInteractionsApi {
   // ============================================
 
   async getInteractionAnalytics(): Promise<ApiResponse> {
-    return this.makeRequest('/api/interactions/analytics');
+    return this.makeRequest('/interactions/analytics');
   }
 
   // ============================================
@@ -201,7 +201,7 @@ class UserInteractionsApi {
   // ============================================
 
   async healthCheck(): Promise<ApiResponse> {
-    return this.makeRequest('/api/interactions/health');
+    return this.makeRequest('/interactions/health');
   }
 }
 

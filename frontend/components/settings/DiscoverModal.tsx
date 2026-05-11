@@ -345,7 +345,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
     try {
       // P3.6: apiClient sends auth via httpOnly session cookie
-      const data = await apiClient<{ data?: Company[] }>('/api/companies/browse?limit=8&sort=best_match', {
+      const data = await apiClient<{ data?: Company[] }>('/companies/browse?limit=8&sort=best_match', {
         method: 'GET',
         signal,
       });

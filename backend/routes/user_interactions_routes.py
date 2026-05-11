@@ -28,7 +28,7 @@ from utils.db_auth import is_database_available
 logger = logging.getLogger(__name__)
 
 # Create router
-router = APIRouter(prefix="/api", tags=["user-interactions"])
+router = APIRouter(prefix="", tags=["user-interactions"])
 
 # ============================================
 # SESSION VALIDATION INFRASTRUCTURE

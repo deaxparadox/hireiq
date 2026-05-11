@@ -187,7 +187,7 @@ export function useCompanySave(opts: UseCompanySaveOptions) {
         if (isCurrentlySaved) {
           // Unsave
           try {
-            await apiClient('/api/companies/saved/remove', {
+            await apiClient('/companies/saved/remove', {
               method: 'DELETE',
               signal: controller.signal,
               body: JSON.stringify({
@@ -224,7 +224,7 @@ export function useCompanySave(opts: UseCompanySaveOptions) {
         // Save
         const saveData = buildSaveData(company, context);
         try {
-          const result = await apiClient<{ action?: string }>('/api/companies/save', {
+          const result = await apiClient<{ action?: string }>('/companies/save', {
             method: 'POST',
             signal: controller.signal,
             body: JSON.stringify(saveData),

@@ -72,7 +72,7 @@ class ConnectEngageResponse(BaseModel):
     networking_guidance: NetworkingGuidance = Field(..., description="Structured networking guidance")
 
 
-@router.post("/api/jobs/shortlist")
+@router.post("/jobs/shortlist")
 async def add_job_to_shortlist(shortlist_request: ShortlistJobRequest, request: Request):
     """Add a job to user's persistent shortlist"""
     try:
@@ -127,7 +127,7 @@ async def add_job_to_shortlist(shortlist_request: ShortlistJobRequest, request: 
         logger.exception("SHORTLIST_ADD_ERROR")
         raise HTTPException(status_code=500, detail="Failed to add job to shortlist")
 
-@router.get("/api/jobs/shortlist")
+@router.get("/jobs/shortlist")
 async def get_shortlisted_jobs(
     request: Request,
     limit: int = Query(50, ge=1, le=500, description="Max rows to return (1-500)."),
@@ -195,7 +195,7 @@ async def get_shortlisted_jobs(
         logger.exception("SHORTLIST_GET_ERROR")
         raise HTTPException(status_code=500, detail="Failed to retrieve shortlisted jobs")
 
-@router.delete("/api/jobs/shortlist/{job_id}")
+@router.delete("/jobs/shortlist/{job_id}")
 async def remove_job_from_shortlist(job_id: str, request: Request):
     """Remove a specific job from user's shortlist"""
     try:
@@ -256,7 +256,7 @@ async def remove_job_from_shortlist(job_id: str, request: Request):
         logger.exception("SHORTLIST_REMOVE_ERROR")
         raise HTTPException(status_code=500, detail="Failed to remove job from shortlist")
 
-@router.delete("/api/jobs/shortlist")
+@router.delete("/jobs/shortlist")
 async def bulk_delete_shortlisted_jobs(bulk_request: BulkDeleteRequest, request: Request):
     """Bulk delete operations for shortlisted jobs"""
     try:
@@ -802,7 +802,7 @@ def _generate_profession_specific_search_terms(profession_key: str, primary_indu
 
 # ============================================
 # CONNECT & ENGAGE ENDPOINTS (NEW)
-@router.post("/api/jobs/connect-engage", response_model=List[ConnectEngageResponse])
+@router.post("/jobs/connect-engage", response_model=List[ConnectEngageResponse])
 @limiter.limit("5/minute")
 async def generate_networking_guidance(request: Request, connect_request: ConnectEngageRequest):
     """Generate networking guidance for shortlisted jobs.
@@ -1168,7 +1168,7 @@ class TrackIntentRequest(BaseModel):
     job_url: Optional[str] = Field(None, description="External job URL if available")
 
 
-@router.post("/api/jobs/track-intent")
+@router.post("/jobs/track-intent")
 async def track_job_intent(intent_request: TrackIntentRequest, request: Request):
     """
     Track user intent for a job (apply, connect, save for alerts).

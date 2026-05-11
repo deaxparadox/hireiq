@@ -13,7 +13,7 @@ from postgrest.exceptions import APIError as PostgrestAPIError
 from utils.db_auth import db_auth_manager, get_shared_supabase_service_role
 from utils.tokens import decode_unsubscribe_token
 
-router = APIRouter(prefix="/api/unsubscribe", tags=["unsubscribe"])
+router = APIRouter(prefix="/unsubscribe", tags=["unsubscribe"])
 
 
 @router.get("", response_class=HTMLResponse)

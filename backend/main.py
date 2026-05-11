@@ -245,6 +245,39 @@ api_v1_router.include_router(salary_routes.router)
 
 app.include_router(api_v1_router)
 
+# Audit E1: legacy /apiv1/api/* alias. The router definitions no longer carry
+# a redundant /api/ prefix — paths are now /apiv1/<resource>/... — but
+# external integrations still pointing at /apiv1/api/<resource>/... (Stripe
+# webhook, GitHub Actions cron, mobile clients that haven't redeployed)
+# must keep working through the transition. We re-include every router
+# under /apiv1/api so the old URLs continue to serve. Once all external
+# consumers are migrated, delete this block.
+_api_legacy_router = APIRouter(prefix="/apiv1/api")
+_api_legacy_router.include_router(auth_routes.router)
+_api_legacy_router.include_router(application_materials_routes.router)
+_api_legacy_router.include_router(user_interactions_routes.router)
+_api_legacy_router.include_router(portfolio_routes.router)
+_api_legacy_router.include_router(admin_routes.router)
+_api_legacy_router.include_router(chat_router)
+_api_legacy_router.include_router(companies_routes.router)
+_api_legacy_router.include_router(jobs_routes.router)
+_api_legacy_router.include_router(contacts_routes.router)
+_api_legacy_router.include_router(engage_routes.router)
+_api_legacy_router.include_router(tracking_routes.router)
+_api_legacy_router.include_router(email_routes.router)
+_api_legacy_router.include_router(email_webhooks.router)
+_api_legacy_router.include_router(unsubscribe_routes.router)
+_api_legacy_router.include_router(livekit_routes.router)
+_api_legacy_router.include_router(user_routes.router)
+_api_legacy_router.include_router(resume_routes.router)
+_api_legacy_router.include_router(core_routes.router)
+_api_legacy_router.include_router(billing_routes.router)
+_api_legacy_router.include_router(signal_routes.router)
+_api_legacy_router.include_router(digest_routes.router)
+_api_legacy_router.include_router(referral_routes.router)
+_api_legacy_router.include_router(salary_routes.router)
+app.include_router(_api_legacy_router, include_in_schema=False)
+
 # Root-level /health for monitoring and tests (no /apiv1 prefix)
 @app.get("/health")
 @limiter.exempt
