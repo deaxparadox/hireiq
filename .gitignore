@@ -77,3 +77,15 @@ docs/JACK_AND_JILL_INTEL.md
 
 
 backend/logs/voice_sessions/
+# Coverage artifacts (audit CR-18 — pytest-cov writes these locally; CI
+# uploads them as workflow artifacts instead of committing).
+.coverage
+.coverage.*
+coverage.xml
+coverage-html/
+htmlcov/
+backend/.coverage
+backend/.coverage.*
+backend/coverage.xml
+backend/coverage-html/
+backend/htmlcov/
