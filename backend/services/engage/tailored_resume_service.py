@@ -685,6 +685,11 @@ CRITICAL RULES:
 - Keep every real metric EXACTLY as stated (%, $, numbers, timeframes, team sizes).
 - Do NOT invent numbers, employers, or results that are not in the original.
 - You may strengthen action verbs and tighten wording for impact.
+- Apply the STAR framework implicitly: each bullet should imply the Action the
+  candidate took and the Result it produced. Lead with the action verb +
+  outcome; keep the Situation/Task implicit unless context is essential.
+  Example: "Reduced inference latency 40% by quantizing the recommendation model"
+  (action="quantized", result="40% latency reduction").
 - Each bullet must be under 120 characters.
 - Return ONLY a JSON array of strings, no markdown: ["...", "..."]
 - Return the same count of bullets (or fewer if merging makes sense — never pad).
@@ -790,6 +795,10 @@ CRITICAL RULES:
 - Do NOT add, invent, or imply skills, metrics, employers, or dates that are not in the original text.
 - Convert long prose into 3–5 concise action bullets per role.
 - Start each bullet with a strong verb: Built, Led, Reduced, Delivered, Designed, Deployed, Trained, Developed, Implemented.
+- Frame each bullet in the spirit of STAR — the verb is the Action, and the
+  bullet should land on the Result (the metric or concrete outcome). If only
+  one of (action, result) is present in the source text, keep just that — do
+  not invent the other half.
 - Keep each bullet under 140 characters.
 - If a real metric exists (%, $, users, ms, etc.) keep it exactly.
 
