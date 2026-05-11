@@ -2,7 +2,7 @@
 """Sprint 3 Story 15: GDPR-safe resume upload + merge-after-review."""
 
 import logging
-from typing import Annotated, Any, Dict
+from typing import Annotated, Any, Dict, Optional
 
 from fastapi import APIRouter, File, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel, Field
@@ -30,7 +30,27 @@ class ApplyResumeMergeBody(BaseModel):
     raw_cv_filename: str = Field(default="", description="Original uploaded filename")
 
 
-@router.post("/user/upload-resume")
+class UploadResumeResult(BaseModel):
+    """Parsed CV + confidence scores. PII (name/email/phone) is already
+    redacted from raw_cv_text before this response is built."""
+
+    class Config:
+        extra = "allow"
+
+    parsed_profile: Dict[str, Any] = Field(default_factory=dict)
+    confidence: Dict[str, Any] = Field(default_factory=dict)
+    raw_text_length: int = 0
+    raw_cv_text: str = ""
+    raw_cv_filename: str = ""
+    email_mismatch: bool = False
+    resume_email: Optional[str] = None
+
+
+class ApplyResumeMergeResult(BaseModel):
+    success: bool
+
+
+@router.post("/user/upload-resume", response_model=UploadResumeResult)
 @limiter.limit("5/minute")  # SEC-9: File parsing is CPU-intensive
 async def upload_resume(
     request: Request,
@@ -112,7 +132,7 @@ async def upload_resume(
     }
 
 
-@router.post("/user/apply-resume-merge")
+@router.post("/user/apply-resume-merge", response_model=ApplyResumeMergeResult)
 async def apply_resume_merge(request: Request, body: ApplyResumeMergeBody):
     """Persist reviewed candidate_profile fields using merge rules; warm matches in background."""
     user = get_current_user(request)

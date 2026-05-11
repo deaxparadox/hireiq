@@ -12,17 +12,35 @@ import statistics
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
 
 from middleware.auth import require_auth
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["salary"])
 
+
+class SalaryStats(BaseModel):
+    median_usd: int
+    p25_usd: int
+    p75_usd: int
+    floor_usd: Optional[int] = None
+    ceiling_usd: int
+    currency: str = "USD"
+
+
+class SalaryBenchmarkResult(BaseModel):
+    role: str
+    location: Optional[str] = None
+    sample_count: int = Field(..., ge=0)
+    message: Optional[str] = None
+    stats: Optional[SalaryStats] = None
+
 _MAX_ROWS = 500
 _MIN_SAMPLE = 3  # Return 422 if fewer data points than this
 
 
-@router.get("/salary/benchmark")
+@router.get("/salary/benchmark", response_model=SalaryBenchmarkResult)
 async def salary_benchmark(
     role: str = Query(..., min_length=2, description="Job title / role to benchmark"),
     location: Optional[str] = Query(None, description="Location filter (optional)"),

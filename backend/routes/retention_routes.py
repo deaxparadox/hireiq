@@ -44,6 +44,32 @@ _RETENTION_TABLES = (
 )
 
 
+# ---- Response models ---- #
+
+class PurgeOldDataResult(BaseModel):
+    """Per-table delete summary from the retention cron."""
+
+    class Config:
+        extra = "allow"
+
+    cutoff: str
+    tables: Dict[str, Any] = Field(default_factory=dict)
+    total_deleted: int = 0
+    retention_days: int
+
+
+class ConfirmAgeResult(BaseModel):
+    """Echo of which timestamps got server-stamped."""
+
+    class Config:
+        extra = "allow"
+
+    success: bool
+    age_verified_at: Optional[str] = None
+    parental_consent_given_at: Optional[str] = None
+    date_of_birth: Optional[str] = None
+
+
 def _verify_cron_key(x_cron_key: Optional[str]) -> None:
     if not settings.secret_key or not hmac.compare_digest(
         (x_cron_key or "").encode("utf-8"),
@@ -52,7 +78,7 @@ def _verify_cron_key(x_cron_key: Optional[str]) -> None:
         raise HTTPException(status_code=403, detail="Invalid cron key")
 
 
-@router.post("/cron/purge-old-data", status_code=200)
+@router.post("/cron/purge-old-data", status_code=200, response_model=PurgeOldDataResult)
 async def purge_old_data(
     request: Request,
     x_cron_key: Optional[str] = Header(None, alias="X-Cron-Key"),
@@ -134,7 +160,7 @@ class ConfirmAgeRequest(BaseModel):
     )
 
 
-@router.post("/user/confirm-age", status_code=200)
+@router.post("/user/confirm-age", status_code=200, response_model=ConfirmAgeResult)
 async def confirm_age(body: ConfirmAgeRequest, request: Request) -> Dict[str, Any]:
     """Record the user's age confirmation. Audit B3.
 
