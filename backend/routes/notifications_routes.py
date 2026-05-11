@@ -53,6 +53,58 @@ class SavedSearchUpdateRequest(BaseModel):
     is_active: Optional[bool] = None
 
 
+# ── response models ────────────────────────────────────────────────────────
+
+class NotificationListResult(BaseModel):
+    """Paginated notifications list. `count` is the total matching rows
+    (used by the frontend for `X unread`), not the page size."""
+
+    class Config:
+        extra = "allow"
+
+    data: List[Dict[str, Any]] = Field(default_factory=list)
+    count: int = 0
+    limit: int = 50
+    offset: int = 0
+
+
+class MarkOneReadResult(BaseModel):
+    updated: bool
+
+
+class MarkAllReadResult(BaseModel):
+    updated: int = Field(..., ge=0, description="Number of rows flipped to read")
+
+
+class SavedSearchListResult(BaseModel):
+    data: List[Dict[str, Any]] = Field(default_factory=list)
+    count: int = 0
+
+
+class SavedSearchEnvelope(BaseModel):
+    """Single saved-search row returned by POST + PATCH /saved-searches.
+
+    `data` is optional because PATCH returns `{"updated": False}` when
+    the body had no fields to update — no row to echo back."""
+
+    class Config:
+        extra = "allow"
+
+    data: Optional[Dict[str, Any]] = None
+    updated: Optional[bool] = None
+
+
+class SavedSearchDeleteResult(BaseModel):
+    deleted: bool
+
+
+class CronDiffResult(BaseModel):
+    """Summary returned by /cron/diff-saved-searches."""
+
+    queued: int = 0
+    candidates_scanned: int = 0
+
+
 # ── helpers ─────────────────────────────────────────────────────────────────
 
 def _verify_cron_key(x_cron_key: Optional[str]) -> None:
@@ -73,7 +125,7 @@ def _user_or_401(request: Request):
 
 # ── /notifications ──────────────────────────────────────────────────────────
 
-@router.get("/notifications")
+@router.get("/notifications", response_model=NotificationListResult)
 async def list_notifications(
     request: Request,
     limit: int = Query(50, ge=1, le=200),
@@ -112,7 +164,7 @@ async def list_notifications(
         raise HTTPException(status_code=500, detail="Failed to load notifications")
 
 
-@router.patch("/notifications/{notification_id}/read")
+@router.patch("/notifications/{notification_id}/read", response_model=MarkOneReadResult)
 async def mark_notification_read(notification_id: str, request: Request):
     user = _user_or_401(request)
     try:
@@ -130,7 +182,7 @@ async def mark_notification_read(notification_id: str, request: Request):
         raise HTTPException(status_code=500, detail="Failed to mark notification read")
 
 
-@router.post("/notifications/read-all")
+@router.post("/notifications/read-all", response_model=MarkAllReadResult)
 async def mark_all_notifications_read(request: Request):
     user = _user_or_401(request)
     try:
@@ -149,7 +201,7 @@ async def mark_all_notifications_read(request: Request):
 
 # ── /saved-searches ─────────────────────────────────────────────────────────
 
-@router.get("/saved-searches")
+@router.get("/saved-searches", response_model=SavedSearchListResult)
 async def list_saved_searches(request: Request):
     user = _user_or_401(request)
     try:
@@ -166,7 +218,7 @@ async def list_saved_searches(request: Request):
         raise HTTPException(status_code=500, detail="Failed to load saved searches")
 
 
-@router.post("/saved-searches", status_code=201)
+@router.post("/saved-searches", status_code=201, response_model=SavedSearchEnvelope)
 async def create_saved_search(body: SavedSearchCreateRequest, request: Request):
     user = _user_or_401(request)
     try:
@@ -190,7 +242,7 @@ async def create_saved_search(body: SavedSearchCreateRequest, request: Request):
         raise HTTPException(status_code=500, detail="Failed to create saved search")
 
 
-@router.patch("/saved-searches/{saved_search_id}")
+@router.patch("/saved-searches/{saved_search_id}", response_model=SavedSearchEnvelope)
 async def update_saved_search(
     saved_search_id: str, body: SavedSearchUpdateRequest, request: Request
 ):
@@ -220,7 +272,7 @@ async def update_saved_search(
         raise HTTPException(status_code=500, detail="Failed to update saved search")
 
 
-@router.delete("/saved-searches/{saved_search_id}")
+@router.delete("/saved-searches/{saved_search_id}", response_model=SavedSearchDeleteResult)
 async def delete_saved_search(saved_search_id: str, request: Request):
     user = _user_or_401(request)
     try:
@@ -239,7 +291,7 @@ async def delete_saved_search(saved_search_id: str, request: Request):
 
 # ── /cron/diff-saved-searches  (X-Cron-Key, called by GitHub Actions) ───────
 
-@router.post("/cron/diff-saved-searches", status_code=202)
+@router.post("/cron/diff-saved-searches", status_code=202, response_model=CronDiffResult)
 async def cron_diff_saved_searches(
     request: Request,
     x_cron_key: Optional[str] = Header(None, alias="X-Cron-Key"),

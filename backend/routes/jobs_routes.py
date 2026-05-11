@@ -39,6 +39,42 @@ logger = logging.getLogger(__name__)
 router = APIRouter(tags=["jobs"])
 
 
+# ---- Response models ---- #
+
+class ShortlistAddResult(BaseModel):
+    """POST /jobs/shortlist."""
+    message: str
+    job_id: str
+    shortlist_id: str
+
+
+class ShortlistRemoveResult(BaseModel):
+    """DELETE /jobs/shortlist/{job_id}."""
+    message: str
+    job_id: str
+    removed_count: int = Field(..., ge=0)
+
+
+class ShortlistClearAllResult(BaseModel):
+    """DELETE /jobs/shortlist (bulk clear)."""
+    message: str
+    deleted_count: int = Field(..., ge=0)
+
+
+class IntentTrackResult(BaseModel):
+    """POST /jobs/track-intent. pipeline_id present only when the
+    job_pipeline table exists; error present only on the fallback path."""
+
+    class Config:
+        extra = "allow"
+
+    message: str
+    job_id: str
+    intent_type: Optional[str] = None
+    pipeline_id: Optional[str] = None
+    error: Optional[str] = None
+
+
 class ShortlistJobRequest(BaseModel):
     job_id: str = Field(..., description="Frontend-generated unique job identifier")
     job_data: Dict[str, Any] = Field(..., description="Complete job data from frontend")
@@ -72,7 +108,7 @@ class ConnectEngageResponse(BaseModel):
     networking_guidance: NetworkingGuidance = Field(..., description="Structured networking guidance")
 
 
-@router.post("/jobs/shortlist")
+@router.post("/jobs/shortlist", response_model=ShortlistAddResult)
 async def add_job_to_shortlist(shortlist_request: ShortlistJobRequest, request: Request):
     """Add a job to user's persistent shortlist"""
     try:
@@ -127,7 +163,7 @@ async def add_job_to_shortlist(shortlist_request: ShortlistJobRequest, request: 
         logger.exception("SHORTLIST_ADD_ERROR")
         raise HTTPException(status_code=500, detail="Failed to add job to shortlist")
 
-@router.get("/jobs/shortlist")
+@router.get("/jobs/shortlist", response_model=ApiListResponse)
 async def get_shortlisted_jobs(
     request: Request,
     limit: int = Query(50, ge=1, le=500, description="Max rows to return (1-500)."),
@@ -195,7 +231,7 @@ async def get_shortlisted_jobs(
         logger.exception("SHORTLIST_GET_ERROR")
         raise HTTPException(status_code=500, detail="Failed to retrieve shortlisted jobs")
 
-@router.delete("/jobs/shortlist/{job_id}")
+@router.delete("/jobs/shortlist/{job_id}", response_model=ShortlistRemoveResult)
 async def remove_job_from_shortlist(job_id: str, request: Request):
     """Remove a specific job from user's shortlist"""
     try:
@@ -256,7 +292,7 @@ async def remove_job_from_shortlist(job_id: str, request: Request):
         logger.exception("SHORTLIST_REMOVE_ERROR")
         raise HTTPException(status_code=500, detail="Failed to remove job from shortlist")
 
-@router.delete("/jobs/shortlist")
+@router.delete("/jobs/shortlist", response_model=ShortlistClearAllResult)
 async def bulk_delete_shortlisted_jobs(bulk_request: BulkDeleteRequest, request: Request):
     """Bulk delete operations for shortlisted jobs"""
     try:
@@ -1168,7 +1204,7 @@ class TrackIntentRequest(BaseModel):
     job_url: Optional[str] = Field(None, description="External job URL if available")
 
 
-@router.post("/jobs/track-intent")
+@router.post("/jobs/track-intent", response_model=IntentTrackResult)
 async def track_job_intent(intent_request: TrackIntentRequest, request: Request):
     """
     Track user intent for a job (apply, connect, save for alerts).

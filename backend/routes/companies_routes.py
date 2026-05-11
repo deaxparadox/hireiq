@@ -37,6 +37,69 @@ logger = logging.getLogger(__name__)
 router = APIRouter(tags=["companies"])
 
 
+# ---- Response models ---- #
+
+class SaveCompanyResult(BaseModel):
+    """POST /companies/save. `id` is only set on first save (action='saved');
+    `status` echoes the requested kanban status. extra='allow' covers
+    future analytics fields."""
+
+    class Config:
+        extra = "allow"
+
+    success: bool
+    message: str
+    action: str = Field(..., description="'saved' on first write, 'updated' on subsequent status changes")
+    company_name: str
+    status: Optional[str] = None
+    id: Optional[str] = None
+
+
+class CompanyEnrichmentResult(BaseModel):
+    """GET /companies/{id}/enrichment. Inner fields come from
+    CompanyEnrichmentService.get_full_enrichment; extra='allow' so
+    additive sections (e.g. salary benchmark, transferable_industries)
+    don't break callers."""
+
+    class Config:
+        extra = "allow"
+
+    success: bool
+    company_id: str
+    match_reasons: Optional[List[Any]] = None
+    positioning_advice: Optional[Dict[str, Any]] = None
+    career_intelligence: Optional[Dict[str, Any]] = None
+
+
+class UpdateCompanyStatusResult(BaseModel):
+    success: bool
+    message: str
+    company_id: str
+    new_status: str
+
+
+class DeleteSavedCompanyResult(BaseModel):
+    success: bool
+    message: str
+    company_name: str
+    deleted_id: str
+
+
+class CompanyJobsResult(BaseModel):
+    """POST /companies/{name}/jobs — jobs + per-company context."""
+
+    class Config:
+        extra = "allow"
+
+    success: bool
+    company_name: str
+    source: str = Field(..., description="'db' (preferred) or 'live' (fallback)")
+    structured_jobs: Dict[str, Any]
+    job_count: int = 0
+    search_context: Dict[str, Any] = Field(default_factory=dict)
+    timestamp: Optional[str] = None
+
+
 async def _log_activity(
     user_id: str,
     activity_type: str,
@@ -149,7 +212,7 @@ class JobsRequest(BaseModel):
 # CRM: SAVE COMPANY ENDPOINT
 # ============================================
 
-@router.post("/companies/save")
+@router.post("/companies/save", response_model=SaveCompanyResult)
 async def save_company(request: SaveCompanyRequest, http_request: Request):
     """
     Save company from chat interface for CRM tracking
@@ -429,7 +492,7 @@ def _refresh_saved_company_snapshots(
     return saved_companies
 
 
-@router.get("/companies/saved")
+@router.get("/companies/saved", response_model=ApiListResponse)
 async def get_saved_companies(request: Request, limit: int = 100):
     """
     Get user's saved companies for CRM dashboard
@@ -539,7 +602,7 @@ async def get_saved_companies(request: Request, limit: int = 100):
         logger.exception("GET_SAVED_COMPANIES FAILED")
         raise HTTPException(status_code=500, detail="Failed to get saved companies")
 
-@router.get("/companies/browse")
+@router.get("/companies/browse", response_model=ApiListResponse)
 async def browse_companies(
     request: Request,
     limit: int = 10,
@@ -651,7 +714,7 @@ async def browse_companies(
         )
 
 
-@router.get("/companies/{company_id}/enrichment")
+@router.get("/companies/{company_id}/enrichment", response_model=CompanyEnrichmentResult)
 async def get_company_lazy_enrichment(request: Request, company_id: str):
     """
     Sprint 3b Story 4: on-demand LLM enrichment for one company (lazy browse).
@@ -706,7 +769,7 @@ async def get_company_lazy_enrichment(request: Request, company_id: str):
         raise HTTPException(status_code=500, detail="Enrichment failed") from e
 
 
-@router.get("/companies/matches")
+@router.get("/companies/matches", response_model=ApiListResponse)
 async def get_profile_matches(request: Request, limit: int = 10):
     """
     Profile-driven company matches endpoint.
@@ -907,7 +970,7 @@ class UpdateCompanyStatusRequest(BaseModel):
     model_config = {"extra": "forbid"}  # reject unknown keys
 
 
-@router.patch("/companies/saved/{company_id}/status")
+@router.patch("/companies/saved/{company_id}/status", response_model=UpdateCompanyStatusResult)
 async def update_company_status(
     company_id: str,
     request: Request,
@@ -1007,7 +1070,7 @@ async def update_company_status(
         logger.exception("UPDATE_COMPANY_STATUS FAILED")
         raise HTTPException(status_code=500, detail="Failed to update status")
 
-@router.delete("/companies/saved/remove")
+@router.delete("/companies/saved/remove", response_model=DeleteSavedCompanyResult)
 async def delete_saved_company(request: Request):
     """
     Delete a saved company from user's dashboard by company name and chat_id
@@ -1124,7 +1187,7 @@ async def delete_saved_company(request: Request):
 # JOBS ENDPOINTS
 # ============================================
 
-@router.post("/companies/{company_name}/jobs")
+@router.post("/companies/{company_name}/jobs", response_model=CompanyJobsResult)
 async def get_company_jobs_with_context(company_name: str, jobs_request: JobsRequest, request: Request):
     """
     Get jobs for a specific company from the database.
