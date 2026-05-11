@@ -17,5 +17,6 @@ To add a new handler:
 
 from . import prepare_company_contacts  # noqa: F401 — registers handler at import
 from . import diff_saved_search  # noqa: F401 — registers handler at import
+from . import run_post_voice_tasks  # noqa: F401 — registers handler at import
 
-__all__ = ["prepare_company_contacts", "diff_saved_search"]
+__all__ = ["prepare_company_contacts", "diff_saved_search", "run_post_voice_tasks"]
