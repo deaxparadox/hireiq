@@ -365,29 +365,82 @@ class EmailService:
                 error=f"Cannot send: recipient suppressed ({suppression_reason})",
             )
 
-        # Deduplication: block same (user_id, to_email) within 24 hours
-        try:
-            service_client = self._get_service_client()
-            if service_client is not None:
-                from datetime import timedelta, timezone
-                cutoff = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
-                dup_check = (
-                    service_client.table("sent_emails")
-                    .select("id")
-                    .eq("user_id", user_id)
-                    .eq("to_email", to_email)
-                    .gte("created_at", cutoff)
-                    .limit(1)
-                    .execute()
+        # Audit D3: distributed lock around dedup + send + insert. Two
+        # concurrent send-email requests for the same (user, recipient)
+        # would otherwise both pass the 24h check, both call Resend (real
+        # email delivered twice), and only the second INSERT would fail
+        # against the C4 UNIQUE on sent_emails. The lock collapses the
+        # race window to a single in-flight send per (user, recipient);
+        # when Redis is unavailable the C4 UNIQUE still blocks the second
+        # row but the duplicate Resend send is unrecoverable.
+        from utils.distributed_lock import acquire_lock
+
+        lock_key = f"email:send:{user_id}:{to_email.lower()}"
+        async with acquire_lock(lock_key, ttl_seconds=15) as got_lock:
+            if not got_lock:
+                logger.warning(
+                    "SEND_BLOCKED_LOCK_HELD",
+                    extra={"user_id": user_id, "to_email": mask_email(to_email)},
                 )
-                if dup_check.data:
-                    logger.warning("SEND_BLOCKED_DUPLICATE", extra={"user_id": user_id, "to_email": mask_email(to_email)})
-                    return EmailResult(
-                        success=False,
-                        error="Cannot send: duplicate email to same recipient within 24 hours",
+                return EmailResult(
+                    success=False,
+                    error="Cannot send: another email to this recipient is already in flight",
+                )
+
+            # Deduplication: block same (user_id, to_email) within 24 hours
+            try:
+                service_client = self._get_service_client()
+                if service_client is not None:
+                    from datetime import timedelta, timezone
+                    cutoff = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
+                    dup_check = (
+                        service_client.table("sent_emails")
+                        .select("id")
+                        .eq("user_id", user_id)
+                        .eq("to_email", to_email)
+                        .gte("created_at", cutoff)
+                        .limit(1)
+                        .execute()
                     )
-        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
-            logger.warning("DEDUP_CHECK_ERROR", extra={"error": str(e)})
+                    if dup_check.data:
+                        logger.warning("SEND_BLOCKED_DUPLICATE", extra={"user_id": user_id, "to_email": mask_email(to_email)})
+                        return EmailResult(
+                            success=False,
+                            error="Cannot send: duplicate email to same recipient within 24 hours",
+                        )
+            except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+                logger.warning("DEDUP_CHECK_ERROR", extra={"error": str(e)})
+
+            return await self._do_send_and_record(
+                user_id=user_id,
+                user_name=user_name,
+                user_email=user_email,
+                to_email=to_email,
+                subject=subject,
+                body_html=body_html,
+                contact_id=contact_id,
+                company_id=company_id,
+                resend=resend,
+            )
+
+    async def _do_send_and_record(
+        self,
+        *,
+        user_id: str,
+        user_name: str,
+        user_email: str,
+        to_email: str,
+        subject: str,
+        body_html: str,
+        contact_id: Optional[str],
+        company_id: Optional[str],
+        resend,
+    ) -> "EmailResult":
+        """Inner send path. Extracted so the lock context manager in
+        send_email reads as one straight-through flow. All side effects
+        (Resend call + DB insert + activity log + status update) run
+        inside the same lock window held by the caller.
+        """
 
         # Generate email ID first
         email_id = str(uuid.uuid4())
