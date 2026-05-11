@@ -6,7 +6,7 @@ metrics, and debug. Extracted from main.py for better separation of concerns.
 
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from typing import Optional
 import json
@@ -206,10 +206,19 @@ async def set_user_role(role_request: SetRoleRequest, request: Request):
 # ============================================
 
 @router.get("/admin/users")
-async def get_all_users(request: Request):
+async def get_all_users(
+    request: Request,
+    page: int = Query(1, ge=1, description="1-based page number for pagination."),
+    per_page: int = Query(50, ge=1, le=200, description="Rows per page (1-200)."),
+):
     """
-    Get all users with their roles (admin only)
+    Get all users with their roles (admin only).
     Returns user list with email, role, last sign in, etc.
+
+    Audit E4: paginated. The Supabase admin SDK takes 1-based page + per_page,
+    so we expose those directly. The response `count` is the size of the
+    returned page (not the global total — gotrue does not return a total in
+    the SDK response); clients page forward until they get less than per_page.
     """
     current_user = require_admin(request)
     try:
@@ -218,7 +227,7 @@ async def get_all_users(request: Request):
         admin_client, err = get_shared_supabase_service_role()
         if not admin_client:
             raise HTTPException(status_code=500, detail=err or "Service key not configured")
-        users_response = admin_client.auth.admin.list_users()
+        users_response = admin_client.auth.admin.list_users(page=page, per_page=per_page)
 
         users = []
         for user in users_response:
@@ -232,7 +241,10 @@ async def get_all_users(request: Request):
                 "is_current_user": user.id == current_user.id
             })
 
-        logger.info(f"✅ ADMIN: Listed {len(users)} users")
+        logger.info(
+            "ADMIN: Listed users page=%d per_page=%d returned=%d",
+            page, per_page, len(users),
+        )
         # TD1-7: Standardize list endpoints to {data, count}.
         return ApiListResponse(data=users, count=len(users))
 

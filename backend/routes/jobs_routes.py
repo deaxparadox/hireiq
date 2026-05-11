@@ -15,7 +15,7 @@ from typing import Any, Dict, List, Optional
 
 import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from config.settings import settings
@@ -128,26 +128,40 @@ async def add_job_to_shortlist(shortlist_request: ShortlistJobRequest, request: 
         raise HTTPException(status_code=500, detail="Failed to add job to shortlist")
 
 @router.get("/api/jobs/shortlist")
-async def get_shortlisted_jobs(request: Request):
-    """Get user's shortlisted jobs with e-commerce cart persistence"""
+async def get_shortlisted_jobs(
+    request: Request,
+    limit: int = Query(50, ge=1, le=500, description="Max rows to return (1-500)."),
+    offset: int = Query(0, ge=0, description="Zero-based offset for pagination."),
+):
+    """Get user's shortlisted jobs with e-commerce cart persistence.
+
+    Audit E4: paginated. `count` in the response is the FULL total for the
+    user (not just the returned slice) so clients can render a true
+    "X of Y" indicator.
+    """
     try:
         # Extract user information
         current_user = get_current_user(request)
         if not current_user:
             raise HTTPException(status_code=401, detail="Authentication required to view shortlisted jobs")
-        
+
         user_id = current_user.id
-        
+
         from utils.db_auth import db_auth_manager
-        
+
         if not db_auth_manager.is_available():
             raise HTTPException(status_code=503, detail="Database service unavailable")
-        
-        # Get all shortlisted jobs for user, ordered by most recent first
-        result = db_auth_manager.supabase.table('shortlisted_jobs').select('*').eq(
+
+        # Get a page of shortlisted jobs for user, ordered by most recent first.
+        # PostgREST `.range(start, end)` is INCLUSIVE on both ends, so we pass
+        # offset .. offset + limit - 1. count='exact' returns the total.
+        result = db_auth_manager.supabase.table('shortlisted_jobs').select(
+            '*', count='exact'
+        ).eq(
             'user_id', user_id
-        ).order('shortlisted_at', desc=True).execute()
-        
+        ).order('shortlisted_at', desc=True).range(offset, offset + limit - 1).execute()
+        total_count = result.count if result.count is not None else len(result.data or [])
+
         shortlisted_jobs = []
         for item in result.data:
             # Convert database record to frontend format
@@ -165,10 +179,14 @@ async def get_shortlisted_jobs(request: Request):
             }
             shortlisted_jobs.append(job)
         
-        logger.info(f"✅ SHORTLIST_GET: Retrieved {len(shortlisted_jobs)} jobs for user {user_id}")
-        
+        logger.info(
+            "SHORTLIST_GET: returned=%d total=%d offset=%d limit=%d user=%s",
+            len(shortlisted_jobs), total_count, offset, limit, user_id[:8],
+        )
+
         # TD1-7: Standardize list endpoints to {data, count}.
-        return ApiListResponse(data=shortlisted_jobs, count=len(shortlisted_jobs))
+        # count = total available for the user (across all pages), not the page size.
+        return ApiListResponse(data=shortlisted_jobs, count=total_count)
         
     except HTTPException:
         raise
