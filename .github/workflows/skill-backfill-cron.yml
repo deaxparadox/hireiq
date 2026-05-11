@@ -37,6 +37,12 @@ concurrency:
   group: skill-backfill-cron
   cancel-in-progress: false
 
+# Audit CR-17: needed by alert-on-cron-failure to open / comment on a
+# GitHub Issue when the cron fails.
+permissions:
+  contents: read
+  issues: write
+
 jobs:
   backfill:
     runs-on: ubuntu-latest
@@ -93,3 +99,13 @@ jobs:
             tail -n 30 backend/backfill.log >> "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
           fi
+
+      # Audit CR-17: if any step above failed, open / comment on the
+      # dedup'd cron-failure issue so silent overnight breakage is loud.
+      # `defaults.run.working-directory` only affects `run:` steps; `uses:`
+      # steps resolve the composite from the repo root automatically.
+      - name: Alert on failure
+        if: failure()
+        uses: ./.github/actions/alert-on-cron-failure
+        with:
+          cron-name: skill-backfill-cron

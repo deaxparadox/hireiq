@@ -29,11 +29,20 @@ concurrency:
   group: digest-cron
   cancel-in-progress: false
 
+# Audit CR-17: needed by alert-on-cron-failure to open / comment on a
+# GitHub Issue when the cron fails.
+permissions:
+  contents: read
+  issues: write
+
 jobs:
   trigger:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Checkout (for composite action under .github/actions)
+        if: ${{ always() }}
+        uses: actions/checkout@v4
       - name: POST /api/digest/run
         env:
           BACKEND_URL: ${{ secrets.BACKEND_URL }}
@@ -66,3 +75,11 @@ jobs:
           queued=$(echo "${response}" | python3 -c "import json,sys; print(json.load(sys.stdin).get('queued', '?'))" 2>/dev/null || echo "?")
           echo "## Digest cron" >> "$GITHUB_STEP_SUMMARY"
           echo "Queued: ${queued}" >> "$GITHUB_STEP_SUMMARY"
+
+      # Audit CR-17: if any step above failed, open / comment on the
+      # dedup'd cron-failure issue so silent overnight breakage is loud.
+      - name: Alert on failure
+        if: failure()
+        uses: ./.github/actions/alert-on-cron-failure
+        with:
+          cron-name: digest-cron
