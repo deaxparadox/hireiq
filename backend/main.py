@@ -547,6 +547,24 @@ async def startup_event():
     startup_logger.info(f"✅ CAREER ADVISOR API READY")
     startup_logger.info(f"✅ User-Approved Profile Management Active")
     startup_logger.info(f"✅ All systems operational")
+
+    # Audit D1 + D2: register job-queue handlers (decorators fire at import
+    # time) and launch the polling worker. Stash the task on app.state so
+    # the shutdown hook can cancel it cleanly.
+    try:
+        from services import job_handlers  # noqa: F401 — registers handlers
+        from services.job_queue import launch_worker_at_startup, JOB_HANDLERS
+
+        app.state.job_queue_worker = launch_worker_at_startup()
+        startup_logger.info(
+            "✅ Job queue worker started (handlers: %s)",
+            sorted(JOB_HANDLERS.keys()),
+        )
+    except Exception as e:
+        # Worker startup MUST NOT block the API. Auto-prep degrades to
+        # "user does it on demand" — the regular endpoints still work.
+        startup_logger.warning("⚠️ Job queue worker failed to start: %s", e)
+
     startup_logger.info(f"{'✅' * 80}\n")
 
 @app.on_event("shutdown")
@@ -554,6 +572,17 @@ async def shutdown_event():
     """Graceful shutdown: close async HTTP clients and flush pending tasks."""
     shutdown_logger = logging.getLogger(__name__)
     shutdown_logger.info("🔻 Graceful shutdown initiated")
+
+    # Cancel the job queue worker first so it stops claiming new jobs while
+    # we tear down the HTTP clients it depends on.
+    worker_task = getattr(app.state, "job_queue_worker", None)
+    if worker_task is not None and not worker_task.done():
+        worker_task.cancel()
+        try:
+            await worker_task
+        except (asyncio.CancelledError, Exception):
+            pass
+        shutdown_logger.info("   Job queue worker cancelled")
 
     try:
         from services.contacts.contact_service import get_contact_service

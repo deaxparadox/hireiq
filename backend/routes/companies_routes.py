@@ -57,6 +57,71 @@ async def _log_activity(
     except Exception:
         pass
 
+
+# Audit D2: which match-quality values trigger auto-prep. `explore` / None
+# saves don't enqueue — they're speculative bookmarks and we don't want to
+# spend Apollo+Prospeo credits on them.
+_AUTO_PREP_MATCH_QUALITIES = frozenset({"role_match", "skills_match"})
+
+
+async def _maybe_enqueue_contact_prep(
+    *,
+    user_id: str,
+    request: "SaveCompanyRequest",
+    company_name: str,
+    company_industry: Optional[str],
+) -> None:
+    """Enqueue prepare_company_contacts after a save when the company has
+    strong-enough match quality and a stable company_id. Failures here MUST
+    NOT bubble up — auto-prep is best-effort; the user's save still succeeded.
+    """
+    try:
+        match_quality = request.company_data.get("match_quality")
+        if match_quality not in _AUTO_PREP_MATCH_QUALITIES:
+            return
+        # Contact waterfall keys off company_id; LLM-only companies have no
+        # stable id and would force a name-only lookup with much worse hit rate.
+        if request.source != "db" or not request.company_id:
+            return
+
+        from services.job_queue import enqueue
+        from services.search.apply_now_contract import internal_tier_from_public_match_quality
+
+        tier = internal_tier_from_public_match_quality(match_quality)
+
+        # Idempotency: same (user, company) on a second save MUST NOT
+        # re-enqueue (avoids credit burn on repeat clicks).
+        idempotency_key = f"contacts:{user_id}:{request.company_id}"
+
+        target_role = (
+            request.search_context.get("filters", {}).get("target_role")
+            if isinstance(request.search_context.get("filters"), dict)
+            else None
+        )
+
+        await enqueue(
+            "prepare_company_contacts",
+            {
+                "company_name": company_name,
+                "tier": tier,
+                "company_id": str(request.company_id),
+                "company_data": request.company_data,
+                "target_role": target_role,
+                "industry": company_industry,
+            },
+            user_id=user_id,
+            idempotency_key=idempotency_key,
+            max_attempts=3,
+        )
+        logger.info(
+            "AUTO_PREP_ENQUEUED user=%s company_id=%s tier=%s match_quality=%s",
+            user_id[:8], request.company_id, tier, match_quality,
+        )
+    except Exception:
+        # Worst case: contacts aren't pre-warmed. The on-demand fetch still
+        # works when the user opens the panel. Never block the save.
+        logger.exception("AUTO_PREP_ENQUEUE_FAILED user=%s", user_id[:8])
+
 # CA.11.5: Use shared singleton so browse/matches endpoints see the same
 # cached enrichment data as anywhere else in the process.
 enrichment_cache = get_enrichment_cache(ttl_hours=24)
@@ -264,6 +329,20 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
                 ),
                 name="log_activity:company_saved",
             )
+
+            # Audit D2: auto-prep contacts on save so the contacts panel hits
+            # a warm cache when the user opens the company later. Gated on
+            # match_quality being role_match OR skills_match — for
+            # `explore`/None we skip to avoid spending Apollo+Prospeo credits
+            # on speculative saves. LLM-only companies (no company_id) are
+            # also skipped because the contact waterfall keys off company_id.
+            await _maybe_enqueue_contact_prep(
+                user_id=user_id,
+                request=request,
+                company_name=company_name,
+                company_industry=company_industry,
+            )
+
             return {
                 "success": True,
                 "message": f"Saved {company_name} to your list",
