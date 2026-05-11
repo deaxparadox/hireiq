@@ -125,6 +125,32 @@ async def ready_check():
         checks["gemini"] = "Service unavailable"
         all_ok = False
 
+    # Audit H5: Redis is a soft dependency (auth-JTI blacklist + rate limiting).
+    # When REDIS_URL is unset the app falls back to in-memory state, so we
+    # report "skipped" rather than failing readiness. When REDIS_URL IS set,
+    # the LB should pull the instance out if Redis is unreachable (rate
+    # limiting + JTI revocation would silently degrade otherwise).
+    redis_url = (settings.redis_url or "").strip() if hasattr(settings, "redis_url") else ""
+    if not redis_url:
+        checks["redis"] = "skipped"
+    else:
+        try:
+            from utils.redis_client import get_redis
+            redis = await asyncio.wait_for(get_redis(), timeout=2.0)
+            if redis is None:
+                checks["redis"] = "unreachable"
+                all_ok = False
+            else:
+                await asyncio.wait_for(redis.ping(), timeout=2.0)
+                checks["redis"] = "ok"
+        except asyncio.TimeoutError:
+            checks["redis"] = "timeout"
+            all_ok = False
+        except (ImportError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            logger.exception("Readiness check: Redis failed")
+            checks["redis"] = "Service unavailable"
+            all_ok = False
+
     livekit_url = (settings.LIVEKIT_URL or "").strip()
     if not livekit_url:
         checks["livekit"] = "skipped"

@@ -418,6 +418,10 @@ async def _execute_core_search_impl(
                 "graph_ranking_applied": graph_ranking_applied,
                 # Story 5: transferable industries used for discovery (for response "why")
                 "transferable_industries": transferable_industry_names,
+                # Audit H2: signal-coverage aggregate so the frontend can render
+                # a "limited match data" indicator when too many results are
+                # ranked from partial signals.
+                "signal_coverage": ranked.metadata.get("signal_coverage", {}),
             },
             # Transparency metadata (GPT 5.2)
             profile_fallback_used=len(profile_fallback_fields) > 0,

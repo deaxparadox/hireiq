@@ -156,6 +156,7 @@ async def chat_stream(
         final_companies: list = []
         final_search_context: dict = {}
         text_was_reset = False
+        client_disconnected = False
 
         yield _sse("thread_id", {"thread_id": thread_id})
 
@@ -172,8 +173,20 @@ async def chat_stream(
             # since LLM token gaps can legitimately stall a few seconds.
             async def _run_stream():
                 nonlocal accumulated_text, final_panel_data, final_companies
-                nonlocal final_search_context, text_was_reset
+                nonlocal final_search_context, text_was_reset, client_disconnected
                 async for event in stream:
+                    # Audit H6: if the client closed the SSE connection while
+                    # we were waiting on the LLM, stop forwarding events.
+                    # Closing `stream` here (via the surrounding try/finally)
+                    # cancels the bound astream so we don't keep burning
+                    # tokens on a request nobody is listening to anymore.
+                    if await request.is_disconnected():
+                        client_disconnected = True
+                        logger.info(
+                            "chat SSE client disconnected mid-stream thread=%s",
+                            thread_id,
+                        )
+                        break
                     etype = event.get("type")
                     if etype == "text":
                         chunk = event.get("chunk", "")
@@ -200,6 +213,20 @@ async def chat_stream(
             except asyncio.TimeoutError:
                 logger.warning("chat stream timed out for thread=%s", thread_id)
                 yield _sse("error", {"message": "Request took too long. Please try again."})
+                return
+            finally:
+                # Explicitly close the inner generator so the underlying
+                # astream is cancelled promptly when we stop consuming it
+                # (client disconnect, timeout, or normal completion).
+                try:
+                    await stream.aclose()
+                except Exception:  # noqa: BLE001 — best-effort cleanup
+                    pass
+
+            if client_disconnected:
+                # Skip state persistence + activity log on disconnect; we
+                # don't know what the user actually saw, and a partial
+                # turn would pollute thread history.
                 return
 
             # Persist updated state once (atomic at stream end).

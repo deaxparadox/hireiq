@@ -1258,6 +1258,31 @@ async def rank_and_filter(
     elapsed = time.time() - start
     logger.info("[%s] rank_and_filter: %d companies in %.2fs", thread_id, len(final), elapsed)
 
+    # Audit H2: aggregate the per-card `null_signals` into a single
+    # `signal_coverage` block that the frontend can use to render a
+    # "limited match data" indicator when too many companies lack signal
+    # data (e.g. fresh DB ingest before enrichment has caught up).
+    # `null_signals` ranges 0..6 (six signal dimensions: skills, hiring,
+    # salary, seniority/role, freshness, career-priority); coverage = the
+    # fraction of dimensions WITH data, averaged across the result set.
+    total_dims = 6
+    null_counts = [
+        int((c.get("score_breakdown") or {}).get("null_signals") or 0)
+        for c in final
+    ]
+    if null_counts:
+        avg_nulls = sum(null_counts) / len(null_counts)
+        max_nulls = max(null_counts)
+        # Companies with >= half their signals missing — useful for a UI
+        # banner like "results based on partial data".
+        low_coverage = sum(1 for n in null_counts if n >= 3)
+        coverage = max(0.0, 1.0 - (avg_nulls / total_dims))
+    else:
+        avg_nulls = 0.0
+        max_nulls = 0
+        low_coverage = 0
+        coverage = 1.0
+
     return RankedResult(
         companies=final,
         metadata={
@@ -1272,6 +1297,14 @@ async def rank_and_filter(
             "timing": elapsed,
             "total_before_limit": len(tiered_results),
             "tier_c_fallback": tier_c_fallback_used,
+            "signal_coverage": {
+                # 0.0 = no signals on any card; 1.0 = full coverage everywhere.
+                "coverage": round(coverage, 3),
+                "avg_null_signals": round(avg_nulls, 2),
+                "max_null_signals": max_nulls,
+                "low_coverage_count": low_coverage,
+                "total_dimensions": total_dims,
+            },
         },
     )
 

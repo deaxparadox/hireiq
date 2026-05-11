@@ -1,0 +1,65 @@
+# Pre-commit hook configuration.
+# Audit H10 — keep ruff/mypy versions in lockstep with .github/workflows/backend-ci.yml
+# so CI and local linting agree on rules.
+#
+# Setup:
+#   pip install pre-commit
+#   pre-commit install
+#
+# To run against all files (e.g. after first install):
+#   pre-commit run --all-files
+#
+# Frontend (ESLint/Prettier) is intentionally NOT wired here yet — frontend
+# linting today runs in CI via `npm run lint`. Add hooks for it when the
+# team is ready to enforce on every commit.
+
+repos:
+  # ── ruff: linter + formatter for the backend (Python) ─────────────────
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.0  # matches backend-ci.yml
+    hooks:
+      # Lint, autofix what's safe to autofix.
+      - id: ruff
+        args: [--fix]
+        files: ^backend/
+      # Format (replaces black).
+      - id: ruff-format
+        files: ^backend/
+
+  # ── mypy: type-check the curated allowlist matched in CI ──────────────
+  # We deliberately do NOT run mypy against the full tree here; backend-ci.yml
+  # has a curated list of clean modules, and pre-commit should reflect that
+  # so contributors don't hit a wall of pre-existing type errors locally.
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.13.0  # matches backend-ci.yml
+    hooks:
+      - id: mypy
+        files: ^backend/(core|utils|config)/
+        args: [--ignore-missing-imports, --no-strict-optional]
+        additional_dependencies:
+          - "pydantic>=2.0"
+          - "types-requests"
+
+  # ── basic hygiene ─────────────────────────────────────────────────────
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: end-of-file-fixer
+        # Don't touch generated/lock files.
+        exclude: ^(.*\.lock|frontend/.*\.tsbuildinfo)$
+      - id: trailing-whitespace
+        exclude: ^(.*\.md|.*\.lock|frontend/.*\.tsbuildinfo)$
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+      # Block accidental commits of credential-like content.
+      - id: detect-private-key
+
+  # ── secret scanning: catch hardcoded API keys before they ship ────────
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks
