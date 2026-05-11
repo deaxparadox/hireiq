@@ -71,7 +71,12 @@ _RESEND_TRANSIENT_ERRORS = (
 )
 
 
-async def _send_via_resend_with_retry(resend_module: Any, payload: Dict[str, Any]) -> Any:
+async def _send_via_resend_with_retry(
+    resend_module: Any,
+    payload: Dict[str, Any],
+    *,
+    idempotency_key: Optional[str] = None,
+) -> Any:
     """Run the synchronous resend.Emails.send in a worker thread with a
     per-attempt timeout and bounded retries on transient errors.
 
@@ -79,14 +84,30 @@ async def _send_via_resend_with_retry(resend_module: Any, payload: Dict[str, Any
     can supply a mock; in production it's the lazy-loaded module returned
     by EmailService._get_resend().
 
+    When `idempotency_key` is provided, it is forwarded to Resend as the
+    `Idempotency-Key` header via SendOptions (SDK >= 2.30). Resend dedupes
+    server-side within a 24h window — so two racing requests with the
+    same key won't double-charge or double-deliver, even if our app-level
+    distributed lock is bypassed (e.g. Redis unavailable). Audit #25.
+
     Raises the last transient exception if all attempts time out / fail
     transiently. Re-raises any non-transient exception immediately.
     """
+    # SendOptions is the kw the SDK uses for non-payload knobs like the
+    # idempotency key. Older SDKs that don't accept it would 500 on the
+    # extra positional, so only pass when we have a key.
+    options = {"idempotency_key": idempotency_key} if idempotency_key else None
+
     last_exc: Optional[BaseException] = None
     for attempt in range(1, RESEND_MAX_ATTEMPTS + 1):
         try:
+            if options is None:
+                return await asyncio.wait_for(
+                    asyncio.to_thread(resend_module.Emails.send, payload),
+                    timeout=RESEND_PER_ATTEMPT_TIMEOUT_S,
+                )
             return await asyncio.wait_for(
-                asyncio.to_thread(resend_module.Emails.send, payload),
+                asyncio.to_thread(resend_module.Emails.send, payload, options),
                 timeout=RESEND_PER_ATTEMPT_TIMEOUT_S,
             )
         except _RESEND_TRANSIENT_ERRORS as exc:
@@ -101,6 +122,26 @@ async def _send_via_resend_with_retry(resend_module: Any, payload: Dict[str, Any
 
     assert last_exc is not None  # only path that breaks the loop
     raise last_exc
+
+
+def _compute_email_idempotency_key(user_id: str, to_email: str, body_hash: str) -> str:
+    """Stable idempotency key for a (user, recipient, content) triple.
+
+    Same body to same recipient from same user → same key → Resend
+    dedupes server-side within its 24h window. Different body (intentional
+    follow-up with rewritten copy) → different key → goes through. The
+    app-level 24h dedup query and DB-level UNIQUE on
+    (user_id, to_email, sent_at) cover the same-content-different-time
+    case.
+
+    sha256 hex is 64 chars; Resend accepts up to 256."""
+    h = hashlib.sha256()
+    h.update(user_id.encode("utf-8"))
+    h.update(b":")
+    h.update(to_email.lower().encode("utf-8"))
+    h.update(b":")
+    h.update(body_hash.encode("utf-8"))
+    return h.hexdigest()
 
 
 class EmailService:
@@ -452,27 +493,42 @@ class EmailService:
             to_email, body_html, referral_code=referral_code
         )
 
+        # Audit #25: stable idempotency key for the Resend send. Resend
+        # dedupes server-side within a 24h window, so even if the app-
+        # level distributed lock is bypassed (Redis down) and two racing
+        # requests both pass the 24h DB check, Resend will only deliver
+        # one email and return the same response to both callers. The
+        # subsequent DB INSERT race is blocked by the UNIQUE constraint
+        # (sent_emails_user_recipient_sent_at_unique) added in 035.
+        body_hash = hashlib.sha256(body_with_footer.encode()).hexdigest()
+        idempotency_key = _compute_email_idempotency_key(user_id, to_email, body_hash)
+
         try:
             # Send via Resend (with per-attempt timeout + bounded retries
             # — see _send_via_resend_with_retry above)
-            response = await _send_via_resend_with_retry(resend, {
-                "from": from_email,
-                "to": to_email,
-                "subject": subject,
-                "html": body_with_footer,
-                "reply_to": user_email,
-                "headers": {
-                    CUSTOM_HEADER_EMAIL_ID: email_id,
-                    "List-Unsubscribe": list_unsubscribe_header,
-                }
-            })
+            response = await _send_via_resend_with_retry(
+                resend,
+                {
+                    "from": from_email,
+                    "to": to_email,
+                    "subject": subject,
+                    "html": body_with_footer,
+                    "reply_to": user_email,
+                    "headers": {
+                        CUSTOM_HEADER_EMAIL_ID: email_id,
+                        "List-Unsubscribe": list_unsubscribe_header,
+                    },
+                },
+                idempotency_key=idempotency_key,
+            )
 
             external_id = (
                 response.get("id") if isinstance(response, dict)
                 else getattr(response, 'id', None)
             )
 
-            # Create typed record
+            # Create typed record (reuse body_hash computed for the
+            # idempotency key above so we hash the body once, not twice).
             record = SentEmailRecord(
                 id=email_id,
                 user_id=user_id,
@@ -480,7 +536,7 @@ class EmailService:
                 company_id=company_id,
                 to_email=to_email,
                 subject=subject,
-                body_hash=hashlib.sha256(body_with_footer.encode()).hexdigest(),
+                body_hash=body_hash,
                 external_id=external_id,
                 status=EmailStatus.SENT,
             )

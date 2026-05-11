@@ -489,3 +489,84 @@ async def test_get_sent_emails_coerces_null_counter_to_zero():
 
     assert records[0].open_count == 0
     assert records[0].click_count == 0
+
+
+# ============================================
+# Audit #25 — Resend idempotency key
+# ============================================
+
+def test_compute_email_idempotency_key_is_stable_for_same_inputs():
+    """Same (user, recipient, body) MUST produce the same key — that's
+    what lets Resend dedupe two racing requests."""
+    import sys
+    svc = sys.modules["services.email.email_service"]
+
+    k1 = svc._compute_email_idempotency_key("u-1", "to@example.com", "bodyhash123")
+    k2 = svc._compute_email_idempotency_key("u-1", "to@example.com", "bodyhash123")
+    assert k1 == k2
+    # sha256 hex is 64 chars
+    assert len(k1) == 64
+
+
+def test_compute_email_idempotency_key_differs_when_body_differs():
+    """Different content → different key → both sends go through. The
+    24h app-level dedup catches the wrong-intent case."""
+    import sys
+    svc = sys.modules["services.email.email_service"]
+
+    a = svc._compute_email_idempotency_key("u-1", "to@example.com", "hash-A")
+    b = svc._compute_email_idempotency_key("u-1", "to@example.com", "hash-B")
+    assert a != b
+
+
+def test_compute_email_idempotency_key_is_case_insensitive_on_recipient():
+    """RFC says email local-part is technically case-sensitive but in
+    practice nobody uses that. Normalising avoids two racers w/ different
+    casing on the same address producing different keys and bypassing
+    Resend's dedup."""
+    import sys
+    svc = sys.modules["services.email.email_service"]
+
+    lower = svc._compute_email_idempotency_key("u-1", "to@example.com", "hash")
+    upper = svc._compute_email_idempotency_key("u-1", "TO@EXAMPLE.COM", "hash")
+    assert lower == upper
+
+
+@pytest.mark.asyncio
+async def test_send_via_resend_with_retry_forwards_idempotency_key(monkeypatch):
+    """When an idempotency_key is provided, the Resend SDK must be called
+    with the SendOptions positional carrying that key. Without one, the
+    options arg is omitted entirely (older SDK compatibility)."""
+    import sys
+    svc = sys.modules["services.email.email_service"]
+    monkeypatch.setattr(svc, "RESEND_BACKOFF_BASE_S", 0.0)
+
+    call_args = {}
+
+    def fake_send(payload, options=None):
+        call_args["payload"] = payload
+        call_args["options"] = options
+        return {"id": "resend-ok"}
+
+    fake_resend = Mock()
+    fake_resend.Emails.send.side_effect = fake_send
+
+    # With key
+    result = await svc._send_via_resend_with_retry(
+        fake_resend, {"to": "x@y.com"}, idempotency_key="abc123"
+    )
+    assert result == {"id": "resend-ok"}
+    assert call_args["options"] == {"idempotency_key": "abc123"}
+
+    # Without key — options omitted (call_args still has options=None
+    # because that's the default in fake_send; what matters is whether
+    # the SDK was invoked with one positional or two).
+    call_args.clear()
+    fake_resend.Emails.send.reset_mock(side_effect=False)
+    fake_resend.Emails.send.side_effect = fake_send
+    await svc._send_via_resend_with_retry(fake_resend, {"to": "x@y.com"})
+    # Verify the SDK was called with a single positional (no options).
+    last_call = fake_resend.Emails.send.call_args
+    assert len(last_call.args) == 1, (
+        f"Expected 1 positional when no key, got {len(last_call.args)}: {last_call.args}"
+    )
