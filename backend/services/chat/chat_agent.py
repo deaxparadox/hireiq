@@ -9,6 +9,9 @@ import asyncio
 import logging
 from typing import Any, Dict, List, Optional
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
+
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
 from config.settings import settings
@@ -273,8 +276,20 @@ async def _get_company_details(company_name: str) -> Dict[str, Any]:
         )
         if response.data:
             return {"company": response.data[0]}
-    except Exception as e:
-        logger.warning(f"get_company_details failed for {company_name}: {e}")
+    except (
+        PostgrestAPIError,
+        httpx.HTTPError,
+        asyncio.TimeoutError,
+        ConnectionError,
+        RuntimeError,
+        ValueError,
+        TypeError,
+        KeyError,
+    ) as e:
+        # CR-3: Supabase query failures are transport / parse / shape.
+        # A NameError or AttributeError here would be a coding bug we
+        # want to surface, not swallow.
+        logger.warning("get_company_details failed for %s: %s", company_name, e)
     return {"company": None}
 
 
@@ -451,9 +466,18 @@ async def handle_chat_message_stream(
                 if text:
                     streamed_text_parts.append(text)
                     yield {"type": "text", "chunk": text}
-    except Exception as e:
-        # Stream failure: fall through to non-streaming path below so the
-        # user still gets *some* response. protected_ainvoke re-applies retry.
+    except (
+        asyncio.TimeoutError,
+        httpx.HTTPError,
+        ConnectionError,
+        RuntimeError,
+        ValueError,
+        TypeError,
+        KeyError,
+    ) as e:
+        # CR-3: stream failure → fall through to non-streaming path so
+        # the user still gets *some* response. protected_ainvoke re-
+        # applies retry. Narrow set keeps coding bugs visible.
         logger.warning("chat stream failed mid-tool-decision (%s); falling back", e)
         aggregated = await protected_ainvoke(
             llm_with_tools,

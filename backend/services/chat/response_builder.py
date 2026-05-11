@@ -2,8 +2,11 @@
 Formats company search results into panel_data for the frontend,
 and generates a conversational response text via Gemini.
 """
+import asyncio
 import logging
 from typing import Any, Dict, List
+
+import httpx
 
 from core.llm import llm
 from services.search.company_fields import transform_company_for_frontend
@@ -196,8 +199,18 @@ async def _generate_response_text(
         text = _extract_chunk_text(raw).strip()
         if text:
             return text
-    except Exception as e:
-        logger.warning(f"Response text generation failed: {e}")
+    except (
+        asyncio.TimeoutError,
+        httpx.HTTPError,
+        ConnectionError,
+        RuntimeError,
+        ValueError,
+        TypeError,
+    ) as e:
+        # CR-3: narrow from blanket Exception. LLM transports + JSON
+        # parsing are the realistic failure modes here; anything else
+        # (a coding bug) should surface, not be hidden by a warning.
+        logger.warning("Response text generation failed: %s", e)
     return _fallback_response(companies, search_context)
 
 
@@ -245,8 +258,17 @@ async def stream_chat_response(
             if text:
                 streamed_any = True
                 yield text
-    except Exception as e:
-        logger.warning(f"Response text streaming failed: {e}")
+    except (
+        asyncio.TimeoutError,
+        httpx.HTTPError,
+        ConnectionError,
+        RuntimeError,
+        ValueError,
+        TypeError,
+    ) as e:
+        # CR-3: streaming failure modes are transport + chunk-parse. A
+        # coding bug should NOT be swallowed here — let it surface.
+        logger.warning("Response text streaming failed: %s", e)
 
     if not streamed_any:
         yield _fallback_response(companies, search_context)
