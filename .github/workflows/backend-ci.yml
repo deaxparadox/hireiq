@@ -160,7 +160,18 @@ jobs:
             services/contacts/usage_tracker.py \
             utils/background_tasks.py \
             services/email/constants.py \
-            models/api_response.py
+            models/api_response.py \
+            models/apply_now.py \
+            models/portfolio_schemas.py \
+            models/user_interactions.py \
+            middleware/request_id.py \
+            middleware/error_handler.py \
+            middleware/rate_limit.py \
+            utils/pii.py \
+            utils/redis_client.py \
+            utils/distributed_lock.py \
+            utils/audit_log.py \
+            utils/html_sanitize.py
 
   test:
     name: pytest (curated suites)
