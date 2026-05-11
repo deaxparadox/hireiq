@@ -6,7 +6,7 @@ Handles thumbs up/down, bookmarking, and content reporting functionality
 
 from fastapi import APIRouter, HTTPException, Depends, Query, Request
 from typing import Optional
-from datetime import datetime
+from datetime import datetime, timezone
 import uuid
 import logging
 
@@ -196,7 +196,7 @@ async def submit_feedback(
         existing_result = existing_feedback.execute()
         
         feedback_id = str(uuid.uuid4())
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         
         # Prepare feedback data
         feedback_data = {
@@ -447,7 +447,7 @@ async def create_bookmark(
         
         # Create new bookmark
         bookmark_id = str(uuid.uuid4())
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         
         bookmark_data = {
             'id': bookmark_id,
@@ -637,7 +637,7 @@ async def update_bookmark(
             update_fields['category'] = update_data.category
         
         if update_fields:
-            update_fields['updated_at'] = datetime.utcnow().isoformat()
+            update_fields['updated_at'] = datetime.now(timezone.utc).isoformat()
             
             result = db.table('user_bookmarks')\
                 .update(update_fields)\
@@ -692,7 +692,7 @@ async def delete_bookmark(
         result = db.table('user_bookmarks')\
             .update({\
                 'is_deleted': True,\
-                'updated_at': datetime.utcnow().isoformat()\
+                'updated_at': datetime.now(timezone.utc).isoformat()\
             })\
             .eq('id', bookmark_id)\
             .execute()
@@ -763,7 +763,7 @@ async def submit_report(
         
         # Create report
         report_id = str(uuid.uuid4())
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         
         # Calculate review priority based on severity and report type
         priority_map = {
@@ -1096,7 +1096,7 @@ async def interactions_health_check():
         
         return {
             "status": status,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "services": {
                 "database": "available" if db_available else "unavailable",
                 "feedback": "operational",
@@ -1109,6 +1109,6 @@ async def interactions_health_check():
         logger.error(f"Health check failed: {e}")
         return {
             "status": "unhealthy",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "error": "Service unavailable"
         }

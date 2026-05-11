@@ -15,7 +15,7 @@ Contains 7 endpoints:
 import asyncio
 import json
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import httpx
@@ -200,7 +200,7 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
             # Update existing entry
             update_data = {
                 'status': request.status,
-                'status_updated_at': datetime.utcnow().isoformat(),
+                'status_updated_at': datetime.now(timezone.utc).isoformat(),
                 'company_data': request.company_data,  # Update company data
                 'search_context': request.search_context  # Update search context
             }
@@ -228,8 +228,8 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
             'search_context': request.search_context,
             'status': request.status,
             'source': request.source,
-            'saved_at': datetime.utcnow().isoformat(),
-            'status_updated_at': datetime.utcnow().isoformat()
+            'saved_at': datetime.now(timezone.utc).isoformat(),
+            'status_updated_at': datetime.now(timezone.utc).isoformat()
         }
         
         logger.info(f"   - Inserting new save record")
@@ -817,8 +817,8 @@ async def update_company_status(
         # Build update data
         update_data = {
             'status': new_status,
-            'status_updated_at': datetime.utcnow().isoformat(),
-            'last_activity_at': datetime.utcnow().isoformat(),
+            'status_updated_at': datetime.now(timezone.utc).isoformat(),
+            'last_activity_at': datetime.now(timezone.utc).isoformat(),
         }
 
         # Story 13 (reduced): store rejection reason on close-out statuses
@@ -832,20 +832,20 @@ async def update_company_status(
                 .eq('user_id', user_id)\
                 .execute()
             if current.data and not current.data[0].get('rejected_at'):
-                update_data["rejected_at"] = datetime.utcnow().isoformat()
+                update_data["rejected_at"] = datetime.now(timezone.utc).isoformat()
 
         # Auto-set contacted_at when status changes to 'contacted' (if not already set)
         if new_status == 'contacted':
             current = db_auth_manager.supabase.table('saved_companies').select('contacted_at').eq('id', company_id).eq('user_id', user_id).execute()
             if current.data and not current.data[0].get('contacted_at'):
-                update_data['contacted_at'] = datetime.utcnow().isoformat()
+                update_data['contacted_at'] = datetime.now(timezone.utc).isoformat()
                 logger.info(f"   - Auto-setting contacted_at timestamp")
 
         # Auto-set applied_at and applied_job_id when status changes to 'applied'
         if new_status == 'applied':
             current = db_auth_manager.supabase.table('saved_companies').select('applied_at').eq('id', company_id).eq('user_id', user_id).execute()
             if current.data and not current.data[0].get('applied_at'):
-                update_data['applied_at'] = datetime.utcnow().isoformat()
+                update_data['applied_at'] = datetime.now(timezone.utc).isoformat()
                 logger.info(f"   - Auto-setting applied_at timestamp")
             # Store the specific job ID that was applied to — this is the reliable path.
             # The fire-and-forget activities POST can fail; this column cannot be lost
@@ -1082,8 +1082,8 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
 
         # Step 3: Query jobs table for open jobs within last 60 days
         # Calculate 60 days ago from now
-        from datetime import timedelta
-        cutoff_date = (datetime.utcnow() - timedelta(days=60)).isoformat()
+        from datetime import timedelta, timezone
+        cutoff_date = (datetime.now(timezone.utc) - timedelta(days=60)).isoformat()
 
         try:
             # Include required_skills and seniority for job matching (compute_job_relevance_reason expects these)
@@ -1194,7 +1194,7 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
             "structured_jobs": structured_jobs,
             "job_count": len(formatted_jobs),
             "search_context": search_context,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
 
     except HTTPException:

@@ -348,7 +348,7 @@ async def get_admin_analytics(request: Request):
                     "database_configured": bool(settings.supabase_url and settings.supabase_key)
                 }
             },
-            "generated_at": datetime.utcnow().isoformat()
+            "generated_at": datetime.now(timezone.utc).isoformat()
         }
 
     except HTTPException:
@@ -589,7 +589,7 @@ async def debug_get_context(
                     "current_search": state.get("conversation_context", {}).get("current_search", {}),
                     "shown_companies": state.get("conversation_context", {}).get("shown_companies", []),
                     "turn_count": state.get("conversation_context", {}).get("turn_count", 0),
-                    "timestamp": datetime.utcnow().isoformat()
+                    "timestamp": datetime.now(timezone.utc).isoformat()
                 }
         return {
             "thread_id": thread_id,
@@ -599,12 +599,12 @@ async def debug_get_context(
             "shown_companies": [],
             "turn_count": 0,
             "error": "No conversation state found for this thread",
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
     except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; debug context fetch can fail for expected transport/state issues.
         return {
             "thread_id": thread_id,
             "error": "Failed to retrieve context",
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }

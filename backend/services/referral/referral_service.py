@@ -134,7 +134,7 @@ class ReferralService:
                 return False
 
             click_id = result.data[0]["id"]
-            from datetime import datetime
+            from datetime import datetime, timezone
 
             # Atomic guard: only update if still unconverted. If another concurrent
             # request claimed the click between our SELECT and UPDATE, the .eq filter
@@ -144,7 +144,7 @@ class ReferralService:
                 db_auth_manager.supabase.table("referral_clicks")
                 .update({
                     "converted": True,
-                    "converted_at": datetime.utcnow().isoformat(),
+                    "converted_at": datetime.now(timezone.utc).isoformat(),
                     "referred_user_id": referred_user_id,
                 })
                 .eq("id", click_id)

@@ -7,7 +7,7 @@ Sends emails via Resend API, stores records, and auto-updates company status.
 Design decisions (from GPT5.2 review):
 1. status is DELIVERY-ONLY: sent | failed | delivered | bounced
 2. Auto-update company status is SAFE - only if NO prior email_sent activity exists
-3. Use datetime.utcnow().isoformat(), NOT 'now()' strings
+3. Use datetime.now(timezone.utc).isoformat(), NOT 'now()' strings
 4. Store body_hash instead of full body for privacy
 
 Following CODING_STANDARDS.md:
@@ -22,7 +22,7 @@ import os
 import uuid
 import hashlib
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, Optional, List, Tuple
 
 from utils.pii import mask_email
@@ -369,8 +369,8 @@ class EmailService:
         try:
             service_client = self._get_service_client()
             if service_client is not None:
-                from datetime import timedelta
-                cutoff = (datetime.utcnow() - timedelta(hours=24)).isoformat()
+                from datetime import timedelta, timezone
+                cutoff = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
                 dup_check = (
                     service_client.table("sent_emails")
                     .select("id")
@@ -482,7 +482,7 @@ class EmailService:
             return
 
         try:
-            now = datetime.utcnow().isoformat()
+            now = datetime.now(timezone.utc).isoformat()
 
             service_client.table('sent_emails').insert({
                 'id': record.id,
@@ -594,7 +594,7 @@ class EmailService:
                 .execute()
 
             if result.data and result.data[0].get('status') == 'interested':
-                now = datetime.utcnow().isoformat()
+                now = datetime.now(timezone.utc).isoformat()
 
                 service_client.table('saved_companies')\
                     .update({

@@ -6,7 +6,7 @@ import json
 import logging
 import re
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Optional
 
 import httpx
@@ -237,14 +237,14 @@ class TailoredResumeService:
         entry = _resume_cache.get(key)
         if not entry:
             return None
-        if datetime.utcnow() - entry["cached_at"] > _CACHE_TTL:
+        if datetime.now(timezone.utc) - entry["cached_at"] > _CACHE_TTL:
             _resume_cache.pop(key, None)
             return None
         return entry["payload"]
 
     def _cache_put(self, key: str, payload: Dict[str, Any]) -> None:
         _resume_cache[key] = {
-            "cached_at": datetime.utcnow(),
+            "cached_at": datetime.now(timezone.utc),
             "payload": payload,
         }
 

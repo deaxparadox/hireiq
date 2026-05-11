@@ -45,7 +45,7 @@ async def resend_webhook(request: Request):
     IMPORTANT (from GPT5.2 review):
     - status is DELIVERY-ONLY: sent | delivered | bounced | failed
     - opened/clicked are tracked via counters, NOT status
-    - Use datetime.utcnow().isoformat(), NOT 'now()' strings
+    - Use datetime.now(timezone.utc).isoformat(), NOT 'now()' strings
 
     Returns:
         Always 200 OK to prevent Resend retries.

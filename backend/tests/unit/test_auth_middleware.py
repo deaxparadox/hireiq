@@ -12,7 +12,7 @@ How to run:
 """
 
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from unittest.mock import patch, MagicMock
 
 import jwt
@@ -36,7 +36,7 @@ from middleware.auth import (
 # -----------------------------------------------------------------------------
 
 def _make_future_exp():
-    return int((datetime.utcnow() + timedelta(hours=1)).timestamp())
+    return int((datetime.now(timezone.utc) + timedelta(hours=1)).timestamp())
 
 
 def _make_payload(sub="user-123", email="test@example.com", exp=None):
@@ -63,7 +63,7 @@ def test_authenticated_user_valid():
 
 
 def test_authenticated_user_expired():
-    exp = int((datetime.utcnow() - timedelta(minutes=1)).timestamp())
+    exp = int((datetime.now(timezone.utc) - timedelta(minutes=1)).timestamp())
     u = AuthenticatedUser(_make_payload(exp=exp))
     assert u.is_valid() is False
 
@@ -99,7 +99,7 @@ async def test_validate_token_debug_mode_accepts_valid_structure(mock_settings):
 async def test_validate_token_debug_mode_rejects_expired(mock_settings):
     mock_settings.debug = True
     validator = SupabaseJWTValidator()
-    exp = int((datetime.utcnow() - timedelta(minutes=1)).timestamp())
+    exp = int((datetime.now(timezone.utc) - timedelta(minutes=1)).timestamp())
     token = _encode_debug_token(_make_payload(exp=exp))
     user = await validator.validate_token(token)
     assert user is None

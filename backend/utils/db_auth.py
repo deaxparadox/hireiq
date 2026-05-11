@@ -7,7 +7,7 @@ Profile sync uses 20 profile fields (post 012 profile schema migration).
 import logging
 from contextvars import ContextVar
 from typing import Dict, Any, Optional, List
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from supabase import create_client, Client
 import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
@@ -268,8 +268,8 @@ class DatabaseAuthManager:
                 'user_id': user_id,
                 'is_anonymous': False,
                 'migrated_from_anonymous': False,
-                'started_at': datetime.utcnow().isoformat(),
-                'last_activity': datetime.utcnow().isoformat()
+                'started_at': datetime.now(timezone.utc).isoformat(),
+                'last_activity': datetime.now(timezone.utc).isoformat()
             }
             
             print(f"🔍 DB: Session data: {session_data}")
@@ -677,7 +677,7 @@ class DatabaseAuthManager:
                     update_data[field] = updates[field]
 
             # Always update last_activity
-            update_data['last_activity'] = datetime.utcnow().isoformat()
+            update_data['last_activity'] = datetime.now(timezone.utc).isoformat()
 
             print(f"🔍 DB: Updating session {thread_id} with {len(update_data)} fields")
             print(f"🔍 DB: Update fields: {list(update_data.keys())}")
@@ -726,8 +726,8 @@ class DatabaseAuthManager:
                 .execute()
 
             update_data = {
-                'ended_at': datetime.utcnow().isoformat(),
-                'last_activity': datetime.utcnow().isoformat()
+                'ended_at': datetime.now(timezone.utc).isoformat(),
+                'last_activity': datetime.now(timezone.utc).isoformat()
             }
 
             if summary:
@@ -738,7 +738,7 @@ class DatabaseAuthManager:
                 started_at = session_result.data[0].get('started_at')
                 if started_at:
                     start_time = datetime.fromisoformat(started_at.replace('Z', '+00:00'))
-                    duration = (datetime.utcnow() - start_time.replace(tzinfo=None)).total_seconds()
+                    duration = (datetime.now(timezone.utc) - start_time.replace(tzinfo=None)).total_seconds()
                     update_data['session_duration_seconds'] = int(duration)
 
             result = self.supabase.table('conversation_sessions')\
@@ -1056,7 +1056,7 @@ async def log_user_interaction(thread_id: str, user_id: Optional[str], interacti
     full_data = {
         'thread_id': thread_id,
         'user_id': user_id,
-        'timestamp': datetime.utcnow().isoformat(),
+        'timestamp': datetime.now(timezone.utc).isoformat(),
         'turn_number': 1,  # Default value for required field
         **interaction_data
     }

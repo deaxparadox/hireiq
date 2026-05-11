@@ -21,7 +21,7 @@ Following CODING_STANDARDS.md:
 """
 
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 import httpx
@@ -59,7 +59,7 @@ def is_reminder_overdue(due_at: datetime, status: str) -> bool:
     """Check if a reminder is overdue. Pure function."""
     if status != "pending":
         return False
-    return datetime.utcnow() > due_at
+    return datetime.now(timezone.utc) > due_at
 
 
 def format_activity_for_response(
@@ -261,7 +261,7 @@ async def create_activity(
             "contact_id": activity_request.contact_id,
             "job_id": activity_request.job_id,
             "metadata": activity_request.metadata,
-            "created_at": datetime.utcnow().isoformat(),
+            "created_at": datetime.now(timezone.utc).isoformat(),
         }
 
         result = db_auth_manager.supabase.table("activities").insert(activity_data).execute()
@@ -379,7 +379,7 @@ async def create_reminder(
             "company_id": reminder_request.company_id,
             "contact_id": reminder_request.contact_id,
             "metadata": reminder_request.metadata or {},
-            "created_at": datetime.utcnow().isoformat(),
+            "created_at": datetime.now(timezone.utc).isoformat(),
         }
 
         result = db_auth_manager.supabase.table("reminders").insert(reminder_data).execute()
@@ -401,7 +401,7 @@ async def create_reminder(
                 "reminder_type": reminder_request.reminder_type.value,
                 "title": reminder_request.title,
             },
-            "created_at": datetime.utcnow().isoformat(),
+            "created_at": datetime.now(timezone.utc).isoformat(),
         }
         db_auth_manager.supabase.table("activities").insert(activity_data).execute()
 
@@ -448,7 +448,7 @@ async def update_reminder(
         if update_request.status is not None:
             update_data["status"] = update_request.status.value
             if update_request.status == ReminderStatus.COMPLETED:
-                update_data["completed_at"] = datetime.utcnow().isoformat()
+                update_data["completed_at"] = datetime.now(timezone.utc).isoformat()
 
         if not update_data:
             raise HTTPException(status_code=400, detail="No fields to update")
@@ -533,7 +533,7 @@ async def complete_reminder(
 
         update_data = {
             "status": "completed",
-            "completed_at": datetime.utcnow().isoformat(),
+            "completed_at": datetime.now(timezone.utc).isoformat(),
         }
 
         result = db_auth_manager.supabase.table("reminders").update(update_data).eq("id", reminder_id).eq("user_id", user_id).execute()
@@ -554,7 +554,7 @@ async def complete_reminder(
                 "reminder_id": reminder_id,
                 "title": updated.get("title"),
             },
-            "created_at": datetime.utcnow().isoformat(),
+            "created_at": datetime.now(timezone.utc).isoformat(),
         }
         db_auth_manager.supabase.table("activities").insert(activity_data).execute()
 
@@ -615,7 +615,7 @@ async def snooze_reminder(
                 "title": updated.get("title"),
                 "snoozed_until": snooze_request.snooze_until.isoformat(),
             },
-            "created_at": datetime.utcnow().isoformat(),
+            "created_at": datetime.now(timezone.utc).isoformat(),
         }
         db_auth_manager.supabase.table("activities").insert(activity_data).execute()
 
@@ -747,7 +747,7 @@ async def get_tracking_summary(request: Request):
         recent_activities = [format_activity_for_response(a, summary_company_lookup) for a in recent_rows]
 
         # Get activity count for this week
-        week_ago = (datetime.utcnow() - timedelta(days=7)).isoformat()
+        week_ago = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
         week_activities_result = db_auth_manager.supabase.table("activities").select("id").eq("user_id", user_id).gte("created_at", week_ago).execute()
         activities_this_week = len(week_activities_result.data) if week_activities_result.data else 0
 
