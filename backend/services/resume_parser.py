@@ -9,7 +9,7 @@ import logging
 import re
 from typing import Any, Dict, List, Tuple
 
-from core.llm import llm as _resume_llm
+from core.llm import llm_no_think as _resume_llm
 
 logger = logging.getLogger(__name__)
 

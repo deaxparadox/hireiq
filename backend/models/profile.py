@@ -463,7 +463,13 @@ def _coerce_list_fields(profile: Dict[str, Any]) -> Dict[str, Any]:
 def split_profile(full_profile: Dict[str, Any]) -> Tuple[CandidateProfile, SearchBrief, PrivateFactSheet, Dict[str, Any]]:
     """Split a full user_profiles row into three documents (Story 7). Coerces list fields from string when needed."""
     normalized = _coerce_list_fields(full_profile)
-    cp = CandidateProfile(**{k: normalized.get(k) for k in CANDIDATE_PROFILE_KEYS if k in normalized})
+    cp_data = {k: normalized.get(k) for k in CANDIDATE_PROFILE_KEYS if k in normalized}
+    qa = cp_data.get("quantified_achievements")
+    if isinstance(qa, list):
+        cp_data["quantified_achievements"] = [
+            a["text"] if isinstance(a, dict) else a for a in qa if a is not None
+        ]
+    cp = CandidateProfile(**cp_data)
     sb = SearchBrief(**{k: normalized.get(k) for k in SEARCH_BRIEF_KEYS if k in normalized})
     pf = PrivateFactSheet(**{k: normalized.get(k) for k in PRIVATE_FACT_SHEET_KEYS if k in normalized})
     return cp, sb, pf, normalized

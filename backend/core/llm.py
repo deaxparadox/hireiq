@@ -455,9 +455,10 @@ def _get_llm_semaphore():
 class _LLMProxy:
     """Proxy that creates a fresh LLM instance on each use in tests."""
 
-    def __init__(self, is_structured: bool = False, is_lite: bool = False):
+    def __init__(self, is_structured: bool = False, is_lite: bool = False, no_think: bool = False):
         self._is_structured = is_structured
         self._is_lite = is_lite
+        self._no_think = no_think
 
     def _get_instance(self):
         # Always create a fresh instance - safer for different event loops
@@ -476,6 +477,13 @@ class _LLMProxy:
                 temperature=0.0,
                 google_api_key=settings.google_api_key,
                 max_output_tokens=512,
+            )
+        elif self._no_think:
+            return ChatGoogleGenerativeAI(
+                model=settings.llm_model,
+                temperature=0.0,
+                google_api_key=settings.google_api_key,
+                thinking_budget=0,
             )
         else:
             return ChatGoogleGenerativeAI(
@@ -596,6 +604,7 @@ class _LLMProxy:
 llm = _LLMProxy(is_structured=False)
 structured_llm = _LLMProxy(is_structured=True)
 llm_lite = _LLMProxy(is_structured=False, is_lite=True)
+llm_no_think = _LLMProxy(is_structured=False, no_think=True)
 
 
 # ---------------------------------------------------------------------------
@@ -825,7 +834,7 @@ logger.info(
 
 # Export variables for use in endpoints
 __all__ = [
-    'llm', 'llm_lite', 'structured_llm',
+    'llm', 'llm_lite', 'llm_no_think', 'structured_llm',
     'grounded_search_client', 'grounded_search_config', 'grounded_search_model',
     'use_new_client'
 ]
