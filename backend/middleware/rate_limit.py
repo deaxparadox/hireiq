@@ -119,10 +119,16 @@ def _slowapi_storage_uri() -> Optional[str]:
         if not normalised.startswith(("redis://", "rediss://", "unix://")):
             return None
         # Cap connection pool to 2 so free-tier Redis (max 30 clients) isn't
-        # exhausted. slowapi/limits creates its own pool — without this cap,
-        # each worker thread opens connections until "max number of clients reached".
+        # exhausted. Add fast-fail timeouts so a saturated Redis doesn't stall
+        # requests for 23+ seconds while the retry loop burns time.
         sep = "&" if "?" in normalised else "?"
-        return f"{normalised}{sep}max_connections=2"
+        return (
+            f"{normalised}{sep}"
+            "max_connections=2"
+            "&socket_connect_timeout=1"
+            "&socket_timeout=1"
+            "&retry_on_timeout=False"
+        )
     except Exception:
         # If we can't even normalise, fall back to in-memory. Real
         # connection health is verified later by slowapi itself.
