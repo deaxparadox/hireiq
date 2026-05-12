@@ -67,7 +67,14 @@ async def _init_redis():
     url = _normalize_redis_url(raw_url)
     try:
         import redis.asyncio as aioredis
-        client = aioredis.from_url(url, decode_responses=True, socket_connect_timeout=2)
+        client = aioredis.from_url(
+            url,
+            decode_responses=True,
+            socket_connect_timeout=1,  # fail fast — don't stall requests on saturated Redis
+            socket_timeout=1,
+            retry_on_timeout=False,
+            max_connections=2,
+        )
         await client.ping()
         _redis = client
         _redis_available = True

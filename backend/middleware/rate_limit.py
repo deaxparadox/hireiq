@@ -118,7 +118,17 @@ def _slowapi_storage_uri() -> Optional[str]:
         # Sanity: the normaliser guarantees a scheme prefix.
         if not normalised.startswith(("redis://", "rediss://", "unix://")):
             return None
-        return normalised
+        # Cap connection pool to 2 so free-tier Redis (max 30 clients) isn't
+        # exhausted. Add fast-fail timeouts so a saturated Redis doesn't stall
+        # requests for 23+ seconds while the retry loop burns time.
+        sep = "&" if "?" in normalised else "?"
+        return (
+            f"{normalised}{sep}"
+            "max_connections=2"
+            "&socket_connect_timeout=1"
+            "&socket_timeout=1"
+            "&retry_on_timeout=False"
+        )
     except Exception:
         # If we can't even normalise, fall back to in-memory. Real
         # connection health is verified later by slowapi itself.
@@ -222,6 +232,15 @@ class GlobalRateLimitMiddleware(BaseHTTPMiddleware):
                     content={"detail": "Too many requests. Please slow down."},
                     headers={"Retry-After": str(retry_after)},
                 )
+
+        # Ensure view_rate_limit always exists on request.state before handing
+        # off to SlowAPIMiddleware. When slowapi swallows a Redis ConnectionError
+        # (swallow_errors=True), it skips setting this attribute — then
+        # SlowAPIMiddleware.dispatch:138 crashes with AttributeError trying to
+        # inject rate-limit headers. Setting None here is the fallback: slowapi
+        # overwrites it on success, leaves it as None on error (safe default).
+        if not hasattr(request.state, "view_rate_limit"):
+            request.state.view_rate_limit = None
 
         return await call_next(request)
 
