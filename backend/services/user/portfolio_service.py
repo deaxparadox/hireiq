@@ -1907,7 +1907,8 @@ class PortfolioGeneratorService:
                     if sy:
                         ey_disp = ey if ey else "present"
                         bits.append(f"({sy}–{ey_disp})")
-                    desc = (w.get("description") or "").strip()
+                    _desc = w.get("description") or ""
+                    desc = (" ".join(_desc) if isinstance(_desc, list) else _desc).strip()
                     if desc and len(desc) < 400:
                         m = _TEAM_SIZE_RE.search(desc)
                         if m:
