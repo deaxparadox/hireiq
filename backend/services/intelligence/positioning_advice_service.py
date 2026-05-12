@@ -71,7 +71,8 @@ def _advice_cache_set(key: str, value: List[str]) -> None:
 class CompanySignals:
     """Extracted signals from company data for positioning advice generation"""
     name: str
-    tech_stack: List[str]
+    # tech_stack removed — column dropped from companies table in PredictLeads migration.
+    # Will be re-populated from company_technologies table after Phase 5.1 ingestion.
     funding_status: str
     funding_stage: str
     active_job_count: int
@@ -122,7 +123,7 @@ class PositioningAdviceService:
             signals = self._extract_signals(company)
 
             # Note: signals extracted for positioning advice
-            self.logger.info(f"[{company_name}] Extracted signals - tech_stack: {len(signals.tech_stack)}, funding: {signals.funding_stage}, industry: {signals.industry}")
+            self.logger.info(f"[{company_name}] Extracted signals - jobs: {signals.active_job_count}, funding: {signals.funding_stage}, industry: {signals.industry}")
 
             user_skills = user_profile.get("resume_skills") or []
             if isinstance(user_skills, str):
@@ -201,7 +202,6 @@ class PositioningAdviceService:
 
         return CompanySignals(
             name=company.get("name", "Unknown"),
-            tech_stack=company.get("tech_stack", []) or [],
             funding_status=str(funding_status) if funding_status else "",
             funding_stage=funding_stage,
             active_job_count=company.get("active_job_count", 0) or 0,
@@ -243,8 +243,6 @@ class PositioningAdviceService:
             company_context_parts.append(f"Type: {signals.company_type}")
         if signals.size:
             company_context_parts.append(f"Size: {signals.size}")
-        if signals.tech_stack:
-            company_context_parts.append(f"Tech: {', '.join(signals.tech_stack[:5])}")
         if signals.funding_stage:
             company_context_parts.append(f"Stage: {signals.funding_stage}")
 
@@ -252,7 +250,7 @@ class PositioningAdviceService:
 
         # CRITICAL FIX: Detect LLM-generated companies with minimal data
         # These companies only have name + industry, but the LLM knows about them
-        is_sparse_company = not signals.tech_stack and not signals.funding_stage
+        is_sparse_company = signals.active_job_count < 3 and not signals.funding_stage
 
         # Build user context
         user_context_parts = []
@@ -434,14 +432,8 @@ YOUR OUTPUT (2 plain lines only, no formatting, no preamble):"""
         tips = []
         company_name = signals.name if signals.name and signals.name != "Unknown" else None
 
-        # Tech stack matching - specific to their stack
-        if signals.tech_stack and user_skills:
-            matching = [s for s in user_skills if any(
-                t.lower() in s.lower() or s.lower() in t.lower()
-                for t in signals.tech_stack
-            )]
-            if matching and company_name:
-                tips.append(f"{company_name} uses {signals.tech_stack[0]} - prepare a deep-dive story on your {matching[0]} work showing problem-solving, not just usage")
+        # Note: tech_stack tips removed — tech_stack column dropped from companies table.
+        # Will be re-populated from company_technologies table after Phase 5.1 ingestion.
 
         # Company stage - tailored to their phase
         if signals.funding_stage and company_name:
