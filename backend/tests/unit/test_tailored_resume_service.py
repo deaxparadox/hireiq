@@ -847,3 +847,39 @@ class TestPortfolioAchievementDicts:
         result = self._collect_certs(profile)
         # "Grew revenue" is not a certification keyword
         assert not any("revenue" in r.lower() for r in result)
+
+
+# ---------------------------------------------------------------------------
+# Fix 1.1 / P-119: _render_html must include achievements section
+# ---------------------------------------------------------------------------
+
+class TestRenderHtmlAchievements:
+    """_render_html must call _achievements_section_html when achievements exist."""
+
+    def setup_method(self):
+        self.svc = TailoredResumeService()
+
+    def test_render_html_includes_achievements_when_present(self):
+        html = self.svc._render_html(
+            profile={"current_role": "Engineer", "resume_skills": [], "resume_education": []},
+            company={"name": "Acme"},
+            job={"title": "SWE"},
+            summary="Good engineer.",
+            highlighted_skills=["Python"],
+            ranked_experience=[],
+            enhanced_achievements=["Grew ARR by 40%"],
+        )
+        assert "Grew ARR by 40%" in html
+        assert "achievement" in html.lower()
+
+    def test_render_html_omits_achievements_section_when_empty(self):
+        html = self.svc._render_html(
+            profile={"current_role": "Engineer", "resume_skills": [], "resume_education": []},
+            company={"name": "Acme"},
+            job={"title": "SWE"},
+            summary="Good engineer.",
+            highlighted_skills=["Python"],
+            ranked_experience=[],
+            enhanced_achievements=[],
+        )
+        assert "<h2>Achievements</h2>" not in html

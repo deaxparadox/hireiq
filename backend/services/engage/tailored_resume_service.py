@@ -1144,6 +1144,8 @@ Experiences:
         {self._skills_html(highlighted_skills, all_skills)}
       </section>
 
+      {self._achievements_section_html(enhanced_achievements) if enhanced_achievements else ''}
+
       <section>
         <h2>Education</h2>
         {self._education_html(profile.get("resume_education"))}
