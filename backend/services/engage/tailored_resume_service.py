@@ -516,6 +516,11 @@ class TailoredResumeService:
             for a in normed_qa
             if (a.get("enriched_text") or a.get("text") or "").strip()
         ]
+        job_title = str(job.get("title") or "").strip()
+        job_requirements = str(job.get("requirements") or job.get("description") or "")[:300]
+        company_name = str(company.get("name") or "").strip()
+        company_industry = str(company.get("industry") or "").strip()
+
         achievements_text = (
             "\n".join(f"- {a}" for a in achievement_list[:3])
             if achievement_list
@@ -524,19 +529,28 @@ class TailoredResumeService:
 
         persona_pitch = self._persona_pitch(profile)
 
+        applying_to = f"{job_title} at {company_name}{f' ({company_industry})' if company_industry else ''}" if job_title else ""
         prompt = f"""Write a 2-3 sentence professional resume summary for the candidate below.
+{f'They are applying to: {applying_to}' if applying_to else ''}
+
+EMPHASIS DECISION:
+Given the target role above, decide which of the candidate's skills, domain
+experience, and achievements are most relevant. Lead with those. A candidate
+applying to a backend role should foreground technical depth; one applying
+to a team-lead role should foreground leadership outcomes.
 
 Good example:
 "Senior ML Engineer with 6 years building production NLP systems at XSPACES, including a recommendation engine serving 2M daily users. Reduced model inference latency by 40% through quantization. Known for strong analytical thinking and delivering at scale."
 
 CRITICAL RULES:
 - Write who the candidate IS — their actual role, domain, and achievements.
-- Do NOT mention the target job title or company name in the summary.
+- Do NOT mention the target job title or company name in the output text.
 - Do NOT say the candidate is "applying to", "eager to join", or "transitioning to" anything.
 - Do NOT say their background "might seem unconventional" or that they are "pivoting".
 - Do NOT invent skills, employers, metrics, or degrees not present in the CV.
 - Use at least one real metric or achievement if available.
 - Plain text only. No bullets, no markdown. Max 3 sentences, max 80 words.
+{f'- Key job requirements (for emphasis decisions only, do not copy): {job_requirements[:200]}' if job_requirements else ''}
 
 Candidate:
 - Current role: {profile.get('current_role') or ''}
@@ -786,7 +800,18 @@ CRITICAL RULES:
                 f"Role {i}: {exp.get('role') or ''} at {exp.get('company') or ''}\n{desc_text[:800]}"
             )
 
-        prompt = f"""You are reformatting resume experience descriptions into clean bullet points.
+        job_title = str(job.get("title") or "").strip()
+        job_requirements = str(job.get("requirements") or "")[:200]
+
+        prompt = f"""You are reformatting resume experience descriptions into clean bullet points
+for a candidate applying to: {job_title}.
+
+EMPHASIS INSTRUCTION:
+Where a bullet contains multiple aspects, foreground the one most relevant to
+{job_title or 'the target role'}. Do NOT invent relevance — only reorder emphasis
+within the existing facts.
+{f'Key role requirements (for emphasis decisions only): {job_requirements}' if job_requirements else ''}
+
 Your job is to improve STRUCTURE and CLARITY only — do NOT change the substance.
 
 CRITICAL RULES:
