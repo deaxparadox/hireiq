@@ -17,6 +17,7 @@ import ChatInput from './ChatInput';
 import TypingIndicator from './TypingIndicator';
 import { Spinner } from '../custom-ui/ios-spinner';
 import { AkiraOnboarding } from '../voice/AkiraOnboarding';
+import { useAkira } from '@/contexts/AkiraContext';
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -88,6 +89,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   const [isTransitioning, setIsTransitioning] = useState(false);
   const { savedCompanyIds, setSavedCompanyIds, refetchSavedCompanies: fetchSavedCompanies } = useSavedCompanyIds();
   const [isVoiceOpen, setIsVoiceOpen] = useState(false);
+  const { voiceConsent, setVoiceConsent } = useAkira();
 
   const handleVoiceClick = useCallback(() => {
     setIsVoiceOpen(true);
@@ -447,15 +449,19 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                 </Button>
               </div>
 
-              <div className="w-full h-full min-h-[300px]">
-                 <AkiraOnboarding onClose={() => setIsVoiceOpen(false)} isCompact={true} />
+              <div className="w-full">
+                <AkiraOnboarding
+                  onClose={() => setIsVoiceOpen(false)}
+                  isCompact={true}
+                  voiceConsent={voiceConsent}
+                  onVoiceConsentChange={setVoiceConsent}
+                />
               </div>
             </motion.div>
           </div>
         )}
       </AnimatePresence>
 
-      {/* Removed old profile indicator - now handled in sidebar */}
     </div>
   );
 };
