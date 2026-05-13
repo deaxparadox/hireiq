@@ -31,7 +31,7 @@ async def build_chat_response(
     """
     if not companies:
         return {
-            "response": "I couldn't find any matching companies for that search. Try different criteria — a different industry, location, or role.",
+            "response": _no_results_message(search_context),
             "panel_data": {"action": "clear"},
         }
 
@@ -154,6 +154,40 @@ def _build_response_prompt(
     )
 
 
+def _no_results_message(search_context: Dict[str, Any]) -> str:
+    """Build an informative message when search returns 0 results.
+    Tells the user what was searched and suggests concrete alternatives.
+    """
+    role = search_context.get("target_role", "")
+    industry = search_context.get("target_industry", "")
+    location = search_context.get("location") or search_context.get("target_location") or "Netherlands"
+
+    if role and industry:
+        return (
+            f"I searched for {role} roles in {industry} in {location}, "
+            f"but didn't find matches in the current database. "
+            f"The database has stronger coverage for tech and engineering roles. "
+            f"Try a related title like 'Supply Chain Manager' or 'Operations Manager', "
+            f"or search by industry only to see what's actively hiring."
+        )
+    if role:
+        return (
+            f"I searched for {role} roles in {location} but didn't find matches. "
+            f"Try a different job title or search by industry instead — "
+            f"for example, 'Software Engineer', 'Data Analyst', or 'Product Manager'."
+        )
+    if industry:
+        return (
+            f"I searched for companies in {industry} in {location} but didn't find matches. "
+            f"Try a different industry or add a role title to narrow the search."
+        )
+    return (
+        f"I couldn't find matches for that search in {location}. "
+        f"Try specifying a role title or industry — for example, "
+        f"'Software Engineer in Amsterdam' or 'Fintech companies'."
+    )
+
+
 def _fallback_response(
     companies: List[Dict[str, Any]],
     search_context: Dict[str, Any],
@@ -246,7 +280,7 @@ async def stream_chat_response(
     a single deterministic sentence so the user still sees something.
     """
     if not companies:
-        yield "I couldn't find any matching companies for that search. Try different criteria — a different industry, location, or role."
+        yield _no_results_message(search_context)
         return
 
     prompt = _build_response_prompt(companies, message, search_context)

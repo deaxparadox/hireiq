@@ -279,9 +279,9 @@ async def chat_stream(
                         "panel_data": final_panel_data,
                         "response": accumulated_text,
                     },
+                    as_node="chat",  # Required by LangGraph 1.0.x for multi-key updates
                 )
             except Exception as e:
-                # State persistence failure shouldn't break the user-visible response.
                 logger.warning("chat state persistence failed for thread=%s: %s", thread_id, e)
 
             # Fire-and-forget interaction logging (same shape as JSON endpoint).
