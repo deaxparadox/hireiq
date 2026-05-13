@@ -258,9 +258,9 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
   // Connected - Active call screen (Premium AI interface)
   return (
     <div
-      className={`w-full max-w-2xl mx-auto ${isCompact ? 'px-2 py-0' : 'px-4 py-2 md:py-2'} animate-fade-in ${themeBgClass}`}
+      className={`w-full max-w-2xl mx-auto ${isCompact ? 'px-2 py-0' : 'px-4 py-2 md:py-2'} animate-fade-in`}
     >
-      <div className={`${isCompact ? 'rounded-[24px]' : 'rounded-[32px]'} backdrop-blur-md overflow-hidden border ${isCompact ? 'border-transparent' : 'border-border-light'}`}>
+      <div className={`${isCompact ? 'rounded-[24px]' : 'rounded-[32px]'} backdrop-blur-md overflow-hidden ${isCompact ? 'border-transparent' : ''}`}>
         <div className={`flex flex-col items-center ${isCompact ? 'gap-3 p-3' : 'gap-7 md:gap-9 p-6 md:p-8'}`}>
           {/* Connection Status Badge */}
           {!isCompact && (
@@ -293,8 +293,17 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
             />
           </div>
 
-          {/* Audio Visualizer Integration - Hide in compact mode */}
-          {!isCompact && (
+          {/* Audio Visualizer — must always mount so it attaches remote audio
+              tracks to <audio> elements; otherwise Akira's voice is inaudible.
+              In compact mode we render it headless (showBars=false). */}
+          {isCompact ? (
+            <AudioVisualizer
+              room={room}
+              isConnected={isConnected}
+              onLevelsChange={setAudioLevels}
+              showBars={false}
+            />
+          ) : (
             <div className="w-full max-w-md bg-white/40 backdrop-blur-xl px-5 py-4 rounded-[28px] border border-white/50 shadow-[0_8px_32px_rgba(0,0,0,0.04)]">
               <AudioVisualizer
                 room={room}
