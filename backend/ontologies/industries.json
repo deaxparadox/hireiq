@@ -3529,7 +3529,8 @@
         "telemedicine",
         "telehealth",
         "clinical trials",
-        "medical devices"
+        "medical devices",
+        "Medical Equipment Manufacturing"
       ],
       "subcategories": {
         "ambulatory_healthcare": {
@@ -3690,6 +3691,7 @@
         "Home Health Care Services",
         "Hospitals and Health Care",
         "Medical Device",
+        "Medical Equipment Manufacturing",
         "Medical Practices",
         "Medical and Diagnostic Laboratories",
         "Mental Health Care",
