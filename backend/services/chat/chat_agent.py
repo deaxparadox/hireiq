@@ -232,53 +232,67 @@ async def _search_companies_tool(
     shown_company_ids: List[str],
     thread_id: str,
 ) -> Dict[str, Any]:
-    """Dispatch search_companies tool call to execute_core_search."""
-    raw_fields: Dict[str, Any] = {}
-    explicit_fields = set()
+    """Dispatch search_companies tool call with progressive retry on 0 results.
 
-    if tool_args.get("target_role"):
-        raw_fields["target_role"] = tool_args["target_role"]
-        explicit_fields.add("target_role")
-    if tool_args.get("target_industry"):
-        raw_fields["target_industry"] = tool_args["target_industry"]
-        explicit_fields.add("target_industry")
-    if tool_args.get("location"):
-        raw_fields["location"] = tool_args["location"]
-        explicit_fields.add("location")
-    if tool_args.get("skills"):
-        raw_fields["skills"] = tool_args["skills"]
-        explicit_fields.add("skills")
+    Retry strategy when initial search returns nothing:
+      A. Drop industry  → keep role + location + skills
+      B. Drop skills    → keep role + location only
+      C. Drop role      → keep industry + location (if industry was given)
+    Stops at the first retry that returns results.
+    """
+    target_role = tool_args.get("target_role")
+    target_industry = tool_args.get("target_industry")
+    location = tool_args.get("location")
+    skills = tool_args.get("skills")
 
-    exclude_from_tool = set(tool_args.get("exclude_ids") or [])
-    exclude_ids = set(shown_company_ids) | exclude_from_tool
+    exclude_ids = set(shown_company_ids) | set(tool_args.get("exclude_ids") or [])
 
-    search_input = CoreSearchInput(
-        raw_fields=raw_fields,
-        explicit_fields=explicit_fields,
-    )
-
-    # Audit G1: ranker applies exclusions + positive-reaction boosts from
-    # user_preferences. Fetch them best-effort; an empty list keeps prior
-    # behaviour. user_id comes off the profile dict because the chat
-    # handler doesn't have it in scope here.
     from utils.db_auth import get_user_preferences
     user_preferences = await get_user_preferences(profile.get("user_id"))
 
-    result = await execute_core_search(
-        search_input=search_input,
-        mode="chat",
-        user_profile=profile,
-        user_preferences=user_preferences,
-        limit=10,
-        thread_id=thread_id,
-        exclude_ids=exclude_ids if exclude_ids else None,
-        use_profile_fallback=False,
-    )
+    async def _run(raw: Dict[str, Any], explicit: set) -> list:
+        result = await execute_core_search(
+            search_input=CoreSearchInput(raw_fields=raw, explicit_fields=explicit),
+            mode="chat",
+            user_profile=profile,
+            user_preferences=user_preferences,
+            limit=10,
+            thread_id=thread_id,
+            exclude_ids=exclude_ids if exclude_ids else None,
+            use_profile_fallback=False,
+        )
+        return result.companies if result.success else []
+
+    # Build original search
+    raw: Dict[str, Any] = {}
+    explicit: set = set()
+    if target_role:     raw["target_role"] = target_role;         explicit.add("target_role")
+    if target_industry: raw["target_industry"] = target_industry; explicit.add("target_industry")
+    if location:        raw["location"] = location;               explicit.add("location")
+    if skills:          raw["skills"] = skills;                   explicit.add("skills")
+
+    companies = await _run(raw, explicit)
+    original_context = dict(raw)
+
+    # Retry A: drop industry if present and we still have a role or skills
+    if not companies and target_industry and (target_role or skills):
+        raw_a = {k: v for k, v in raw.items() if k != "target_industry"}
+        companies = await _run(raw_a, explicit - {"target_industry"})
+
+    # Retry B: also drop skills — bare role + location
+    if not companies and skills and target_role:
+        raw_b = {k: v for k, v in raw.items() if k not in ("target_industry", "skills")}
+        companies = await _run(raw_b, explicit - {"target_industry", "skills"})
+
+    # Retry C: drop role, keep industry + location (only makes sense if industry was given)
+    if not companies and target_industry and target_role:
+        raw_c = {k: v for k, v in raw.items() if k not in ("target_role", "skills")}
+        companies = await _run(raw_c, explicit - {"target_role", "skills"})
 
     return {
-        "companies": result.companies if result.success else [],
-        "normalized_fields": result.normalized_fields,
-        "search_context": raw_fields,
+        "companies": companies,
+        "normalized_fields": {},
+        "search_context": original_context,
     }
 
 
