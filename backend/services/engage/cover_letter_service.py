@@ -10,6 +10,7 @@ import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
 
 from core.llm import llm
+from services.intelligence.positioning_advice_service import generate_positioning_advice_for_company
 from utils.db_auth import db_auth_manager
 
 logger = logging.getLogger(__name__)
@@ -233,6 +234,51 @@ class CoverLetterService:
         matched_skills = self._skills_overlap(profile, job)
         requirement_matches = self._build_requirement_matches(profile, job, company, matched_skills)
 
+        # ── Positioning advice (company-specific framing) ─────────────────
+        positioning_block = ""
+        try:
+            advice_list = await generate_positioning_advice_for_company(
+                company=company,
+                user_profile=profile,
+                target_role=job.get("title") or profile.get("target_role"),
+            )
+            if advice_list:
+                tips = "\n".join(f"- {a}" for a in advice_list[:3])
+                positioning_block = (
+                    f"\nPositioning advice (how this candidate fits this company — "
+                    f"use to sharpen emphasis, do not copy verbatim):\n{tips}\n"
+                )
+        except Exception:
+            pass  # Positioning advice is best-effort; never break letter generation
+
+        # ── Step 1: Generate thesis (cheap call, shapes emphasis) ─────────
+        thesis = ""
+        try:
+            thesis_prompt = (
+                f"In ONE sentence, state the single most compelling argument for why "
+                f"{profile.get('current_role') or 'this candidate'} is a strong fit for "
+                f"{job.get('title') or 'this role'} at {company.get('name') or 'this company'}.\n\n"
+                f"Focus on the intersection of their strongest relevant experience and the "
+                f"role's primary need. Do not mention the company or role name in the output. "
+                f"Output: one sentence only."
+            )
+            thesis_resp = await llm.ainvoke(thesis_prompt)
+            thesis_raw = getattr(thesis_resp, "content", thesis_resp)
+            if isinstance(thesis_raw, list):
+                thesis_raw = "".join(
+                    p.get("text", "") if isinstance(p, dict) else str(p)
+                    for p in thesis_raw
+                )
+            thesis = str(thesis_raw).strip()[:200]
+        except Exception:
+            thesis = ""
+
+        thesis_block = (
+            f"\nCore argument to build the letter around "
+            f"(do not copy verbatim — let it guide emphasis):\n{thesis}\n"
+            if thesis else ""
+        )
+
         section_instruction = (
             f"Regenerate only the '{section_key}' section."
             if section_key
@@ -241,6 +287,7 @@ class CoverLetterService:
         feedback_instruction = f"User feedback for rewrite: {feedback}" if feedback.strip() else "No extra user feedback."
 
         prompt = f"""You are writing a tailored job application cover letter.
+{thesis_block}{positioning_block}
 
 {section_instruction}
 Write in a {tone_value} tone.

@@ -3,7 +3,14 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 const PROTECTED_PREFIXES = ['/app', '/admin'];
 
+// Paths under PROTECTED_PREFIXES that are publicly accessible without auth.
+// /app/chat is open so the landing-page "Explore Matches" button works for all users.
+const PUBLIC_APP_PATHS = ['/app/chat'];
+
 function isProtectedPath(pathname: string): boolean {
+  if (PUBLIC_APP_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+    return false;
+  }
   return PROTECTED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 

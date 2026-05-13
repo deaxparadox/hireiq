@@ -14,7 +14,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from middleware.auth import require_auth, AuthenticatedUser
+from middleware.auth import optional_auth, AuthenticatedUser
 from utils.background_tasks import safe_create_task
 from utils.db_auth import get_user_profile, log_user_interaction
 from graph.workflow.graph import get_enhanced_workflow
@@ -51,26 +51,27 @@ class ChatResponse(BaseModel):
 async def chat(
     request: Request,
     body: ChatRequest,
-    current_user: AuthenticatedUser = Depends(require_auth),
+    current_user: Optional[AuthenticatedUser] = Depends(optional_auth),
 ):
-    user_id = current_user.id
     thread_id = body.thread_id or str(uuid.uuid4())
+    is_guest = current_user is None
+    user_id = current_user.id if current_user else f"guest_{thread_id}"
 
-    # Audit B4: gate per-user daily text-LLM spend. Fails open if Supabase
-    # is unavailable so a budget-check outage never blocks chat.
-    from core.llm import check_user_daily_text_budget, PER_USER_DAILY_TEXT_CAP_USD
-    if not await check_user_daily_text_budget(user_id):
-        from fastapi import HTTPException
-        logger.warning("CHAT_BUDGET_BLOCKED user=%s", user_id[:8])
-        raise HTTPException(
-            status_code=429,
-            detail=(
-                f"Daily chat usage limit reached "
-                f"(${PER_USER_DAILY_TEXT_CAP_USD:.2f}/day). Resets at midnight UTC."
-            ),
-        )
+    # Budget check only for authenticated users — guests are rate-limited by IP
+    if not is_guest:
+        from core.llm import check_user_daily_text_budget, PER_USER_DAILY_TEXT_CAP_USD
+        if not await check_user_daily_text_budget(user_id):
+            from fastapi import HTTPException
+            logger.warning("CHAT_BUDGET_BLOCKED user=%s", user_id[:8])
+            raise HTTPException(
+                status_code=429,
+                detail=(
+                    f"Daily chat usage limit reached "
+                    f"(${PER_USER_DAILY_TEXT_CAP_USD:.2f}/day). Resets at midnight UTC."
+                ),
+            )
 
-    profile = await get_user_profile(user_id) or {}
+    profile = (await get_user_profile(user_id) or {}) if not is_guest else {}
 
     workflow = await get_enhanced_workflow()
     config = {"configurable": {"thread_id": thread_id}}
@@ -146,7 +147,7 @@ def _sse(event: str, data: dict) -> str:
 async def chat_stream(
     request: Request,
     body: ChatRequest,
-    current_user: AuthenticatedUser = Depends(require_auth),
+    current_user: Optional[AuthenticatedUser] = Depends(optional_auth),
 ):
     """
     SSE streaming chat. Bypasses the LangGraph node (which is just a
@@ -163,10 +164,11 @@ async def chat_stream(
       done       — stream finished, full response_text in payload
       error      — terminal failure; client should show a fallback message
     """
-    user_id = current_user.id
+    is_guest = current_user is None
     thread_id = body.thread_id or str(uuid.uuid4())
+    user_id = current_user.id if current_user else f"guest_{thread_id}"
 
-    profile = await get_user_profile(user_id) or {}
+    profile = (await get_user_profile(user_id) or {}) if not is_guest else {}
     workflow = await get_enhanced_workflow()
     config = {"configurable": {"thread_id": thread_id}}
 
