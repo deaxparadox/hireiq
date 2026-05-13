@@ -72,6 +72,8 @@ OPTIONAL_AUTH_ROUTES = {
     "/apiv1/auth/session",  # SEC-4: Session creation endpoint (needs JWT in body)
     "/apiv1/auth/session/verify",  # SEC-4: Session verification (will check cookie)
     "/apiv1/api/companies/browse",  # 3h-1: Free Explore search remains anonymous
+    "/apiv1/chat",                  # Guest explore: unauthenticated users can chat without saving
+    "/apiv1/chat/stream",           # Guest explore: SSE stream for unauthenticated users
 }
 
 
@@ -439,6 +441,11 @@ def require_auth(request: Request) -> AuthenticatedUser:
     if not user:
         raise HTTPException(status_code=401, detail="Authentication required")
     return user
+
+
+def optional_auth(request: Request) -> Optional[AuthenticatedUser]:
+    """Return authenticated user or None — never raises 401."""
+    return get_current_user(request)
 
 
 def is_authenticated(request: Request) -> bool:
