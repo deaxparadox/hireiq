@@ -297,6 +297,7 @@ export const useChat = (options?: UseChatOptions) => {
     let botMessageAdded = false;
     let accumulatedText = '';
     let panelData: PanelData | undefined = undefined;
+    let pendingPanelData: PanelData | undefined = undefined;
     let companiesShown = false;
     let streamErrorMessage: string | null = null;
 
@@ -380,6 +381,10 @@ export const useChat = (options?: UseChatOptions) => {
             accumulatedText += event.chunk;
             target = accumulatedText;
             startTypewriter();
+            if (pendingPanelData !== undefined) {
+              updateBotMessage({ panel_data: pendingPanelData });
+              pendingPanelData = undefined;
+            }
             break;
           case 'text_reset':
             // A tool call materialized after some text streamed (rare with
@@ -392,7 +397,7 @@ export const useChat = (options?: UseChatOptions) => {
           case 'panel_data': {
             const data = event.data as PanelData | undefined;
             panelData = data;
-            updateBotMessage({ panel_data: data });
+            pendingPanelData = data;
             if (data?.action === 'show_companies' && data.companies?.length && !companiesShown) {
               companiesShown = true;
               trackEvent('companies_viewed', { companies_count: data.companies.length });
