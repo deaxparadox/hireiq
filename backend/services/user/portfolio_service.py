@@ -1132,8 +1132,14 @@ class PortfolioGeneratorService:
                     "'proven track record', 'world-class'. "
                     "Concrete verbs and outcomes. Senior, direct, recruiter-native tone."
                 )
+                raw_cv = str(profile_data.get("raw_cv_text") or "")[:3000]
+                cv_block = (
+                    f"\n\nCV excerpt (read this to understand the candidate's own narrative "
+                    f"framing — use their voice and emphasis as cues, do not quote directly):\n{raw_cv}"
+                    if raw_cv else ""
+                )
                 prompt = (
-                    " ".join(prompt_parts) + f"\n\nProfile:\n{profile_summary}\n\nPitch:"
+                    " ".join(prompt_parts) + f"\n\nProfile:\n{profile_summary}{cv_block}\n\nPitch:"
                 )
                 response = await self.llm.ainvoke(prompt)
                 llm_call_count += 1

@@ -33,6 +33,7 @@ LLM_SAFE_FIELDS: Set[str] = {
     "professional_summary",
     "target_salary",
     "years_experience",
+    "raw_cv_text",  # actual CV content — PII stripped at upload time, safe for LLMs
 }
 
 # Replace with fixed tokens so models never see raw values
