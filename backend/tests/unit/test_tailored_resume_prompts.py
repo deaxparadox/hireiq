@@ -119,3 +119,57 @@ class TestCoverLetterThesis:
             )
 
         assert call_count["n"] == 2, f"Expected 2 LLM calls (thesis+sections), got {call_count['n']}"
+
+
+# ---------------------------------------------------------------------------
+# Fix 3.1 / P-123: positioning_advice wired into cover_letter
+# ---------------------------------------------------------------------------
+
+class TestCoverLetterPositioningAdvice:
+    """generate_cover_letter must call positioning_advice and include it in the prompt."""
+
+    @pytest.mark.asyncio
+    async def test_cover_letter_calls_positioning_advice(self):
+        from unittest.mock import MagicMock, patch
+        from services.engage.cover_letter_service import CoverLetterService
+        svc = CoverLetterService()
+        positioning_called = {"called": False, "advice": []}
+
+        async def fake_positioning(company, user_profile, target_role=None):
+            positioning_called["called"] = True
+            positioning_called["advice"] = ["Candidate's Python skills match Acme's data stack."]
+            return positioning_called["advice"]
+
+        captured_prompts = []
+
+        async def fake_ainvoke(prompt):
+            captured_prompts.append(str(prompt))
+            m = MagicMock()
+            if len(captured_prompts) == 1:
+                m.content = "A thesis."
+            else:
+                m.content = '{"opening":"A","value_proposition":"B","achievements":"C","closing":"D"}'
+            return m
+
+        fake_ctx = MagicMock()
+        fake_ctx.profile = {"current_role": "Engineer", "target_role": "Backend Eng",
+                            "quantified_achievements": [], "resume_skills": ["Python"]}
+        fake_ctx.company = {"name": "Acme", "industry": "Tech", "description": ""}
+        fake_ctx.job = {"title": "Backend Engineer"}
+
+        with patch.object(svc, "_load_context", return_value=fake_ctx), \
+             patch("services.engage.cover_letter_service.llm") as mock_llm, \
+             patch(
+                 "services.engage.cover_letter_service.generate_positioning_advice_for_company",
+                 fake_positioning
+             ):
+            mock_llm.ainvoke = fake_ainvoke
+            await svc.generate_cover_letter(
+                user_id="test", company_id="c1", job_id="j1", tone="professional"
+            )
+
+        assert positioning_called["called"], "generate_positioning_advice_for_company was never called"
+        # The positioning advice should appear in at least one of the prompts
+        combined = " ".join(captured_prompts)
+        assert "Python skills" in combined or "data stack" in combined, \
+            "Positioning advice not included in any prompt"
