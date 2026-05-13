@@ -252,7 +252,7 @@ function OnboardingPage() {
                 : uploadStatus === 'success' && mergeError
                 ? 'border-red-400 bg-red-50'
                 : uploadStatus === 'success' && pendingMergeData
-                ? 'border-amber-400 bg-amber-50'
+                ? 'border-primary bg-primary/5'
                 : uploadStatus === 'success'
                 ? 'border-green-400 bg-green-50'
                 : uploadStatus === 'error'
@@ -289,9 +289,9 @@ function OnboardingPage() {
               </div>
             ) : uploadStatus === 'success' && pendingMergeData ? (
               <div className="flex flex-col items-center gap-3">
-                <AlertTriangle className="h-10 w-10 text-amber-500" />
-                <p className="text-[15px] font-semibold text-amber-700">{selectedFileName}</p>
-                <p className="text-[13px] text-amber-600">
+                <AlertTriangle className="h-10 w-10 text-primary" />
+                <p className="text-[15px] font-semibold text-primary">{selectedFileName}</p>
+                <p className="text-[13px] text-primary">
                   This CV contains {mismatchResumeEmail}, which differs from your account email. Is this your resume?
                 </p>
               </div>
@@ -349,7 +349,7 @@ function OnboardingPage() {
                 <Button
                   type="button"
                   onClick={() => void confirmMismatchMerge()}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-600 px-6 py-3 text-[14px] font-bold text-white shadow-sm transition-all hover:bg-amber-700 active:scale-95 h-auto [&_svg]:size-auto"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-[14px] font-bold text-white shadow-sm transition-all hover:opacity-90 active:scale-95 h-auto [&_svg]:size-auto"
                 >
                   <CheckCircle className="h-4 w-4" />
                   Yes, use this CV

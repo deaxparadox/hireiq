@@ -4,7 +4,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import { supabase } from '../lib/supabase'
 import { User, Session, AuthError } from '@supabase/supabase-js'
 import { debugLog, debugError } from '../lib/debugLog'
-import { BACKEND_URL } from '../lib/config'
+import { API_URL, BACKEND_URL } from '../lib/config'
 import { signOutCurrentSession, syncBackendSessionCookie } from '../lib/authSession'
 import { trackReturnSession } from '../lib/analytics'
 
@@ -113,7 +113,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           if (typeof window !== 'undefined' &&
               window.localStorage.getItem('trajectry_pending_terms_acceptance') === '1' &&
               session?.access_token) {
-            const resp = await fetch(`${BACKEND_URL}/user/accept-terms`, {
+            const resp = await fetch(`${API_URL}/user/accept-terms`, {
               method: 'POST',
               headers: {
                 'Authorization': `Bearer ${session.access_token}`,
