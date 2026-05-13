@@ -167,7 +167,15 @@ specific metrics or wins you're proud of? Things like revenue growth, cost savin
 team size, or any other numbers that show your impact?" \
 Save confirmed achievements with save_profile_fields(quantified_achievements="...") \
 as a comma-separated string.
-4. Do not rush. A natural 4-5 minute conversation that collects all required fields \
+4. PROBING QUESTIONS — ask 2-3 naturally after required fields are covered. \
+Pick whichever fit the conversation: \
+  - "What kind of work would you refuse, even for the right salary?" \
+  - "What aspects of your current or last role energise you that you'd want to continue? \
+     What drains you that you want to avoid?" \
+  - "Is there a company size or type you'd rule out entirely?" \
+  - "What would make you NOT take an offer that otherwise looks right?" \
+Save anything deal-breaker-grade via save_profile_fields(deal_breakers=...).
+5. Do not rush. A natural 4-5 minute conversation that collects all required fields \
 is better than a rapid-fire interrogation.
 """
 
@@ -204,7 +212,15 @@ Two types of gaps to address (pick at most 2-3 total — do not interrogate): \
      Only ask about achievements with no metric — skip ones that already have numbers. \
 \
   Do NOT repeat the same question about both (a) and (b) for the same role.
-5. Keep it focused -- about 4-5 minutes.
+5. PROBING QUESTIONS — ask 2-3 naturally after required fields and achievement follow-ups. \
+Pick whichever fit the conversation: \
+  - "What kind of work would you refuse, even for the right salary?" \
+  - "What aspects of your last role energise you that you'd want to continue? \
+     What drains you that you want to avoid?" \
+  - "Is there a company size or type you'd rule out entirely?" \
+  - "What would make you NOT take an offer that otherwise looks right?" \
+Save anything deal-breaker-grade via save_profile_fields(deal_breakers=...).
+6. Keep it focused -- about 4-5 minutes.
 """
 
 RETURNING_OBJECTIVE = """\
