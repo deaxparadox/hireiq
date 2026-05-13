@@ -80,3 +80,42 @@ class TestBulletRewritePromptRoleContext:
             )
 
         assert "Data Engineer" in captured["prompt"]
+
+
+# ---------------------------------------------------------------------------
+# Fix 2.3 / P-129: cover letter must have thesis pre-step
+# ---------------------------------------------------------------------------
+
+class TestCoverLetterThesis:
+    """generate_cover_letter must make two LLM calls: thesis then sections."""
+
+    @pytest.mark.asyncio
+    async def test_cover_letter_makes_two_llm_calls_thesis_then_sections(self):
+        from unittest.mock import MagicMock, patch, AsyncMock
+        from services.engage.cover_letter_service import CoverLetterService
+        svc = CoverLetterService()
+        call_count = {"n": 0}
+
+        async def fake_ainvoke(prompt):
+            call_count["n"] += 1
+            m = MagicMock()
+            m.content = (
+                "A thesis sentence." if call_count["n"] == 1
+                else '{"opening":"A","value_proposition":"B","achievements":"C","closing":"D"}'
+            )
+            return m
+
+        fake_ctx = MagicMock()
+        fake_ctx.profile = {"current_role": "Engineer", "target_role": "Backend Eng",
+                            "quantified_achievements": [], "resume_skills": ["Python"]}
+        fake_ctx.company = {"name": "Acme", "industry": "Tech", "description": ""}
+        fake_ctx.job = {"title": "Backend Engineer", "requirements": "Go, Python"}
+
+        with patch.object(svc, "_load_context", return_value=fake_ctx), \
+             patch("services.engage.cover_letter_service.llm") as mock_llm:
+            mock_llm.ainvoke = fake_ainvoke
+            await svc.generate_cover_letter(
+                user_id="test", company_id="c1", job_id="j1", tone="professional"
+            )
+
+        assert call_count["n"] == 2, f"Expected 2 LLM calls (thesis+sections), got {call_count['n']}"
