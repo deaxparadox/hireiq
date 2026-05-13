@@ -7,6 +7,7 @@ import { useProfileOptional } from '@/contexts/ProfileContext';
 import { useResumeUpload } from '@/hooks/useResumeUpload';
 import { apiClient, isApiAbortError } from '@/lib/apiClient';
 import { AkiraOnboarding } from '@/components/voice/AkiraOnboarding';
+import { useAkira } from '@/contexts/AkiraContext';
 import { Upload, Mic, ArrowRight, CheckCircle, FileText, X, AlertTriangle, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { debugError, debugWarn } from '@/lib/debugLog';
@@ -20,6 +21,7 @@ function OnboardingPage() {
   // P2.3: Refresh the shared profile cache after voice session ends so the
   // matches page sees fresh data without an extra fetch.
   const profileCtx = useProfileOptional();
+  const { voiceConsent, setVoiceConsent } = useAkira();
   const voiceDoneControllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -407,7 +409,12 @@ function OnboardingPage() {
               Tell Akira about your career goals. It takes about 3 minutes.
             </p>
           </div>
-          <AkiraOnboarding onClose={handleVoiceDone} onSkip={handleSkipVoice} />
+          <AkiraOnboarding
+            onClose={handleVoiceDone}
+            onSkip={handleSkipVoice}
+            voiceConsent={voiceConsent}
+            onVoiceConsentChange={setVoiceConsent}
+          />
         </div>
       )}
     </div>

@@ -151,13 +151,20 @@ async def create_token(
     except HTTPException:
         # Re-raise HTTP exceptions (like 401)
         raise
-    except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
-        # TD1-2: Avoid blind exception handling; token generation can fail for expected transport/shape issues.
-        logger.error(f"Error generating LiveKit token: {e}", exc_info=True)
-        # Don't expose internal error details in production
+    except Exception as e:
+        # Broadened from a narrow tuple — anything escaping (AttributeError,
+        # LiveKit SDK errors, ImportError on deferred imports, etc.) was
+        # surfacing as a bare FastAPI "Internal server error" with no logged
+        # trace, making prod 500s impossible to triage. Log everything,
+        # include the exception class in the response so the frontend can
+        # surface a useful hint without exposing internals.
+        logger.error(
+            "Error generating LiveKit token (%s): %s",
+            type(e).__name__, e, exc_info=True,
+        )
         raise HTTPException(
             status_code=500,
-            detail="Failed to generate token. Please try again later."
+            detail=f"Failed to generate token ({type(e).__name__}). Please try again later.",
         )
 
 

@@ -2,7 +2,7 @@
 
 'use client';
 
-import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect, useMemo } from 'react';
 import { X, CheckCircle, AlertCircle, Info, AlertTriangle } from 'lucide-react';
 
 // Toast types
@@ -85,8 +85,24 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     [addToast]
   );
 
+  // The actions object is fully memoized on functions that are themselves
+  // stable across renders (all useCallback). Consumers that only use
+  // `useToast()` to call `error()`/`success()`/etc. get a stable reference,
+  // so a useEffect with `toast` in its deps does NOT re-fire on every toast
+  // mutation. Without this we hit "Maximum update depth exceeded" whenever
+  // an error toast is shown inside an effect that depends on `toast`.
+  const value = useMemo(
+    () => ({ toasts, addToast, removeToast, success, error, info, warning }),
+    // `toasts` intentionally omitted: it's the mutable state, but no consumer
+    // reads `useToast().toasts` — only the ToastContainer rendered here does,
+    // and it receives it via prop. Keeping `toasts` out of deps means the
+    // context value reference stays stable across toast mutations.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [addToast, removeToast, success, error, info, warning],
+  );
+
   return (
-    <ToastContext.Provider value={{ toasts, addToast, removeToast, success, error, info, warning }}>
+    <ToastContext.Provider value={value}>
       {children}
       <ToastContainer toasts={toasts} removeToast={removeToast} />
     </ToastContext.Provider>
