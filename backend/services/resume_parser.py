@@ -77,14 +77,15 @@ def _normalize_achievement(item: Any) -> Dict[str, Any]:
 
 
 def extract_text_from_pdf(file_bytes: bytes) -> str:
-    from PyPDF2 import PdfReader
+    import fitz  # PyMuPDF
 
-    reader = PdfReader(io.BytesIO(file_bytes))
+    doc = fitz.open(stream=file_bytes, filetype="pdf")
     parts: List[str] = []
-    for page in reader.pages:
-        t = page.extract_text() or ""
+    for page in doc:
+        t = page.get_text() or ""
         if t.strip():
             parts.append(t)
+    doc.close()
     return "\n\n".join(parts).strip()
 
 
