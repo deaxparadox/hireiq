@@ -27,6 +27,7 @@ import {
   X,
 } from 'lucide-react';
 import { useToast } from '../ui/Toast';
+import { useAuth } from '@/hooks/useAuth';
 import { useResumeUpload } from '@/hooks/useResumeUpload';
 import { getAuthHeaders } from '@/lib/authHeaders';
 import { API_URL } from '@/lib/config';
@@ -106,7 +107,7 @@ function countParsedResumeFields(parsed: Record<string, unknown>): number {
 }
 
 const MAX_RESUME_HISTORY = 5;
-const RESUME_HISTORY_STORAGE_KEY = 'trajectry_resume_history_v1';
+const RESUME_HISTORY_STORAGE_KEY_PREFIX = 'trajectry_resume_history_v1';
 const RESUME_UPLOAD_STEPS = ['Uploading…', 'Processing…', 'Finalizing…'] as const;
 
 function DotsWave({ className = '' }: { className?: string }) {
@@ -209,7 +210,15 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
   highlightSkillsRequired = false,
 }) => {
   const toast = useToast();
+  const { user } = useAuth();
   const bearerToken = (userToken ?? authToken)?.trim() ?? '';
+  // Scope localStorage to the authenticated user so different accounts on the
+  // same browser never share resume history. Use null when user is not yet
+  // loaded — never fall back to the old global key (which may contain another
+  // user's data from before this scoping was added).
+  const RESUME_HISTORY_STORAGE_KEY: string | null = user?.id
+    ? `${RESUME_HISTORY_STORAGE_KEY_PREFIX}_${user.id}`
+    : null;
 
   const [parsedFieldCount, setParsedFieldCount] = React.useState(0);
   const [recentUploadName, setRecentUploadName] = React.useState('');
@@ -242,7 +251,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
   }, [profileData.resume_skills, skillsInitialized]);
 
   React.useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (!RESUME_HISTORY_STORAGE_KEY || typeof window === 'undefined') return;
     try {
       const stored = window.localStorage.getItem(RESUME_HISTORY_STORAGE_KEY);
       if (!stored) return;
@@ -251,7 +260,15 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
     } catch {
       // Ignore malformed local history and continue with canonical saved resume only.
     }
-  }, []);
+  }, [RESUME_HISTORY_STORAGE_KEY]);
+
+  // Clean up the old un-scoped key once user identity is known.
+  // The old key may contain another user's resume history stored before
+  // user-scoped keys were introduced — delete it to prevent cross-user leakage.
+  React.useEffect(() => {
+    if (!user?.id || typeof window === 'undefined') return;
+    window.localStorage.removeItem(RESUME_HISTORY_STORAGE_KEY_PREFIX);
+  }, [user?.id]);
 
   React.useEffect(() => {
     if (!savedResumeFilename) return;
@@ -278,13 +295,13 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
   }, [savedResumeFilename, savedRawCvText]);
 
   React.useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (!RESUME_HISTORY_STORAGE_KEY || typeof window === 'undefined') return;
     if (resumeHistory.length === 0) {
       window.localStorage.removeItem(RESUME_HISTORY_STORAGE_KEY);
       return;
     }
     window.localStorage.setItem(RESUME_HISTORY_STORAGE_KEY, JSON.stringify(resumeHistory));
-  }, [resumeHistory]);
+  }, [resumeHistory, RESUME_HISTORY_STORAGE_KEY]);
 
   React.useEffect(() => {
     if (resumeHistory.length === 0) {
@@ -461,6 +478,13 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
       if (str(p.working_language_pref))
         onFieldChange('working_language_pref', str(p.working_language_pref));
 
+      if (str(p.candidate_location)) {
+        const currentLocation = str(profileData?.target_location ?? '');
+        if (!currentLocation) {
+          onFieldChange('target_location', str(p.candidate_location));
+        }
+      }
+
       const eduRaw = p.resume_education;
       if (Array.isArray(eduRaw) && eduRaw.length > 0) {
         const education = eduRaw.map((edu: Record<string, unknown>) => ({
@@ -504,7 +528,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
         onFieldChange('quantified_achievements', qa);
       }
     },
-    [onFieldChange]
+    [onFieldChange, profileData]
   );
 
   const { uploadStatus, uploadMessage, validateAndUpload, resetUpload } = useResumeUpload({

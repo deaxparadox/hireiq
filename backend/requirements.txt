@@ -91,7 +91,7 @@ cryptography>=46.0.6
 pillow>=12.1.1
 
 # Sprint 3 Story 15: resume PDF/DOCX extraction
-PyPDF2>=3.0.0
+PyMuPDF>=1.24.0
 python-docx>=1.0.0
 spacy>=3.7.0
 

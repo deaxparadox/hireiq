@@ -13,6 +13,7 @@ import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
 
 from core.llm import llm
+from utils.cv_pii import _NAME_BLOCKLIST, _NAME_SECTION_WORDS
 from utils.db_auth import db_auth_manager
 
 logger = logging.getLogger(__name__)
@@ -33,28 +34,7 @@ _UPPERCASE_SKILL_WORDS = {
     "sdk", "rest", "git", "php", "c++", "c#", "r", "bi",
 }
 
-# Resume section headers — used to skip lines when scanning raw_cv_text for a full name.
-_NAME_SECTION_WORDS = frozenset({
-    "summary", "experience", "education", "skills", "objective", "contact",
-    "profile", "about", "portfolio", "projects", "certifications", "awards",
-    "references", "languages", "work", "employment", "career",
-})
-
-# Words that appear in job titles and degree lines — a line containing any of
-# these cannot be a person's name.
-_NAME_BLOCKLIST = frozenset({
-    # Job title words
-    "engineer", "manager", "analyst", "designer", "developer", "scientist",
-    "architect", "consultant", "director", "officer", "lead", "senior",
-    "junior", "jr", "sr", "chief", "head", "president", "vice", "associate",
-    "principal", "specialist", "coordinator", "intern", "assistant", "executive",
-    # Degree / education words
-    "bachelor", "master", "doctor", "phd", "mba", "bsc", "msc", "mtech",
-    "btech", "technology", "engineering", "science", "arts", "information",
-    "computer", "degree", "university", "college", "institute",
-    # CV header words
-    "resume", "curriculum", "vitae",
-})
+# _NAME_BLOCKLIST and _NAME_SECTION_WORDS imported from utils.cv_pii (single source of truth)
 
 # Regex patterns to detect achievement-like strings hiding inside resume_skills.
 # A "skill" containing a % metric and descriptive words is almost certainly
@@ -263,7 +243,7 @@ class TailoredResumeService:
                but only when stored had ZERO valid alpha words (pure pipe artifact).
           3. Return "Candidate" if nothing valid found.
         """
-        stored = str(profile.get("resume_full_name") or "").strip()
+        stored = str(profile.get("resume_full_name") or "").replace("\n", " ").strip()
         stored_words = stored.split()
         alpha_stored = [w for w in stored_words if w.isalpha()]
 
@@ -433,6 +413,17 @@ class TailoredResumeService:
         ]
         return highlighted, missing[:8]
 
+    @staticmethod
+    def _sort_year(experience: Dict[str, Any]) -> int:
+        """Convert endYear to a sortable integer. Present/Current/empty → 9999, invalid → 0."""
+        raw = str(experience.get("endYear") or "").strip().lower()
+        if raw in ("present", "current", ""):
+            return 9999
+        try:
+            return int(raw)
+        except ValueError:
+            return 0
+
     def _rank_experience(self, profile: Dict[str, Any], job: Dict[str, Any]) -> list[Dict[str, Any]]:
         experiences = profile.get("resume_work_experience") or []
         if not isinstance(experiences, list):
@@ -487,8 +478,8 @@ class TailoredResumeService:
 
         ranked.sort(
             key=lambda item: (
-                item.get("_weighted_score", 0),
-                -(item.get("_source_index", 0)),
+                item.get("_weighted_score", 0),  # primary: keyword relevance
+                self._sort_year(item),           # secondary: most recent when tied
             ),
             reverse=True,
         )
