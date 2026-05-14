@@ -27,6 +27,7 @@ import {
   X,
 } from 'lucide-react';
 import { useToast } from '../ui/Toast';
+import { useAuth } from '@/hooks/useAuth';
 import { useResumeUpload } from '@/hooks/useResumeUpload';
 import { getAuthHeaders } from '@/lib/authHeaders';
 import { API_URL } from '@/lib/config';
@@ -106,7 +107,7 @@ function countParsedResumeFields(parsed: Record<string, unknown>): number {
 }
 
 const MAX_RESUME_HISTORY = 5;
-const RESUME_HISTORY_STORAGE_KEY = 'trajectry_resume_history_v1';
+const RESUME_HISTORY_STORAGE_KEY_PREFIX = 'trajectry_resume_history_v1';
 const RESUME_UPLOAD_STEPS = ['Uploading…', 'Processing…', 'Finalizing…'] as const;
 
 function DotsWave({ className = '' }: { className?: string }) {
@@ -209,7 +210,13 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
   highlightSkillsRequired = false,
 }) => {
   const toast = useToast();
+  const { user } = useAuth();
   const bearerToken = (userToken ?? authToken)?.trim() ?? '';
+  // Scope localStorage to the authenticated user so different accounts
+  // on the same browser never share resume history.
+  const RESUME_HISTORY_STORAGE_KEY = user?.id
+    ? `${RESUME_HISTORY_STORAGE_KEY_PREFIX}_${user.id}`
+    : RESUME_HISTORY_STORAGE_KEY_PREFIX;
 
   const [parsedFieldCount, setParsedFieldCount] = React.useState(0);
   const [recentUploadName, setRecentUploadName] = React.useState('');
