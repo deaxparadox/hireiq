@@ -295,6 +295,48 @@ class DatabaseAuthManager:
             traceback.print_exc()
             return False
     
+    def _correct_name_if_needed(self, profile: Dict[str, Any], user_id: str) -> Dict[str, Any]:
+        """Self-heal spaCy false-positive names stored before SPEC-031.
+
+        If raw_cv_text produces a different name than stored resume_full_name,
+        return the corrected profile and write the correction back to DB.
+        Only fires when there is a genuine mismatch — correct names are untouched.
+        """
+        stored_name = (profile.get("resume_full_name") or "").strip()
+        raw_cv_text = (profile.get("raw_cv_text") or "").strip()
+
+        if not stored_name or not raw_cv_text:
+            return profile
+
+        try:
+            from utils.cv_pii import extract_name_from_header
+            heuristic_name = extract_name_from_header(raw_cv_text)
+        except Exception:
+            return profile
+
+        if not heuristic_name:
+            return profile
+
+        if stored_name.lower() == heuristic_name.lower():
+            return profile
+
+        logger.info(
+            "get_user_profile: correcting resume_full_name %r → %r for user=%s",
+            stored_name, heuristic_name, (user_id or "")[:8],
+        )
+        profile = dict(profile)
+        profile["resume_full_name"] = heuristic_name
+
+        # Best-effort write-back so the correction persists; never blocks the return.
+        try:
+            self.supabase.table("user_profiles").update(
+                {"resume_full_name": heuristic_name}
+            ).eq("user_id", user_id).execute()
+        except Exception:
+            pass
+
+        return profile
+
     async def get_user_profile(self, user_id: str) -> Optional[Dict[str, Any]]:
         """Get user profile from database"""
         print(f"🔍 DB: get_user_profile called for user {user_id}")
@@ -308,7 +350,8 @@ class DatabaseAuthManager:
 
             if result.data and len(result.data) > 0:
                 print(f"✅ DB: Found profile for user {user_id}")
-                return result.data[0]
+                profile = result.data[0]
+                return self._correct_name_if_needed(profile, user_id)
             # No row yet is normal for new users (e.g. before voice onboarding) — not an error
             if logger.isEnabledFor(logging.DEBUG):
                 logger.debug(f"DB: No profile yet for user {user_id} (normal for first-time users)")
