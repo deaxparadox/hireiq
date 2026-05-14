@@ -115,6 +115,7 @@ async def upload_resume(
         "resume_skills": ai_fields.get("resume_skills") or [],
         "quantified_achievements": ai_fields.get("quantified_achievements") or [],
         "working_language_pref": ai_fields.get("working_language_pref"),
+        "candidate_location": ai_fields.get("candidate_location"),
     }
 
     user_email = (getattr(user, "email", "") or "").strip().lower()

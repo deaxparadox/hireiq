@@ -201,6 +201,7 @@ Return a single JSON object ONLY (no markdown) with these keys:
   relevance_tags: 1-3 domain/skill tags that describe what this achievement is about (e.g. "forecasting", "team leadership", "cost reduction").
   Use empty array if no achievements found.
 - certifications: array of strings for certifications and credentials found in the CV (e.g. "AWS Solutions Architect", "PMP", "CFA"). Do NOT include these in quantified_achievements.
+- candidate_location: string or null (city or country where the candidate is based — e.g. "Utrecht, Netherlands", "Amsterdam", "Rotterdam"). Extract from the CV header/contact section. Use null if not found.
 
 Use empty arrays where unknown. Use null for missing strings.
 
@@ -239,6 +240,7 @@ RESUME TEXT:
         "resume_skills": data.get("resume_skills") or [],
         "quantified_achievements": normalized_achievements,
         "certifications": certifications,
+        "candidate_location": data.get("candidate_location"),
     }
     for k in ("resume_education", "resume_work_experience", "resume_skills", "quantified_achievements", "certifications"):
         if not isinstance(parsed[k], list):

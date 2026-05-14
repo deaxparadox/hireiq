@@ -461,6 +461,13 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
       if (str(p.working_language_pref))
         onFieldChange('working_language_pref', str(p.working_language_pref));
 
+      if (str(p.candidate_location)) {
+        const currentLocation = str(profileData?.target_location ?? '');
+        if (!currentLocation) {
+          onFieldChange('target_location', str(p.candidate_location));
+        }
+      }
+
       const eduRaw = p.resume_education;
       if (Array.isArray(eduRaw) && eduRaw.length > 0) {
         const education = eduRaw.map((edu: Record<string, unknown>) => ({
@@ -504,7 +511,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
         onFieldChange('quantified_achievements', qa);
       }
     },
-    [onFieldChange]
+    [onFieldChange, profileData]
   );
 
   const { uploadStatus, uploadMessage, validateAndUpload, resetUpload } = useResumeUpload({
