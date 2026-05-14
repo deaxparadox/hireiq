@@ -433,6 +433,17 @@ class TailoredResumeService:
         ]
         return highlighted, missing[:8]
 
+    @staticmethod
+    def _sort_year(experience: Dict[str, Any]) -> int:
+        """Convert endYear to a sortable integer. Present/Current/empty → 9999, invalid → 0."""
+        raw = str(experience.get("endYear") or "").strip().lower()
+        if raw in ("present", "current", ""):
+            return 9999
+        try:
+            return int(raw)
+        except ValueError:
+            return 0
+
     def _rank_experience(self, profile: Dict[str, Any], job: Dict[str, Any]) -> list[Dict[str, Any]]:
         experiences = profile.get("resume_work_experience") or []
         if not isinstance(experiences, list):
@@ -487,8 +498,8 @@ class TailoredResumeService:
 
         ranked.sort(
             key=lambda item: (
-                item.get("_weighted_score", 0),
-                -(item.get("_source_index", 0)),
+                item.get("_weighted_score", 0),  # primary: keyword relevance
+                self._sort_year(item),           # secondary: most recent when tied
             ),
             reverse=True,
         )

@@ -338,6 +338,49 @@ class TestRankExperience:
         # Boost should apply even with case mismatch
         assert ranked[0]["_weighted_score"] > ranked[0]["_overlap_score"]
 
+    def test_same_relevance_recent_year_beats_older(self):
+        """Two roles with identical text → same weighted_score → most recent wins."""
+        profile = self._profile([
+            {"company": "Old Co", "role": "Python Engineer", "endYear": "2015",
+             "description": ["Python engineering work"]},
+            {"company": "New Co", "role": "Python Engineer", "endYear": "2024",
+             "description": ["Python engineering work"]},
+        ])
+        ranked = self.svc._rank_experience(profile, self._job())
+        assert ranked[0]["company"] == "New Co"
+
+    def test_same_relevance_present_beats_dated(self):
+        """Present role ties on relevance with dated role → Present wins."""
+        profile = self._profile([
+            {"company": "Old Co", "role": "Python Engineer", "endYear": "2018",
+             "description": ["Python engineering"]},
+            {"company": "Current Co", "role": "Python Engineer", "endYear": "Present",
+             "description": ["Python engineering"]},
+        ])
+        ranked = self.svc._rank_experience(profile, self._job())
+        assert ranked[0]["company"] == "Current Co"
+
+    def test_missing_endyear_sorts_below_dated_role_when_tied(self):
+        """Missing endYear (→ 0) sorts below a role with an explicit year when relevance is equal."""
+        profile = self._profile([
+            {"company": "No Date Co", "role": "Python Engineer", "endYear": None,
+             "description": ["Python engineering work"]},
+            {"company": "Dated Co", "role": "Python Engineer", "endYear": "2018",
+             "description": ["Python engineering work"]},
+        ])
+        ranked = self.svc._rank_experience(profile, self._job())
+        assert ranked[-1]["company"] == "No Date Co"
+
+    def test_sort_year_present_returns_9999(self):
+        from services.engage.tailored_resume_service import TailoredResumeService
+        svc = TailoredResumeService()
+        assert svc._sort_year({"endYear": "Present"}) == 9999
+        assert svc._sort_year({"endYear": "Current"}) == 9999
+        assert svc._sort_year({"endYear": ""}) == 9999
+        assert svc._sort_year({"endYear": None}) == 9999
+        assert svc._sort_year({"endYear": "2024"}) == 2024
+        assert svc._sort_year({"endYear": "invalid"}) == 0
+
     def test_achievement_boost_capped_at_three(self):
         profile = {
             "resume_work_experience": [
