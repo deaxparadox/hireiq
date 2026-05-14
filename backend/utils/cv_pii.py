@@ -171,7 +171,9 @@ def detect_pii(text: str) -> Dict[str, List[Span]]:
 def extract_contact_pii(text: str) -> Dict[str, Optional[str]]:
     """First PERSON name + first email from raw text (local only)."""
     pii = detect_pii(text)
-    name = pii["names"][0][0].strip() if pii["names"] else None
+    # Split on newline and take first line: guards against spaCy spanning
+    # "Sharma\nUtrecht" as a single PERSON entity on garbled PDFs.
+    name = pii["names"][0][0].split("\n")[0].strip() if pii["names"] else None
     email = pii["emails"][0][0].strip() if pii["emails"] else None
     return {"resume_full_name": name, "resume_email": email}
 

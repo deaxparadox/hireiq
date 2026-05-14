@@ -263,7 +263,7 @@ class TailoredResumeService:
                but only when stored had ZERO valid alpha words (pure pipe artifact).
           3. Return "Candidate" if nothing valid found.
         """
-        stored = str(profile.get("resume_full_name") or "").strip()
+        stored = str(profile.get("resume_full_name") or "").replace("\n", " ").strip()
         stored_words = stored.split()
         alpha_stored = [w for w in stored_words if w.isalpha()]
 
