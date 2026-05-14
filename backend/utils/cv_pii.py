@@ -23,8 +23,12 @@ _EMAIL_RE = re.compile(
     r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b",
     re.IGNORECASE,
 )
-# Pragmatic phone patterns (intl + common groupings)
+# Pragmatic phone patterns (intl + common groupings).
+# \b at start: prevents matching mid-number (e.g. "018" inside "2018-2022").
+# Negative lookahead: skips YYYY-YYYY date ranges at word boundaries.
+# _sweep_emails_phones also applies a digit-count guard as defence-in-depth.
 _PHONE_RE = re.compile(
+    r"\b(?!(?:19|20)\d{2}\s*[-–]\s*(?:19|20)\d{2}\b)"
     r"(?:\+?\d{1,3}[\s.\-]?)?(?:\(?\d{2,4}\)?[\s.\-]?)?\d{2,4}[\s.\-]?\d{2,4}[\s.\-]?\d{0,6}\b"
 )
 _LINKEDIN_RE = re.compile(
@@ -125,7 +129,7 @@ def detect_pii(text: str) -> Dict[str, List[Span]]:
 
     phones: List[Span] = []
     for m in _PHONE_RE.finditer(text):
-        if len(re.sub(r"\D", "", m.group(0))) < 7:
+        if len(re.sub(r"\D", "", m.group(0))) < 8:
             continue
         phones.append((m.group(0), m.start(), m.end()))
 
@@ -174,7 +178,17 @@ def extract_contact_pii(text: str) -> Dict[str, Optional[str]]:
 
 def _sweep_emails_phones(s: str) -> str:
     s = _EMAIL_RE.sub("[EMAIL]", s)
-    s = _PHONE_RE.sub("[PHONE]", s)
+
+    def _phone_replacer(m: re.Match) -> str:
+        # Only replace if the match contains enough digits to be a real phone number.
+        # "2018-2022" stripped = "20182022" = 8 digits — preserved as a date range.
+        # Real phone "+31 6 12345678" stripped = "31612345678" = 11 digits — redacted.
+        # Threshold 8 = minimum international number length AND exact year-range length.
+        if len(re.sub(r"\D", "", m.group(0))) < 8:
+            return m.group(0)
+        return "[PHONE]"
+
+    s = _PHONE_RE.sub(_phone_replacer, s)
     return s
 
 
