@@ -65,3 +65,72 @@ class TestNameExtraction:
         result = extract_contact_pii(text)
         name = result.get("resume_full_name") or ""
         assert "\n" not in name
+
+
+class TestNameHeuristic:
+    """extract_name_from_header must handle all-caps, false positives, edge cases."""
+
+    def test_allcaps_name_extracted_and_titlecased(self):
+        from utils.cv_pii import extract_name_from_header
+        text = "RITESH SHARMA\nUtrecht, Netherlands\nrrsn@gmail.com"
+        assert extract_name_from_header(text) == "Ritesh Sharma"
+
+    def test_mixed_case_name_extracted(self):
+        from utils.cv_pii import extract_name_from_header
+        text = "Jay Panchal\nNew Delhi, India\njay@example.com"
+        assert extract_name_from_header(text) == "Jay Panchal"
+
+    def test_three_word_name(self):
+        from utils.cv_pii import extract_name_from_header
+        text = "Maria Van Berg\nAmsterdam\nmaria@example.com"
+        assert extract_name_from_header(text) == "Maria Van Berg"
+
+    def test_job_title_line_skipped(self):
+        from utils.cv_pii import extract_name_from_header
+        # "Senior Engineer" must not be returned — "Senior" is in blocklist
+        text = "Senior Engineer\nRitesh Sharma\nUtrecht"
+        assert extract_name_from_header(text) == "Ritesh Sharma"
+
+    def test_section_word_line_skipped(self):
+        from utils.cv_pii import extract_name_from_header
+        text = "Summary Profile\nJane Smith\nAmsterdam"
+        assert extract_name_from_header(text) == "Jane Smith"
+
+    def test_jargon_after_name_not_returned(self):
+        from utils.cv_pii import extract_name_from_header
+        # Hoshin Kanri appears AFTER the real name — should return real name
+        text = "RITESH SHARMA\nHostin Kanri used here\nSome other text"
+        assert extract_name_from_header(text) == "Ritesh Sharma"
+
+    def test_no_name_returns_none(self):
+        from utils.cv_pii import extract_name_from_header
+        text = "Summary of Qualifications\nExperienced Senior Director\n15+ years"
+        assert extract_name_from_header(text) is None
+
+    def test_extract_contact_pii_uses_heuristic_not_spacy(self):
+        """extract_contact_pii must return heuristic name, not spaCy false positive."""
+        text = "RITESH SHARMA\nUtrecht\nrrsn@gmail.com\nHostin Kanri methodology"
+        result = extract_contact_pii(text)
+        assert result["resume_full_name"] == "Ritesh Sharma"
+        assert "Kanri" not in (result["resume_full_name"] or "")
+
+    def test_extract_contact_pii_email_still_extracted(self):
+        """Email extraction must still work alongside heuristic name."""
+        text = "RITESH SHARMA\nrrsn@gmail.com\nDirector of Operations"
+        result = extract_contact_pii(text)
+        assert result["resume_full_name"] == "Ritesh Sharma"
+        assert result["resume_email"] == "rrsn@gmail.com"
+
+    def test_single_word_not_returned(self):
+        from utils.cv_pii import extract_name_from_header
+        # Single word lines (< 2 words) must not match
+        text = "RITESH\nSHARMA\nUtrecht"
+        # Each line has only 1 word — heuristic should return None
+        assert extract_name_from_header(text) is None
+
+    def test_pipe_separated_layout(self):
+        from utils.cv_pii import extract_name_from_header
+        # Two-column PDF layout: "Firstname | Lastname"
+        text = "John | Doe\nAmsterdam | Netherlands"
+        result = extract_name_from_header(text)
+        assert result == "John Doe"

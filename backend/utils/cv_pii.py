@@ -37,6 +37,29 @@ _LINKEDIN_RE = re.compile(
 )
 _URL_RE = re.compile(r"https?://[^\s)\]>]+", re.IGNORECASE)
 
+# Words that identify job titles / education lines — a CV header line containing
+# any of these cannot be the candidate's name. Shared with tailored_resume_service.
+_NAME_BLOCKLIST: frozenset = frozenset({
+    # Job title words
+    "engineer", "manager", "analyst", "designer", "developer", "scientist",
+    "architect", "consultant", "director", "officer", "lead", "senior",
+    "junior", "jr", "sr", "chief", "head", "president", "vice", "associate",
+    "principal", "specialist", "coordinator", "intern", "assistant", "executive",
+    # Degree / education words
+    "bachelor", "master", "doctor", "phd", "mba", "bsc", "msc", "mtech",
+    "btech", "technology", "engineering", "science", "arts", "information",
+    "computer", "degree", "university", "college", "institute",
+    # CV header words
+    "resume", "curriculum", "vitae",
+})
+
+# Section headers that a name line must not start with.
+_NAME_SECTION_WORDS: frozenset = frozenset({
+    "summary", "experience", "education", "skills", "objective", "contact",
+    "profile", "about", "portfolio", "projects", "certifications", "awards",
+    "references", "languages", "work", "employment", "career",
+})
+
 _nlp = None  # lazy spacy model or False if unavailable
 
 
@@ -168,12 +191,74 @@ def detect_pii(text: str) -> Dict[str, List[Span]]:
     }
 
 
+def extract_name_from_header(text: str) -> Optional[str]:
+    """Scan the first 8 lines of raw CV text for the candidate's name.
+
+    More reliable than spaCy NER for this specific task:
+    - Handles all-caps names ("RITESH SHARMA") that en_core_web_sm misses
+    - Avoids false positives on domain jargon ("Hoshin Kanri") spaCy tags as PERSON
+    - Title-cases the result so all-caps names are stored cleanly
+
+    Pass 1: lines with 2-4 purely-alpha words, no blocklist words, < 55 chars.
+    Pass 2: pipe-separated layouts ("Firstname | Lastname" two-column PDFs).
+    Returns None if no candidate name line is found.
+    """
+    if not text:
+        return None
+
+    # Pass 1: clean lines — 2-4 purely-alpha words
+    for raw_line in text.split("\n")[:8]:
+        line = raw_line.strip()
+        if not line:
+            continue
+        words = line.split()
+        if not (2 <= len(words) <= 4):
+            continue
+        if not all(w.isalpha() for w in words):
+            continue
+        if any(w.lower() in _NAME_BLOCKLIST for w in words):
+            continue
+        if len(line) >= 55:
+            continue
+        if any(line.lower().startswith(w) for w in _NAME_SECTION_WORDS):
+            continue
+        return line.title()
+
+    # Pass 2: pipe-separated layouts ("Firstname | Lastname")
+    for raw_line in text.split("\n")[:8]:
+        if not raw_line.lstrip()[:1].isalpha():
+            continue
+        words = [w for w in raw_line.replace("|", " ").split() if w.isalpha()]
+        if not (2 <= len(words) <= 4):
+            continue
+        candidate = " ".join(words)
+        if any(w.lower() in _NAME_BLOCKLIST for w in words):
+            continue
+        if len(candidate) >= 55:
+            continue
+        if any(candidate.lower().startswith(w) for w in _NAME_SECTION_WORDS):
+            continue
+        return candidate.title()
+
+    return None
+
+
 def extract_contact_pii(text: str) -> Dict[str, Optional[str]]:
-    """First PERSON name + first email from raw text (local only)."""
-    pii = detect_pii(text)
-    # Split on newline and take first line: guards against spaCy spanning
-    # "Sharma\nUtrecht" as a single PERSON entity on garbled PDFs.
-    name = pii["names"][0][0].split("\n")[0].strip() if pii["names"] else None
+    """First candidate name + first email from raw CV text (local only).
+
+    Name extraction priority:
+    1. Header heuristic (extract_name_from_header) — scans first 8 lines for a
+       2-4 word all-alpha line. Handles all-caps names and avoids spaCy false
+       positives on domain jargon (e.g. "Hoshin Kanri" tagged as PERSON).
+    2. spaCy PERSON entity fallback — used only when heuristic finds nothing.
+    """
+    name = extract_name_from_header(text)
+    pii = detect_pii(text)  # always needed for email/phone/redaction
+
+    if not name:
+        # Fallback: first spaCy PERSON entity, split on newline to strip city
+        name = pii["names"][0][0].split("\n")[0].strip() if pii["names"] else None
+
     email = pii["emails"][0][0].strip() if pii["emails"] else None
     return {"resume_full_name": name, "resume_email": email}
 

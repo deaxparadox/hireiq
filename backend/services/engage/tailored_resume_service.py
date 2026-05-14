@@ -13,6 +13,7 @@ import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
 
 from core.llm import llm
+from utils.cv_pii import _NAME_BLOCKLIST, _NAME_SECTION_WORDS
 from utils.db_auth import db_auth_manager
 
 logger = logging.getLogger(__name__)
@@ -33,28 +34,7 @@ _UPPERCASE_SKILL_WORDS = {
     "sdk", "rest", "git", "php", "c++", "c#", "r", "bi",
 }
 
-# Resume section headers — used to skip lines when scanning raw_cv_text for a full name.
-_NAME_SECTION_WORDS = frozenset({
-    "summary", "experience", "education", "skills", "objective", "contact",
-    "profile", "about", "portfolio", "projects", "certifications", "awards",
-    "references", "languages", "work", "employment", "career",
-})
-
-# Words that appear in job titles and degree lines — a line containing any of
-# these cannot be a person's name.
-_NAME_BLOCKLIST = frozenset({
-    # Job title words
-    "engineer", "manager", "analyst", "designer", "developer", "scientist",
-    "architect", "consultant", "director", "officer", "lead", "senior",
-    "junior", "jr", "sr", "chief", "head", "president", "vice", "associate",
-    "principal", "specialist", "coordinator", "intern", "assistant", "executive",
-    # Degree / education words
-    "bachelor", "master", "doctor", "phd", "mba", "bsc", "msc", "mtech",
-    "btech", "technology", "engineering", "science", "arts", "information",
-    "computer", "degree", "university", "college", "institute",
-    # CV header words
-    "resume", "curriculum", "vitae",
-})
+# _NAME_BLOCKLIST and _NAME_SECTION_WORDS imported from utils.cv_pii (single source of truth)
 
 # Regex patterns to detect achievement-like strings hiding inside resume_skills.
 # A "skill" containing a % metric and descriptive words is almost certainly
