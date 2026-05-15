@@ -698,7 +698,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                 )}
 
                 {/* Empty State */}
-                {!matchesShowsLoading && !error && companies.length === 0 && (
+                {!matchesShowsLoading && !error && companies.length === 0 && !!session?.access_token && matchesDataReady && (
                   <div className="text-center py-12">
                     <Building2 className="w-12 h-12 mx-auto mb-4 opacity-40 text-muted-foreground" />
                     <p className="text-muted-foreground">No companies found</p>
