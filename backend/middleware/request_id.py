@@ -287,3 +287,9 @@ def configure_logging(*, json_format: Optional[bool] = None, level: int = loggin
     handler.addFilter(RequestIDLogFilter())
     root.addHandler(handler)
     root.setLevel(level)
+
+    # Suppress noisy third-party loggers that produce INFO on every HTTP call.
+    # httpx logs every successful request at INFO — generates ~60 lines/min from
+    # the job queue poll loop alone. Only surface warnings and errors.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("httpcore").setLevel(logging.WARNING)
