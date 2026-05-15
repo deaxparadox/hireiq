@@ -70,10 +70,10 @@ async def _init_redis():
         client = aioredis.from_url(
             url,
             decode_responses=True,
-            socket_connect_timeout=1,  # fail fast — don't stall requests on saturated Redis
+            socket_connect_timeout=1,
             socket_timeout=1,
             retry_on_timeout=False,
-            max_connections=2,
+            max_connections=10,
         )
         await client.ping()
         _redis = client
