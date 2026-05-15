@@ -878,15 +878,12 @@ async def generate_networking_guidance(request: Request, connect_request: Connec
         if not connect_request.shortlisted_job_ids:
             return []
 
-        # Fetch job details from database
-        shortlisted_jobs = []
-        for job_id in connect_request.shortlisted_job_ids:
-            result = db_auth_manager.supabase.table('shortlisted_jobs').select('*').eq(
-                'user_id', user_id
-            ).eq('job_id', job_id).execute()
-
-            if result.data:
-                shortlisted_jobs.extend(result.data)
+        # Fetch job details in a single query (avoids N+1 per job_id)
+        job_ids = list(connect_request.shortlisted_job_ids)
+        result = db_auth_manager.supabase.table('shortlisted_jobs').select('*').eq(
+            'user_id', user_id
+        ).in_('job_id', job_ids).execute()
+        shortlisted_jobs = result.data or []
 
         if not shortlisted_jobs:
             logger.warning(f"⚠️ No shortlisted jobs found for user {user_id}")
