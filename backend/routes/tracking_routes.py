@@ -178,7 +178,7 @@ async def list_activities(
             query = query.eq("activity_type", activity_type.value)
 
         # Get total count first
-        count_result = query.execute()
+        count_result = await query.execute()
         total_count = len(count_result.data) if count_result.data else 0
 
         # Apply pagination and ordering
@@ -190,7 +190,7 @@ async def list_activities(
         if activity_type:
             query = query.eq("activity_type", activity_type.value)
 
-        result = query.order("created_at", desc=True).range(offset, offset + limit - 1).execute()
+        result = await query.order("created_at", desc=True).range(offset, offset + limit - 1).execute()
         activities = result.data or []
 
         logger.info(f"   - Found {len(activities)} activities (total: {total_count})")
@@ -203,7 +203,7 @@ async def list_activities(
         })
         company_lookup = {}
         if company_ids:
-            saved = db_auth_manager.supabase.table("saved_companies") \
+            saved = await db_auth_manager.supabase.table("saved_companies") \
                 .select("company_id, company_data") \
                 .in_("company_id", company_ids) \
                 .eq("user_id", user_id) \
@@ -264,7 +264,7 @@ async def create_activity(
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
 
-        result = db_auth_manager.supabase.table("activities").insert(activity_data).execute()
+        result = await db_auth_manager.supabase.table("activities").insert(activity_data).execute()
 
         if not result.data:
             raise HTTPException(status_code=500, detail="Failed to create activity")
@@ -322,7 +322,7 @@ async def list_reminders(
         if company_id:
             query = query.eq("company_id", company_id)
 
-        result = query.order("due_at", desc=False).execute()
+        result = await query.order("due_at", desc=False).execute()
         reminders = result.data or []
 
         logger.info(f"   - Found {len(reminders)} reminders")
@@ -382,7 +382,7 @@ async def create_reminder(
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
 
-        result = db_auth_manager.supabase.table("reminders").insert(reminder_data).execute()
+        result = await db_auth_manager.supabase.table("reminders").insert(reminder_data).execute()
 
         if not result.data:
             raise HTTPException(status_code=500, detail="Failed to create reminder")
@@ -403,7 +403,7 @@ async def create_reminder(
             },
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
-        db_auth_manager.supabase.table("activities").insert(activity_data).execute()
+        await db_auth_manager.supabase.table("activities").insert(activity_data).execute()
 
         return format_reminder_for_response(created)
 
@@ -454,7 +454,7 @@ async def update_reminder(
             raise HTTPException(status_code=400, detail="No fields to update")
 
         # Update with ownership check
-        result = db_auth_manager.supabase.table("reminders").update(update_data).eq("id", reminder_id).eq("user_id", user_id).execute()
+        result = await db_auth_manager.supabase.table("reminders").update(update_data).eq("id", reminder_id).eq("user_id", user_id).execute()
 
         if not result.data:
             raise HTTPException(status_code=404, detail="Reminder not found or access denied")
@@ -493,7 +493,7 @@ async def delete_reminder(
         if not db_auth_manager.is_available():
             raise HTTPException(status_code=503, detail="Database unavailable")
 
-        result = db_auth_manager.supabase.table("reminders").delete().eq("id", reminder_id).eq("user_id", user_id).execute()
+        result = await db_auth_manager.supabase.table("reminders").delete().eq("id", reminder_id).eq("user_id", user_id).execute()
 
         if not result.data:
             raise HTTPException(status_code=404, detail="Reminder not found or access denied")
@@ -536,7 +536,7 @@ async def complete_reminder(
             "completed_at": datetime.now(timezone.utc).isoformat(),
         }
 
-        result = db_auth_manager.supabase.table("reminders").update(update_data).eq("id", reminder_id).eq("user_id", user_id).execute()
+        result = await db_auth_manager.supabase.table("reminders").update(update_data).eq("id", reminder_id).eq("user_id", user_id).execute()
 
         if not result.data:
             raise HTTPException(status_code=404, detail="Reminder not found or access denied")
@@ -556,7 +556,7 @@ async def complete_reminder(
             },
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
-        db_auth_manager.supabase.table("activities").insert(activity_data).execute()
+        await db_auth_manager.supabase.table("activities").insert(activity_data).execute()
 
         return format_reminder_for_response(updated)
 
@@ -596,7 +596,7 @@ async def snooze_reminder(
             "snoozed_until": snooze_request.snooze_until.isoformat(),
         }
 
-        result = db_auth_manager.supabase.table("reminders").update(update_data).eq("id", reminder_id).eq("user_id", user_id).execute()
+        result = await db_auth_manager.supabase.table("reminders").update(update_data).eq("id", reminder_id).eq("user_id", user_id).execute()
 
         if not result.data:
             raise HTTPException(status_code=404, detail="Reminder not found or access denied")
@@ -617,7 +617,7 @@ async def snooze_reminder(
             },
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
-        db_auth_manager.supabase.table("activities").insert(activity_data).execute()
+        await db_auth_manager.supabase.table("activities").insert(activity_data).execute()
 
         return format_reminder_for_response(updated)
 
@@ -660,7 +660,7 @@ async def get_applied_job_ids(request: Request):
 
     # Source 1: applied_job_id on saved_companies (reliable)
     try:
-        sc_result = db_auth_manager.supabase.table("saved_companies")\
+        sc_result = await db_auth_manager.supabase.table("saved_companies")\
             .select("applied_job_id")\
             .eq("user_id", user_id)\
             .eq("status", "applied")\
@@ -674,7 +674,7 @@ async def get_applied_job_ids(request: Request):
 
     # Source 2: activities table (catches any jobs applied before the column existed)
     try:
-        act_result = db_auth_manager.supabase.table("activities")\
+        act_result = await db_auth_manager.supabase.table("activities")\
             .select("job_id")\
             .eq("user_id", user_id)\
             .eq("activity_type", "applied")\
@@ -713,7 +713,7 @@ async def get_tracking_summary(request: Request):
             raise HTTPException(status_code=503, detail="Database unavailable")
 
         # Get saved companies count and status breakdown
-        companies_result = db_auth_manager.supabase.table("saved_companies").select("status").eq("user_id", user_id).execute()
+        companies_result = await db_auth_manager.supabase.table("saved_companies").select("status").eq("user_id", user_id).execute()
         companies = companies_result.data or []
 
         companies_by_status = {}
@@ -722,7 +722,7 @@ async def get_tracking_summary(request: Request):
             companies_by_status[status] = companies_by_status.get(status, 0) + 1
 
         # Get recent activities (last 10)
-        activities_result = db_auth_manager.supabase.table("activities").select("*").eq("user_id", user_id).order("created_at", desc=True).limit(10).execute()
+        activities_result = await db_auth_manager.supabase.table("activities").select("*").eq("user_id", user_id).order("created_at", desc=True).limit(10).execute()
         recent_rows = activities_result.data or []
 
         # Build company name lookup for rows that don't have it in metadata
@@ -733,7 +733,7 @@ async def get_tracking_summary(request: Request):
         })
         summary_company_lookup = {}
         if summary_company_ids:
-            summary_saved = db_auth_manager.supabase.table("saved_companies") \
+            summary_saved = await db_auth_manager.supabase.table("saved_companies") \
                 .select("company_id, company_data") \
                 .in_("company_id", summary_company_ids) \
                 .eq("user_id", user_id) \
@@ -748,28 +748,28 @@ async def get_tracking_summary(request: Request):
 
         # Get activity count for this week
         week_ago = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
-        week_activities_result = db_auth_manager.supabase.table("activities").select("id").eq("user_id", user_id).gte("created_at", week_ago).execute()
+        week_activities_result = await db_auth_manager.supabase.table("activities").select("id").eq("user_id", user_id).gte("created_at", week_ago).execute()
         activities_this_week = len(week_activities_result.data) if week_activities_result.data else 0
 
         # Get total activities
-        all_activities_result = db_auth_manager.supabase.table("activities").select("id").eq("user_id", user_id).execute()
+        all_activities_result = await db_auth_manager.supabase.table("activities").select("id").eq("user_id", user_id).execute()
         total_activities = len(all_activities_result.data) if all_activities_result.data else 0
 
         # Get application count
-        applications_result = db_auth_manager.supabase.table("activities").select("id").eq("user_id", user_id).eq("activity_type", "applied").execute()
+        applications_result = await db_auth_manager.supabase.table("activities").select("id").eq("user_id", user_id).eq("activity_type", "applied").execute()
         applications_submitted = len(applications_result.data) if applications_result.data else 0
 
         # Get email sent / opened counts (from activities — source of truth for user-initiated emails)
-        email_sent_result = db_auth_manager.supabase.table("activities").select("id").eq("user_id", user_id).eq("activity_type", "email_sent").execute()
+        email_sent_result = await db_auth_manager.supabase.table("activities").select("id").eq("user_id", user_id).eq("activity_type", "email_sent").execute()
         emails_sent_count = len(email_sent_result.data) if email_sent_result.data else 0
 
-        email_opened_result = db_auth_manager.supabase.table("activities").select("id").eq("user_id", user_id).eq("activity_type", "email_opened").execute()
+        email_opened_result = await db_auth_manager.supabase.table("activities").select("id").eq("user_id", user_id).eq("activity_type", "email_opened").execute()
         emails_opened_count = len(email_opened_result.data) if email_opened_result.data else 0
 
         email_open_rate = (emails_opened_count / emails_sent_count) if emails_sent_count > 0 else None
 
         # Get pending reminders
-        reminders_result = db_auth_manager.supabase.table("reminders").select("*").eq("user_id", user_id).in_("status", ["pending", "snoozed"]).order("due_at", desc=False).limit(5).execute()
+        reminders_result = await db_auth_manager.supabase.table("reminders").select("*").eq("user_id", user_id).in_("status", ["pending", "snoozed"]).order("due_at", desc=False).limit(5).execute()
         upcoming_reminders = [format_reminder_for_response(r) for r in (reminders_result.data or [])]
 
         pending_count = sum(1 for r in upcoming_reminders if r.status == ReminderStatus.PENDING)

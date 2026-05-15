@@ -117,7 +117,7 @@ async def purge_old_data(
             detail=f"retention_days must be in [30, 3650] — got {retention_days}",
         )
 
-    client, err = get_shared_supabase_service_role()
+    client, err = await get_shared_supabase_service_role()
     if client is None:
         logger.error("PURGE_NO_SERVICE_CLIENT err=%s", err)
         raise HTTPException(status_code=500, detail="Service-role client unavailable")
@@ -130,7 +130,7 @@ async def purge_old_data(
             # PostgREST .delete() requires a filter; .lt() on the timestamp
             # column does the heavy lifting. Returns the deleted rows so we
             # can count them (subject to PostgREST `count` semantics).
-            resp = (
+            resp = await (
                 client.table(table_name)
                 .delete()
                 .lt(ts_column, cutoff)
@@ -221,7 +221,7 @@ async def confirm_age(body: ConfirmAgeRequest, request: Request) -> Dict[str, An
 
     try:
         # Use upsert in case the user_profiles row doesn't exist yet.
-        result = (
+        result = await (
             db_auth_manager.supabase.table("user_profiles")
             .update(update)
             .eq("user_id", user.id)
@@ -229,7 +229,7 @@ async def confirm_age(body: ConfirmAgeRequest, request: Request) -> Dict[str, An
         )
         if not result.data:
             # No existing profile — insert minimal row.
-            db_auth_manager.supabase.table("user_profiles").insert({
+            await db_auth_manager.supabase.table("user_profiles").insert({
                 "user_id": user.id,
                 **update,
             }).execute()
@@ -270,7 +270,7 @@ async def mark_stale_jobs(
             detail=f"stale_days must be in [7, 365] — got {stale_days}",
         )
 
-    client, err = get_shared_supabase_service_role()
+    client, err = await get_shared_supabase_service_role()
     if client is None:
         logger.error("MARK_STALE_JOBS_NO_CLIENT err=%s", err)
         raise HTTPException(status_code=500, detail="Service-role client unavailable")
@@ -279,7 +279,7 @@ async def mark_stale_jobs(
 
     try:
         # Find open jobs not seen since the cutoff.
-        stale_result = (
+        stale_result = await (
             client.table("jobs")
             .select("id, company_id")
             .eq("status", "open")
@@ -301,7 +301,7 @@ async def mark_stale_jobs(
         affected_company_ids = list({j["company_id"] for j in stale_jobs})
 
         # Mark them stale in one batch.
-        client.table("jobs").update({"status": "stale"}).in_("id", stale_ids).execute()
+        await client.table("jobs").update({"status": "stale"}).in_("id", stale_ids).execute()
 
         logger.info(
             "MARK_STALE_JOBS: marked %d jobs stale across %d companies (cutoff=%s)",

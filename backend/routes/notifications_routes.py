@@ -147,7 +147,7 @@ async def list_notifications(
         )
         if unread_only:
             query = query.is_("read_at", "null")
-        result = (
+        result = await (
             query.order("created_at", desc=True)
             .range(offset, offset + limit - 1)
             .execute()
@@ -168,7 +168,7 @@ async def list_notifications(
 async def mark_notification_read(notification_id: str, request: Request):
     user = _user_or_401(request)
     try:
-        result = (
+        result = await (
             db_auth_manager.supabase.table("notifications")
             .update({"read_at": datetime.now(timezone.utc).isoformat()})
             .eq("id", notification_id)
@@ -186,7 +186,7 @@ async def mark_notification_read(notification_id: str, request: Request):
 async def mark_all_notifications_read(request: Request):
     user = _user_or_401(request)
     try:
-        result = (
+        result = await (
             db_auth_manager.supabase.table("notifications")
             .update({"read_at": datetime.now(timezone.utc).isoformat()})
             .eq("user_id", user.id)
@@ -205,7 +205,7 @@ async def mark_all_notifications_read(request: Request):
 async def list_saved_searches(request: Request):
     user = _user_or_401(request)
     try:
-        result = (
+        result = await (
             db_auth_manager.supabase.table("saved_searches")
             .select("id, name, query_text, filters, is_active, last_run_at, created_at")
             .eq("user_id", user.id)
@@ -222,7 +222,7 @@ async def list_saved_searches(request: Request):
 async def create_saved_search(body: SavedSearchCreateRequest, request: Request):
     user = _user_or_401(request)
     try:
-        result = (
+        result = await (
             db_auth_manager.supabase.table("saved_searches")
             .insert({
                 "user_id": user.id,
@@ -255,7 +255,7 @@ async def update_saved_search(
     if not patch:
         return {"updated": False}
     try:
-        result = (
+        result = await (
             db_auth_manager.supabase.table("saved_searches")
             .update(patch)
             .eq("id", saved_search_id)
@@ -276,7 +276,7 @@ async def update_saved_search(
 async def delete_saved_search(saved_search_id: str, request: Request):
     user = _user_or_401(request)
     try:
-        result = (
+        result = await (
             db_auth_manager.supabase.table("saved_searches")
             .delete()
             .eq("id", saved_search_id)
@@ -306,7 +306,7 @@ async def cron_diff_saved_searches(
     """
     _verify_cron_key(x_cron_key)
 
-    client, err = get_shared_supabase_service_role()
+    client, err = await get_shared_supabase_service_role()
     if client is None:
         logger.error("CRON_DIFF_SAVED_SEARCHES_NO_SERVICE_CLIENT err=%s", err)
         raise HTTPException(status_code=500, detail="Service-role client unavailable")
@@ -315,7 +315,7 @@ async def cron_diff_saved_searches(
     # first via the partial index). We don't filter in SQL because we want
     # NULL last_run_at to count as "stale" and Supabase's filter syntax
     # doesn't make that ergonomic; the explicit filter loop below handles it.
-    select = (
+    select = await (
         client.table("saved_searches")
         .select("id, user_id, last_run_at")
         .eq("is_active", True)
