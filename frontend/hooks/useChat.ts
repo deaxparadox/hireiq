@@ -382,7 +382,8 @@ export const useChat = (options?: UseChatOptions) => {
             target = accumulatedText;
             startTypewriter();
             if (pendingPanelData !== undefined) {
-              updateBotMessage({ panel_data: pendingPanelData });
+              displayed = target;
+              updateBotMessage({ content: displayed, panel_data: pendingPanelData });
               pendingPanelData = undefined;
             }
             break;
