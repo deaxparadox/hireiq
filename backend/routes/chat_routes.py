@@ -15,6 +15,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from middleware.auth import optional_auth, AuthenticatedUser
+from middleware.rate_limit import limiter
 from utils.background_tasks import safe_create_task
 from utils.db_auth import get_user_profile, log_user_interaction
 from graph.workflow.graph import get_enhanced_workflow
@@ -48,6 +49,7 @@ class ChatResponse(BaseModel):
 
 
 @router.post("/chat", response_model=ChatResponse)
+@limiter.limit("20/minute")
 async def chat(
     request: Request,
     body: ChatRequest,
@@ -57,7 +59,7 @@ async def chat(
     is_guest = current_user is None
     user_id = current_user.id if current_user else f"guest_{thread_id}"
 
-    # Budget check only for authenticated users — guests are rate-limited by IP
+    # Budget check only for authenticated users — guests are rate-limited by IP (20/min via @limiter)
     if not is_guest:
         from core.llm import check_user_daily_text_budget, PER_USER_DAILY_TEXT_CAP_USD
         if not await check_user_daily_text_budget(user_id):
@@ -144,6 +146,7 @@ def _sse(event: str, data: dict) -> str:
 
 
 @router.post("/chat/stream")
+@limiter.limit("20/minute")
 async def chat_stream(
     request: Request,
     body: ChatRequest,
