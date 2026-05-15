@@ -89,3 +89,4 @@ backend/.coverage.*
 backend/coverage.xml
 backend/coverage-html/
 backend/htmlcov/
+frontend/e2e/fixtures/
