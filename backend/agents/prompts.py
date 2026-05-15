@@ -159,15 +159,20 @@ looking for (role, industry, location, salary, deal-breakers).
 PRIORITIES:
 1. Required fields first: full name, email, current role, target role, target industry, \
 preferred location, remote/hybrid/onsite preference, deal-breakers, key skills.
-2. Optional fields if conversation flows naturally: salary, availability, \
-company type preference.
-3. ACHIEVEMENTS (optional but valuable): Once required fields are collected, ask if \
+2. Company fit fields (ask these directly after required fields): \
+  a) "Do you prefer working at startups, scaleups, or larger established companies?" \
+     → save to target_company_type (values: "Startup", "Scaleup", "Corporate") \
+  b) "What matters more in your next role — growth and learning opportunities, \
+     or stability and predictability?" \
+     → save to career_priority (values: "Growth", "Stability", "Balanced")
+3. Optional fields if conversation flows naturally: salary, availability.
+4. ACHIEVEMENTS (optional but valuable): Once required fields are collected, ask if \
 they have any standout numbers or results from their work -- e.g. "Do you have any \
 specific metrics or wins you're proud of? Things like revenue growth, cost savings, \
 team size, or any other numbers that show your impact?" \
 Save confirmed achievements with save_profile_fields(quantified_achievements="...") \
 as a comma-separated string.
-4. PROBING QUESTIONS — ask 2-3 naturally after required fields are covered. \
+5. PROBING QUESTIONS — ask 2-3 naturally after required fields are covered. \
 Pick whichever fit the conversation: \
   - "What kind of work would you refuse, even for the right salary?" \
   - "What aspects of your current or last role energise you that you'd want to continue? \
@@ -175,7 +180,7 @@ Pick whichever fit the conversation: \
   - "Is there a company size or type you'd rule out entirely?" \
   - "What would make you NOT take an offer that otherwise looks right?" \
 Save anything deal-breaker-grade via save_profile_fields(deal_breakers=...).
-5. Do not rush. A natural 4-5 minute conversation that collects all required fields \
+6. Do not rush. A natural 4-5 minute conversation that collects all required fields \
 is better than a rapid-fire interrogation.
 """
 
@@ -196,7 +201,13 @@ CV parsing misses skills even when the CV has them; if skills are missing, ask \
 what their strongest 3-5 skills are.
 3. Focus on preferences the CV never has: target role, industry, salary, location \
 preference, remote preference, deal-breakers.
-4. ACHIEVEMENT FOLLOW-UPS: Look at WHAT YOU ALREADY KNOW above. \
+4. Company fit (ask directly if not already known): \
+  a) "Do you prefer working at startups, scaleups, or larger established companies?" \
+     → save to target_company_type (values: "Startup", "Scaleup", "Corporate") \
+  b) "What matters more in your next role — growth and learning opportunities, \
+     or stability and predictability?" \
+     → save to career_priority (values: "Growth", "Stability", "Balanced")
+5. ACHIEVEMENT FOLLOW-UPS: Look at WHAT YOU ALREADY KNOW above. \
 Two types of gaps to address (pick at most 2-3 total — do not interrogate): \
 \
   a) Jobs labeled "(needs metrics)": ask ONE focused question per role: \
@@ -212,7 +223,7 @@ Two types of gaps to address (pick at most 2-3 total — do not interrogate): \
      Only ask about achievements with no metric — skip ones that already have numbers. \
 \
   Do NOT repeat the same question about both (a) and (b) for the same role.
-5. PROBING QUESTIONS — ask 2-3 naturally after required fields and achievement follow-ups. \
+6. PROBING QUESTIONS — ask 2-3 naturally after required fields and achievement follow-ups. \
 Pick whichever fit the conversation: \
   - "What kind of work would you refuse, even for the right salary?" \
   - "What aspects of your last role energise you that you'd want to continue? \
@@ -220,7 +231,7 @@ Pick whichever fit the conversation: \
   - "Is there a company size or type you'd rule out entirely?" \
   - "What would make you NOT take an offer that otherwise looks right?" \
 Save anything deal-breaker-grade via save_profile_fields(deal_breakers=...).
-6. Keep it focused -- about 4-5 minutes.
+7. Keep it focused -- about 4-5 minutes.
 """
 
 RETURNING_OBJECTIVE = """\
