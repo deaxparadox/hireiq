@@ -525,7 +525,7 @@ class DatabaseAuthManager:
             # profile page, so search kept boosting industries derived
             # from the OLD role until the next voice session).
             existing = self.supabase.table('user_profiles').select(
-                'user_id, target_role, target_industry, cached_lmr_industries'
+                'user_id, target_role, target_industry, cached_lmr_industries, updated_at'
             ).eq('user_id', user_id).execute()
 
             if existing.data and len(existing.data) > 0:
@@ -538,6 +538,7 @@ class DatabaseAuthManager:
                 _old_role = _existing_row.get("target_role")
                 _old_industry = _existing_row.get("target_industry")
                 _has_cached_lmr = bool(_existing_row.get("cached_lmr_industries"))
+                _existing_updated_at = _existing_row.get("updated_at")
                 _new_role = cleaned_profile_data.get("target_role", _old_role)
                 _new_industry = cleaned_profile_data.get("target_industry", _old_industry)
                 _role_changed = "target_role" in cleaned_profile_data and _new_role != _old_role
@@ -552,11 +553,22 @@ class DatabaseAuthManager:
                         _role_changed, _industry_changed,
                     )
 
-                # Update existing profile
+                # Update existing profile.
+                # Soft optimistic lock: only apply if row hasn't been updated
+                # since we read it. If 0 rows returned, a concurrent write
+                # landed first — log and let the more recent write win.
                 print(f"🔄 DB: Updating existing profile for {email}")
-                result = self.supabase.table('user_profiles').update(
+                update_query = self.supabase.table('user_profiles').update(
                     cleaned_profile_data
-                ).eq('user_id', user_id).execute()
+                ).eq('user_id', user_id)
+                if _existing_updated_at:
+                    update_query = update_query.eq('updated_at', _existing_updated_at)
+                result = update_query.execute()
+                if _existing_updated_at and not result.data:
+                    logger.warning(
+                        "profile update skipped — concurrent modification detected for user=%s",
+                        (user_id or "")[:8],
+                    )
             else:
                 # Insert new profile
                 print(f"🔄 DB: Creating new profile for {email}")
