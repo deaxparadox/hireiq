@@ -90,7 +90,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
     setNudgeCompanyName(companyName);
     setShowNudgeModal(true);
   }, []);
-  const { session } = useAuth();
+  const { session, loading: authLoading } = useAuth();
   const toast = useToast();
   const matchesCacheKey = session?.user?.id
     ? `discover-matches:${DISCOVER_MATCHES_CACHE_VERSION}:${session.user.id}`
@@ -401,18 +401,18 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
   }, [isOpen]);
 
   useEffect(() => {
-    if (!session?.access_token) {
+    if (!authLoading && !session?.access_token) {
       setCompanies([]);
       setError(null);
       setLoading(false);
       setMatchesDataReady(true);
     }
-  }, [session?.access_token]);
+  }, [authLoading, session?.access_token]);
 
   if (!isOpen) return null;
 
   const matchesShowsLoading =
-    Boolean(session?.access_token) && (!matchesDataReady || loading);
+    authLoading || (Boolean(session?.access_token) && (!matchesDataReady || loading));
 
   const wrapperClass = getEmbeddableWrapperClass({
     embedInPage,
