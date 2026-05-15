@@ -134,6 +134,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (event === 'PASSWORD_RECOVERY') {
         debugLog('Password recovery flow detected')
       }
+
+      // Redirect to login when session expires or user signs out from another tab.
+      // Supabase fires SIGNED_OUT when token refresh fails — user state is already
+      // cleared above (setUser(null)), but we need an explicit redirect so the user
+      // isn't silently stuck on a page that requires auth.
+      if (event === 'SIGNED_OUT') {
+        if (typeof window !== 'undefined') {
+          const isAuthPage = window.location.pathname.startsWith('/auth')
+          const isPublicPage = window.location.pathname === '/' || window.location.pathname.startsWith('/app/chat')
+          if (!isAuthPage && !isPublicPage) {
+            window.location.href = '/auth/login'
+          }
+        }
+      }
     })
 
     return () => {
