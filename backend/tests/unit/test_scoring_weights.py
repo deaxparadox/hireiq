@@ -7,7 +7,7 @@ and pipeline_audit doesn't verify which one applies where:
     Apply-Now composite score in services/tiering/apply_now_composite_
     scoring.py (called from company_tiering_service for Tier A/B jobs).
 
-  - 6-component _UNIFIED_WEIGHTS in services/search/ranker.py drives
+  - 5-component _UNIFIED_WEIGHTS in services/search/ranker.py drives
     the per-company unified relevance score.
 
 Both are intentional but the divergence is easy to mis-read as
@@ -54,7 +54,7 @@ def test_apply_now_weights_sum_to_one():
 
 
 def test_unified_ranker_weights_sum_to_one():
-    """6-component ranker weights must sum to exactly 1.0.
+    """5-component ranker weights must sum to exactly 1.0.
 
     Mirrors the invariant on the Apply-Now weights. Before this test
     existed there was no assertion on _UNIFIED_WEIGHTS — a typo could
@@ -66,25 +66,24 @@ def test_unified_ranker_weights_sum_to_one():
     assert math.isclose(total, 1.0, abs_tol=1e-9), f"_UNIFIED_WEIGHTS must sum to 1.0; got {total}"
 
 
-def test_unified_ranker_has_six_components():
-    """The 6-component contract is documented in ranker.py and consumed
-    explicitly by name at the scoring site (skill_overlap,
-    hiring_activity, salary_match, seniority_role, freshness,
-    career_priority). Adding/removing a key without updating the
-    scoring formula would silently zero a component."""
+def test_unified_ranker_has_five_components():
+    """The 5-component contract is documented in ranker.py and consumed
+    explicitly by name at the scoring site (skill_overlap, salary_match,
+    seniority_role, company_type, career_priority). Adding/removing a
+    key without updating the scoring formula would silently zero a
+    component."""
     from services.search.ranker import _UNIFIED_WEIGHTS
 
     expected = {
         "skill_overlap",
-        "hiring_activity",
         "salary_match",
         "seniority_role",
-        "freshness",
+        "company_type",
         "career_priority",
     }
     assert set(_UNIFIED_WEIGHTS.keys()) == expected, (
-        f"_UNIFIED_WEIGHTS keys must match the scoring formula at "
-        f"ranker.py:~423. Got {sorted(_UNIFIED_WEIGHTS.keys())!r}, "
+        f"_UNIFIED_WEIGHTS keys must match the scoring formula. "
+        f"Got {sorted(_UNIFIED_WEIGHTS.keys())!r}, "
         f"expected {sorted(expected)!r}."
     )
 

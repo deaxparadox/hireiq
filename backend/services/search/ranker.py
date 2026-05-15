@@ -94,28 +94,37 @@ def _build_user_profile(ctx: NormalizedContext) -> Dict[str, Any]:
         "remote_preference": ctx.work_env_type.value if ctx.work_env_type else None,
         # Phase 1 additions
         "target_salary": ctx.target_salary.value if ctx.target_salary else None,
-        "target_company_type": ctx.company_type.value if ctx.company_type else None,
+        "target_company_type": (ctx.company_type.value if ctx.company_type
+                                else ctx.soft_preferences.get("company_type")),
+        "career_priority": (ctx.career_priority.value if ctx.career_priority
+                            else ctx.soft_preferences.get("career_priority")),
         "career_level": ctx.career_level.value if ctx.career_level else None,
     }
 
 
-# ── Unified company-level scorer (6-component) ────────────────────
+# ── Unified company-level scorer (5-component) ────────────────────
 #
-# Used at line ~423 below to compute the per-company unified score
-# (skill_overlap, hiring_activity, salary_match, seniority_role,
-# freshness, career_priority). This is distinct from the 8-component
-# WEIGHT_* set in config/search_config.py, which drives the per-job
-# Apply-Now composite score in services/tiering/apply_now_composite_
-# scoring.py — both scorers are alive and intentional.
+# Used below to compute the per-company unified score. Every signal
+# maps to a user profile field — nothing scores based on company data
+# alone. This is distinct from the 8-component WEIGHT_* set in
+# config/search_config.py, which drives the per-job Apply-Now composite
+# score in services/tiering/apply_now_composite_scoring.py — both
+# scorers are alive and intentional.
 #
 # Must sum to 1.0 (asserted below). The 8-component config-side weights
 # carry the same invariant via a parallel assert in search_config.py.
+#
+# Removed signals (2026-05-12):
+#   hiring_activity (was 0.20) — biased toward large companies with many
+#     openings, not better profile matches.
+#   freshness (was 0.10) — with MAX_JOB_AGE_DAYS=7, all returned jobs
+#     are equally fresh; scoring freshness is pointless.
+# Added: company_type (split from career_priority into its own signal).
 _UNIFIED_WEIGHTS: Dict[str, float] = {
-    "skill_overlap":    0.25,
-    "hiring_activity":  0.20,
-    "salary_match":     0.20,
-    "seniority_role":   0.15,
-    "freshness":        0.10,
+    "skill_overlap":    0.35,
+    "salary_match":     0.25,
+    "seniority_role":   0.20,
+    "company_type":     0.10,
     "career_priority":  0.10,
 }
 
@@ -295,29 +304,6 @@ def _sig_skill_overlap(
     return 0.1, False
 
 
-def _sig_hiring_activity(
-    company: Dict,
-    hiring_signals: Optional[Dict],
-) -> Tuple[float, bool]:
-    if hiring_signals:
-        activity = hiring_signals.get("hiring_activity_score")
-        if activity is not None:
-            return min(1.0, float(activity) / 100.0), False
-    total = company.get("_total_open_jobs") or company.get("open_job_count") or 0
-    try:
-        total = int(total)
-    except (TypeError, ValueError):
-        total = 0
-    if total >= 10:
-        return 1.0, False
-    if total >= 6:
-        return 0.8, False
-    if total >= 3:
-        return 0.6, False
-    if total >= 1:
-        return 0.3, False
-    return 0.0, True
-
 
 def _sig_salary_match(
     best_job: Optional[Dict],
@@ -421,30 +407,13 @@ def _sig_seniority_role(
     return min(1.0, base), False
 
 
-def _sig_freshness(best_job: Optional[Dict]) -> Tuple[float, bool]:
-    if not best_job:
-        return 0.5, True
-    date_str = best_job.get("last_seen_at") or best_job.get("posted_at") or best_job.get("first_seen_at")
-    if not date_str:
-        return 0.5, True
-    try:
-        posted = datetime.fromisoformat(str(date_str).replace("Z", "+00:00"))
-        days_old = (datetime.now(timezone.utc) - posted).days
-        if days_old <= 2:
-            return 1.0, False
-        if days_old <= 7:
-            return 0.7, False
-        return 0.4, False
-    except (ValueError, TypeError):
+
+def _sig_company_type(company: Dict, user_profile: Dict) -> Tuple[float, bool]:
+    """Score company size + age against user's target_company_type (Startup/Scaleup/Corporate)."""
+    pref = (user_profile.get("target_company_type") or "").lower()
+    if not pref:
         return 0.5, True
 
-
-def _sig_career_priority(company: Dict, user_profile: Dict) -> Tuple[float, bool]:
-    """Map user's company-type preference to company size + age signal."""
-    pref = (
-        user_profile.get("career_priority") or
-        user_profile.get("target_company_type") or ""
-    ).lower()
     employees = company.get("employees_min") or 0
     try:
         employees = int(employees)
@@ -457,34 +426,77 @@ def _sig_career_priority(company: Dict, user_profile: Dict) -> Tuple[float, bool
     except (TypeError, ValueError):
         founded_year = None
 
-    _GROWTH = {"startup", "early stage", "seed", "growth", "series a", "series b", "small"}
-    _STABLE = {"enterprise", "corporate", "large", "established", "public", "stability"}
+    _STARTUP = {"startup", "early stage", "seed", "small"}
+    _SCALEUP = {"scaleup", "scale-up", "growth", "series a", "series b"}
+    _CORPORATE = {"corporate", "enterprise", "large", "established"}
 
-    is_growth = any(kw in pref for kw in _GROWTH)
-    is_stable = any(kw in pref for kw in _STABLE)
-    if not is_growth and not is_stable:
+    is_startup = any(kw in pref for kw in _STARTUP)
+    is_scaleup = any(kw in pref for kw in _SCALEUP)
+    is_corporate = any(kw in pref for kw in _CORPORATE)
+    if not is_startup and not is_scaleup and not is_corporate:
         return 0.5, True
 
     is_small = 0 < employees < 200
+    is_mid = 200 <= employees < 1000
     is_large = employees >= 1000
     is_young = founded_year is not None and founded_year > 2018
     is_old = founded_year is not None and founded_year < 2010
 
-    if is_growth:
-        size_score = 1.0 if is_small else 0.6 if not is_large else 0.2
+    if is_startup:
+        size_score = 1.0 if is_small else 0.6 if is_mid else 0.2
         age_score = 1.0 if is_young else 0.5 if founded_year is None else 0.3
         return (size_score * 0.7 + age_score * 0.3), False
-    # stability
-    size_score = 1.0 if is_large else 0.6 if not is_small else 0.3
+    if is_scaleup:
+        size_score = 1.0 if is_mid else 0.6 if is_small else 0.4
+        age_score = 0.8 if is_young else 0.5 if founded_year is None else 0.4
+        return (size_score * 0.7 + age_score * 0.3), False
+    # corporate
+    size_score = 1.0 if is_large else 0.6 if is_mid else 0.3
     age_score = 1.0 if is_old else 0.5 if founded_year is None else 0.4
     return (size_score * 0.7 + age_score * 0.3), False
+
+
+def _sig_career_priority(company: Dict, user_profile: Dict) -> Tuple[float, bool]:
+    """Score funding_stage + public/private against user's career_priority (Growth/Stability/Balanced)."""
+    pref = (user_profile.get("career_priority") or "").lower()
+    if not pref or pref == "balanced":
+        return 0.5, True
+
+    funding = (company.get("funding_stage") or "").lower()
+    company_type = (company.get("company_type") or "").lower()
+
+    is_growth = "growth" in pref
+    is_stability = "stability" in pref or "stable" in pref
+
+    if not is_growth and not is_stability:
+        return 0.5, True
+
+    # No funding data — return neutral so this signal doesn't penalize
+    if not funding and not company_type:
+        return 0.5, True
+
+    _EARLY_FUNDING = {"seed", "series a", "series b", "pre-seed", "angel"}
+    _LATE_FUNDING = {"series c", "series d", "series e", "ipo", "post-ipo", "public"}
+    is_early = any(kw in funding for kw in _EARLY_FUNDING)
+    is_late = any(kw in funding for kw in _LATE_FUNDING)
+    is_private = "private" in company_type
+    is_public = "public" in company_type
+
+    if is_growth:
+        funding_score = 1.0 if is_early else 0.4 if is_late else 0.5
+        type_score = 0.8 if is_private else 0.4 if is_public else 0.5
+        return (funding_score * 0.6 + type_score * 0.4), False
+    # stability
+    funding_score = 1.0 if is_late else 0.3 if is_early else 0.5
+    type_score = 1.0 if is_public else 0.4 if is_private else 0.5
+    return (funding_score * 0.6 + type_score * 0.4), False
 
 
 def compute_unified_score(
     company: Dict[str, Any],
     best_job: Optional[Dict[str, Any]],
     user_profile: Dict[str, Any],
-    hiring_signals: Optional[Dict[str, Any]] = None,
+    hiring_signals: Optional[Dict[str, Any]] = None,  # kept for backward compat, unused
     profession_key: Optional[str] = None,
     user_preferences: Optional[List[Dict]] = None,
     assessments: Optional[Dict[str, Any]] = None,
@@ -520,25 +532,22 @@ def compute_unified_score(
     target_salary = user_profile.get("target_salary")
 
     sk, sk_n = _sig_skill_overlap(best_job, company, skill_terms, skills_from_different_role)
-    ha, ha_n = _sig_hiring_activity(company, hiring_signals)
     sal, sal_n = _sig_salary_match(best_job, target_salary)
     sr, sr_n = _sig_seniority_role(best_job, user_profile, profession_key, assessments, onet_prefixes=onet_prefixes)
-    fr, fr_n = _sig_freshness(best_job)
+    ct, ct_n = _sig_company_type(company, user_profile)
     cp, cp_n = _sig_career_priority(company, user_profile)
 
     skill_score = sk if not sk_n else 0.5
-    hiring_score = ha if not ha_n else 0.5
     salary_score = sal if not sal_n else 0.5
     role_score = sr if not sr_n else 0.5
-    freshness_score = fr if not fr_n else 0.5
+    company_type_score = ct if not ct_n else 0.5
     career_score = cp if not cp_n else 0.5
 
     raw = (
         skill_score * _UNIFIED_WEIGHTS["skill_overlap"]
-        + hiring_score * _UNIFIED_WEIGHTS["hiring_activity"]
         + salary_score * _UNIFIED_WEIGHTS["salary_match"]
         + role_score * _UNIFIED_WEIGHTS["seniority_role"]
-        + freshness_score * _UNIFIED_WEIGHTS["freshness"]
+        + company_type_score * _UNIFIED_WEIGHTS["company_type"]
         + career_score * _UNIFIED_WEIGHTS["career_priority"]
     )
 
@@ -615,15 +624,14 @@ def compute_unified_score(
 
     return final, {
         "skill_overlap":   skill_score,
-        "hiring_activity": hiring_score,
         "salary_match":    salary_score,
         "seniority_role":  role_score,
-        "freshness":       freshness_score,
+        "company_type":    company_type_score,
         "career_priority": career_score,
         "lmr_boost":       lmr_boost_applied,
         "assessment_boost": round(assessment_boost_applied, 4),
         "persona_category_boost": round(persona_category_boost_applied, 4),
-        "null_signals":    sum(1 for n in (sk_n, ha_n, sal_n, sr_n, fr_n, cp_n) if n),
+        "null_signals":    sum(1 for n in (sk_n, sal_n, sr_n, ct_n, cp_n) if n),
         "raw_weighted_01": round(raw, 4),
         "deal_breaker":    False,
         "preference_penalty": preference_penalty,
@@ -1018,23 +1026,6 @@ async def rank_and_filter(
         except Exception as _ae:  # noqa: BLE001 — assessments are optional context; missing data must not block ranking
             logger.debug("[%s] Assessments fetch failed: %s", thread_id, _ae)
 
-    # Pre-compute hiring signals for all companies before scoring loop.
-    # Uses jobs already fetched in STEP 0 — no extra DB round-trip.
-    _signals_map: Dict[str, Dict] = {}
-    try:
-        from services.hiring_signals_service import get_hiring_signals_service
-        _hs_service = get_hiring_signals_service()
-        if _hs_service:
-            for _company in tiered_results:
-                _cid = str(_company.get("company_id") or _company.get("id") or "")
-                if _cid and _cid in jobs_by_company:
-                    _sig = _hs_service.compute_signals(
-                        _cid, jobs_by_company[_cid], company_by_id.get(_cid, _company)
-                    )
-                    _signals_map[_cid] = _sig.to_dict()
-    except Exception as _hs_err:  # noqa: BLE001 — hiring signals enrichment is best-effort; ranking continues with empty _signals_map
-        logger.warning("[%s] Hiring signals pre-compute failed: %s", thread_id, _hs_err)
-
     # Resolve LMR-favored industries for this request. Only applied when
     # the user did NOT pin an industry (mirrors the gate at
     # normalizer.py:485 — explicit industry intent always wins). Empty
@@ -1069,7 +1060,6 @@ async def rank_and_filter(
             company=company,
             best_job=best_job,
             user_profile=user_profile,
-            hiring_signals=_signals_map.get(_cid),
             profession_key=profession_key,
             user_preferences=user_preferences,
             assessments=_user_assessments,
@@ -1118,17 +1108,13 @@ async def rank_and_filter(
                 break
         company["matched_job_titles"] = matched_titles
 
-    # HS-2: Assign intent grades using signals already computed above (reuse _signals_map)
+    # HS-2: Assign intent grades (hiring signals no longer used for ranking
+    # but intent_scorer can still derive grades from company metadata)
     try:
         from services.signals.intent_scorer import score_batch_intent
-        score_batch_intent(tiered_results, _signals_map)
+        score_batch_intent(tiered_results, {})
     except Exception as e:  # noqa: BLE001 — intent scoring is enrichment; failure must not block the ranked response
         logger.warning("[%s] Intent scoring failed, defaulting to F: %s", thread_id, e)
-        try:
-            from services.signals.intent_scorer import score_batch_intent as _sbi
-            _sbi(tiered_results, {})
-        except Exception:  # noqa: BLE001 — even the empty-map fallback is best-effort; suppress so the outer flow still returns
-            pass
 
     # Generate template-based match reasons (zero-latency, no LLM)
     from services.search.match_reasons import generate_match_reasons
@@ -1144,11 +1130,11 @@ async def rank_and_filter(
     for _c in _sorted_for_log[:5]:
         _bd = _c.get("score_breakdown") or {}
         logger.info(
-            "[%s] SCORE: %s = %d (skill=%.2f hiring=%.2f salary=%.2f role=%.2f fresh=%.2f career=%.2f | nulls=%d raw=%.4f)",
+            "[%s] SCORE: %s = %d (skill=%.2f salary=%.2f role=%.2f ctype=%.2f career=%.2f | nulls=%d raw=%.4f)",
             thread_id, _c.get("name", "?"), _c.get("composite_score", 0),
-            _bd.get("skill_overlap", 0), _bd.get("hiring_activity", 0),
-            _bd.get("salary_match", 0), _bd.get("seniority_role", 0),
-            _bd.get("freshness", 0), _bd.get("career_priority", 0),
+            _bd.get("skill_overlap", 0), _bd.get("salary_match", 0),
+            _bd.get("seniority_role", 0), _bd.get("company_type", 0),
+            _bd.get("career_priority", 0),
             _bd.get("null_signals", 0), _bd.get("raw_weighted_01", 0),
         )
 
@@ -1262,10 +1248,10 @@ async def rank_and_filter(
     # `signal_coverage` block that the frontend can use to render a
     # "limited match data" indicator when too many companies lack signal
     # data (e.g. fresh DB ingest before enrichment has caught up).
-    # `null_signals` ranges 0..6 (six signal dimensions: skills, hiring,
-    # salary, seniority/role, freshness, career-priority); coverage = the
+    # `null_signals` ranges 0..5 (five signal dimensions: skills, salary,
+    # seniority/role, company-type, career-priority); coverage = the
     # fraction of dimensions WITH data, averaged across the result set.
-    total_dims = 6
+    total_dims = 5
     null_counts = [
         int((c.get("score_breakdown") or {}).get("null_signals") or 0)
         for c in final
