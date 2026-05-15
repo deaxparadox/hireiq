@@ -98,7 +98,7 @@ async def salary_benchmark(
         if safe_location:
             query = query.ilike("location", f"%{safe_location}%")
 
-        result = query.execute()
+        result = await query.execute()
     except Exception as e:
         logger.error("SALARY_BENCHMARK_QUERY_ERROR role=%s error=%s", role, e)
         raise HTTPException(status_code=500, detail="Failed to fetch salary data")

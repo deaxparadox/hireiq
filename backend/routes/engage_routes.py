@@ -124,7 +124,7 @@ async def generate_email_draft(
     from utils.db_auth import db_auth_manager  # per-function import — project pattern
     profile = {}
     try:
-        profile_result = db_auth_manager.supabase.table("user_profiles") \
+        profile_result = await db_auth_manager.supabase.table("user_profiles") \
             .select(
                 "resume_full_name, target_role, resume_skills, resume_work_experience, "
                 "current_role, quantified_achievements, recruiter_pitch"

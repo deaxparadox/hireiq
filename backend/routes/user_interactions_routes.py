@@ -61,7 +61,7 @@ async def validate_session(thread_id: str, user_id: Optional[str] = None):
                 if db_auth_manager.is_available():
                     # Query conversation_sessions table for this user/thread combo
                     db = db_auth_manager.supabase
-                    result = db.table('conversation_sessions')\
+                    result = await db.table('conversation_sessions')\
                         .select('id, thread_id')\
                         .eq('thread_id', thread_id)\
                         .eq('user_id', user_id)\
@@ -193,7 +193,7 @@ async def submit_feedback(
         else:
             existing_feedback = existing_feedback.is_('user_id', 'null')
         
-        existing_result = existing_feedback.execute()
+        existing_result = await existing_feedback.execute()
         
         feedback_id = str(uuid.uuid4())
         now = datetime.now(timezone.utc)
@@ -217,7 +217,7 @@ async def submit_feedback(
             previous_value = existing_result.data[0]['feedback_value']
             feedback_data['previous_value'] = previous_value
             
-            result = db.table('user_feedback')\
+            result = await db.table('user_feedback')\
                 .update(feedback_data)\
                 .eq('id', existing_result.data[0]['id'])\
                 .execute()
@@ -225,7 +225,7 @@ async def submit_feedback(
             action = "updated"
         else:
             # Create new feedback
-            result = db.table('user_feedback')\
+            result = await db.table('user_feedback')\
                 .insert(feedback_data)\
                 .execute()
             
@@ -291,7 +291,7 @@ async def get_feedback_history(
         user_id = user_info.id
         
         # Get user's feedback history
-        result = db.table('user_feedback')\
+        result = await db.table('user_feedback')\
             .select('*')\
             .eq('user_id', user_id)\
             .order('created_at', desc=True)\
@@ -350,7 +350,7 @@ async def get_feedback_analytics(
         user_id = user_info.id
 
         query = db.table('user_feedback').select('*').eq('user_id', user_id)
-        result = query.execute()
+        result = await query.execute()
         
         # Process analytics
         total_feedback = len(result.data)
@@ -437,7 +437,7 @@ async def create_bookmark(
         else:
             existing_bookmark = existing_bookmark.is_('user_id', 'null')
         
-        existing_result = existing_bookmark.execute()
+        existing_result = await existing_bookmark.execute()
         
         if existing_result.data:
             return SuccessResponse(
@@ -465,7 +465,7 @@ async def create_bookmark(
             'is_deleted': False
         }
         
-        result = db.table('user_bookmarks')\
+        result = await db.table('user_bookmarks')\
             .insert(bookmark_data)\
             .execute()
         
@@ -548,12 +548,12 @@ async def get_bookmarks(
             query = query.contains('tags', [tag])
         
         # Get total count for pagination
-        count_result = query.execute()
+        count_result = await query.execute()
         total_count = len(count_result.data or [])
-        
+
         # Apply pagination
         offset = (page - 1) * per_page
-        result = query.order('created_at', desc=True)\
+        result = await query.order('created_at', desc=True)\
             .range(offset, offset + per_page - 1)\
             .execute()
         
@@ -615,16 +615,16 @@ async def update_bookmark(
         user_id = user_info.id
         
         # Check if bookmark exists and belongs to user
-        existing = db.table('user_bookmarks')\
+        existing = await db.table('user_bookmarks')\
             .select('id')\
             .eq('id', bookmark_id)\
             .eq('user_id', user_id)\
             .eq('is_deleted', False)\
             .execute()
-        
+
         if not existing.data:
             raise HTTPException(status_code=404, detail="Bookmark not found")
-        
+
         # Prepare update data (only include non-None fields)
         update_fields = {}
         if update_data.bookmark_title is not None:
@@ -639,7 +639,7 @@ async def update_bookmark(
         if update_fields:
             update_fields['updated_at'] = datetime.now(timezone.utc).isoformat()
             
-            result = db.table('user_bookmarks')\
+            result = await db.table('user_bookmarks')\
                 .update(update_fields)\
                 .eq('id', bookmark_id)\
                 .execute()
@@ -678,18 +678,18 @@ async def delete_bookmark(
         user_id = user_info.id
         
         # Check if bookmark exists and belongs to user
-        existing = db.table('user_bookmarks')\
+        existing = await db.table('user_bookmarks')\
             .select('id')\
             .eq('id', bookmark_id)\
             .eq('user_id', user_id)\
             .eq('is_deleted', False)\
             .execute()
-        
+
         if not existing.data:
             raise HTTPException(status_code=404, detail="Bookmark not found")
-        
+
         # Soft delete
-        result = db.table('user_bookmarks')\
+        result = await db.table('user_bookmarks')\
             .update({\
                 'is_deleted': True,\
                 'updated_at': datetime.now(timezone.utc).isoformat()\
@@ -790,7 +790,7 @@ async def submit_report(
             'updated_at': now.isoformat()
         }
         
-        result = db.table('user_reports')\
+        result = await db.table('user_reports')\
             .insert(report_data)\
             .execute()
         
@@ -861,7 +861,7 @@ async def get_report_status(
         user_id = user_info.id
         
         # Get report (ensure it belongs to the user)
-        result = db.table('user_reports')\
+        result = await db.table('user_reports')\
             .select('*')\
             .eq('id', report_id)\
             .eq('user_id', user_id)\
@@ -929,12 +929,12 @@ async def get_user_reports(
             query = query.eq('status', status_filter)
         
         # Get total count for pagination
-        count_result = query.execute()
+        count_result = await query.execute()
         total_count = len(count_result.data)
-        
+
         # Apply pagination
         offset = (page - 1) * per_page
-        result = query.order('created_at', desc=True)\
+        result = await query.order('created_at', desc=True)\
             .range(offset, offset + per_page - 1)\
             .execute()
         
@@ -989,7 +989,7 @@ async def get_interaction_analytics(
         user_id = user_info.id
         
         # Get interaction summary using the database function
-        result = db.rpc('get_user_interaction_summary', {'target_user_id': user_id}).execute()
+        result = await db.rpc('get_user_interaction_summary', {'target_user_id': user_id}).execute()
         
         if not result.data:
             # Return empty analytics if no data
