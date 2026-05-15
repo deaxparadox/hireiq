@@ -330,14 +330,14 @@ async def root_health_check():
     try:
         from utils.db_auth import get_shared_supabase
 
-        db, err = get_shared_supabase()
+        db, err = await get_shared_supabase()
         if not db:
             raise RuntimeError(err or "Supabase client not configured")
 
-        def _probe():
-            return db.table("user_profiles").select("id").limit(1).execute()
-
-        await asyncio.wait_for(asyncio.to_thread(_probe), timeout=3.0)
+        await asyncio.wait_for(
+            db.table("user_profiles").select("id").limit(1).execute(),
+            timeout=3.0,
+        )
         checks["database"] = "ok"
     except asyncio.TimeoutError:
         checks["database"] = "timeout"
@@ -441,6 +441,13 @@ async def startup_event():
     configure_logging(level=logging.INFO)
     startup_logger = logging.getLogger(__name__)
 
+    # Initialize async Supabase clients (must be first — other startup steps use them)
+    try:
+        await db_auth_manager.initialize()
+        startup_logger.info("Redis: Supabase async clients initialized")
+    except Exception as e:
+        startup_logger.warning("Supabase async client initialization failed: %s", e)
+
     # Initialize Redis (graceful — no-op if REDIS_URL unset)
     try:
         from utils.redis_client import get_redis
@@ -458,7 +465,7 @@ async def startup_event():
     try:
         from utils.db_auth import get_shared_supabase
 
-        db_client, db_err = get_shared_supabase()
+        db_client, db_err = await get_shared_supabase()
         if db_client is None:
             startup_logger.warning(
                 "⚠️ A2 startup probe skipped — Supabase client unavailable (%s)", db_err
@@ -472,7 +479,7 @@ async def startup_event():
             ]
             for table, feature in OPTIONAL_TABLES:
                 try:
-                    db_client.table(table).select("*").limit(1).execute()
+                    await db_client.table(table).select("*").limit(1).execute()
                     startup_logger.info("✅ Optional table present: %s", table)
                 except (PostgrestAPIError, httpx.HTTPError, RuntimeError, ValueError, KeyError) as probe_exc:
                     msg = str(probe_exc).lower()

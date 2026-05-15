@@ -8,17 +8,17 @@ import logging
 from contextvars import ContextVar
 from typing import Dict, Any, Optional, List
 from datetime import datetime, timedelta, timezone
-from supabase import create_client, Client
+from supabase import acreate_client, AsyncClient
 import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
 from config.settings import settings
 from middleware.auth import get_request_access_token, is_request_context_active
 
-# Story 9: optional ClientOptions for timeout (supabase-py)
+# Story 9: optional AsyncClientOptions for timeout (supabase-py)
 try:
-    from supabase.lib.client_options import ClientOptions
+    from supabase.lib.client_options import AsyncClientOptions
 except ImportError:
-    ClientOptions = None
+    AsyncClientOptions = None
 
 logger = logging.getLogger(__name__)
 
@@ -47,31 +47,32 @@ def _legacy_debug_print(*args: Any, **kwargs: Any) -> None:
 # They're preserved (visible at DEBUG level) rather than silently dropped.
 print = _legacy_debug_print  # type: ignore[assignment]
 
-# TD1-4: Share a single Supabase client (and underlying httpx AsyncClient) across backend operations.
-_shared_supabase_client: Optional[Client] = None
+# TD1-4: Share a single async Supabase client across backend operations.
+# Initialized at startup via db_auth_manager.initialize(); not available before startup.
+_shared_supabase_client: Optional[AsyncClient] = None
 _shared_supabase_init_error: Optional[str] = None
-_shared_supabase_service_client: Optional[Client] = None
+_shared_supabase_service_client: Optional[AsyncClient] = None
 _shared_supabase_service_init_error: Optional[str] = None
-_request_scoped_supabase_client: ContextVar[tuple[Optional[str], Optional[Client]]] = ContextVar(
+_request_scoped_supabase_client: ContextVar[tuple[Optional[str], Optional[AsyncClient]]] = ContextVar(
     "request_scoped_supabase_client",
     default=(None, None),
 )
 
 
-def _build_supabase_client(api_key: str, bearer_token: Optional[str] = None) -> Client:
-    """Create a Supabase client and optionally scope PostgREST to a user JWT."""
-    opts = ClientOptions(postgrest_client_timeout=30) if ClientOptions else None
-    client = (
-        create_client(settings.supabase_url, api_key, options=opts)
+async def _build_supabase_client(api_key: str, bearer_token: Optional[str] = None) -> AsyncClient:
+    """Create an async Supabase client and optionally scope PostgREST to a user JWT."""
+    opts = AsyncClientOptions(postgrest_client_timeout=30) if AsyncClientOptions else None
+    client = await (
+        acreate_client(settings.supabase_url, api_key, options=opts)
         if opts
-        else create_client(settings.supabase_url, api_key)
+        else acreate_client(settings.supabase_url, api_key)
     )
     if bearer_token:
         client.postgrest.auth(bearer_token)
     return client
 
 
-def get_shared_supabase() -> tuple[Optional[Client], Optional[str]]:
+async def get_shared_supabase() -> tuple[Optional[AsyncClient], Optional[str]]:
     """Get or create the shared anon-key Supabase client singleton."""
     global _shared_supabase_client, _shared_supabase_init_error
     if _shared_supabase_client is not None or _shared_supabase_init_error is not None:
@@ -79,19 +80,18 @@ def get_shared_supabase() -> tuple[Optional[Client], Optional[str]]:
 
     try:
         if settings.supabase_url and settings.supabase_key:
-            _shared_supabase_client = _build_supabase_client(settings.supabase_key)
+            _shared_supabase_client = await _build_supabase_client(settings.supabase_key)
             return _shared_supabase_client, None
 
         _shared_supabase_init_error = "Supabase anon credentials not available"
         return None, _shared_supabase_init_error
     except (ValueError, TypeError, AttributeError, PostgrestAPIError, httpx.HTTPError) as e:
-        # TD1-2: Avoid blind exception handling; init failures are usually config/transport issues.
         _shared_supabase_init_error = str(e)
         logger.error("Failed to initialize shared Supabase client: %s", e)
         return None, _shared_supabase_init_error
 
 
-def get_shared_supabase_service_role() -> tuple[Optional[Client], Optional[str]]:
+async def get_shared_supabase_service_role() -> tuple[Optional[AsyncClient], Optional[str]]:
     """Get or create a shared Supabase client using the service role key (admin operations)."""
     global _shared_supabase_service_client, _shared_supabase_service_init_error
     if _shared_supabase_service_client is not None or _shared_supabase_service_init_error is not None:
@@ -99,19 +99,18 @@ def get_shared_supabase_service_role() -> tuple[Optional[Client], Optional[str]]
 
     try:
         if settings.supabase_url and settings.supabase_service_key:
-            _shared_supabase_service_client = _build_supabase_client(settings.supabase_service_key)
+            _shared_supabase_service_client = await _build_supabase_client(settings.supabase_service_key)
             return _shared_supabase_service_client, None
 
         _shared_supabase_service_init_error = "Supabase service role credentials not available"
         return None, _shared_supabase_service_init_error
     except (ValueError, TypeError, AttributeError, PostgrestAPIError, httpx.HTTPError) as e:
-        # TD1-2: Avoid blind exception handling; init failures are usually config/transport issues.
         _shared_supabase_service_init_error = str(e)
         logger.error("Failed to initialize shared Supabase service-role client: %s", e)
         return None, _shared_supabase_service_init_error
 
 
-def get_request_scoped_supabase(access_token: str) -> tuple[Optional[Client], Optional[str]]:
+async def get_request_scoped_supabase(access_token: str) -> tuple[Optional[AsyncClient], Optional[str]]:
     """Create or reuse a per-request anon client authenticated as the current user."""
     cached_token, cached_client = _request_scoped_supabase_client.get()
     if cached_client is not None and cached_token == access_token:
@@ -119,7 +118,7 @@ def get_request_scoped_supabase(access_token: str) -> tuple[Optional[Client], Op
 
     try:
         if settings.supabase_url and settings.supabase_key:
-            client = _build_supabase_client(settings.supabase_key, bearer_token=access_token)
+            client = await _build_supabase_client(settings.supabase_key, bearer_token=access_token)
             _request_scoped_supabase_client.set((access_token, client))
             return client, None
 
@@ -157,23 +156,20 @@ class DatabaseAuthManager:
     """Manages authentication-related database operations (ENHANCED for expanded schema)"""
     
     def __init__(self):
-        self._supabase_override: Optional[Client] = None
-        self._anon_supabase: Optional[Client] = None
-        self._service_supabase: Optional[Client] = None
-        self._initialize_client()
+        self._supabase_override: Optional[AsyncClient] = None
+        self._anon_supabase: Optional[AsyncClient] = None
+        self._service_supabase: Optional[AsyncClient] = None
+        # Clients are NOT initialized here — call await self.initialize() at startup.
 
     @property
-    def supabase(self) -> Optional[Client]:
-        """Return the least-privileged client suitable for the current execution context."""
+    def supabase(self) -> Optional[AsyncClient]:
+        """Return the least-privileged async client for the current execution context.
+
+        Returns the stored anon or service-role AsyncClient. For user-scoped requests
+        requiring RLS, call await get_request_scoped_supabase(token) directly.
+        """
         if self._supabase_override is not None:
             return self._supabase_override
-
-        access_token = get_request_access_token()
-        if access_token:
-            request_client, err = get_request_scoped_supabase(access_token)
-            if request_client:
-                return request_client
-            logger.warning("Falling back from request-scoped Supabase client: %s", err)
 
         if is_request_context_active():
             return self._anon_supabase
@@ -181,38 +177,28 @@ class DatabaseAuthManager:
         return self._service_supabase or self._anon_supabase
 
     @supabase.setter
-    def supabase(self, value: Optional[Client]) -> None:
+    def supabase(self, value: Optional[AsyncClient]) -> None:
         """Allow tests to override the resolved Supabase client."""
         self._supabase_override = value
-    
-    def _initialize_client(self):
-        """Initialize Supabase client (PRESERVED)"""
-        try:
-            print(f"🔍 DEBUG DB: Initializing Supabase client...")
-            print(f"🔍 DEBUG DB: Supabase URL: {settings.supabase_url[:30]}..." if settings.supabase_url else "None")
-            print(f"🔍 DEBUG DB: Supabase anon key: {'✓ Set' if settings.supabase_key else '✗ Missing'}")
 
-            # Use anon-key clients for request-scoped RLS, and a service-role fallback for
-            # trusted background/backend jobs that run outside an authenticated request context.
-            anon_client, anon_err = get_shared_supabase()
-            service_client, service_err = get_shared_supabase_service_role()
+    async def initialize(self) -> None:
+        """Initialize async Supabase clients. Must be called at startup before serving requests."""
+        try:
+            anon_client, anon_err = await get_shared_supabase()
+            service_client, service_err = await get_shared_supabase_service_role()
             self._anon_supabase = anon_client
             self._service_supabase = service_client
 
             if self._anon_supabase or self._service_supabase:
-                print("✅ DB: Supabase clients initialized for request-aware auth operations")
-                logger.info("Supabase clients initialized for request-aware auth operations")
+                logger.info("Supabase async clients initialized for request-aware auth operations")
             else:
-                print("❌ DB: Supabase credentials not available - auth operations will be skipped")
                 logger.warning(
                     "Supabase clients unavailable - auth operations will be skipped: anon=%s service=%s",
                     anon_err,
                     service_err,
                 )
         except (ValueError, TypeError, AttributeError, PostgrestAPIError, httpx.HTTPError) as e:
-            # TD1-2: Avoid blind exception handling; init failures are usually config/transport issues.
-            print(f"❌ DB: Failed to initialize Supabase client: {e}")
-            logger.error(f"Failed to initialize Supabase client: {e}")
+            logger.error("Failed to initialize Supabase client: %s", e)
     
     async def migrate_anonymous_session(self, thread_id: str, user_id: str) -> bool:
         """Migrate an anonymous session to an authenticated user (PRESERVED)"""
@@ -228,7 +214,7 @@ class DatabaseAuthManager:
             logger.info(f"Migrating session {thread_id} to user {user_id}")
             
             # Call the database function we created in the migration
-            result = self.supabase.rpc('migrate_anonymous_session', {
+            result = await self.supabase.rpc('migrate_anonymous_session', {
                 'p_thread_id': thread_id,
                 'p_user_id': user_id
             }).execute()
@@ -274,7 +260,7 @@ class DatabaseAuthManager:
             
             print(f"🔍 DB: Session data: {session_data}")
             
-            result = self.supabase.table('conversation_sessions').insert(session_data).execute()
+            result = await self.supabase.table('conversation_sessions').insert(session_data).execute()
             
             print(f"🔍 DB: Insert result: {result.data}")
             
@@ -295,7 +281,7 @@ class DatabaseAuthManager:
             traceback.print_exc()
             return False
     
-    def _correct_name_if_needed(self, profile: Dict[str, Any], user_id: str) -> Dict[str, Any]:
+    async def _correct_name_if_needed(self, profile: Dict[str, Any], user_id: str) -> Dict[str, Any]:
         """Self-heal spaCy false-positive names stored before SPEC-031.
 
         If raw_cv_text produces a different name than stored resume_full_name,
@@ -329,7 +315,7 @@ class DatabaseAuthManager:
 
         # Best-effort write-back so the correction persists; never blocks the return.
         try:
-            self.supabase.table("user_profiles").update(
+            await self.supabase.table("user_profiles").update(
                 {"resume_full_name": heuristic_name}
             ).eq("user_id", user_id).execute()
         except Exception:
@@ -346,12 +332,12 @@ class DatabaseAuthManager:
             return None
 
         try:
-            result = self.supabase.table('user_profiles').select('*').eq('user_id', user_id).execute()
+            result = await self.supabase.table('user_profiles').select('*').eq('user_id', user_id).execute()
 
             if result.data and len(result.data) > 0:
                 print(f"✅ DB: Found profile for user {user_id}")
                 profile = result.data[0]
-                return self._correct_name_if_needed(profile, user_id)
+                return await self._correct_name_if_needed(profile, user_id)
             # No row yet is normal for new users (e.g. before voice onboarding) — not an error
             if logger.isEnabledFor(logging.DEBUG):
                 logger.debug(f"DB: No profile yet for user {user_id} (normal for first-time users)")
@@ -370,7 +356,7 @@ class DatabaseAuthManager:
             return None
 
         try:
-            result = (
+            result = await (
                 self.supabase.table('user_assessments')
                 .select('*')
                 .eq('user_id', user_id)
@@ -524,7 +510,7 @@ class DatabaseAuthManager:
             # invalidated when the user changed their target on the
             # profile page, so search kept boosting industries derived
             # from the OLD role until the next voice session).
-            existing = self.supabase.table('user_profiles').select(
+            existing = await self.supabase.table('user_profiles').select(
                 'user_id, target_role, target_industry, cached_lmr_industries, updated_at'
             ).eq('user_id', user_id).execute()
 
@@ -563,7 +549,7 @@ class DatabaseAuthManager:
                 ).eq('user_id', user_id)
                 if _existing_updated_at:
                     update_query = update_query.eq('updated_at', _existing_updated_at)
-                result = update_query.execute()
+                result = await update_query.execute()
                 if _existing_updated_at and not result.data:
                     logger.warning(
                         "profile update skipped — concurrent modification detected for user=%s",
@@ -572,7 +558,7 @@ class DatabaseAuthManager:
             else:
                 # Insert new profile
                 print(f"🔄 DB: Creating new profile for {email}")
-                result = self.supabase.table('user_profiles').insert(
+                result = await self.supabase.table('user_profiles').insert(
                     cleaned_profile_data
                 ).execute()
             
@@ -608,7 +594,7 @@ class DatabaseAuthManager:
             return []
         
         try:
-            result = self.supabase.table('conversation_sessions')\
+            result = await self.supabase.table('conversation_sessions')\
                 .select('thread_id, started_at, last_activity, total_turns')\
                 .eq('user_id', user_id)\
                 .order('last_activity', desc=True)\
@@ -634,7 +620,7 @@ class DatabaseAuthManager:
         
         try:
             # Update interaction logs that don't have a user_id
-            result = self.supabase.table('interaction_logs')\
+            result = await self.supabase.table('interaction_logs')\
                 .update({'user_id': user_id})\
                 .eq('thread_id', thread_id)\
                 .is_('user_id', 'null')\
@@ -667,7 +653,7 @@ class DatabaseAuthManager:
             return False
         
         try:
-            result = self.supabase.table('interaction_logs').insert(interaction_data).execute()
+            result = await self.supabase.table('interaction_logs').insert(interaction_data).execute()
             
             print(f"🔍 DB: Interaction log result: {result.data}")
             
@@ -737,7 +723,7 @@ class DatabaseAuthManager:
             print(f"🔍 DB: Updating session {thread_id} with {len(update_data)} fields")
             print(f"🔍 DB: Update fields: {list(update_data.keys())}")
 
-            result = self.supabase.table('conversation_sessions')\
+            result = await self.supabase.table('conversation_sessions')\
                 .update(update_data)\
                 .eq('thread_id', thread_id)\
                 .eq('user_id', user_id)\
@@ -774,7 +760,7 @@ class DatabaseAuthManager:
         try:
             # Get session start time to calculate duration — scoped to owner
             # so a non-owner can't even read the started_at timestamp.
-            session_result = self.supabase.table('conversation_sessions')\
+            session_result = await self.supabase.table('conversation_sessions')\
                 .select('started_at')\
                 .eq('thread_id', thread_id)\
                 .eq('user_id', user_id)\
@@ -796,7 +782,7 @@ class DatabaseAuthManager:
                     duration = (datetime.now(timezone.utc) - start_time.replace(tzinfo=None)).total_seconds()
                     update_data['session_duration_seconds'] = int(duration)
 
-            result = self.supabase.table('conversation_sessions')\
+            result = await self.supabase.table('conversation_sessions')\
                 .update(update_data)\
                 .eq('thread_id', thread_id)\
                 .eq('user_id', user_id)\
@@ -828,7 +814,7 @@ class DatabaseAuthManager:
             return []
         
         try:
-            result = self.supabase.table('interaction_logs')\
+            result = await self.supabase.table('interaction_logs')\
                 .select('*')\
                 .eq('user_id', user_id)\
                 .order('timestamp', desc=True)\
@@ -854,7 +840,7 @@ class DatabaseAuthManager:
             cutoff_date = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
             
             # Get search-related interactions
-            result = self.supabase.table('interaction_logs')\
+            result = await self.supabase.table('interaction_logs')\
                 .select('intent, user_message, companies_returned, timestamp, confidence_score')\
                 .eq('user_id', user_id)\
                 .in_('intent', ['search_companies', 'refine_search', 'get_more_results'])\
@@ -891,7 +877,7 @@ class DatabaseAuthManager:
             cutoff_date = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
             
             # Get interactions with messages
-            result = self.supabase.table('interaction_logs')\
+            result = await self.supabase.table('interaction_logs')\
                 .select('user_message, intent, timestamp')\
                 .eq('user_id', user_id)\
                 .gte('timestamp', cutoff_date)\
@@ -966,7 +952,7 @@ class DatabaseAuthManager:
         
         try:
             # Get conversation sessions
-            sessions_result = self.supabase.table('conversation_sessions')\
+            sessions_result = await self.supabase.table('conversation_sessions')\
                 .select('*')\
                 .eq('user_id', user_id)\
                 .execute()
@@ -974,7 +960,7 @@ class DatabaseAuthManager:
             sessions = sessions_result.data if sessions_result.data else []
             
             # Get interaction logs
-            interactions_result = self.supabase.table('interaction_logs')\
+            interactions_result = await self.supabase.table('interaction_logs')\
                 .select('*')\
                 .eq('user_id', user_id)\
                 .execute()
@@ -1012,7 +998,7 @@ class DatabaseAuthManager:
             return {"error": "No database connection"}
         
         try:
-            result = self.supabase.table('migration_status').select('*').execute()
+            result = await self.supabase.table('migration_status').select('*').execute()
             
             print(f"🔍 DB: Migration status result: {result.data}")
             
@@ -1203,7 +1189,7 @@ async def get_user_preferences(
         )
         if active_only:
             query = query.eq("is_active", True)
-        result = query.limit(limit).execute()
+        result = await query.limit(limit).execute()
         return result.data or []
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # Ranker treats missing preferences as "no preferences" — never
@@ -1273,7 +1259,7 @@ async def record_company_save_preference(
             })
         if not rows:
             return
-        db_auth_manager.supabase.table("user_preferences").insert(rows).execute()
+        await db_auth_manager.supabase.table("user_preferences").insert(rows).execute()
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError):
         logger.exception("RECORD_PREFERENCE_FAILED user=%s", user_id[:8])
 
