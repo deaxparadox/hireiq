@@ -7,12 +7,42 @@ no-op so the rest of the application continues without Redis.
 """
 
 import logging
+import time
 from typing import Optional
 
 logger = logging.getLogger(__name__)
 
 _redis = None
 _redis_available: bool = False
+
+# ── In-process JTI revocation cache ──────────────────────────────────────────
+# Tokens are written to the revocation list once (on logout) but checked on
+# every authenticated request. Hitting Redis on every request is wasteful —
+# the read:write ratio is thousands:1.
+#
+# Design: cache the result of each Redis check locally per worker process.
+# - "not revoked" → cached 60s. Window where a revoked token on a different
+#   uvicorn worker is still accepted after logout. Acceptable trade-off.
+# - "revoked"     → cached 3700s (exceeds Supabase access_token max lifetime
+#   of 3600s). A revoked token stays revoked within this worker.
+#
+# On blacklist_jti (logout), the local cache is updated immediately for the
+# current worker. Other workers see the revocation within 60s when their
+# "not revoked" entries expire and they re-check Redis.
+#
+# Multi-worker note: Railway prod runs up to min(cpu*2+1, 17) workers.
+# Each has its own in-process cache. The 60s window is the known, accepted
+# trade-off for local caching of revocation state.
+_jti_cache: dict[str, tuple[bool, float]] = {}  # jti → (is_revoked, expires_monotonic)
+_JTI_NOT_REVOKED_TTL = 60.0    # seconds to cache a "clean" token
+_JTI_IS_REVOKED_TTL = 3700.0   # seconds to cache a revoked token (> Supabase token max)
+_JTI_CACHE_MAX = 5000           # max entries before evicting expired items
+
+
+def _evict_expired_jti_entries(now: float) -> None:
+    expired = [k for k, (_, exp) in _jti_cache.items() if exp <= now]
+    for k in expired:
+        del _jti_cache[k]
 
 
 async def get_redis():
@@ -73,7 +103,7 @@ async def _init_redis():
             socket_connect_timeout=1,
             socket_timeout=1,
             retry_on_timeout=False,
-            max_connections=10,
+            max_connections=5,
         )
         await client.ping()
         _redis = client
@@ -130,6 +160,10 @@ async def close_redis():
 
 async def blacklist_jti(jti: str, ttl_seconds: int) -> bool:
     """Mark a JWT JTI as revoked. Returns True if stored in Redis, False if degraded."""
+    # Update local cache immediately so this worker enforces revocation at once.
+    # Other workers see the revocation within _JTI_NOT_REVOKED_TTL seconds.
+    _jti_cache[jti] = (True, time.monotonic() + min(ttl_seconds, _JTI_IS_REVOKED_TTL))
+
     client = await get_redis()
     if client is None:
         return False
@@ -142,12 +176,31 @@ async def blacklist_jti(jti: str, ttl_seconds: int) -> bool:
 
 
 async def is_jti_revoked(jti: str) -> bool:
-    """Return True if the JTI is in the revocation list."""
+    """Return True if the JTI is in the revocation list.
+
+    Checks the in-process cache first. Only calls Redis on a cache miss,
+    reducing Redis connections from N-per-page-load to ~1 per 60s per session.
+    """
+    now = time.monotonic()
+
+    entry = _jti_cache.get(jti)
+    if entry is not None:
+        is_revoked, expires = entry
+        if now < expires:
+            return is_revoked
+        del _jti_cache[jti]
+
+    # Cache miss — hit Redis
     client = await get_redis()
     if client is None:
         return False
     try:
-        return await client.exists(f"jti:revoked:{jti}") == 1
+        result = await client.exists(f"jti:revoked:{jti}") == 1
+        ttl = _JTI_IS_REVOKED_TTL if result else _JTI_NOT_REVOKED_TTL
+        if len(_jti_cache) >= _JTI_CACHE_MAX:
+            _evict_expired_jti_entries(now)
+        _jti_cache[jti] = (result, now + ttl)
+        return result
     except Exception as e:
         logger.warning("is_jti_revoked check failed: %s", e)
         return False
