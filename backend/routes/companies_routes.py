@@ -111,7 +111,7 @@ async def _log_activity(
         from utils.db_auth import db_auth_manager
         if not db_auth_manager.is_available():
             return
-        db_auth_manager.supabase.table("activities").insert({
+        await db_auth_manager.supabase.table("activities").insert({
             "user_id": user_id,
             "activity_type": activity_type,
             "company_id": company_id,
@@ -310,7 +310,7 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
             existing_query = existing_query.eq('company_id', str(request.company_id))
             logger.info(f"   - Duplicate check: company_id='{request.company_id}'")
 
-        existing_result = existing_query.execute()
+        existing_result = await existing_query.execute()
 
         # Filter by company name in Python (catches all duplicates regardless of source/chat_id)
         if existing_result.data:
@@ -333,7 +333,7 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
                 'search_context': request.search_context  # Update search context
             }
             
-            result = db_auth_manager.supabase.table('saved_companies').update(update_data).eq('id', existing_id).execute()
+            result = await db_auth_manager.supabase.table('saved_companies').update(update_data).eq('id', existing_id).execute()
             
             if result.data:
                 logger.info(f"✅ Company updated successfully: {company_name}")
@@ -364,7 +364,7 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
         logger.info(f"   - Save data structure: user_id={type(save_data['user_id'])}, company_id={type(save_data.get('company_id'))}, source={save_data['source']}")
         
         try:
-            result = db_auth_manager.supabase.table('saved_companies').insert(save_data).execute()
+            result = await db_auth_manager.supabase.table('saved_companies').insert(save_data).execute()
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as db_error:
             # TD1-2: Restrict DB error handling to expected request/transport failures.
             logger.error(f"❌ Database insert error: {str(db_error)}")
@@ -451,7 +451,7 @@ _REFRESH_FIELDS = [
 ]
 
 
-def _refresh_saved_company_snapshots(
+async def _refresh_saved_company_snapshots(
     saved_companies: List[Dict[str, Any]],
     supabase,
 ) -> List[Dict[str, Any]]:
@@ -462,7 +462,7 @@ def _refresh_saved_company_snapshots(
     if not refreshable_ids:
         return saved_companies
 
-    result = supabase.table("companies").select(
+    result = await supabase.table("companies").select(
         "id, name, description, description_short, location, location_data, "
         "employees_min, employees_max, funding_stage, funding_amount, "
         "specialties, logo_url, website, company_type, founded_year, "
@@ -516,14 +516,14 @@ async def get_saved_companies(request: Request, limit: int = 100):
             raise HTTPException(status_code=500, detail="Database not available")
         
         # Query saved companies for user
-        result = db_auth_manager.supabase.table('saved_companies').select('*').eq('user_id', user_id).order('saved_at', desc=True).limit(limit).execute()
+        result = await db_auth_manager.supabase.table('saved_companies').select('*').eq('user_id', user_id).order('saved_at', desc=True).limit(limit).execute()
 
         companies = result.data or []
 
         logger.info(f"   - Found: {len(companies)} saved companies")
 
         # SC-11: Refresh stale snapshots from live companies table
-        companies = _refresh_saved_company_snapshots(companies, db_auth_manager.supabase)
+        companies = await _refresh_saved_company_snapshots(companies, db_auth_manager.supabase)
 
         # Ensure tier contract fields exist on all saved companies (backfill for pre-tiering saves)
         # This guarantees the frontend always receives complete tier data
@@ -1012,7 +1012,7 @@ async def update_company_status(
             update_data["rejection_reason"] = rejection_reason
             update_data["rejection_reason_detail"] = rejection_reason_detail
             # Set rejected_at the first time we enter a close-out status (idempotent)
-            current = db_auth_manager.supabase.table('saved_companies')\
+            current = await db_auth_manager.supabase.table('saved_companies')\
                 .select('rejected_at')\
                 .eq('id', company_id)\
                 .eq('user_id', user_id)\
@@ -1022,14 +1022,14 @@ async def update_company_status(
 
         # Auto-set contacted_at when status changes to 'contacted' (if not already set)
         if new_status == 'contacted':
-            current = db_auth_manager.supabase.table('saved_companies').select('contacted_at').eq('id', company_id).eq('user_id', user_id).execute()
+            current = await db_auth_manager.supabase.table('saved_companies').select('contacted_at').eq('id', company_id).eq('user_id', user_id).execute()
             if current.data and not current.data[0].get('contacted_at'):
                 update_data['contacted_at'] = datetime.now(timezone.utc).isoformat()
                 logger.info(f"   - Auto-setting contacted_at timestamp")
 
         # Auto-set applied_at and applied_job_id when status changes to 'applied'
         if new_status == 'applied':
-            current = db_auth_manager.supabase.table('saved_companies').select('applied_at').eq('id', company_id).eq('user_id', user_id).execute()
+            current = await db_auth_manager.supabase.table('saved_companies').select('applied_at').eq('id', company_id).eq('user_id', user_id).execute()
             if current.data and not current.data[0].get('applied_at'):
                 update_data['applied_at'] = datetime.now(timezone.utc).isoformat()
                 logger.info(f"   - Auto-setting applied_at timestamp")
@@ -1041,7 +1041,7 @@ async def update_company_status(
                 logger.info(f"   - Storing applied_job_id: {applied_job_id}")
 
         # Verify ownership and update
-        result = db_auth_manager.supabase.table('saved_companies').update(update_data).eq('id', company_id).eq('user_id', user_id).execute()
+        result = await db_auth_manager.supabase.table('saved_companies').update(update_data).eq('id', company_id).eq('user_id', user_id).execute()
         
         if result.data:
             logger.info(f"✅ Company status updated successfully")
@@ -1121,7 +1121,7 @@ async def delete_saved_company(request: Request):
                 query = query.eq('company_id', str(company_id))
                 logger.info(f"   - Delete query (exact): source='db', company_id='{company_id}'")
 
-            existing_result = query.execute()
+            existing_result = await query.execute()
 
             # Filter by company name
             if existing_result.data:
@@ -1133,7 +1133,7 @@ async def delete_saved_company(request: Request):
         # Strategy 2: Fallback - find by user_id + company_name only
         if not existing_result or not existing_result.data:
             logger.info(f"   - Exact match failed, trying fallback (user_id + company_name)")
-            fallback_result = db_auth_manager.supabase.table('saved_companies').select('*').eq('user_id', user_id).execute()
+            fallback_result = await db_auth_manager.supabase.table('saved_companies').select('*').eq('user_id', user_id).execute()
 
             if fallback_result.data:
                 existing_result = fallback_result
@@ -1152,7 +1152,7 @@ async def delete_saved_company(request: Request):
         saved_company_id = existing_result.data[0]['id']
         
         # Delete the saved company
-        result = db_auth_manager.supabase.table('saved_companies').delete().eq('id', saved_company_id).eq('user_id', user_id).execute()
+        result = await db_auth_manager.supabase.table('saved_companies').delete().eq('id', saved_company_id).eq('user_id', user_id).execute()
         
         if result.data:
             logger.info(f"✅ Company deleted successfully: {company_name}")
@@ -1225,7 +1225,7 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
         try:
             # Story 7 (Sprint 2c): companies schema uses source-agnostic `social_url` (not `career_page_urls`).
             # Why: align select list with Supabase columns to avoid runtime query failures.
-            exact_result = db_auth_manager.supabase.table('companies').select('id, name, website, social_url').eq('name', company_name).limit(1).execute()
+            exact_result = await db_auth_manager.supabase.table('companies').select('id, name, website, social_url').eq('name', company_name).limit(1).execute()
             if exact_result.data and len(exact_result.data) > 0:
                 company_result = exact_result.data[0]
                 company_id = company_result['id']
@@ -1244,7 +1244,7 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
                 from utils.sql import escape_ilike
                 safe_company_name = escape_ilike(company_name)
                 # Story 7 (Sprint 2c): select `social_url` instead of removed `career_page_urls`.
-                ilike_result = db_auth_manager.supabase.table('companies').select('id, name, website, social_url').ilike('name', f'%{safe_company_name}%').limit(1).execute()
+                ilike_result = await db_auth_manager.supabase.table('companies').select('id, name, website, social_url').ilike('name', f'%{safe_company_name}%').limit(1).execute()
                 if ilike_result.data and len(ilike_result.data) > 0:
                     company_result = ilike_result.data[0]
                     company_id = company_result['id']
@@ -1276,7 +1276,7 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
             # source_url: LinkedIn/external URL for "Apply & Track" button
             # NOTE: Only select columns that exist in jobs table
             # Story 7 (Sprint 2c): align with jobs schema (tags + recruiter_* added; no required_skills/source columns).
-            jobs_result = db_auth_manager.supabase.table('jobs').select(
+            jobs_result = await db_auth_manager.supabase.table('jobs').select(
                 'id, company_id, title, description, seniority, location, source_url, posted_at, last_seen_at, status, '
                 'salary_min, salary_max, salary_currency, salary_time_unit, salary_min_usd, salary_max_usd, '
                 'tags, extracted_skills, recruiter_name, recruiter_title, recruiter_contact'
