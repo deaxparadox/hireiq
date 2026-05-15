@@ -44,7 +44,21 @@ _RETENTION_TABLES = (
 )
 
 
+# Jobs go stale after this many days without a PredictLeads update.
+_JOB_STALE_DAYS = int(
+    __import__("os").getenv("JOB_STALE_DAYS", "30")
+)
+
+
 # ---- Response models ---- #
+
+class MarkStaleJobsResult(BaseModel):
+    """Summary from the stale-jobs cron."""
+    stale_cutoff: str
+    jobs_marked_stale: int
+    companies_affected: int
+    stale_days: int
+
 
 class PurgeOldDataResult(BaseModel):
     """Per-table delete summary from the retention cron."""
@@ -227,3 +241,80 @@ async def confirm_age(body: ConfirmAgeRequest, request: Request) -> Dict[str, An
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError):
         logger.exception("AGE_CONFIRM_ERROR user=%s", user.id[:8])
         raise HTTPException(status_code=500, detail="Failed to record age confirmation")
+
+
+# ── Job staleness ────────────────────────────────────────────────────────────
+
+@router.post("/cron/mark-stale-jobs", status_code=200, response_model=MarkStaleJobsResult)
+async def mark_stale_jobs(
+    request: Request,
+    x_cron_key: Optional[str] = Header(None, alias="X-Cron-Key"),
+    stale_days: int = _JOB_STALE_DAYS,
+) -> Dict[str, Any]:
+    """Mark jobs not seen by PredictLeads in `stale_days` as 'stale'.
+
+    Stale jobs are excluded from company search results (the retriever
+    already filters by last_seen_at cutoff, but this update keeps
+    open_job_count accurate and gives the data team a clean status field).
+
+    Authentication: X-Cron-Key header (same pattern as purge-old-data).
+    Run daily or every 3 days — aligns with the PredictLeads ingestion cadence.
+
+    Returns summary counts for cron run logging.
+    """
+    _verify_cron_key(x_cron_key)
+
+    if stale_days < 7 or stale_days > 365:
+        raise HTTPException(
+            status_code=400,
+            detail=f"stale_days must be in [7, 365] — got {stale_days}",
+        )
+
+    client, err = get_shared_supabase_service_role()
+    if client is None:
+        logger.error("MARK_STALE_JOBS_NO_CLIENT err=%s", err)
+        raise HTTPException(status_code=500, detail="Service-role client unavailable")
+
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=stale_days)).isoformat()
+
+    try:
+        # Find open jobs not seen since the cutoff.
+        stale_result = (
+            client.table("jobs")
+            .select("id, company_id")
+            .eq("status", "open")
+            .lt("last_seen_at", cutoff)
+            .execute()
+        )
+        stale_jobs = stale_result.data or []
+
+        if not stale_jobs:
+            logger.info("MARK_STALE_JOBS: no stale jobs found (cutoff=%s)", cutoff)
+            return {
+                "stale_cutoff": cutoff,
+                "jobs_marked_stale": 0,
+                "companies_affected": 0,
+                "stale_days": stale_days,
+            }
+
+        stale_ids = [j["id"] for j in stale_jobs]
+        affected_company_ids = list({j["company_id"] for j in stale_jobs})
+
+        # Mark them stale in one batch.
+        client.table("jobs").update({"status": "stale"}).in_("id", stale_ids).execute()
+
+        logger.info(
+            "MARK_STALE_JOBS: marked %d jobs stale across %d companies (cutoff=%s)",
+            len(stale_ids), len(affected_company_ids), cutoff,
+        )
+        return {
+            "stale_cutoff": cutoff,
+            "jobs_marked_stale": len(stale_ids),
+            "companies_affected": len(affected_company_ids),
+            "stale_days": stale_days,
+        }
+
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        logger.exception("MARK_STALE_JOBS_ERROR")
+        raise HTTPException(status_code=500, detail=f"Failed to mark stale jobs: {e!r}")
+
