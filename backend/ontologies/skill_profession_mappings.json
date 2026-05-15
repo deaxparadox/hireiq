@@ -140009,8 +140009,8 @@
               "importance": "medium"
             },
             {
-              "to_name": "Software Proficiency (e.g., statistical tools, Excel)",
-              "to_key": "GEN_SOFTWARE_PROFICIENCY_(E.G.,_STATISTICAL_TOOLS,_EXCEL)",
+              "to_name": "Software Proficiency",
+              "to_key": "GEN_SOFTWARE_PROFICIENCY",
               "min_proficiency": "basic",
               "importance": "medium"
             }
