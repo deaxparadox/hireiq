@@ -164,7 +164,7 @@ def test_max_job_age_days_is_env_driven_via_settings(monkeypatch):
 
     # Default holds when the env var is unset.
     monkeypatch.delenv("MAX_JOB_AGE_DAYS", raising=False)
-    assert settings.max_job_age_days == 30
+    assert settings.max_job_age_days == 7
 
     # Env override is read fresh on each access.
     monkeypatch.setenv("MAX_JOB_AGE_DAYS", "5")

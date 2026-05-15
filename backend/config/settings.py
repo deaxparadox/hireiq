@@ -124,11 +124,11 @@ class Settings(BaseSettings):
 
     # Job freshness gate (days) for the search retriever + ranker. Read
     # via property so an env change picks up at the next request without
-    # needing a redeploy. Default 30 matches the original SC-1 audit
-    # value; tighten to 3-5 if PredictLeads sync cadence improves.
+    # needing a redeploy. PredictLeads cron syncs every 2 days, so 7
+    # gives ~3 sync cycles of coverage.
     @property
     def max_job_age_days(self) -> int:
-        return int(os.getenv("MAX_JOB_AGE_DAYS", "30"))
+        return int(os.getenv("MAX_JOB_AGE_DAYS", "7"))
 
     # Session Settings
     session_timeout_minutes: int = 30
