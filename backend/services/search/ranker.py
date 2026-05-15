@@ -685,7 +685,7 @@ async def rank_and_filter(
     # ================================================================
     # STEP 0: Fetch open jobs + pre-filter
     # ================================================================
-    supabase_client, client_error = get_supabase_client()
+    supabase_client, client_error = await get_supabase_client()
 
     # Separate verified (DB) vs unverified (LLM) companies
     verified_companies = []
@@ -721,7 +721,7 @@ async def rank_and_filter(
             _BATCH = 50
             for i in range(0, len(company_ids), _BATCH):
                 chunk = company_ids[i : i + _BATCH]
-                result = supabase_client.table("jobs").select(
+                result = await supabase_client.table("jobs").select(
                     _JOB_SELECT
                 ).in_("company_id", chunk).eq(
                     "status", "open"
@@ -741,7 +741,7 @@ async def rank_and_filter(
             _missing_job_ids = [cid for cid in company_ids if cid not in jobs_by_company]
             if _missing_job_ids:
                 for cid in _missing_job_ids:
-                    _r = supabase_client.table("jobs").select(
+                    _r = await supabase_client.table("jobs").select(
                         _JOB_SELECT
                     ).eq("company_id", cid).eq(
                         "status", "open"

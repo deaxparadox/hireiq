@@ -76,8 +76,8 @@ GDPR_RETENTION_EXCEPTIONS: dict[str, str] = {
 }
 
 
-def _get_user_sent_email_ids(user_id: str) -> list[str]:
-    result = (
+async def _get_user_sent_email_ids(user_id: str) -> list[str]:
+    result = await (
         db_auth_manager.supabase.table("sent_emails")
         .select("id")
         .eq("user_id", user_id)
@@ -93,7 +93,7 @@ def _get_operation_filter_value(operation: dict[str, Any], user_id: str, context
     return user_id
 
 
-def _count_operation_rows(operation: dict[str, Any], user_id: str, context: dict[str, Any]) -> int:
+async def _count_operation_rows(operation: dict[str, Any], user_id: str, context: dict[str, Any]) -> int:
     filter_value = _get_operation_filter_value(operation, user_id, context)
     if operation.get("relation") and not filter_value:
         return 0
@@ -104,11 +104,11 @@ def _count_operation_rows(operation: dict[str, Any], user_id: str, context: dict
     else:
         query = query.eq(operation["filter_column"], filter_value)
 
-    result = query.execute()
+    result = await query.execute()
     return result.count or 0
 
 
-def _export_operation_rows(operation: dict[str, Any], user_id: str, context: dict[str, Any]) -> list[dict[str, Any]]:
+async def _export_operation_rows(operation: dict[str, Any], user_id: str, context: dict[str, Any]) -> list[dict[str, Any]]:
     """Return the full row contents for a GDPR delete operation.
 
     Used by `/user/data-export` (Art 15 / Art 20). Mirrors the filter
@@ -125,11 +125,11 @@ def _export_operation_rows(operation: dict[str, Any], user_id: str, context: dic
     else:
         query = query.eq(operation["filter_column"], filter_value)
 
-    result = query.execute()
+    result = await query.execute()
     return list(result.data or [])
 
 
-def _delete_operation_rows(operation: dict[str, Any], user_id: str, context: dict[str, Any]) -> int:
+async def _delete_operation_rows(operation: dict[str, Any], user_id: str, context: dict[str, Any]) -> int:
     filter_value = _get_operation_filter_value(operation, user_id, context)
     if operation.get("relation") and not filter_value:
         return 0
@@ -140,7 +140,7 @@ def _delete_operation_rows(operation: dict[str, Any], user_id: str, context: dic
     else:
         query = query.eq(operation["filter_column"], filter_value)
 
-    result = query.execute()
+    result = await query.execute()
     return len(result.data) if result.data else 0
 
 
@@ -342,7 +342,7 @@ async def get_user_role(request: Request):
     try:
         # TD1-4: Reuse shared service-role Supabase client (avoid per-request AsyncClient).
         from utils.db_auth import get_shared_supabase_service_role
-        admin_client, err = get_shared_supabase_service_role()
+        admin_client, err = await get_shared_supabase_service_role()
         if not admin_client:
             return {"role": "user", "source": "fallback", "error": err}
         user_data = admin_client.auth.admin.get_user_by_id(current_user.id)
@@ -406,13 +406,13 @@ async def delete_all_user_data(request: Request):
             raise HTTPException(status_code=500, detail="Database not available")
 
         operation_context = {
-            "sent_email_ids": _get_user_sent_email_ids(user_id),
+            "sent_email_ids": await _get_user_sent_email_ids(user_id),
         }
 
         for operation in GDPR_DELETE_OPERATIONS:
             table = operation["table"]
             try:
-                deleted_count = _delete_operation_rows(operation, user_id, operation_context)
+                deleted_count = await _delete_operation_rows(operation, user_id, operation_context)
                 deletion_results[table] = {
                     "deleted": deleted_count,
                     "success": True
@@ -438,7 +438,7 @@ async def delete_all_user_data(request: Request):
         auth_user_deleted = False
         try:
             from utils.db_auth import get_shared_supabase_service_role
-            admin_client, err = get_shared_supabase_service_role()
+            admin_client, err = await get_shared_supabase_service_role()
             if admin_client is None:
                 logger.error("GDPR_DELETE: service-role client unavailable (%s) — auth.users record NOT deleted", err)
             else:
@@ -455,10 +455,10 @@ async def delete_all_user_data(request: Request):
         audit_pseudonymized = 0
         try:
             from utils.db_auth import get_shared_supabase_service_role
-            admin_client, _ = get_shared_supabase_service_role()
+            admin_client, _ = await get_shared_supabase_service_role()
             if admin_client is not None:
                 pseudonym_email = f"deleted-user-{hashlib.sha256(user_id.encode()).hexdigest()[:16]}@deleted.local"
-                resp = (
+                resp = await (
                     admin_client.table("audit_logs")
                     .update({"actor_email": pseudonym_email})
                     .eq("actor_id", user_id)
@@ -542,13 +542,13 @@ async def get_user_data_summary(request: Request):
             for table, reason in GDPR_RETENTION_EXCEPTIONS.items()
         }
         operation_context = {
-            "sent_email_ids": _get_user_sent_email_ids(user_id),
+            "sent_email_ids": await _get_user_sent_email_ids(user_id),
         }
 
         for operation in GDPR_DELETE_OPERATIONS:
             table = operation["table"]
             try:
-                data_summary[table] = _count_operation_rows(operation, user_id, operation_context)
+                data_summary[table] = await _count_operation_rows(operation, user_id, operation_context)
             except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
                 # TD1-2: Avoid blind exception handling; per-table counts can fail for expected transport/DB issues.
                 data_summary[table] = "Error: query failed"
@@ -591,7 +591,7 @@ async def export_user_data(request: Request):
             raise HTTPException(status_code=500, detail="Database not available")
 
         operation_context = {
-            "sent_email_ids": _get_user_sent_email_ids(user_id),
+            "sent_email_ids": await _get_user_sent_email_ids(user_id),
         }
 
         export_data: dict[str, Any] = {}
@@ -599,7 +599,7 @@ async def export_user_data(request: Request):
         for operation in GDPR_DELETE_OPERATIONS:
             table = operation["table"]
             try:
-                export_data[table] = _export_operation_rows(operation, user_id, operation_context)
+                export_data[table] = await _export_operation_rows(operation, user_id, operation_context)
             except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
                 export_errors[table] = "export failed"
                 logger.warning("DATA_EXPORT: %s failed for user=%s: %s", table, user_id[:8], e)
@@ -670,7 +670,7 @@ async def update_persona(
         raise HTTPException(status_code=400, detail="No persona data provided")
 
     try:
-        db_auth_manager.supabase.table("user_profiles").update(
+        await db_auth_manager.supabase.table("user_profiles").update(
             update_data
         ).eq("user_id", current_user.id).execute()
 
@@ -698,7 +698,7 @@ async def get_persona(request: Request):
         raise HTTPException(status_code=500, detail="Database not available")
 
     try:
-        result = db_auth_manager.supabase.table("user_profiles").select(
+        result = await db_auth_manager.supabase.table("user_profiles").select(
             "recruiter_pitch, skills_identity, experience_level, labor_market_research"
         ).eq("user_id", current_user.id).execute()
 
@@ -752,7 +752,7 @@ async def accept_terms(request: Request):
 
     try:
         accepted_at = datetime.now(timezone.utc).isoformat()
-        db_auth_manager.supabase.table("user_profiles").update({
+        await db_auth_manager.supabase.table("user_profiles").update({
             "terms_accepted_at": accepted_at,
             "terms_version": CURRENT_TERMS_VERSION,
         }).eq("user_id", current_user.id).execute()

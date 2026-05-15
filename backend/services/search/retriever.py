@@ -326,7 +326,7 @@ async def _path_a_jobs_backed(
         # Location filter skipped on jobs — location_data JSONB scan causes timeouts
         # on 90k rows. Companies table is filtered by location after joining.
 
-        result = query.limit(cap).execute()
+        result = await query.limit(cap).execute()
         company_ids = {
             row.get("company_id")
             for row in (result.data or [])
@@ -360,7 +360,7 @@ async def _path_a_jobs_backed(
         for exc_term in (excluded_industry_terms or []):
             cq = cq.not_.ilike("industry", f"%{exc_term}%")
 
-        cresult = cq.limit(cap).execute()
+        cresult = await cq.limit(cap).execute()
         companies = cresult.data or []
         companies = _apply_common_filters(companies, industry_terms=industry_terms, excluded_industry_terms=excluded_industry_terms, thread_id=thread_id, path_label="A")
         logger.info("[%s] Path A: %d companies (cats=%d, onet=%d, ind_filter=%d, exc=%d)", thread_id, len(companies), len(categories), len(onet_codes), len(industry_terms or []), len(excluded_industry_terms or []))
@@ -443,7 +443,7 @@ async def _path_b_industry_ilike(
         for exc_term in (excluded_industry_terms or []):
             query = query.not_.ilike("industry", f"%{exc_term}%")
 
-        result = query.limit(cap).execute()
+        result = await query.limit(cap).execute()
         companies = result.data or []
 
         # Only return companies that have at least 1 open job.
@@ -458,7 +458,7 @@ async def _path_b_industry_ilike(
                     _BATCH = 100
                     for i in range(0, len(cids), _BATCH):
                         chunk = cids[i : i + _BATCH]
-                        jr = client.table("jobs").select("company_id").in_(
+                        jr = await client.table("jobs").select("company_id").in_(
                             "company_id", chunk
                         ).eq("status", "open").limit(1000).execute()
                         has_jobs.update(str(r["company_id"]) for r in (jr.data or []) if r.get("company_id"))
@@ -519,7 +519,7 @@ async def _path_c_job_title_ilike(
         # Location filter skipped on jobs — location_data JSONB scan causes timeouts
         # on 90k rows. Companies table is filtered by location after joining.
 
-        jresult = jq.limit(cap).execute()
+        jresult = await jq.limit(cap).execute()
         company_ids = {
             row.get("company_id")
             for row in (jresult.data or [])
@@ -549,7 +549,7 @@ async def _path_c_job_title_ilike(
         for exc_term in (excluded_industry_terms or []):
             cq = cq.not_.ilike("industry", f"%{exc_term}%")
 
-        cresult = cq.limit(cap).execute()
+        cresult = await cq.limit(cap).execute()
         companies = cresult.data or []
         companies = _apply_common_filters(companies, industry_terms=industry_terms, excluded_industry_terms=excluded_industry_terms, thread_id=thread_id, path_label="C")
         logger.info("[%s] Path C: %d companies (raw_role=%r, ind_filter=%d, exc=%d)", thread_id, len(companies), raw_role, len(industry_terms or []), len(excluded_industry_terms or []))
@@ -563,10 +563,10 @@ async def _path_c_job_title_ilike(
 # ── blacklist ─────────────────────────────────────────────────────
 
 
-def _fetch_blacklist(client: Any, thread_id: str) -> Set[str]:
+async def _fetch_blacklist(client: Any, thread_id: str) -> Set[str]:
     """Fetch globally blacklisted company IDs (best-effort)."""
     try:
-        result = client.table("company_blacklist").select("company_id").execute()
+        result = await client.table("company_blacklist").select("company_id").execute()
         ids = {
             str(row.get("company_id"))
             for row in (result.data or [])
@@ -595,7 +595,7 @@ async def retrieve(ctx: NormalizedContext, limit: int = 200, exclude_ids: Option
     """
     thread_id = ctx.thread_id
 
-    client, client_error = get_supabase_client()
+    client, client_error = await get_supabase_client()
     if not client:
         logger.error("[%s] retrieve: Supabase unavailable: %s", thread_id, client_error)
         return []
@@ -641,7 +641,7 @@ async def retrieve(ctx: NormalizedContext, limit: int = 200, exclude_ids: Option
         _path_a_jobs_backed(client, categories, onet_for_path_a, location, company_name_val, cap, thread_id, cutoff=cutoff, industry_terms=industry_terms, lang=lang_filter or None, excluded_industry_terms=excluded_industry_terms, excluded_work_modes=excluded_work_modes or None),
         _path_b_industry_ilike(client, ctx, location, company_name_val, cap, thread_id, excluded_industry_terms=excluded_industry_terms),
         _path_c_job_title_ilike(client, ctx.raw_role, location, company_name_val, cap, thread_id, cutoff=cutoff, lang=lang_filter or None, excluded_industry_terms=excluded_industry_terms, excluded_work_modes=excluded_work_modes or None, industry_terms=industry_terms),
-        asyncio.to_thread(_fetch_blacklist, client, thread_id),
+        _fetch_blacklist(client, thread_id),
         return_exceptions=True,
     )
 
