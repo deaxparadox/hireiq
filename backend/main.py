@@ -178,7 +178,10 @@ def _slowapi_runtime_error_passthrough(request: Request, exc: RuntimeError):
     _logging.getLogger(__name__).error(
         "slowapi internal RuntimeError on %s (failing open): %s", request.url.path, exc
     )
-    return None  # None → sync_check_limits returns (None, False) → SlowAPIMiddleware calls call_next
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "Service temporarily unavailable. Please try again."},
+    )
 
 app.add_exception_handler(RuntimeError, _slowapi_runtime_error_passthrough)
 
@@ -629,14 +632,22 @@ async def startup_event():
     
     # Database configuration validation
     startup_logger.info(f"\n🚀 Database Configuration Validation:")
-    startup_logger.error(f"   - Supabase URL: {'✅ Configured' if settings.supabase_url else '❌ Missing'}")
     if settings.supabase_url:
+        startup_logger.info(f"   - Supabase URL: ✅ Configured")
         startup_logger.info(f"     Preview: {settings.supabase_url[:30]}...")
-    startup_logger.error(f"   - Supabase Key: {'✅ Configured (' + str(len(settings.supabase_key)) + ' chars)' if settings.supabase_key else '❌ Missing'}")
-    
+    else:
+        startup_logger.error(f"   - Supabase URL: ❌ Missing")
+    if settings.supabase_key:
+        startup_logger.info(f"   - Supabase Key: ✅ Configured ({len(settings.supabase_key)} chars)")
+    else:
+        startup_logger.error(f"   - Supabase Key: ❌ Missing")
+
     # Test database connectivity
     db_available = is_database_available()
-    startup_logger.error(f"   - Database Manager: {'✅ Available' if db_available else '❌ Unavailable'}")
+    if db_available:
+        startup_logger.info(f"   - Database Manager: ✅ Available")
+    else:
+        startup_logger.warning(f"   - Database Manager: ❌ Unavailable")
     
     if db_available:
         try:
@@ -654,17 +665,20 @@ async def startup_event():
     
     # API configuration validation
     startup_logger.info(f"\n🚀 API Configuration:")
-    startup_logger.error(f"   - Google API Key: {'✅ Configured' if settings.google_api_key else '❌ Missing'}")
+    if settings.google_api_key:
+        startup_logger.info(f"   - Google API Key: ✅ Configured")
+    else:
+        startup_logger.error(f"   - Google API Key: ❌ Missing")
     startup_logger.info(f"   - Frontend URL: {settings.frontend_url}")
-    startup_logger.error(f"   - Debug Mode: {'✅ Enabled' if settings.debug else '❌ Disabled'}")
+    startup_logger.info(f"   - Debug Mode: {'✅ Enabled' if settings.debug else 'Disabled'}")
     
     # Feature availability summary
     startup_logger.info(f"\n🚀 Feature Availability:")
     startup_logger.info(f"   - Authentication: ✅ JWT Validation Enabled")
-    startup_logger.error(f"   - Database Auth: {'✅ Supabase Connected' if db_available else '❌ Local Fallback'}")
-    startup_logger.warning(f"   - Profile Sanitizer: {'✅ Available' if PROFILE_SANITIZER_AVAILABLE else '⚠️ Fallback'}")
+    startup_logger.info(f"   - Database Auth: {'✅ Supabase Connected' if db_available else '⚠️ Local Fallback'}")
+    startup_logger.info(f"   - Profile Sanitizer: {'✅ Available' if PROFILE_SANITIZER_AVAILABLE else '⚠️ Fallback (using passthrough)'}")
     startup_logger.info(f"   - Workflow: ✅ Enhanced with Pending Suggestions")
-    startup_logger.warning(f"   - Search: {'✅ Supabase Primary' if settings.supabase_key else '⚠️ Local JSON'}")
+    startup_logger.info(f"   - Search: {'✅ Supabase Primary' if settings.supabase_key else '⚠️ Local JSON'}")
     startup_logger.info(f"   - Profile Updates: ✅ User-Approved Only")
     
     startup_logger.info(f"\n{'✅' * 80}")
