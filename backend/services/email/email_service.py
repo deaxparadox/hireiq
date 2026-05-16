@@ -181,9 +181,9 @@ class EmailService:
             self._db_manager = db_auth_manager
         return self._db_manager
 
-    def _get_service_client(self):
+    async def _get_service_client(self):
         """Get explicit service-role client for shared/compliance tables."""
-        client, _ = get_shared_supabase_service_role()
+        client, _ = await get_shared_supabase_service_role()
         return client
 
     def _get_resend(self):
@@ -228,13 +228,13 @@ class EmailService:
             return True, None  # No contact = can't check, allow send
 
         db = self._get_db_manager()
-        service_client = self._get_service_client()
+        service_client = await self._get_service_client()
         if not db.is_available() or service_client is None:
             logger.warning("CONTACT_VALIDITY_CHECK_UNAVAILABLE")
             return False, "Email safety check unavailable"
 
         try:
-            result = service_client.table('company_contacts')\
+            result = await service_client.table('company_contacts')\
                 .select('email_status, bounce_reason')\
                 .eq('id', contact_id)\
                 .execute()
@@ -263,14 +263,14 @@ class EmailService:
         Block sends to globally suppressed emails (unsubscribe/bounce abuse control).
         """
         db = self._get_db_manager()
-        service_client = self._get_service_client()
+        service_client = await self._get_service_client()
         if not db.is_available() or service_client is None:
             logger.warning("SUPPRESSION_CHECK_UNAVAILABLE")
             return True, "Suppression check unavailable"
 
         email_hash = hashlib.sha256((to_email or "").strip().lower().encode("utf-8")).hexdigest()
         try:
-            suppression = service_client.table("suppression_list").select("reason").eq("email_hash", email_hash).limit(1).execute()
+            suppression = await service_client.table("suppression_list").select("reason").eq("email_hash", email_hash).limit(1).execute()
             if suppression.data:
                 reason = suppression.data[0].get("reason") or "suppressed"
                 return True, reason
@@ -430,11 +430,11 @@ class EmailService:
 
             # Deduplication: block same (user_id, to_email) within 24 hours
             try:
-                service_client = self._get_service_client()
+                service_client = await self._get_service_client()
                 if service_client is not None:
                     from datetime import timedelta, timezone
                     cutoff = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
-                    dup_check = (
+                    dup_check = await (
                         service_client.table("sent_emails")
                         .select("id")
                         .eq("user_id", user_id)
@@ -584,7 +584,7 @@ class EmailService:
     async def _store_sent_email(self, record: SentEmailRecord) -> None:
         """Store sent email record in database."""
         db = self._get_db_manager()
-        service_client = self._get_service_client()
+        service_client = await self._get_service_client()
 
         if not db.is_available() or service_client is None:
             logger.warning("DB_UNAVAILABLE: skipping sent_email storage")
@@ -593,7 +593,7 @@ class EmailService:
         try:
             now = datetime.now(timezone.utc).isoformat()
 
-            service_client.table('sent_emails').insert({
+            await service_client.table('sent_emails').insert({
                 'id': record.id,
                 'user_id': record.user_id,
                 'contact_id': record.contact_id,
@@ -630,14 +630,14 @@ class EmailService:
     ) -> None:
         """Log email_sent activity to activities table."""
         db = self._get_db_manager()
-        service_client = self._get_service_client()
+        service_client = await self._get_service_client()
 
         if not db.is_available() or service_client is None:
             logger.warning("DB_UNAVAILABLE: skipping activity log")
             return
 
         try:
-            service_client.table('activities').insert({
+            await service_client.table('activities').insert({
                 'user_id': user_id,
                 'contact_id': contact_id,
                 'company_id': company_id,
@@ -669,14 +669,14 @@ class EmailService:
         - Otherwise: User sends second email → status flips again → confusing
         """
         db = self._get_db_manager()
-        service_client = self._get_service_client()
+        service_client = await self._get_service_client()
 
         if not db.is_available() or service_client is None:
             return
 
         try:
             # Check if any prior email_sent activity exists for this company
-            prior_emails = service_client.table('activities')\
+            prior_emails = await service_client.table('activities')\
                 .select('id')\
                 .eq('user_id', user_id)\
                 .eq('company_id', company_id)\
@@ -696,7 +696,7 @@ class EmailService:
                 return
 
             # Check current status - only update if 'interested'
-            result = service_client.table('saved_companies')\
+            result = await service_client.table('saved_companies')\
                 .select('status')\
                 .eq('id', company_id)\
                 .eq('user_id', user_id)\
@@ -705,7 +705,7 @@ class EmailService:
             if result.data and result.data[0].get('status') == 'interested':
                 now = datetime.now(timezone.utc).isoformat()
 
-                service_client.table('saved_companies')\
+                await service_client.table('saved_companies')\
                     .update({
                         'status': 'contacted',
                         'contacted_at': now,
@@ -746,7 +746,7 @@ class EmailService:
             List of SentEmailRecord objects
         """
         db = self._get_db_manager()
-        service_client = self._get_service_client()
+        service_client = await self._get_service_client()
 
         if not db.is_available() or service_client is None:
             return []
@@ -763,7 +763,7 @@ class EmailService:
             if contact_id:
                 query = query.eq('contact_id', contact_id)
 
-            result = query.execute()
+            result = await query.execute()
 
             # Convert to typed records
             records = []

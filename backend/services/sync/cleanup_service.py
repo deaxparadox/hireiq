@@ -35,7 +35,7 @@ class CleanupService:
             logger.warning("CLEANUP: Database not available, skipping expired contacts cleanup")
             return 0
 
-        sb, _ = get_shared_supabase_service_role()
+        sb, _ = await get_shared_supabase_service_role()
         if sb is None:
             logger.warning("CLEANUP: Service-role client unavailable, skipping expired contacts cleanup")
             return 0
@@ -43,7 +43,7 @@ class CleanupService:
 
         try:
             # Count expired contacts before deletion
-            expired = sb.table("company_contacts").select(
+            expired = await sb.table("company_contacts").select(
                 "id", count="exact"
             ).lt("expires_at", now).execute()
 
@@ -53,7 +53,7 @@ class CleanupService:
                 return 0
 
             # Delete expired contacts
-            sb.table("company_contacts").delete().lt("expires_at", now).execute()
+            await sb.table("company_contacts").delete().lt("expires_at", now).execute()
             logger.info(f"✅ CLEANUP: Deleted {count} expired contacts")
             return count
 
@@ -78,14 +78,14 @@ class CleanupService:
             logger.warning("CLEANUP: Database not available, skipping has_active_jobs refresh")
             return {"companies_with_jobs": 0, "companies_without_jobs": 0}
 
-        sb, _ = get_shared_supabase_service_role()
+        sb, _ = await get_shared_supabase_service_role()
         if sb is None:
             logger.warning("CLEANUP: Service-role client unavailable, skipping has_active_jobs refresh")
             return {"companies_with_jobs": 0, "companies_without_jobs": 0}
 
         try:
             # Get all company_ids that have at least one open job
-            open_jobs = sb.table("jobs").select(
+            open_jobs = await sb.table("jobs").select(
                 "company_id"
             ).eq("status", "open").execute()
 
@@ -98,7 +98,7 @@ class CleanupService:
 
             # Set has_active_jobs=True for companies with open jobs
             if active_company_ids:
-                result = sb.table("companies").update(
+                result = await sb.table("companies").update(
                     {"has_active_jobs": True}
                 ).in_("id", active_company_ids).execute()
                 logger.info(f"✅ CLEANUP: Set has_active_jobs=True for {companies_with_jobs} companies")
@@ -107,22 +107,22 @@ class CleanupService:
             # Only update if we have at least one active company (to avoid updating ALL companies)
             if active_company_ids:
                 # Count companies that will be set to False
-                inactive_companies = sb.table("companies").select(
+                inactive_companies = await sb.table("companies").select(
                     "id", count="exact"
                 ).not_.in_("id", active_company_ids).execute()
                 companies_without_jobs = inactive_companies.count or 0
 
                 if companies_without_jobs > 0:
-                    sb.table("companies").update(
+                    await sb.table("companies").update(
                         {"has_active_jobs": False}
                     ).not_.in_("id", active_company_ids).execute()
                     logger.info(f"✅ CLEANUP: Set has_active_jobs=False for {companies_without_jobs} companies")
             else:
                 # No active companies - set all to False
-                all_companies = sb.table("companies").select("id", count="exact").execute()
+                all_companies = await sb.table("companies").select("id", count="exact").execute()
                 companies_without_jobs = all_companies.count or 0
                 if companies_without_jobs > 0:
-                    sb.table("companies").update({"has_active_jobs": False}).neq("id", "").execute()
+                    await sb.table("companies").update({"has_active_jobs": False}).neq("id", "").execute()
                     logger.info(f"✅ CLEANUP: No open jobs found. Set has_active_jobs=False for all {companies_without_jobs} companies")
 
             logger.info(

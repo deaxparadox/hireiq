@@ -42,13 +42,13 @@ async def handle_diff_saved_search(
 
     from utils.db_auth import get_shared_supabase_service_role
 
-    client, err = get_shared_supabase_service_role()
+    client, err = await get_shared_supabase_service_role()
     if client is None:
         # Pre-D1 we'd fail silently; the new queue wants observable failure.
         raise RuntimeError(f"service-role client unavailable: {err}")
 
     # 1. Load the saved search row. RLS is bypassed by service-role.
-    load = (
+    load = await (
         client.table("saved_searches")
         .select("id, user_id, name, query_text, filters, is_active, last_match_ids")
         .eq("id", saved_search_id)
@@ -138,7 +138,7 @@ async def handle_diff_saved_search(
     # somehow run twice in the same minute (e.g. re-claimed job).
     if delta_ids_list:
         try:
-            client.table("notifications").insert({
+            await client.table("notifications").insert({
                 "user_id": owner_id,
                 "notification_type": "new_match",
                 "payload": {
@@ -170,7 +170,7 @@ async def handle_diff_saved_search(
         )
 
     # 4. Persist the snapshot so the NEXT diff knows the baseline.
-    client.table("saved_searches").update({
+    await client.table("saved_searches").update({
         "last_match_ids": sorted(new_ids),
         "last_run_at": now_iso,
     }).eq("id", saved_search_id).execute()

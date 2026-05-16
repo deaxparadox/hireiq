@@ -66,7 +66,7 @@ class DigestService:
     # Preferences                                                          #
     # ------------------------------------------------------------------ #
 
-    def get_or_create_preferences(self, user_id: str) -> Dict[str, Any]:
+    async def get_or_create_preferences(self, user_id: str) -> Dict[str, Any]:
         """Return existing digest prefs or create defaults (weekly, enabled)."""
         from utils.db_auth import db_auth_manager
 
@@ -74,7 +74,7 @@ class DigestService:
             return self._default_prefs(user_id)
 
         try:
-            result = (
+            result = await (
                 db_auth_manager.supabase.table("digest_preferences")
                 .select("*")
                 .eq("user_id", user_id)
@@ -87,9 +87,9 @@ class DigestService:
             logger.warning("DIGEST_PREFS_READ_ERROR user_id=%s", user_id, exc_info=True)
 
         # Create default row
-        return self._create_default_preferences(user_id)
+        return await self._create_default_preferences(user_id)
 
-    def _create_default_preferences(self, user_id: str) -> Dict[str, Any]:
+    async def _create_default_preferences(self, user_id: str) -> Dict[str, Any]:
         from utils.db_auth import db_auth_manager
 
         row = {
@@ -99,7 +99,7 @@ class DigestService:
             "enabled": True,
         }
         try:
-            result = (
+            result = await (
                 db_auth_manager.supabase.table("digest_preferences")
                 .insert(row)
                 .execute()
@@ -117,7 +117,7 @@ class DigestService:
             "last_sent_at": None,
         }
 
-    def update_preferences(
+    async def update_preferences(
         self,
         user_id: str,
         frequency: Optional[str] = None,
@@ -126,7 +126,7 @@ class DigestService:
         from utils.db_auth import db_auth_manager
 
         # Ensure row exists
-        self.get_or_create_preferences(user_id)
+        await self.get_or_create_preferences(user_id)
 
         updates: Dict[str, Any] = {"updated_at": datetime.now(timezone.utc).isoformat()}
         if frequency is not None:
@@ -137,7 +137,7 @@ class DigestService:
             updates["enabled"] = enabled
 
         try:
-            result = (
+            result = await (
                 db_auth_manager.supabase.table("digest_preferences")
                 .update(updates)
                 .eq("user_id", user_id)
@@ -152,7 +152,7 @@ class DigestService:
     # Scheduled runner                                                     #
     # ------------------------------------------------------------------ #
 
-    def get_users_due_for_digest(self) -> List[str]:
+    async def get_users_due_for_digest(self) -> List[str]:
         """Return user_ids where enabled=true and send window has elapsed."""
         from utils.db_auth import db_auth_manager
 
@@ -160,7 +160,7 @@ class DigestService:
             return []
 
         try:
-            result = (
+            result = await (
                 db_auth_manager.supabase.table("digest_preferences")
                 .select("user_id, frequency, last_sent_at")
                 .eq("enabled", True)
@@ -210,7 +210,7 @@ class DigestService:
         # Excluded company IDs (already saved)
         excluded_ids: Set[str] = set()
         try:
-            saved = (
+            saved = await (
                 db_auth_manager.supabase.table("saved_companies")
                 .select("company_id")
                 .eq("user_id", user_id)
@@ -277,7 +277,7 @@ class DigestService:
         )
 
         if sent:
-            self._update_last_sent(user_id)
+            await self._update_last_sent(user_id)
             logger.info("DIGEST_SENT user_id=%s companies=%d", user_id, len(companies))
 
         return sent
@@ -305,10 +305,10 @@ class DigestService:
             logger.exception("DIGEST_RESEND_ERROR user_id=%s", user_id)
             return False
 
-        self._log_sent_email(user_id, user_email, subject, body_html, email_id)
+        await self._log_sent_email(user_id, user_email, subject, body_html, email_id)
         return True
 
-    def _log_sent_email(
+    async def _log_sent_email(
         self,
         user_id: str,
         to_email: str,
@@ -319,7 +319,7 @@ class DigestService:
         from utils.db_auth import db_auth_manager
 
         try:
-            db_auth_manager.supabase.table("sent_emails").insert({
+            await db_auth_manager.supabase.table("sent_emails").insert({
                 "id": email_id,
                 "user_id": user_id,
                 "to_email": to_email,
@@ -331,11 +331,11 @@ class DigestService:
         except Exception:
             logger.warning("DIGEST_LOG_ERROR email_id=%s", email_id, exc_info=True)
 
-    def _update_last_sent(self, user_id: str) -> None:
+    async def _update_last_sent(self, user_id: str) -> None:
         from utils.db_auth import db_auth_manager
 
         try:
-            db_auth_manager.supabase.table("digest_preferences").update({
+            await db_auth_manager.supabase.table("digest_preferences").update({
                 "last_sent_at": datetime.now(timezone.utc).isoformat(),
                 "updated_at": datetime.now(timezone.utc).isoformat(),
             }).eq("user_id", user_id).execute()

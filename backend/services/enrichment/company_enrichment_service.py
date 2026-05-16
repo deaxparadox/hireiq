@@ -370,7 +370,7 @@ class CompanyEnrichmentService:
             raise  # Re-raise for caller to handle gracefully
 
 
-def fetch_company_bundle_for_lazy_enrichment(company_id: str) -> Optional[Dict[str, Any]]:
+async def fetch_company_bundle_for_lazy_enrichment(company_id: str) -> Optional[Dict[str, Any]]:
     """
     Load one Supabase company row + open jobs for Story 4 on-demand enrichment.
 
@@ -385,11 +385,11 @@ def fetch_company_bundle_for_lazy_enrichment(company_id: str) -> Optional[Dict[s
     supabase = db_auth_manager.supabase
     cid = str(company_id).strip()
     try:
-        cr = supabase.table("companies").select("*").eq("id", cid).limit(1).execute()
+        cr = await supabase.table("companies").select("*").eq("id", cid).limit(1).execute()
         if not cr.data:
             return None
         row = cr.data[0]
-        jr = (
+        jr = await (
             supabase.table("jobs")
             .select(
                 "id, company_id, title, description, seniority, location, location_data, status, "
