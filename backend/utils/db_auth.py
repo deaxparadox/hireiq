@@ -165,11 +165,19 @@ class DatabaseAuthManager:
     def supabase(self) -> Optional[AsyncClient]:
         """Return the least-privileged async client for the current execution context.
 
-        Returns the stored anon or service-role AsyncClient. For user-scoped requests
-        requiring RLS, call await get_request_scoped_supabase(token) directly.
+        For authenticated requests, returns the user-JWT scoped AsyncClient pre-built
+        by the auth middleware (stored in _request_scoped_supabase_client ContextVar).
+        This preserves RLS enforcement without requiring an async property.
+        Falls back to anon (in-request) or service-role (background) client.
         """
         if self._supabase_override is not None:
             return self._supabase_override
+
+        access_token = get_request_access_token()
+        if access_token:
+            cached_token, cached_client = _request_scoped_supabase_client.get()
+            if cached_client is not None and cached_token == access_token:
+                return cached_client
 
         if is_request_context_active():
             return self._anon_supabase
