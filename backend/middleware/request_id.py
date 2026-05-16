@@ -32,11 +32,13 @@ from __future__ import annotations
 
 import json
 import logging
+import logging.handlers
 import os
 import re
 import sys
 import uuid
 from contextvars import ContextVar
+from pathlib import Path
 from typing import Any, Optional
 
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -254,42 +256,79 @@ class JsonFormatter(logging.Formatter):
 def configure_logging(*, json_format: Optional[bool] = None, level: int = logging.INFO) -> None:
     """Idempotent root-logger setup. Audit D7.
 
-    Decides between human-readable (dev) and JSON (prod) output:
+    Two handlers:
+      1. Console (stdout) — WARNING+ only, human-readable. Terminal stays
+         clean: only things that need attention surface here.
+      2. Rotating file — DEBUG+ everything. Full trace for digging.
+         Controlled by LOG_FILE env var (default: logs/app.log).
+         Set LOG_FILE="" or LOG_FILE=disabled to skip the file handler
+         (e.g. Railway where stdout is the log sink).
 
-      - If `json_format` is passed, that overrides everything.
-      - Otherwise reads env `LOG_FORMAT`: 'json' → JSON, anything else
-        (or unset) → human-readable.
+    Format:
+      - LOG_FORMAT=json (prod/Railway) → JSON on both handlers.
+      - Otherwise → human-readable plain text.
 
-    Always attaches RequestIDLogFilter so the request_id field is
-    populated regardless of the formatter. Safe to call multiple times
-    — clears existing handlers each call to avoid log-line duplication
-    when uvicorn re-imports the module.
+    Rotation: 10 MB per file, 10 backups = 100 MB ceiling.
+
+    Safe to call multiple times — clears existing handlers each call to
+    avoid log-line duplication when uvicorn re-imports the module.
     """
     if json_format is None:
         json_format = os.getenv("LOG_FORMAT", "").lower() == "json"
 
     root = logging.getLogger()
-    # Remove existing handlers so we don't pile up after reloads.
     for h in list(root.handlers):
         root.removeHandler(h)
 
-    handler = logging.StreamHandler(stream=sys.stdout)
+    log_filter = RequestIDLogFilter()
+
+    # ── Handler 1: console — WARNING+ only ────────────────────────────────
+    console = logging.StreamHandler(stream=sys.stdout)
+    console.setLevel(logging.WARNING)
     if json_format:
-        handler.setFormatter(JsonFormatter())
+        console.setFormatter(JsonFormatter())
     else:
-        handler.setFormatter(
+        console.setFormatter(
             logging.Formatter(
                 fmt="%(asctime)s [%(request_id).8s] %(levelname)s %(name)s: %(message)s",
                 datefmt="%H:%M:%S",
             )
         )
+    console.addFilter(log_filter)
+    root.addHandler(console)
 
-    handler.addFilter(RequestIDLogFilter())
-    root.addHandler(handler)
-    root.setLevel(level)
+    # ── Handler 2: rotating file — DEBUG+ everything ───────────────────────
+    log_file = os.getenv("LOG_FILE", "logs/app.log").strip()
+    if log_file and log_file.lower() != "disabled":
+        log_path = Path(log_file)
+        if not log_path.is_absolute():
+            # Resolve relative to the backend/ directory (where main.py lives).
+            log_path = Path(__file__).resolve().parent.parent / log_path
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+
+        file_handler = logging.handlers.RotatingFileHandler(
+            filename=log_path,
+            maxBytes=10 * 1024 * 1024,  # 10 MB per file
+            backupCount=10,              # keep 10 backups → 100 MB ceiling
+            encoding="utf-8",
+        )
+        file_handler.setLevel(logging.DEBUG)
+        if json_format:
+            file_handler.setFormatter(JsonFormatter())
+        else:
+            file_handler.setFormatter(
+                logging.Formatter(
+                    fmt="%(asctime)s [%(request_id).8s] %(levelname)s %(name)s: %(message)s",
+                    datefmt="%H:%M:%S",
+                )
+            )
+        file_handler.addFilter(log_filter)
+        root.addHandler(file_handler)
+
+    # Root level must be DEBUG so the file handler sees everything;
+    # the console handler's own setLevel(WARNING) filters it there.
+    root.setLevel(logging.DEBUG)
 
     # Suppress noisy third-party loggers that produce INFO on every HTTP call.
-    # httpx logs every successful request at INFO — generates ~60 lines/min from
-    # the job queue poll loop alone. Only surface warnings and errors.
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("httpcore").setLevel(logging.WARNING)
