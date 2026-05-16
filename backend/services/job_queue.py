@@ -259,8 +259,15 @@ async def _claim_next_job(worker_id: str) -> Optional[Dict[str, Any]]:
         if claim_resp.data:
             return claim_resp.data[0]
         return None
-    except Exception:
-        logger.exception("JOB_QUEUE_CLAIM_FAILED")
+    except Exception as e:
+        # Transient network errors (ReadTimeout, ConnectionError) are expected when
+        # the HTTP/2 connection to Supabase goes stale. The worker retries on the
+        # next poll — log at WARNING to avoid ERROR noise in Railway.
+        exc_name = type(e).__name__
+        if exc_name in ("ReadTimeout", "ConnectTimeout", "ConnectionError", "RemoteProtocolError"):
+            logger.warning("JOB_QUEUE_CLAIM_FAILED (transient): %s", exc_name)
+        else:
+            logger.exception("JOB_QUEUE_CLAIM_FAILED")
         return None
 
 
