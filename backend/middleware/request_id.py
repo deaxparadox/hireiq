@@ -253,7 +253,7 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(payload, ensure_ascii=False, default=str)
 
 
-def configure_logging(*, json_format: Optional[bool] = None, level: int = logging.INFO) -> None:
+def configure_logging(*, json_format: Optional[bool] = None, level: int = logging.INFO) -> None:  # noqa: ARG001 — level kept for call-site compatibility
     """Idempotent root-logger setup. Audit D7.
 
     Two handlers:
