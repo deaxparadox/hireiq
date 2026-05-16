@@ -138,7 +138,8 @@ async def run_background_assessment(
         if resume_email:
             payload["resume_email"] = resume_email
 
-        from agents.database import supabase_client
+        from agents.database import _get_supabase_client
+        supabase_client = await _get_supabase_client()
 
         # CA.9: Atomic upsert on user_id. Previous SELECT-then-INSERT had a
         # race if two post-session tasks fired concurrently -- both would
@@ -146,7 +147,7 @@ async def run_background_assessment(
         # had no unique constraint, but tests and migrations confirm it
         # does (see test_background_assessment.py which asserts
         # `.upsert(payload, on_conflict="user_id")`).
-        supabase_client.table("user_assessments").upsert(
+        await supabase_client.table("user_assessments").upsert(
             payload,
             on_conflict="user_id",
         ).execute()

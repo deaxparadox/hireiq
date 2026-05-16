@@ -70,12 +70,12 @@ async def _persist_persona_summary(
 ) -> None:
     from utils.db_auth import get_shared_supabase_service_role
 
-    client, err = get_shared_supabase_service_role()
+    client, err = await get_shared_supabase_service_role()
     if not client:
         raise RuntimeError(f"service-role supabase unavailable: {err}")
 
     payload = {**persona_payload, "_profile_hash": profile_hash} if profile_hash else persona_payload
-    client.table("user_profiles").update(
+    await client.table("user_profiles").update(
         {"persona_summary_json": payload}
     ).eq("user_id", user_id).execute()
 
@@ -136,12 +136,12 @@ async def _generate_lmr(user_id: str, profile: Dict[str, Any]):
 
         from utils.db_auth import get_shared_supabase_service_role
 
-        client, err = get_shared_supabase_service_role()
+        client, err = await get_shared_supabase_service_role()
         if not client:
             logger.warning("POST_VOICE_TASKS: LMR: supabase unavailable: %s", err)
             return
 
-        client.table("user_profiles").update(
+        await client.table("user_profiles").update(
             {"cached_lmr_industries": industries}
         ).eq("user_id", user_id).execute()
 
