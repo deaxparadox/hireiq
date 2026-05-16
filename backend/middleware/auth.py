@@ -299,11 +299,10 @@ class SupabaseJWTValidator:
             return None
 
         if settings.debug:
-            # SECURITY: signature verification BYPASSED. The startup guard
-            # in main.py refuses to boot if DEBUG=true with any prod signal,
-            # but log every bypass so it shows up in any monitoring that
-            # accidentally finds itself reading dev logs.
-            logger.warning("AUTH_BYPASS: JWT decoded without signature check (DEBUG=true)")
+            # SECURITY: signature verification BYPASSED. The startup already
+            # logs a one-time WARNING about DEBUG=true. Per-request bypass log
+            # is INFO (file only) to avoid terminal flood in dev.
+            logger.info("AUTH_BYPASS: JWT decoded without signature check (DEBUG=true)")
             user = self._validate_token_debug(token)
         elif not self.jwt_secret and not self.supabase_url:
             logger.warning(
