@@ -741,7 +741,7 @@ async def get_company_lazy_enrichment(request: Request, company_id: str):
 
         profile_for_enrich = get_candidate_and_brief_from_profile(user_profile)
 
-        bundle = fetch_company_bundle_for_lazy_enrichment(cid)
+        bundle = await fetch_company_bundle_for_lazy_enrichment(cid)
         if not bundle:
             raise HTTPException(status_code=404, detail="Company not found")
 

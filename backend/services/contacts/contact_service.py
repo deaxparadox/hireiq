@@ -284,7 +284,7 @@ class ContactService:
             is_startup = check_startup(company_data)
 
         # Check cache first
-        service_client, _ = get_shared_supabase_service_role()
+        service_client, _ = await get_shared_supabase_service_role()
         if db_auth_manager.is_available() and service_client is not None:
             try:
                 cached_contacts = await self._get_cached_contacts(
@@ -420,7 +420,7 @@ class ContactService:
             if not email_to_hash:
                 return contacts
 
-            result = supabase.table("suppression_list").select("email_hash").in_(
+            result = await supabase.table("suppression_list").select("email_hash").in_(
                 "email_hash", list(email_to_hash.values())
             ).execute()
             suppressed_hashes = {row.get("email_hash") for row in (result.data or []) if row.get("email_hash")}
@@ -1030,7 +1030,7 @@ class ContactService:
                 return []
 
             # Only return non-expired contacts
-            result = query.gte(
+            result = await query.gte(
                 "expires_at", datetime.now(timezone.utc).isoformat()
             ).execute()
 
@@ -1150,19 +1150,19 @@ class ContactService:
         try:
             if person_id and company_id:
                 # Primary dedupe: company_id + provider_id
-                result = supabase.table("company_contacts").upsert(
+                result = await supabase.table("company_contacts").upsert(
                     insert_data,
                     on_conflict="company_id,apollo_person_id",
                 ).execute()
             elif person_id:
                 # LLM company fallback: company_name + provider_id
-                result = supabase.table("company_contacts").upsert(
+                result = await supabase.table("company_contacts").upsert(
                     insert_data,
                     on_conflict="company_name,apollo_person_id",
                 ).execute()
             else:
                 # No provider_id: insert without dedupe
-                result = supabase.table("company_contacts").insert(
+                result = await supabase.table("company_contacts").insert(
                     insert_data,
                 ).execute()
 
@@ -1246,7 +1246,7 @@ class ContactService:
         """
         from utils.db_auth import db_auth_manager, get_shared_supabase_service_role
 
-        service_client, _ = get_shared_supabase_service_role()
+        service_client, _ = await get_shared_supabase_service_role()
         if not db_auth_manager.is_available() or service_client is None:
             logger.warning("Database unavailable, cannot store contacts")
             return 0

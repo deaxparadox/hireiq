@@ -76,7 +76,7 @@ async def generate_fact_sheet(
 
         # Persist to user_profiles
         from database import supabase_client
-        supabase_client.table("user_profiles").update(
+        await supabase_client.table("user_profiles").update(
             {"fact_sheet": fact_sheet}
         ).eq("user_id", user_id).execute()
 
@@ -92,7 +92,7 @@ async def get_fact_sheet(user_id: str) -> str | None:
     """Retrieve existing fact sheet for a user. Returns None on failure or missing."""
     try:
         from database import supabase_client
-        result = (
+        result = await (
             supabase_client.table("user_profiles")
             .select("fact_sheet")
             .eq("user_id", user_id)

@@ -49,7 +49,7 @@ class SubscriptionService:
     def _trial_expiry_iso(self) -> str:
         return (_utcnow() + timedelta(days=TRIAL_DAYS)).isoformat()
 
-    def _bootstrap_trial_row(self, *, user_id: str, email: Optional[str]) -> None:
+    async def _bootstrap_trial_row(self, *, user_id: str, email: Optional[str]) -> None:
         """Best-effort row bootstrap so new users get a persisted trial window."""
         if not db_auth_manager.supabase:
             return
@@ -65,17 +65,17 @@ class SubscriptionService:
         bootstrap_payload = {k: v for k, v in bootstrap_payload.items() if v not in (None, "")}
 
         try:
-            db_auth_manager.supabase.table("user_profiles").insert(bootstrap_payload).execute()
+            await db_auth_manager.supabase.table("user_profiles").insert(bootstrap_payload).execute()
             logger.info("SUBSCRIPTION: bootstrapped trial profile row for user=%s", user_id[:8])
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as exc:
             logger.warning("SUBSCRIPTION: bootstrap row skipped for user=%s: %s", user_id[:8], exc)
 
-    def _mark_trial_expired(self, *, user_id: str) -> None:
+    async def _mark_trial_expired(self, *, user_id: str) -> None:
         """Best-effort transition from trial to expired once the window closes."""
         if not db_auth_manager.supabase:
             return
         try:
-            db_auth_manager.supabase.table("user_profiles").update({
+            await db_auth_manager.supabase.table("user_profiles").update({
                 "subscription_status": "expired",
                 "subscription_updated_at": _utcnow().isoformat(),
             }).eq("user_id", user_id).eq("subscription_status", "trial").execute()
@@ -105,7 +105,7 @@ class SubscriptionService:
             )
 
         try:
-            result = (
+            result = await (
                 db_auth_manager.supabase.table("user_profiles")
                 .select(
                     "subscription_status, trial_expires_at, subscription_current_period_end"
@@ -128,7 +128,7 @@ class SubscriptionService:
 
         row = result.data[0] if result.data else None
         if not row:
-            self._bootstrap_trial_row(user_id=user_id, email=email)
+            await self._bootstrap_trial_row(user_id=user_id, email=email)
             return SubscriptionAccess(
                 status="trial",
                 access_allowed=True,
@@ -156,7 +156,7 @@ class SubscriptionService:
 
         if status == "trial":
             if trial_expiry and now > trial_expiry:
-                self._mark_trial_expired(user_id=user_id)
+                await self._mark_trial_expired(user_id=user_id)
                 return SubscriptionAccess(
                     status="expired",
                     access_allowed=False,

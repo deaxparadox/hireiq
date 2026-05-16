@@ -24,17 +24,17 @@ class OutreachLimiterService:
     def _available(self) -> bool:
         return self._db.is_available()
 
-    def _service_client(self):
-        client, _ = get_shared_supabase_service_role()
+    async def _service_client(self):
+        client, _ = await get_shared_supabase_service_role()
         return client
 
     async def get_blacklisted_company_ids(self) -> Set[str]:
         """Return globally blacklisted company IDs."""
-        service_client = self._service_client()
+        service_client = await self._service_client()
         if not self._available() or service_client is None:
             raise RuntimeError("Blacklist check unavailable")
         try:
-            result = service_client.table("company_blacklist").select("company_id").execute()
+            result = await service_client.table("company_blacklist").select("company_id").execute()
             return {str(row.get("company_id")) for row in (result.data or []) if row.get("company_id")}
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
             logger.warning("BLACKLIST_CHECK_UNAVAILABLE: %s", e)
@@ -52,7 +52,7 @@ class OutreachLimiterService:
         - max 5 per company/week
         - stop if reply received for same company/user
         """
-        service_client = self._service_client()
+        service_client = await self._service_client()
         if not self._available() or service_client is None:
             return False, "Outreach safety checks unavailable"
 
@@ -66,7 +66,7 @@ class OutreachLimiterService:
                 return False, "Company outreach blocked by compliance rules"
 
             if contact_id:
-                by_contact = (
+                by_contact = await (
                     service_client.table("outreach_log")
                     .select("id")
                     .eq("user_id", user_id)
@@ -77,7 +77,7 @@ class OutreachLimiterService:
                 if len(by_contact.data or []) >= 2:
                     return False, "Daily contact outreach limit reached"
 
-            by_company = (
+            by_company = await (
                 service_client.table("outreach_log")
                 .select("id")
                 .eq("user_id", user_id)
@@ -96,7 +96,7 @@ class OutreachLimiterService:
             # string mismatch made this safety check a silent no-op:
             # users who already received a reply weren't actually blocked
             # from sending another outreach to the same company.
-            replies = (
+            replies = await (
                 service_client.table("activities")
                 .select("id")
                 .eq("user_id", user_id)
@@ -121,11 +121,11 @@ class OutreachLimiterService:
         channel: str = "email",
     ) -> None:
         """Write outreach attempt for frequency controls."""
-        service_client = self._service_client()
+        service_client = await self._service_client()
         if not self._available() or service_client is None:
             return
         try:
-            service_client.table("outreach_log").insert(
+            await service_client.table("outreach_log").insert(
                 {
                     "user_id": user_id,
                     "company_id": company_id,

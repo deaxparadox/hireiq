@@ -293,7 +293,7 @@ class HiringSignalsService:
             hiring_activity_score=round(activity_score, 1),
         )
 
-    def compute_industry_demand(
+    async def compute_industry_demand(
         self,
         target_role: str,
         target_industry: str,
@@ -314,7 +314,7 @@ class HiringSignalsService:
                 ILIKE miss documented on _fetch_companies_by_industry.
         """
         try:
-            companies = self._fetch_companies_by_industry(
+            companies = await self._fetch_companies_by_industry(
                 target_industry, industry_keys=industry_keys
             )
         except (PostgrestAPIError, Exception) as e:  # noqa: BLE001 — best-effort: any failure (typed Postgrest or otherwise) returns empty/no-data so the persona/market view still renders
@@ -329,7 +329,7 @@ class HiringSignalsService:
             return IndustryDemand(target_role=target_role, target_industry=target_industry)
 
         try:
-            jobs_by_company = self._fetch_jobs_for_companies(company_ids)
+            jobs_by_company = await self._fetch_jobs_for_companies(company_ids)
         except (PostgrestAPIError, Exception) as e:  # noqa: BLE001 — best-effort: any failure (typed Postgrest or otherwise) returns empty/no-data so the persona/market view still renders
             logger.warning("HS-LITE: failed to fetch jobs for industry=%s: %s", target_industry, e)
             return IndustryDemand(target_role=target_role, target_industry=target_industry)
@@ -389,7 +389,7 @@ class HiringSignalsService:
             competition_hint=competition_hint,
         )
 
-    def compute_batch(
+    async def compute_batch(
         self,
         company_ids: List[str],
     ) -> Dict[str, HiringSignals]:
@@ -402,7 +402,7 @@ class HiringSignalsService:
             return {}
 
         try:
-            result = (
+            result = await (
                 self._db.table("companies")
                 .select("id, employees_min, employees_max")
                 .in_("id", company_ids)
@@ -414,7 +414,7 @@ class HiringSignalsService:
             company_map = {}
 
         try:
-            jobs_by_company = self._fetch_jobs_for_companies(company_ids)
+            jobs_by_company = await self._fetch_jobs_for_companies(company_ids)
         except (PostgrestAPIError, Exception) as e:  # noqa: BLE001 — best-effort: any failure (typed Postgrest or otherwise) returns empty/no-data so the persona/market view still renders
             logger.warning("HS-LITE: batch jobs fetch failed: %s", e)
             jobs_by_company = {}
@@ -427,7 +427,7 @@ class HiringSignalsService:
 
         return out
 
-    def compute_market_signals(
+    async def compute_market_signals(
         self,
         target_role: str,
         target_industry: str,
@@ -460,13 +460,13 @@ class HiringSignalsService:
             logger.debug("market_signals cache hit for key=%s", cache_key)
             return cached["value"]
 
-        result = self._compute_market_signals_live(
+        result = await self._compute_market_signals_live(
             target_role, target_industry, industry_keys=industry_keys
         )
         _market_signals_cache[cache_key] = {"value": result, "ts": _time.time()}
         return result
 
-    def _compute_market_signals_live(
+    async def _compute_market_signals_live(
         self,
         target_role: str,
         target_industry: str,
@@ -474,7 +474,7 @@ class HiringSignalsService:
     ) -> Dict[str, Any]:
         """Live DB computation — called only on cache miss."""
         try:
-            companies = self._fetch_companies_by_industry(
+            companies = await self._fetch_companies_by_industry(
                 target_industry, industry_keys=industry_keys
             )
         except (PostgrestAPIError, Exception) as e:  # noqa: BLE001 — best-effort: any failure (typed Postgrest or otherwise) returns empty/no-data so the persona/market view still renders
@@ -489,7 +489,7 @@ class HiringSignalsService:
             return {"activity": "no_data", "job_count_90d": 0, "employer_count": None, "fill_speed": None}
 
         try:
-            all_jobs = self._fetch_jobs_for_market_signals(company_ids)
+            all_jobs = await self._fetch_jobs_for_market_signals(company_ids)
         except (PostgrestAPIError, Exception) as e:  # noqa: BLE001 — best-effort: any failure (typed Postgrest or otherwise) returns empty/no-data so the persona/market view still renders
             logger.warning("HS market_signals: fetch jobs failed for %s: %s", target_industry, e)
             return {"activity": "no_data", "job_count_90d": 0, "employer_count": None, "fill_speed": None}
@@ -571,7 +571,7 @@ class HiringSignalsService:
     # Private helpers
     # ──────────────────────────────────────────────────────────────────────
 
-    def _fetch_companies_by_industry(
+    async def _fetch_companies_by_industry(
         self,
         industry: str,
         industry_keys: Optional[List[str]] = None,
@@ -646,10 +646,10 @@ class HiringSignalsService:
             or_clauses = ",".join(f'industry.ilike."%{t}%"' for t in search_terms)
             query = query.or_(or_clauses)
 
-        result = query.limit(200).execute()
+        result = await query.limit(200).execute()
         return result.data or []
 
-    def _fetch_jobs_for_companies(
+    async def _fetch_jobs_for_companies(
         self,
         company_ids: List[str],
     ) -> Dict[str, List[Dict[str, Any]]]:
@@ -667,7 +667,7 @@ class HiringSignalsService:
         _BATCH = 100
         for i in range(0, len(company_ids), _BATCH):
             chunk = company_ids[i : i + _BATCH]
-            result = (
+            result = await (
                 self._db.table("jobs")
                 .select(
                     "id, company_id, title, seniority, categories, status, "
@@ -684,7 +684,7 @@ class HiringSignalsService:
                     grouped.setdefault(cid, []).append(job)
         return grouped
 
-    def _fetch_jobs_for_market_signals(
+    async def _fetch_jobs_for_market_signals(
         self,
         company_ids: List[str],
     ) -> List[Dict[str, Any]]:
@@ -707,7 +707,7 @@ class HiringSignalsService:
         _BATCH = 50
         for i in range(0, len(company_ids), _BATCH):
             chunk = company_ids[i : i + _BATCH]
-            result = (
+            result = await (
                 self._db.table("jobs")
                 .select(
                     "id, company_id, status, first_seen_at, last_seen_at, "
@@ -826,14 +826,14 @@ def _build_competition_hint(
 _instance: Optional[HiringSignalsService] = None
 
 
-def get_hiring_signals_service() -> Optional[HiringSignalsService]:
+async def get_hiring_signals_service() -> Optional[HiringSignalsService]:
     """Return the shared HiringSignalsService instance, or None if DB unavailable."""
     global _instance
     if _instance is not None:
         return _instance
     try:
         from utils.db_auth import get_shared_supabase
-        client, err = get_shared_supabase()
+        client, err = await get_shared_supabase()
         if client is None:
             logger.warning("HS-LITE: Supabase client unavailable (%s), service disabled", err)
             return None

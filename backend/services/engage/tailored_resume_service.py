@@ -134,7 +134,7 @@ class TailoredResumeService:
         if not client:
             raise RuntimeError("Database unavailable")
 
-        profile_result = (
+        profile_result = await (
             client.table("user_profiles")
             .select(
                 "resume_full_name, current_role, target_role, working_language_pref, "
@@ -145,7 +145,7 @@ class TailoredResumeService:
             .limit(1)
             .execute()
         )
-        job_result = (
+        job_result = await (
             client.table("jobs")
             .select("*")
             .eq("id", job_id)
@@ -163,7 +163,7 @@ class TailoredResumeService:
 
         # Resolve company via job's own FK — avoids UUID drift between saved_companies and jobs table
         resolved_company_id = job.get("company_id") or company_id
-        company_result = (
+        company_result = await (
             client.table("companies")
             .select("*")
             .eq("id", resolved_company_id)
