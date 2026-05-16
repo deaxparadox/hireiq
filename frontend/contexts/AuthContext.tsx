@@ -95,8 +95,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       debugLog('Auth state changed:', event)
       setSession(session)
       setUser(session?.user ?? null)
-      // Do NOT setLoading(false) here — wait for cookie sync below so components
-      // don't fire API requests before the backend httpOnly cookie is ready.
+      // Re-enter loading state whenever a new session token arrives so components
+      // don't fire API requests in the gap between consecutive auth events
+      // (e.g. INITIAL_SESSION → SIGNED_IN). Loading stays true until cookie sync
+      // completes in the finally block below.
+      if (session?.access_token) {
+        setLoading(true)
+      }
 
       try {
         if (typeof window !== 'undefined') {
