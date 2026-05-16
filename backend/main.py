@@ -584,9 +584,9 @@ async def startup_event():
         from services.search.industry_resolver import init_industry_resolver
         from graph.components.search.utils import get_supabase_client
         
-        supabase_client, error = get_supabase_client()
+        supabase_client, error = await get_supabase_client()
         if supabase_client:
-            mappings_count = init_industry_resolver(supabase_client)
+            mappings_count = await init_industry_resolver(supabase_client)
             startup_logger.info(f"✅ Industry resolver initialized")
             startup_logger.info(f"   📊 Loaded {mappings_count} industry mappings from DB into memory")
             startup_logger.info(f"   🔍 Will auto-resolve unknown LinkedIn industry strings via fuzzy matching")
@@ -605,7 +605,7 @@ async def startup_event():
         from core.field_coverage import refresh_coverage_cache, get_coverage_stats
         from graph.components.search.utils import get_supabase_client
 
-        supabase_client, error = get_supabase_client()
+        supabase_client, error = await get_supabase_client()
         if supabase_client:
             await refresh_coverage_cache(supabase_client)
             stats = get_coverage_stats()
@@ -658,7 +658,6 @@ async def startup_event():
     
     if db_available:
         try:
-            from utils.db_auth import db_auth_manager
             test_status = await db_auth_manager.get_migration_status()
             startup_logger.info(f"   - Migration Status: ✅ Accessible")
             if isinstance(test_status, dict) and 'error' not in test_status:
