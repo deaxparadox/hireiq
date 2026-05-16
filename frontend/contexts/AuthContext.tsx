@@ -217,18 +217,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       })
 
       if (error) {
+        // Login failed — no SIGNED_IN will fire, so we must clear loading here.
         setError(error.message)
+        setLoading(false)
         return { error }
       }
 
+      // On success: onAuthStateChange(SIGNED_IN) fires and owns loading state
+      // from here — it sets loading=true, awaits cookie sync, then loading=false.
+      // Do NOT call setLoading(false) here; that would override onAuthStateChange
+      // and create a window where loading=false before the backend cookie is ready.
       return { session: data.session }
     } catch (err) {
       const detail = err instanceof Error ? err.message : String(err)
       const errorMessage = `Could not sign in: ${detail}`
       setError(errorMessage)
-      return { error: { message: errorMessage } as AuthError }
-    } finally {
       setLoading(false)
+      return { error: { message: errorMessage } as AuthError }
     }
   }, [])
 
