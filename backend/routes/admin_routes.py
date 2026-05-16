@@ -60,7 +60,7 @@ async def _get_current_user_role(request: Request) -> tuple:
         admin_client, err = await get_shared_supabase_service_role()
         if not admin_client:
             raise HTTPException(status_code=500, detail=err or "Service key not configured")
-        user_data = admin_client.auth.admin.get_user_by_id(current_user.id)
+        user_data = await admin_client.auth.admin.get_user_by_id(current_user.id)
         role = (user_data.user.app_metadata or {}).get("role", "user") if user_data.user else "user"
         return current_user, role
     except HTTPException:
@@ -193,7 +193,7 @@ async def set_user_role(role_request: SetRoleRequest, request: Request):
         if role_request.role not in ["user", "admin"]:
             raise HTTPException(status_code=400, detail="Role must be 'user' or 'admin'")
         logger.info("🔐 ADMIN: Setting role '%s' for user %s", role_request.role, role_request.target_user_id)
-        result = admin_client.auth.admin.update_user_by_id(
+        result = await admin_client.auth.admin.update_user_by_id(
             role_request.target_user_id,
             {"app_metadata": {"role": role_request.role}}
         )
@@ -248,7 +248,7 @@ async def get_all_users(
         admin_client, err = await get_shared_supabase_service_role()
         if not admin_client:
             raise HTTPException(status_code=500, detail=err or "Service key not configured")
-        users_response = admin_client.auth.admin.list_users(page=page, per_page=per_page)
+        users_response = await admin_client.auth.admin.list_users(page=page, per_page=per_page)
 
         users = []
         for user in users_response:
@@ -324,7 +324,7 @@ async def get_admin_analytics(request: Request):
         admin_client, err = await get_shared_supabase_service_role()
         if not admin_client:
             raise HTTPException(status_code=500, detail=err or "Service key not configured")
-        users = admin_client.auth.admin.list_users()
+        users = await admin_client.auth.admin.list_users()
 
         # Calculate analytics
         total_users = len(users)
@@ -490,7 +490,7 @@ async def get_admin_growth(request: Request):
         if not admin_client:
             raise HTTPException(status_code=500, detail=err or "Service key not configured")
 
-        users = admin_client.auth.admin.list_users()
+        users = await admin_client.auth.admin.list_users()
     except HTTPException:
         raise
     except (ImportError, AttributeError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:

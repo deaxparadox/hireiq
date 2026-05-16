@@ -345,7 +345,7 @@ async def get_user_role(request: Request):
         admin_client, err = await get_shared_supabase_service_role()
         if not admin_client:
             return {"role": "user", "source": "fallback", "error": err}
-        user_data = admin_client.auth.admin.get_user_by_id(current_user.id)
+        user_data = await admin_client.auth.admin.get_user_by_id(current_user.id)
         if user_data.user:
             role = user_data.user.app_metadata.get('role', 'user')
             return {"role": role, "user_id": current_user.id, "source": "app_metadata"}
@@ -442,7 +442,7 @@ async def delete_all_user_data(request: Request):
             if admin_client is None:
                 logger.error("GDPR_DELETE: service-role client unavailable (%s) — auth.users record NOT deleted", err)
             else:
-                admin_client.auth.admin.delete_user(user_id)
+                await admin_client.auth.admin.delete_user(user_id)
                 auth_user_deleted = True
                 logger.info("GDPR_DELETE: auth.users record deleted for user=%s", user_id[:8])
         except Exception:
