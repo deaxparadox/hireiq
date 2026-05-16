@@ -369,6 +369,14 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
                 user = await jwt_validator.validate_token(token)
                 if user:
                     _request_access_token.set(token)
+                    # Pre-build the request-scoped async Supabase client so
+                    # db_auth_manager.supabase property can return it synchronously.
+                    # This restores user-JWT auth for RLS without making the property async.
+                    try:
+                        from utils.db_auth import get_request_scoped_supabase
+                        await get_request_scoped_supabase(token)
+                    except Exception:
+                        pass  # Best-effort; falls back to anon client
                     # SEC: log user.id[:8] (UUID slice, not PII) instead of email.
                     # This fires on EVERY authenticated request — at scale that's
                     # thousands of email-tagged log lines/day in CloudWatch/Datadog,
