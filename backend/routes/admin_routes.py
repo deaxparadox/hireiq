@@ -295,7 +295,7 @@ async def get_audit_logs(
     """
     await require_admin(request)
     try:
-        result = get_audit_events(
+        result = await get_audit_events(
             limit=limit,
             offset=offset,
             action_filter=action_filter,
@@ -348,7 +348,7 @@ async def get_admin_analytics(request: Request):
             if u.created_at and u.created_at > seven_days_ago
         )
 
-        audit_summary = get_audit_events(limit=5)
+        audit_summary = await get_audit_events(limit=5)
         logger.info("✅ ADMIN: Analytics generated")
         return {
             "success": True,
