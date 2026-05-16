@@ -192,9 +192,7 @@ async def _execute_core_search_impl(
     start_time = time.time()
     explicit_fields = search_input.explicit_fields or set()
 
-    logger.info(f"[{thread_id}] ===== CORE SEARCH SERVICE =====")
-    logger.info(f"[{thread_id}] Mode: {mode}")
-    logger.info(f"[{thread_id}] Explicit fields: {explicit_fields}")
+    logger.debug(f"[{thread_id}] CORE SEARCH: mode={mode} explicit={list(explicit_fields)}")
 
     try:
         # ============================================================
@@ -206,12 +204,12 @@ async def _execute_core_search_impl(
             # PRE-NORMALIZED path (unused by current callers, reserved for future)
             normalized_fields = search_input.normalized_fields
             normalized_keys = search_input.normalized_keys or {}
-            logger.info(f"[{thread_id}] Using pre-normalized fields (skip L1): {list(normalized_fields.keys())}")
+            logger.debug(f"[{thread_id}] Using pre-normalized fields (skip L1): {list(normalized_fields.keys())}")
         else:
             # RAW FIELDS path — used by both /chat and /browse
             from services.search.normalizer import normalize as l1_normalize
 
-            logger.info(f"[{thread_id}] L1 normalize: mode={mode}, raw_fields={list((search_input.raw_fields or {}).keys())}")
+            logger.debug(f"[{thread_id}] L1 normalize: mode={mode}, raw_fields={list((search_input.raw_fields or {}).keys())}")
             normalized_context = await l1_normalize(
                 mode=mode,
                 raw_fields=search_input.raw_fields or {},
@@ -230,7 +228,7 @@ async def _execute_core_search_impl(
                 }.items() if v
             }
             normalized_keys = normalized_context.normalized_keys or {}
-            logger.info(f"[{thread_id}] L1-normalized ({mode}): {list(normalized_fields.keys())}")
+            logger.debug(f"[{thread_id}] L1-normalized ({mode}): {list(normalized_fields.keys())}")
 
         # ============================================================
         # STEP 2: Build query_context with explicit_fields awareness
@@ -252,9 +250,9 @@ async def _execute_core_search_impl(
         transferable_industry_names = list(nc.transferable_industries) if nc else []
 
         if profile_fallback_fields:
-            logger.info(f"[{thread_id}] Profile fallback fields (from L1): {profile_fallback_fields}")
+            logger.debug(f"[{thread_id}] Profile fallback fields (from L1): {profile_fallback_fields}")
         if transferable_industry_names:
-            logger.info(f"[{thread_id}] Transferable industries (from L1): {transferable_industry_names}")
+            logger.debug(f"[{thread_id}] Transferable industries (from L1): {transferable_industry_names}")
 
         # ============================================================
         # STEP 3: Retrieve companies (shared logic) + Story 9 cache & timeout
@@ -268,9 +266,9 @@ async def _execute_core_search_impl(
                 cached_val, cached_ts = _search_cache[cache_key]
                 if now - cached_ts < _CACHE_TTL_SECONDS:
                     retrieval = cached_val
-                    logger.info(f"[{thread_id}] Search cache HIT: {cache_key[:8]}")
+                    logger.debug(f"[{thread_id}] Search cache HIT: {cache_key[:8]}")
         if skip_cache:
-            logger.info(f"[{thread_id}] Search cache SKIPPED: exclude_ids={len(exclude_ids)}")
+            logger.debug(f"[{thread_id}] Search cache SKIPPED: exclude_ids={len(exclude_ids)}")
         if retrieval is None:
             try:
                 retrieval = await asyncio.wait_for(
@@ -302,7 +300,7 @@ async def _execute_core_search_impl(
         hard_filter_fields = retrieval.hard_filter_fields
         soft_preferences = retrieval.soft_preferences
 
-        logger.info(f"[{thread_id}] Retrieved {len(companies)} companies")
+        logger.debug(f"[{thread_id}] Retrieved {len(companies)} companies")
 
         # ============================================================
         # STEP 3.5: Graph-Aware Ranking (Ontology P→I edge weights)
@@ -342,7 +340,7 @@ async def _execute_core_search_impl(
                     # fast_profession_lookup returns normalized_key, not key
                     if norm_result and norm_result.get("normalized_key"):
                         profession_key = norm_result["normalized_key"]
-                        logger.info(f"[{thread_id}] STEP 3.5: Normalized '{raw_role}' → '{profession_key}'")
+                        logger.debug(f"[{thread_id}] STEP 3.5: Normalized '{raw_role}' → '{profession_key}'")
 
             if profession_key:
                 logger.debug(
@@ -368,12 +366,12 @@ async def _execute_core_search_impl(
                 )
 
                 if ranking_result.applied:
-                    logger.info(
+                    logger.debug(
                         f"[{thread_id}] STEP 3.5: Graph ranking applied - "
                         f"{ranking_result.matched_count}/{len(companies)} matched"
                     )
             else:
-                logger.info(f"[{thread_id}] STEP 3.5: Graph ranking skipped - no profession_key")
+                logger.debug(f"[{thread_id}] STEP 3.5: Graph ranking skipped - no profession_key")
         else:
             logger.debug(f"[{thread_id}] STEP 3.5: Graph ranking disabled (feature flag)")
 
@@ -394,11 +392,7 @@ async def _execute_core_search_impl(
         apply_now_distribution = compute_apply_now_distribution(final_companies)
 
         elapsed_time = time.time() - start_time
-        logger.info(f"[{thread_id}] Core search complete in {elapsed_time:.2f}s")
-        logger.info(
-            f"[{thread_id}] Apply Now distribution: role_match={apply_now_distribution['role_match']}, "
-            f"skills_match={apply_now_distribution['skills_match']}"
-        )
+        logger.info(f"[{thread_id}] Core search complete: {len(final_companies)} companies in {elapsed_time:.2f}s")
 
         return CoreSearchResult(
             success=True,
@@ -469,7 +463,7 @@ async def _search_companies_core(
     Returns:
         CoreSearchRetrieval with companies and metadata (hard_filter_fields, soft_preferences)
     """
-    logger.info(f"[{thread_id}] _search_companies_core: Starting retrieval")
+    logger.debug(f"[{thread_id}] _search_companies_core: Starting retrieval")
 
     # ── Layer 2: retrieve() from NormalizedContext ──
     if normalized_context is None:
@@ -478,10 +472,9 @@ async def _search_companies_core(
 
     from services.search.retriever import retrieve
 
-    logger.info(f"[{thread_id}] Using Layer 2 retrieve() path")
     try:
         companies = await retrieve(normalized_context, limit=limit, exclude_ids=exclude_ids)
-        logger.info(f"[{thread_id}] Layer 2 retrieve() returned {len(companies)} companies")
+        logger.debug(f"[{thread_id}] Layer 2 retrieve() returned {len(companies)} companies")
         return CoreSearchRetrieval(
             companies=companies,
             hard_filter_fields=[],

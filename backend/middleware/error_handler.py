@@ -233,10 +233,18 @@ class ErrorHandlerMiddleware(BaseHTTPMiddleware):
         try:
             response = await call_next(request)
             
-            # Log successful requests
             process_time = time.time() - start_time
-            logger.info(f"[REQUEST] {request.method} {request.url.path} | "
-                       f"Status: {response.status_code} | Time: {process_time:.3f}s")
+            status = response.status_code
+            path = request.url.path
+            # Skip health check noise; log slow (>1s) or non-2xx at INFO, rest at DEBUG
+            if path in ("/health", "/ready", "/apiv1/health"):
+                pass
+            elif process_time > 1.0 or status >= 400:
+                logger.info("[REQUEST] %s %s | Status: %d | Time: %.3fs",
+                            request.method, path, status, process_time)
+            else:
+                logger.debug("[REQUEST] %s %s | Status: %d | Time: %.3fs",
+                             request.method, path, status, process_time)
             
             return response
             

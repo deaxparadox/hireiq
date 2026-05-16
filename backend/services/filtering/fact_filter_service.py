@@ -84,15 +84,6 @@ class FactFilterService:
             - flags: Dict of job_id to flag messages
             - stats: Summary statistics
         """
-        # Log start
-        self._logger.info(
-            "FACT_FILTER_START",
-            extra={
-                "user_id": user.get("id"),
-                "total_jobs": len(jobs),
-            },
-        )
-
         # Convert to typed models
         typed_jobs = self._convert_jobs(jobs)
         typed_user = self._convert_user(user)
@@ -111,16 +102,10 @@ class FactFilterService:
         # Convert result to dict format
         output = self._convert_result(result)
 
-        # Log completion
-        self._logger.info(
-            "FACT_FILTER_COMPLETE",
-            extra={
-                "user_id": user.get("id"),
-                "total_jobs": len(jobs),
-                "kept": result.kept_count,
-                "removed": result.removed_count,
-                "flagged": result.flagged_count,
-            },
+        self._logger.debug(
+            "FACT_FILTER: %d → %d kept, %d removed, %d flagged",
+            len(jobs), result.kept_count, result.removed_count, result.flagged_count,
+            extra={"user_id": user.get("id")},
         )
 
         # Log removal details at debug level
@@ -154,14 +139,6 @@ class FactFilterService:
         Returns:
             FilterResult object
         """
-        self._logger.info(
-            "FACT_FILTER_START",
-            extra={
-                "user_id": user.id,
-                "total_jobs": len(jobs),
-            },
-        )
-
         result = remove_impossible_jobs(
             jobs=jobs,
             user=user,
@@ -172,15 +149,10 @@ class FactFilterService:
             hybrid_keywords=HYBRID_ARRANGEMENTS,
         )
 
-        self._logger.info(
-            "FACT_FILTER_COMPLETE",
-            extra={
-                "user_id": user.id,
-                "total_jobs": len(jobs),
-                "kept": result.kept_count,
-                "removed": result.removed_count,
-                "flagged": result.flagged_count,
-            },
+        self._logger.debug(
+            "FACT_FILTER: %d → %d kept, %d removed, %d flagged",
+            len(jobs), result.kept_count, result.removed_count, result.flagged_count,
+            extra={"user_id": user.id},
         )
 
         return result

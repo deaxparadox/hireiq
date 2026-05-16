@@ -226,27 +226,13 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
         
         user_id = current_user.id
         
-        logger.info(f"💾 SAVE_COMPANY: Starting save for user {current_user.id[:8]}")
-        logger.info(f"   - Company: {request.company_data.get('name', 'Unknown')}")
-        logger.info(f"   - Source: {request.source}")
-        logger.info(f"   - Chat ID: {request.chat_id}")
-        logger.info(f"   - Company ID: {request.company_id}")
-        logger.info(f"   - Company Data Keys: {list(request.company_data.keys())}")
         logger.info(
-            f"   - match_quality: {request.company_data.get('match_quality', 'N/A')} "
-            f"(internal tier not logged in API contract)"
+            "SAVE_COMPANY user=%s company=%r source=%s",
+            current_user.id[:8], request.company_data.get('name', 'Unknown'), request.source,
         )
-        logger.info(f"   - Is Verified: {request.company_data.get('is_verified', 'N/A')}")
-        logger.info(f"   - Has Matching Jobs: {request.company_data.get('has_matching_jobs', 'N/A')}")
-        logger.info(f"   - Matching Job Count: {request.company_data.get('matching_job_count', 'N/A')}")
         
-        # Note: diagnostic logging for save-company payload shape
-        if request.source == "db":
-            logger.info(f"🔍 SAVE_COMPANY DB: Full company_data: {request.company_data}")
-            if not request.company_id:
-                logger.error(f"❌ SAVE_COMPANY DB: Missing company_id for database company!")
-            else:
-                logger.info(f"✅ SAVE_COMPANY DB: Valid company_id: {request.company_id}")
+        if request.source == "db" and not request.company_id:
+            logger.error("SAVE_COMPANY: source=db but missing company_id")
         
         # Validate required fields in company_data
         company_name = request.company_data.get('name')
@@ -269,7 +255,6 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
             if industries_array and len(industries_array) > 0:
                 request.company_data['industry'] = industries_array[0]
                 company_industry = industries_array[0]
-                logger.info(f"   - Converted industries array to industry: {company_industry}")
         
         # Graceful fallback: populate industry from search context if still missing
         if not company_industry:
@@ -277,7 +262,6 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
             fallback_industry = search_filters.get('industry') or search_filters.get('target_industry')
             if fallback_industry:
                 request.company_data['industry'] = fallback_industry
-                logger.info(f"   - Industry fallback applied: {fallback_industry}")
         
         # Validate search_context
         if not request.search_context.get('query'):
@@ -308,7 +292,6 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
         # For DB companies with company_id, use company_id as primary identifier
         if request.source == 'db' and request.company_id:
             existing_query = existing_query.eq('company_id', str(request.company_id))
-            logger.info(f"   - Duplicate check: company_id='{request.company_id}'")
 
         existing_result = await existing_query.execute()
 
@@ -318,11 +301,7 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
                 item for item in existing_result.data
                 if item.get('company_data', {}).get('name') == company_name
             ]
-            if existing_result.data:
-                logger.info(f"   - Found existing save for '{company_name}' (will update instead of creating duplicate)")
-        
         if existing_result.data:
-            logger.info(f"   - Company already saved, updating status")
             existing_id = existing_result.data[0]['id']
             
             # Update existing entry
@@ -336,7 +315,7 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
             result = await db_auth_manager.supabase.table('saved_companies').update(update_data).eq('id', existing_id).execute()
             
             if result.data:
-                logger.info(f"✅ Company updated successfully: {company_name}")
+                logger.info("SAVE_COMPANY updated: %s user=%s", company_name, current_user.id[:8])
                 return {
                     "success": True,
                     "message": f"Updated {company_name} status to {request.status}",
@@ -360,8 +339,6 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
             'status_updated_at': datetime.now(timezone.utc).isoformat()
         }
         
-        logger.info(f"   - Inserting new save record")
-        logger.info(f"   - Save data structure: user_id={type(save_data['user_id'])}, company_id={type(save_data.get('company_id'))}, source={save_data['source']}")
         
         try:
             result = await db_auth_manager.supabase.table('saved_companies').insert(save_data).execute()
@@ -382,7 +359,7 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
             raise HTTPException(status_code=500, detail="Database error")
         
         if result.data:
-            logger.info(f"✅ Company saved successfully: {company_name}")
+            logger.info("SAVE_COMPANY created: %s user=%s", company_name, current_user.id[:8])
             safe_create_task(
                 _log_activity(
                     user_id,
@@ -506,8 +483,7 @@ async def get_saved_companies(request: Request, limit: int = 100):
         
         user_id = current_user.id
         
-        logger.info(f"📊 GET_SAVED_COMPANIES: Fetching for user {current_user.id[:8]}")
-        logger.info(f"   - Limit: {limit}")
+        logger.debug("GET_SAVED_COMPANIES user=%s limit=%d", current_user.id[:8], limit)
         
         # Import database manager
         from utils.db_auth import db_auth_manager
@@ -520,7 +496,6 @@ async def get_saved_companies(request: Request, limit: int = 100):
 
         companies = result.data or []
 
-        logger.info(f"   - Found: {len(companies)} saved companies")
 
         # SC-11: Refresh stale snapshots from live companies table
         companies = await _refresh_saved_company_snapshots(companies, db_auth_manager.supabase)
@@ -565,7 +540,7 @@ async def get_saved_companies(request: Request, limit: int = 100):
                 assert_tier_contract(company_data)
 
         if legacy_count > 0:
-            logger.info(f"   - Applied tier defaults to {legacy_count} legacy saved companies")
+            logger.debug("GET_SAVED_COMPANIES: backfilled tier for %d legacy companies", legacy_count)
 
         # Group by status for dashboard
         status_counts = {}
@@ -583,12 +558,11 @@ async def get_saved_companies(request: Request, limit: int = 100):
         companies.sort(
             key=lambda c: sort_key_public_match_quality(c.get("company_data") or {})
         )
-        logger.info("   - Sorted by match_quality: role_match, skills_match, explore")
-
         breakdown = compute_match_quality_breakdown_saved(
             [c.get("company_data") or {} for c in companies]
         )
-        logger.info(f"   - Match quality breakdown: {breakdown}")
+        logger.info("GET_SAVED_COMPANIES user=%s count=%d breakdown=%s",
+                    current_user.id[:8], len(companies), breakdown)
 
         public_rows = [saved_company_row_for_public_api(c) for c in companies]
 
@@ -642,12 +616,8 @@ async def browse_companies(
             parsed_shown_ids = set(raw[:100])
 
     try:
-        logger.info(f"🔍 BROWSE_COMPANIES: Fetching companies from database")
-        logger.info(
-            f"   - Params: limit={limit}, sort={sort}, industry={industry}, "
-            f"search={search}, enrich={enrich}, "
-            f"shown_ids_count={len(parsed_shown_ids) if parsed_shown_ids else 0}"
-        )
+        logger.debug("BROWSE_COMPANIES: limit=%d sort=%s industry=%s search=%s",
+                     limit, sort, industry, search)
 
         # Get user profile for personalized scoring/enrichment
         user_profile = None
@@ -659,7 +629,7 @@ async def browse_companies(
             try:
                 user_profile = await get_user_profile(current_user.id)
                 if user_profile:
-                    logger.info(f"   - User profile found for best_match scoring")
+                    pass
             except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
                 # TD1-2: Profile fetch is optional; only suppress expected DB/transport failures.
                 logger.warning(f"   - Could not fetch user profile: {e}")
@@ -692,12 +662,7 @@ async def browse_companies(
         effective_industry = industry if industry is not None else result.normalized_term
 
         # Build response from service result
-        logger.info(f"   - Found: {result.total} companies (after Apply Now filtering)")
-        ad = result.apply_now_distribution
-        logger.info(
-            f"   - Apply Now distribution: role_match={ad.get('role_match', 0)}, "
-            f"skills_match={ad.get('skills_match', 0)}"
-        )
+        logger.info("BROWSE_COMPANIES: returned %d companies", result.total)
 
         # TD1-7: Standardize list endpoints to {data, count}.
         return ApiListResponse(data=result.companies, count=int(result.total or len(result.companies)))
@@ -791,15 +756,12 @@ async def get_profile_matches(request: Request, limit: int = 10):
     request_id = str(uuid_module.uuid4())
 
     try:
-        logger.info(f"🎯 PROFILE_MATCHES [{request_id}]: Starting profile-driven company search")
-
         # 1. AUTH GUARD - require authentication
         current_user = get_current_user(request)
         if not current_user:
             raise HTTPException(status_code=401, detail="Authentication required for profile matches")
 
         user_id = current_user.id
-        logger.info(f"   - User: {current_user.id[:8]}")
 
         # 2. LOAD PROFILE from database
         profile = await get_user_profile(user_id)
@@ -827,8 +789,9 @@ async def get_profile_matches(request: Request, limit: int = 10):
                 detail="Profile is incomplete. Please add at least a target role or skills to see matches."
             )
 
-        logger.info(f"   - Profile filters: industry='{target_industry}', location='{target_location}', company_type='{target_company_type}'")
-        logger.info(f"   - Additional: career_level='{career_level}', languages={len(working_languages) if working_languages else 0}, skills={len(profile_skills) if profile_skills else 0}")
+        logger.debug("PROFILE_MATCHES [%s]: user=%s industry=%r role=%r skills=%d",
+                     request_id, current_user.id[:8], target_industry, target_role,
+                     len(profile_skills) if profile_skills else 0)
 
         # 3.5 BUILD RAW_FIELDS AND EXPLICIT_FIELDS
         # All profile fields are EXPLICIT (MUST constraints) — user chose them
@@ -865,7 +828,8 @@ async def get_profile_matches(request: Request, limit: int = 10):
             thread_id=request_id,
         )
 
-        logger.info(f"   - Normalized: industry={normalized_context.industry.value}, role={normalized_context.role.value}")
+        logger.debug("PROFILE_MATCHES [%s]: normalized industry=%s role=%s",
+                     request_id, normalized_context.industry.value, normalized_context.role.value)
 
         # 5. CALL UNIFIED SEARCH PIPELINE
         from services.search.core_search_service import execute_core_search, CoreSearchInput
@@ -900,7 +864,8 @@ async def get_profile_matches(request: Request, limit: int = 10):
         apply_now_companies = [c for c in tiered_companies if c.get("tier") in ("A", "B")]
         final_companies = apply_now_companies[:limit]
 
-        logger.info(f"   - Search returned {len(tiered_companies)} companies, {len(final_companies)} after Apply Now filter")
+        logger.debug("PROFILE_MATCHES [%s]: %d tiered → %d after Apply Now filter",
+                     request_id, len(tiered_companies), len(final_companies))
 
         # DEV ASSERTION: Prove DB-first for Matches
         if final_companies and settings.debug:
@@ -920,7 +885,6 @@ async def get_profile_matches(request: Request, limit: int = 10):
             cache=enrichment_cache
         )
 
-        logger.info(f"   - Enriched {len(enriched_companies)} companies")
 
         # 8. BUILD RESPONSE (public contract: no internal `tier` field)
         from services.search.apply_now_contract import (
@@ -934,7 +898,8 @@ async def get_profile_matches(request: Request, limit: int = 10):
         # TD1-7: Standardize list endpoints to {data, count}.
         response = ApiListResponse(data=public_companies, count=len(public_companies))
 
-        logger.info(f"✅ PROFILE_MATCHES [{request_id}]: Returning {len(enriched_companies)} enriched companies")
+        logger.info("PROFILE_MATCHES [%s]: returning %d companies user=%s",
+                    request_id, len(enriched_companies), current_user.id[:8])
         return response
 
     except HTTPException:
@@ -991,8 +956,7 @@ async def update_company_status(
         rejection_reason_detail = body.rejection_reason_detail
         applied_job_id = body.applied_job_id
 
-        logger.info(f"🔄 UPDATE_COMPANY_STATUS: {company_id} → {new_status}")
-        logger.info(f"   - User: {current_user.id[:8]}")
+        logger.debug("UPDATE_COMPANY_STATUS: %s → %s user=%s", company_id, new_status, current_user.id[:8])
 
         # Import database manager
         from utils.db_auth import db_auth_manager
@@ -1025,26 +989,23 @@ async def update_company_status(
             current = await db_auth_manager.supabase.table('saved_companies').select('contacted_at').eq('id', company_id).eq('user_id', user_id).execute()
             if current.data and not current.data[0].get('contacted_at'):
                 update_data['contacted_at'] = datetime.now(timezone.utc).isoformat()
-                logger.info(f"   - Auto-setting contacted_at timestamp")
 
         # Auto-set applied_at and applied_job_id when status changes to 'applied'
         if new_status == 'applied':
             current = await db_auth_manager.supabase.table('saved_companies').select('applied_at').eq('id', company_id).eq('user_id', user_id).execute()
             if current.data and not current.data[0].get('applied_at'):
                 update_data['applied_at'] = datetime.now(timezone.utc).isoformat()
-                logger.info(f"   - Auto-setting applied_at timestamp")
             # Store the specific job ID that was applied to — this is the reliable path.
             # The fire-and-forget activities POST can fail; this column cannot be lost
             # independently because it piggybacks on the already-reliable PATCH call.
             if applied_job_id:
                 update_data['applied_job_id'] = str(applied_job_id)
-                logger.info(f"   - Storing applied_job_id: {applied_job_id}")
 
         # Verify ownership and update
         result = await db_auth_manager.supabase.table('saved_companies').update(update_data).eq('id', company_id).eq('user_id', user_id).execute()
         
         if result.data:
-            logger.info(f"✅ Company status updated successfully")
+            logger.debug("UPDATE_COMPANY_STATUS: ok %s → %s", company_id, new_status)
             safe_create_task(
                 _log_activity(
                     user_id,
