@@ -85,14 +85,14 @@ async def refresh_coverage_cache(client) -> Dict[str, float]:
 
     try:
         # Get total company count
-        total_result = client.table("companies").select("id", count="exact").execute()
+        total_result = await client.table("companies").select("id", count="exact").execute()
         total_count = total_result.count if total_result.count else 1
 
         coverage = {}
         for field in DYNAMIC_FIELDS:
             try:
                 # Count non-null values for this field
-                populated_result = client.table("companies").select(
+                populated_result = await client.table("companies").select(
                     "id", count="exact"
                 ).not_.is_(field, "null").execute()
 

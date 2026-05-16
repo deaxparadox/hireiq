@@ -148,23 +148,18 @@ class ConversationState:
             return
 
         try:
-            import asyncio
-            from functools import partial
-            from agents.database import supabase_client
+            from agents.database import _get_supabase_client
+            supabase_client = await _get_supabase_client()
 
-            def _fetch_sync():
-                result = (
-                    supabase_client.table("voice_session_summaries")
-                    .select("session_id,summary,fields_collected,created_at")
-                    .eq("user_id", self.user_id)
-                    .order("created_at", desc=True)
-                    .limit(3)
-                    .execute()
-                )
-                return result.data or []
-
-            loop = asyncio.get_running_loop()
-            rows = await loop.run_in_executor(None, partial(_fetch_sync))
+            result = await (
+                supabase_client.table("voice_session_summaries")
+                .select("session_id,summary,fields_collected,created_at")
+                .eq("user_id", self.user_id)
+                .order("created_at", desc=True)
+                .limit(3)
+                .execute()
+            )
+            rows = result.data or []
             # Map to the shape expected by the prompt builder: list of dicts with "summary" key
             self.session_summaries = [
                 {

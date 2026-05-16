@@ -96,8 +96,9 @@ class SessionCostTracker:
         with the minimum required columns so the row exists for the later
         UPDATE. Once migration 020 runs, the full insert works.
         """
-        from agents.database import supabase_client
+        from agents.database import _get_supabase_client
 
+        supabase_client = await _get_supabase_client()
         full_payload = {
             "thread_id": self.session_id,
             "user_id": self.user_id,
@@ -105,7 +106,7 @@ class SessionCostTracker:
             "session_type": "voice",
         }
         try:
-            supabase_client.table("conversation_sessions").insert(full_payload).execute()
+            await supabase_client.table("conversation_sessions").insert(full_payload).execute()
             logger.info("VOICE_COST: session row created session=%s", self.session_id[:20])
             return
         except Exception as e:
@@ -119,7 +120,7 @@ class SessionCostTracker:
             "user_id": self.user_id,
         }
         try:
-            supabase_client.table("conversation_sessions").insert(minimal_payload).execute()
+            await supabase_client.table("conversation_sessions").insert(minimal_payload).execute()
             logger.info("VOICE_COST: minimal session row created session=%s", self.session_id[:20])
         except Exception as e:
             logger.warning("VOICE_COST: minimal session row insert also failed: %s", e)
@@ -141,8 +142,9 @@ class SessionCostTracker:
         )
 
         try:
-            from agents.database import supabase_client
-            result = supabase_client.table("conversation_sessions").update({
+            from agents.database import _get_supabase_client
+            supabase_client = await _get_supabase_client()
+            result = await supabase_client.table("conversation_sessions").update({
                 "voice_cost_usd": round(cost, 6),
                 "voice_duration_sec": round(duration, 1),
                 "voice_audio_in_sec": round(self.audio_input_seconds, 1),
@@ -185,8 +187,9 @@ async def check_user_daily_budget(user_id: str) -> bool:
     Called by livekit_routes before issuing a token (VC-7).
     """
     try:
-        from agents.database import supabase_client
-        result = supabase_client.table("conversation_sessions").select(
+        from agents.database import _get_supabase_client
+        supabase_client = await _get_supabase_client()
+        result = await supabase_client.table("conversation_sessions").select(
             "voice_cost_usd"
         ).eq("user_id", user_id).gte(
             "started_at", _today_start_iso()

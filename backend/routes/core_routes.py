@@ -98,14 +98,14 @@ def read_root():
 async def health_check():
     """Health check: verifies database connectivity (TD1-4)."""
     try:
-        db, err = get_shared_supabase()
+        db, err = await get_shared_supabase()
         if not db:
             raise RuntimeError(err or "Supabase client not configured")
 
-        def _probe():
-            return db.table("user_profiles").select("id").limit(1).execute()
-
-        await asyncio.wait_for(asyncio.to_thread(_probe), timeout=3.0)
+        await asyncio.wait_for(
+            db.table("user_profiles").select("id").limit(1).execute(),
+            timeout=3.0,
+        )
         return {"status": "healthy", "version": API_VERSION, "database": "connected"}
     except asyncio.TimeoutError:
         raise HTTPException(status_code=503, detail={"status": "unhealthy", "database": "timeout"})
