@@ -257,12 +257,10 @@ def configure_logging(*, json_format: Optional[bool] = None, level: int = loggin
     """Idempotent root-logger setup. Audit D7.
 
     Two handlers:
-      1. Console (stdout) — WARNING+ only, human-readable. Terminal stays
-         clean: only things that need attention surface here.
-      2. Rotating file — DEBUG+ everything. Full trace for digging.
-         Controlled by LOG_FILE env var (default: logs/app.log).
-         Set LOG_FILE="" or LOG_FILE=disabled to skip the file handler
-         (e.g. Railway where stdout is the log sink).
+      1. Console (stdout) — WARNING+ only. Terminal stays clean.
+      2. Rotating file — INFO+ by default (configurable via LOG_FILE_LEVEL).
+         Set LOG_FILE_LEVEL=DEBUG in env for deep traces when needed.
+         Set LOG_FILE=disabled to skip entirely (e.g. Railway).
 
     Format:
       - LOG_FORMAT=json (prod/Railway) → JSON on both handlers.
@@ -297,7 +295,10 @@ def configure_logging(*, json_format: Optional[bool] = None, level: int = loggin
     console.addFilter(log_filter)
     root.addHandler(console)
 
-    # ── Handler 2: rotating file — DEBUG+ everything ───────────────────────
+    # ── Handler 2: rotating file — INFO+ by default ───────────────────────
+    file_level_name = os.getenv("LOG_FILE_LEVEL", "INFO").upper()
+    file_level = getattr(logging, file_level_name, logging.INFO)
+
     log_file = os.getenv("LOG_FILE", "logs/app.log").strip()
     if log_file and log_file.lower() != "disabled":
         log_path = Path(log_file)
@@ -312,7 +313,7 @@ def configure_logging(*, json_format: Optional[bool] = None, level: int = loggin
             backupCount=10,              # keep 10 backups → 100 MB ceiling
             encoding="utf-8",
         )
-        file_handler.setLevel(logging.DEBUG)
+        file_handler.setLevel(file_level)
         if json_format:
             file_handler.setFormatter(JsonFormatter())
         else:
@@ -325,9 +326,9 @@ def configure_logging(*, json_format: Optional[bool] = None, level: int = loggin
         file_handler.addFilter(log_filter)
         root.addHandler(file_handler)
 
-    # Root level must be DEBUG so the file handler sees everything;
-    # the console handler's own setLevel(WARNING) filters it there.
-    root.setLevel(logging.DEBUG)
+    # Root at the file handler's level so it sees everything the file needs.
+    # Console handler's own setLevel(WARNING) does the terminal filtering.
+    root.setLevel(min(file_level, logging.INFO))
 
     # Suppress noisy third-party loggers that produce INFO on every HTTP call.
     logging.getLogger("httpx").setLevel(logging.WARNING)
