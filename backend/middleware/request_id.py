@@ -330,6 +330,10 @@ def configure_logging(*, json_format: Optional[bool] = None, level: int = loggin
     # Console handler's own setLevel(WARNING) does the terminal filtering.
     root.setLevel(min(file_level, logging.INFO))
 
-    # Suppress noisy third-party loggers that produce INFO on every HTTP call.
+    # Suppress noisy third-party loggers.
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("httpcore").setLevel(logging.WARNING)
+    # slowapi logs the full Redis timeout stacktrace at ERROR on every rate-limit
+    # failure. We know it's a transient Redis issue handled by swallow_errors=True.
+    # Cap at WARNING so only the one-line summary appears, not 50-line tracebacks.
+    logging.getLogger("slowapi").setLevel(logging.WARNING)
