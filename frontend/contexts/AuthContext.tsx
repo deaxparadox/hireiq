@@ -69,6 +69,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const { data: { session } } = await supabase.auth.getSession()
         setSession(session)
         setUser(session?.user ?? null)
+
+        // Sync backend cookie before setting loading=false so the first render
+        // doesn't fire API requests without a valid backend session. 5s timeout
+        // ensures the app is never permanently blocked if the backend is down.
+        if (session?.access_token && typeof window !== 'undefined') {
+          await Promise.race([
+            syncBackendSessionCookie(session.access_token, BACKEND_URL),
+            new Promise<void>(resolve => setTimeout(resolve, 5000)),
+          ]).catch(e => debugError('Initial session cookie sync failed:', e))
+        }
       } catch (err) {
         debugError('Error getting initial session:', err)
         setError('Failed to initialize authentication')
@@ -85,16 +95,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       debugLog('Auth state changed:', event)
       setSession(session)
       setUser(session?.user ?? null)
-      setLoading(false)
+      // Do NOT setLoading(false) here — wait for cookie sync below so components
+      // don't fire API requests before the backend httpOnly cookie is ready.
 
       try {
         if (typeof window !== 'undefined') {
           const token = session?.access_token
-          await syncBackendSessionCookie(token, BACKEND_URL)
+          // 5s timeout: if backend is unreachable the user still gets a UI.
+          await Promise.race([
+            syncBackendSessionCookie(token, BACKEND_URL),
+            new Promise<void>(resolve => setTimeout(resolve, 5000)),
+          ])
           debugLog(token ? 'SEC-4: Session cookie created successfully' : 'SEC-4: Session cookie deleted')
         }
       } catch (e) {
         debugError('Failed to sync backend session cookie:', e)
+      } finally {
+        setLoading(false)  // Cookie is ready (or timed out) — now safe to render
       }
 
       if (event === 'SIGNED_IN') {
