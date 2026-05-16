@@ -1023,12 +1023,12 @@ async def rank_and_filter(
     _signals_map: Dict[str, Dict] = {}
     try:
         from services.hiring_signals_service import get_hiring_signals_service
-        _hs_service = get_hiring_signals_service()
+        _hs_service = await get_hiring_signals_service()
         if _hs_service:
             for _company in tiered_results:
                 _cid = str(_company.get("company_id") or _company.get("id") or "")
                 if _cid and _cid in jobs_by_company:
-                    _sig = _hs_service.compute_signals(
+                    _sig = await _hs_service.compute_signals(
                         _cid, jobs_by_company[_cid], company_by_id.get(_cid, _company)
                     )
                     _signals_map[_cid] = _sig.to_dict()
