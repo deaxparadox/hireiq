@@ -67,11 +67,17 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
   const [referralCopied, setReferralCopied] = useState(false);
   const referralControllerRef = useRef<AbortController | null>(null);
 
+  // Employer discovery opt-out (DB-backed, default false = in pool)
+  const [employerDiscoveryOptOut, setEmployerDiscoveryOptOut] = useState(false);
+  const [employerDiscoveryLoading, setEmployerDiscoveryLoading] = useState(false);
+  const employerDiscoveryControllerRef = useRef<AbortController | null>(null);
+
   useEffect(() => {
     return () => {
       exportControllerRef.current?.abort();
       digestControllerRef.current?.abort();
       referralControllerRef.current?.abort();
+      employerDiscoveryControllerRef.current?.abort();
     };
   }, []);
 
@@ -105,11 +111,42 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
       })
       .catch((err) => { if (!isApiAbortError(err)) debugError('Referral stats load failed:', err); });
 
-    return () => { dc.abort(); rc.abort(); };
+    const ec = new AbortController();
+    employerDiscoveryControllerRef.current = ec;
+    apiClient('/user/profile', { signal: ec.signal })
+      .then((d: unknown) => {
+        const profile = (d as { profile?: { employer_discovery_opt_out?: boolean } }).profile ?? {};
+        setEmployerDiscoveryOptOut(profile.employer_discovery_opt_out ?? false);
+      })
+      .catch((err) => { if (!isApiAbortError(err)) debugError('Employer discovery prefs load failed:', err); });
+
+    return () => { dc.abort(); rc.abort(); ec.abort(); };
   }, [isOpen]);
 
   const handleSettingChange = (key: string, value: boolean | string) => {
     updateSettings({ [key]: value });
+  };
+
+  const handleEmployerDiscoveryToggle = async (value: boolean) => {
+    setEmployerDiscoveryOptOut(value);
+    setEmployerDiscoveryLoading(true);
+    try {
+      employerDiscoveryControllerRef.current?.abort();
+      const controller = new AbortController();
+      employerDiscoveryControllerRef.current = controller;
+      await apiClient('/user/employer-discovery-opt-out', {
+        method: 'PATCH',
+        signal: controller.signal,
+        body: JSON.stringify({ opt_out: value }),
+      });
+    } catch (err) {
+      if (!isApiAbortError(err)) {
+        debugError('Employer discovery toggle failed:', err);
+        setEmployerDiscoveryOptOut(!value); // revert on error
+      }
+    } finally {
+      setEmployerDiscoveryLoading(false);
+    }
   };
 
   const handleDigestToggle = async (value: boolean) => {
@@ -369,6 +406,14 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
               onChange={(value) => handleSettingChange('allowDataCollection', value)}
             />
 
+            <SettingToggle
+              title="Employer Discovery"
+              description="Your anonymised profile (no name, email, or company names) may be matched against employer roles. Employers must request an introduction — you always choose whether to connect."
+              checked={!employerDiscoveryOptOut}
+              onChange={(value) => handleEmployerDiscoveryToggle(!value)}
+              disabled={employerDiscoveryLoading}
+            />
+
             <div className="p-6 rounded-xl border border-border bg-card">
               <h3 className="text-sm font-semibold text-foreground mb-2">Legal Information</h3>
               <p className="text-sm text-muted-foreground mb-4">
@@ -484,9 +529,10 @@ interface SettingToggleProps {
   description: string;
   checked: boolean;
   onChange: (value: boolean) => void;
+  disabled?: boolean;
 }
 
-const SettingToggle: React.FC<SettingToggleProps> = ({ title, description, checked, onChange }) => {
+const SettingToggle: React.FC<SettingToggleProps> = ({ title, description, checked, onChange, disabled }) => {
   const id = `setting-toggle-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 
   return (
@@ -501,10 +547,11 @@ const SettingToggle: React.FC<SettingToggleProps> = ({ title, description, check
       aria-checked={checked}
       aria-labelledby={`${id}-label`}
       aria-describedby={`${id}-description`}
-      onClick={() => onChange(!checked)}
-      className={`relative w-12 h-7 rounded-full transition-colors cursor-pointer p-0 ${
-        checked ? 'bg-primary hover:bg-primary' : 'bg-muted hover:bg-muted'
-      }`}
+      onClick={() => !disabled && onChange(!checked)}
+      disabled={disabled}
+      className={`relative w-12 h-7 rounded-full transition-colors p-0 ${
+        disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+      } ${checked ? 'bg-primary hover:bg-primary' : 'bg-muted hover:bg-muted'}`}
     >
       <span
         className={`absolute top-0.5 left-0.5 w-6 h-6 bg-card rounded-full shadow transition-transform ${
