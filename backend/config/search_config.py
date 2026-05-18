@@ -134,8 +134,8 @@ MODE_FILTER_DEFAULT = MODE_FILTER_CONFIG["chat"]
 # ── Search Pipeline ───────────────────────────────────────────────
 SEARCH_CACHE_TTL_SECONDS = 300     # 5 min cache
 SEARCH_CACHE_MAX_ENTRIES = 1000
-SEARCH_PIPELINE_TIMEOUT = 15.0     # total pipeline timeout (seconds)
-RETRIEVAL_TIMEOUT = 10.0           # single DB retrieval timeout (seconds)
+SEARCH_PIPELINE_TIMEOUT = float(os.getenv("SEARCH_PIPELINE_TIMEOUT", "15"))  # override in local dev: SEARCH_PIPELINE_TIMEOUT=30
+RETRIEVAL_TIMEOUT = float(os.getenv("SEARCH_RETRIEVAL_TIMEOUT", "10"))  # single DB retrieval timeout (seconds)
 
 # ── Search Limits ─────────────────────────────────────────────────
 MAX_COMPANIES_PER_SEARCH = 10
