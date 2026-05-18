@@ -9,7 +9,6 @@ Post-schema-migration strategy:
 """
 
 from typing import Dict, List, Any, Set
-from supabase import Client
 import logging
 
 import httpx
@@ -78,8 +77,8 @@ def _build_location_or_clause(location: str) -> str:
     return ",".join(terms)
 
 
-def _job_company_ids(
-    client: Client,
+async def _job_company_ids(
+    client: Any,
     categories: List[str],
     onet_families: List[str],
     location: str,
@@ -102,12 +101,12 @@ def _job_company_ids(
         if loc_clause:
             query = query.or_(loc_clause)
 
-    result = query.limit(cap).execute()
+    result = await query.limit(cap).execute()
     return {row.get("company_id") for row in (result.data or []) if row.get("company_id")}
 
 
 async def supabase_text_search(
-    client: Client,
+    client: Any,
     filters: Dict,
     limit: int,
     offset: int,
@@ -140,7 +139,7 @@ async def supabase_text_search(
         onet_families = translate_profession_to_onet(role_key) if role_key else []
 
         retrieval_limit = max(limit * 5, 150)
-        company_ids = _job_company_ids(
+        company_ids = await _job_company_ids(
             client=client,
             categories=categories,
             onet_families=onet_families,
@@ -171,7 +170,7 @@ async def supabase_text_search(
                 query = query.or_(loc_clause)
 
         query = query.range(offset, offset + retrieval_limit - 1)
-        result = query.execute()
+        result = await query.execute()
         companies = result.data or []
         logger.info("✅ [%s] TEXT SEARCH: %s companies", thread_id, len(companies))
         return companies

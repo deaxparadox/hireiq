@@ -365,7 +365,12 @@ async def _generate_session_summary(
     # Requires migration 032 (transcript_text + transcript_lines
     # columns); writers degrade silently on schema-missing errors.
     try:
-        from agents.database import supabase_client
+        from agents.database import _get_supabase_client
+
+        client = await _get_supabase_client()
+        if client is None:
+            slog.system("session_summary_persist_skipped", reason="no supabase client")
+            return
 
         fields_collected = len(state.collected_this_session) if state else 0
         _TRANSCRIPT_MAX_CHARS = 200_000
@@ -378,7 +383,7 @@ async def _generate_session_summary(
             "transcript_text": capped_transcript or None,
             "transcript_lines": (capped_transcript.count("\n") + 1) if capped_transcript else None,
         }
-        supabase_client.table("voice_session_summaries").insert(payload).execute()
+        await client.table("voice_session_summaries").insert(payload).execute()
         slog.system(
             "session_summary_persisted",
             table="voice_session_summaries",
