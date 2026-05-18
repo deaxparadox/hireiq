@@ -26,6 +26,7 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 *.log
+backend/logs/app*.log*
 
 # Runtime data
 pids
@@ -89,3 +90,4 @@ backend/.coverage.*
 backend/coverage.xml
 backend/coverage-html/
 backend/htmlcov/
+frontend/e2e/fixtures/

@@ -3,7 +3,7 @@
 
 "use client";
 
-import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { X, Building2, Sparkles, Target, RefreshCw, SlidersHorizontal, ChevronDown } from 'lucide-react';
 import { safeSetItem } from '@/lib/safeStorage';
 import { Button } from '@/components/ui/button';
@@ -77,6 +77,11 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
   const [error, setError] = useState<string | null>(null);
   const profileCtx = useProfileOptional();
   const profile = profileCtx?.profile ?? {};
+  // Ref so fetchCompanies can read the latest profile without it being a reactive dep.
+  // Profile changes as it loads ({}→partial→full), and having it as a useCallback dep
+  // would recreate fetchCompanies on each update, triggering 3-5 abort+retry cycles.
+  const profileRef = useRef(profile);
+  profileRef.current = profile;
   const { savedCompanyIds, setSavedCompanyIds, refetchSavedCompanies: fetchSavedCompanies } = useSavedCompanyIds(isOpen);
   // Nudge modal state for conversion flow
   // Using centralized NudgeReason type for type safety and consistency
@@ -90,7 +95,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
     setNudgeCompanyName(companyName);
     setShowNudgeModal(true);
   }, []);
-  const { session } = useAuth();
+  const { session, loading: authLoading } = useAuth();
   const toast = useToast();
   const matchesCacheKey = session?.user?.id
     ? `discover-matches:${DISCOVER_MATCHES_CACHE_VERSION}:${session.user.id}`
@@ -328,16 +333,24 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
         setMatchesDataReady(true);
       }
     };
-    const currentHash = getProfileHash(profile);
+    // Read profile from ref so profile changes don't recreate this callback and
+    // trigger abort+retry cycles. The ref is kept current on every render above.
+    const currentHash = getProfileHash(profileRef.current);
 
     if (!forceRefresh) {
       try {
         const cachedHash = sessionStorage.getItem(MATCHES_HASH_KEY);
         const cachedData = sessionStorage.getItem(MATCHES_CACHE_KEY);
         if (cachedHash === currentHash && cachedData) {
-          setCompanies(JSON.parse(cachedData));
-          markMatchesReady();
-          return;
+          const cached = JSON.parse(cachedData);
+          // Guard: don't serve empty-array cache entries — they were written during
+          // a failed/empty fetch (e.g. profile not yet loaded) and would show
+          // "No companies found" before the real data arrives.
+          if (Array.isArray(cached) && cached.length > 0) {
+            setCompanies(cached);
+            markMatchesReady();
+            return;
+          }
         }
       } catch {
         // cache corrupt — fall through to fetch
@@ -356,11 +369,15 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
       // TD1-7: List endpoints return {data, count}.
       const companies = data?.data || [];
       setCompanies(companies);
-      try {
-        sessionStorage.setItem(MATCHES_CACHE_KEY, JSON.stringify(companies));
-        sessionStorage.setItem(MATCHES_HASH_KEY, currentHash);
-      } catch {
-        // sessionStorage full — skip silently
+      // Only cache non-empty results — empty arrays would poison the cache for
+      // subsequent loads when the profile hasn't finished loading yet.
+      if (companies.length > 0) {
+        try {
+          sessionStorage.setItem(MATCHES_CACHE_KEY, JSON.stringify(companies));
+          sessionStorage.setItem(MATCHES_HASH_KEY, currentHash);
+        } catch {
+          // sessionStorage full — skip silently
+        }
       }
     } catch (err) {
       if (isApiAbortError(err)) return;
@@ -371,7 +388,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
       setLoading(false);
       markMatchesReady();
     }
-  }, [session?.access_token, profile]);
+  }, [session?.access_token]); // profile removed: read via profileRef to prevent fetch cascade
 
   // Fetch companies when modal opens (for authenticated users)
   // No viewMode check needed - go directly to companies
@@ -401,18 +418,18 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
   }, [isOpen]);
 
   useEffect(() => {
-    if (!session?.access_token) {
+    if (!authLoading && !session?.access_token) {
       setCompanies([]);
       setError(null);
       setLoading(false);
       setMatchesDataReady(true);
     }
-  }, [session?.access_token]);
+  }, [authLoading, session?.access_token]);
 
   if (!isOpen) return null;
 
   const matchesShowsLoading =
-    Boolean(session?.access_token) && (!matchesDataReady || loading);
+    authLoading || (Boolean(session?.access_token) && (!matchesDataReady || loading));
 
   const wrapperClass = getEmbeddableWrapperClass({
     embedInPage,
@@ -698,7 +715,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                 )}
 
                 {/* Empty State */}
-                {!matchesShowsLoading && !error && companies.length === 0 && (
+                {!matchesShowsLoading && !error && companies.length === 0 && !!session?.access_token && matchesDataReady && (
                   <div className="text-center py-12">
                     <Building2 className="w-12 h-12 mx-auto mb-4 opacity-40 text-muted-foreground" />
                     <p className="text-muted-foreground">No companies found</p>

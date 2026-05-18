@@ -114,5 +114,26 @@
   --landing-dot-red: #F87171;
   --landing-dot-yellow: #FBBF24;
   --landing-dot-green: #34D399;
+
+  /* ── Z-index scale ──────────────────────────────────────────────────
+   * Use these tokens instead of ad-hoc numeric z-values.
+   * shadcn primitives (tooltip, dropdown, select) use z-50 which maps
+   * to --z-dropdown — don't override those.
+   *
+   *  base       (0)  — static content, no stacking
+   *  raised     (10) — cards, inline overlays
+   *  dropdown   (50) — tooltips, menus, selects (shadcn default)
+   *  sticky     (60) — FABs, sticky headers
+   *  overlay   (100) — voice button, cookie banner
+   *  modal     (200) — signup nudge, full-screen modals
+   *  toast     (300) — auth modal, top-priority alerts
+   * ----------------------------------------------------------------- */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-dropdown: 50;
+  --z-sticky: 60;
+  --z-overlay: 100;
+  --z-modal: 200;
+  --z-toast: 300;
 }
 

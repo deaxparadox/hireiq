@@ -308,10 +308,10 @@ async def _persist_text_llm_call(
     try:
         from utils.db_auth import get_shared_supabase_service_role
 
-        client, err = get_shared_supabase_service_role()
+        client, err = await get_shared_supabase_service_role()
         if client is None:
             return
-        client.table("text_llm_calls").insert({
+        await client.table("text_llm_calls").insert({
             "user_id": user_id,
             "model": model,
             "input_tokens": input_tokens,
@@ -347,14 +347,14 @@ async def check_user_daily_text_budget(user_id: Optional[str]) -> bool:
         from utils.db_auth import get_shared_supabase_service_role
         from datetime import datetime, timezone
 
-        client, _ = get_shared_supabase_service_role()
+        client, _ = await get_shared_supabase_service_role()
         if client is None:
             return True
 
         today_midnight = datetime.now(timezone.utc).replace(
             hour=0, minute=0, second=0, microsecond=0
         ).isoformat()
-        result = (
+        result = await (
             client.table("text_llm_calls")
             .select("est_cost_usd")
             .eq("user_id", user_id)

@@ -124,7 +124,7 @@ async def enqueue(
     idempotent collision (same job_type + idempotency_key already exists)."""
     from utils.db_auth import get_shared_supabase_service_role
 
-    client, err = get_shared_supabase_service_role()
+    client, err = await get_shared_supabase_service_role()
     if client is None:
         # No service-role client — fall back to logging the job request so
         # callers don't crash in dev/test environments without Supabase.
@@ -151,11 +151,9 @@ async def enqueue(
         # key is None we never collide; when it's set, we just no-op on the
         # second insert. ignore_duplicates=True returns an empty data array
         # on collision rather than raising.
-        resp = await asyncio.to_thread(
-            lambda: client.table("background_jobs")
-                .insert(row)
-                .execute()
-        )
+        resp = await client.table("background_jobs") \
+            .insert(row) \
+            .execute()
         if resp.data:
             return resp.data[0]
         return None
@@ -190,7 +188,7 @@ async def _claim_next_job(worker_id: str) -> Optional[Dict[str, Any]]:
     """
     from utils.db_auth import get_shared_supabase_service_role
 
-    client, err = get_shared_supabase_service_role()
+    client, err = await get_shared_supabase_service_role()
     if client is None:
         logger.warning("JOB_QUEUE_UNAVAILABLE during claim — %s", err)
         return None
@@ -201,30 +199,26 @@ async def _claim_next_job(worker_id: str) -> Optional[Dict[str, Any]]:
     # First sweep: rescue orphaned 'running' jobs (locked_at < stale_cutoff).
     # We do this before picking new pending jobs so stuck work makes progress.
     try:
-        stale_resp = await asyncio.to_thread(
-            lambda: client.table("background_jobs")
-                .select("id")
-                .eq("status", "running")
-                .lt("locked_at", stale_cutoff)
-                .order("locked_at")
-                .limit(1)
-                .execute()
-        )
+        stale_resp = await client.table("background_jobs") \
+            .select("id") \
+            .eq("status", "running") \
+            .lt("locked_at", stale_cutoff) \
+            .order("locked_at") \
+            .limit(1) \
+            .execute()
         if stale_resp.data:
             stale_id = stale_resp.data[0]["id"]
-            rescued = await asyncio.to_thread(
-                lambda: client.table("background_jobs")
-                    .update({
-                        "status": "pending",
-                        "locked_at": None,
-                        "locked_by": None,
-                        "last_error": "rescued from stale running state",
-                    })
-                    .eq("id", stale_id)
-                    .eq("status", "running")
-                    .lt("locked_at", stale_cutoff)
-                    .execute()
-            )
+            rescued = await client.table("background_jobs") \
+                .update({
+                    "status": "pending",
+                    "locked_at": None,
+                    "locked_by": None,
+                    "last_error": "rescued from stale running state",
+                }) \
+                .eq("id", stale_id) \
+                .eq("status", "running") \
+                .lt("locked_at", stale_cutoff) \
+                .execute()
             if rescued.data:
                 logger.warning(
                     "JOB_QUEUE_RESCUED_STALE id=%s job_type=%s — was stuck running > %ds",
@@ -236,15 +230,13 @@ async def _claim_next_job(worker_id: str) -> Optional[Dict[str, Any]]:
 
     # Main claim: pick the next pending job whose run_after has elapsed.
     try:
-        candidate_resp = await asyncio.to_thread(
-            lambda: client.table("background_jobs")
-                .select("id, attempts")
-                .eq("status", "pending")
-                .lte("run_after", now.isoformat())
-                .order("run_after")
-                .limit(1)
-                .execute()
-        )
+        candidate_resp = await client.table("background_jobs") \
+            .select("id, attempts") \
+            .eq("status", "pending") \
+            .lte("run_after", now.isoformat()) \
+            .order("run_after") \
+            .limit(1) \
+            .execute()
         if not candidate_resp.data:
             return None
         candidate = candidate_resp.data[0]
@@ -254,43 +246,46 @@ async def _claim_next_job(worker_id: str) -> Optional[Dict[str, Any]]:
         # Atomic UPDATE-with-status-guard. If another worker claimed this row
         # between our SELECT and UPDATE, our .eq("status", "pending") matches
         # nothing and we get empty data — caller retries the loop.
-        claim_resp = await asyncio.to_thread(
-            lambda: client.table("background_jobs")
-                .update({
-                    "status": "running",
-                    "locked_at": now.isoformat(),
-                    "locked_by": worker_id,
-                    "attempts": new_attempts,
-                })
-                .eq("id", candidate_id)
-                .eq("status", "pending")
-                .execute()
-        )
+        claim_resp = await client.table("background_jobs") \
+            .update({
+                "status": "running",
+                "locked_at": now.isoformat(),
+                "locked_by": worker_id,
+                "attempts": new_attempts,
+            }) \
+            .eq("id", candidate_id) \
+            .eq("status", "pending") \
+            .execute()
         if claim_resp.data:
             return claim_resp.data[0]
         return None
-    except Exception:
-        logger.exception("JOB_QUEUE_CLAIM_FAILED")
+    except Exception as e:
+        # Transient network errors (ReadTimeout, ConnectionError) are expected when
+        # the HTTP/2 connection to Supabase goes stale. The worker retries on the
+        # next poll — log at WARNING to avoid ERROR noise in Railway.
+        exc_name = type(e).__name__
+        if exc_name in ("ReadTimeout", "ConnectTimeout", "ConnectionError", "RemoteProtocolError"):
+            logger.warning("JOB_QUEUE_CLAIM_FAILED (transient): %s", exc_name)
+        else:
+            logger.exception("JOB_QUEUE_CLAIM_FAILED")
         return None
 
 
 async def _mark_done(job_id: str) -> None:
     from utils.db_auth import get_shared_supabase_service_role
-    client, _ = get_shared_supabase_service_role()
+    client, _ = await get_shared_supabase_service_role()
     if client is None:
         return
     try:
-        await asyncio.to_thread(
-            lambda: client.table("background_jobs")
-                .update({
-                    "status": "done",
-                    "completed_at": datetime.now(timezone.utc).isoformat(),
-                    "locked_at": None,
-                    "locked_by": None,
-                })
-                .eq("id", job_id)
-                .execute()
-        )
+        await client.table("background_jobs") \
+            .update({
+                "status": "done",
+                "completed_at": datetime.now(timezone.utc).isoformat(),
+                "locked_at": None,
+                "locked_by": None,
+            }) \
+            .eq("id", job_id) \
+            .execute()
     except Exception:
         logger.exception("JOB_QUEUE_MARK_DONE_FAILED id=%s", job_id)
 
@@ -298,7 +293,7 @@ async def _mark_done(job_id: str) -> None:
 async def _mark_failed_or_retry(job: Dict[str, Any], error: BaseException) -> None:
     """Bump attempts and either retry (with backoff) or fail terminally."""
     from utils.db_auth import get_shared_supabase_service_role
-    client, _ = get_shared_supabase_service_role()
+    client, _ = await get_shared_supabase_service_role()
     if client is None:
         return
 
@@ -309,18 +304,16 @@ async def _mark_failed_or_retry(job: Dict[str, Any], error: BaseException) -> No
 
     if attempts >= max_attempts:
         try:
-            await asyncio.to_thread(
-                lambda: client.table("background_jobs")
-                    .update({
-                        "status": "failed",
-                        "last_error": error_str,
-                        "locked_at": None,
-                        "locked_by": None,
-                        "completed_at": datetime.now(timezone.utc).isoformat(),
-                    })
-                    .eq("id", job_id)
-                    .execute()
-            )
+            await client.table("background_jobs") \
+                .update({
+                    "status": "failed",
+                    "last_error": error_str,
+                    "locked_at": None,
+                    "locked_by": None,
+                    "completed_at": datetime.now(timezone.utc).isoformat(),
+                }) \
+                .eq("id", job_id) \
+                .execute()
             logger.error(
                 "JOB_QUEUE_TERMINAL_FAILURE id=%s job_type=%s attempts=%d error=%s",
                 job_id, job.get("job_type"), attempts, error_str,
@@ -336,18 +329,16 @@ async def _mark_failed_or_retry(job: Dict[str, Any], error: BaseException) -> No
     )
     next_run = (datetime.now(timezone.utc) + timedelta(seconds=delay))
     try:
-        await asyncio.to_thread(
-            lambda: client.table("background_jobs")
-                .update({
-                    "status": "pending",
-                    "run_after": next_run.isoformat(),
-                    "last_error": error_str,
-                    "locked_at": None,
-                    "locked_by": None,
-                })
-                .eq("id", job_id)
-                .execute()
-        )
+        await client.table("background_jobs") \
+            .update({
+                "status": "pending",
+                "run_after": next_run.isoformat(),
+                "last_error": error_str,
+                "locked_at": None,
+                "locked_by": None,
+            }) \
+            .eq("id", job_id) \
+            .execute()
         logger.warning(
             "JOB_QUEUE_RETRY id=%s job_type=%s attempt=%d/%d next_run_in=%.0fs error=%s",
             job_id, job.get("job_type"), attempts, max_attempts, delay, error_str,

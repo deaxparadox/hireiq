@@ -117,8 +117,9 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
     
   };
 
-  const iconClass = "min-h-0 min-w-0 !h-[15px] !w-[15px] stroke-[2] shrink-0";
-  const baseBtnClass = "h-6 w-6 rounded-full border border-border/60 bg-muted/20 p-0 leading-none transition-all duration-200 cursor-pointer active:scale-90 [&_svg]:size-auto";
+  const iconClass = "min-h-0 min-w-0 !h-[16px] !w-[16px] stroke-[2] shrink-0";
+  // h-11 w-11 = 44px — meets WCAG 2.5.5 minimum touch target (was h-6 w-6 = 24px)
+  const baseBtnClass = "h-11 w-11 rounded-full border border-border/60 bg-muted/20 p-0 leading-none transition-all duration-200 cursor-pointer active:scale-90 [&_svg]:size-auto";
 
   return (
     <>

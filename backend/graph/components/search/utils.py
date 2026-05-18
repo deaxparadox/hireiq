@@ -16,7 +16,7 @@ from typing import Dict, Any, List, Optional, Tuple
 import os
 import re
 import logging
-from supabase import create_client, Client
+from supabase import AsyncClient
 from config.settings import settings
 import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
@@ -181,16 +181,16 @@ _client_initialized = False
 _initialization_error = None
 
 
-def get_supabase_client() -> Tuple[Optional[Client], Optional[str]]:
-    """Get Supabase client with service role key for backend operations"""
+async def get_supabase_client() -> Tuple[Optional[AsyncClient], Optional[str]]:
+    """Get async Supabase client for backend operations"""
     global _supabase_client, _client_initialized, _initialization_error
 
     if _client_initialized:
         return _supabase_client, _initialization_error
 
     try:
-        # TD1-4: Prefer shared Supabase client to avoid new AsyncClient per request.
-        _supabase_client, _initialization_error = get_shared_supabase()
+        # TD1-4: Prefer shared async Supabase client to avoid new client per request.
+        _supabase_client, _initialization_error = await get_shared_supabase()
         _client_initialized = True
 
         if _supabase_client:

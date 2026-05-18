@@ -51,20 +51,20 @@ class IndustryResolver:
         self._lock = Lock()  # Thread-safe access to caches
         logger.info("IndustryResolver initialized (DB mappings will be loaded at startup)")
     
-    def load_from_db(self, supabase_client) -> int:
+    async def load_from_db(self, supabase_client) -> int:
         """
         Load all industry_mappings from DB into memory.
-        
+
         Called once at app startup. Enables O(1) lookups for known mappings.
-        
+
         Args:
             supabase_client: Initialized Supabase client
-            
+
         Returns:
             Number of mappings loaded
         """
         try:
-            result = supabase_client.table("industry_mappings").select(
+            result = await supabase_client.table("industry_mappings").select(
                 "linkedin_string, ontology_key"
             ).execute()
             
@@ -121,14 +121,22 @@ class IndustryResolver:
         # Layer 2: Fuzzy match against known strings
         best_key = self._fuzzy_resolve(s)
         if best_key:
-            # Persist successful match to DB for future instant lookups
-            self._persist_mapping(s, best_key)
+            # Persist successful match to DB for future instant lookups — fire-and-forget coroutine
+            import asyncio
+            try:
+                loop = asyncio.get_event_loop()
+                if loop.is_running():
+                    asyncio.ensure_future(self._persist_mapping(s, best_key))
+                else:
+                    loop.run_until_complete(self._persist_mapping(s, best_key))
+            except Exception:
+                pass
             return best_key
         
         # Layer 3: Return None (caller will use existing fallbacks or log unmapped)
         return None
     
-    def log_unmapped(self, linkedin_string: str, supabase_client=None):
+    async def log_unmapped(self, linkedin_string: str, supabase_client=None):
         """
         Log an unresolved string to unmapped_industries table for review.
         
@@ -163,15 +171,15 @@ class IndustryResolver:
         
         try:
             # Check if already exists
-            existing = supabase_client.table("unmapped_industries").select(
+            existing = await supabase_client.table("unmapped_industries").select(
                 "id, hit_count"
             ).eq("linkedin_string", s).execute()
-            
+
             if existing.data:
                 # Increment hit_count
                 row_id = existing.data[0]["id"]
                 new_count = existing.data[0]["hit_count"] + 1
-                supabase_client.table("unmapped_industries").update(
+                await supabase_client.table("unmapped_industries").update(
                     {"hit_count": new_count}
                 ).eq("id", row_id).execute()
                 logger.debug(
@@ -180,7 +188,7 @@ class IndustryResolver:
                 )
             else:
                 # Insert new row
-                supabase_client.table("unmapped_industries").insert({
+                await supabase_client.table("unmapped_industries").insert({
                     "linkedin_string": s,
                     "hit_count": 1,
                 }).execute()
@@ -259,7 +267,7 @@ class IndustryResolver:
             )
             return None
     
-    def _persist_mapping(self, linkedin_string: str, ontology_key: str):
+    async def _persist_mapping(self, linkedin_string: str, ontology_key: str):
         """
         Write successful fuzzy match to DB for future instant lookup.
         
@@ -281,7 +289,7 @@ class IndustryResolver:
                 logger.debug("IndustryResolver: DB not available, skipping persist")
                 return
             
-            db_auth_manager.supabase.table("industry_mappings").upsert(
+            await db_auth_manager.supabase.table("industry_mappings").upsert(
                 {
                     "linkedin_string": linkedin_string,
                     "ontology_key": ontology_key,
@@ -320,15 +328,15 @@ def get_industry_resolver() -> IndustryResolver:
     return _resolver
 
 
-def init_industry_resolver(supabase_client) -> int:
+async def init_industry_resolver(supabase_client) -> int:
     """
     Initialize resolver with DB data. Call once at app startup.
-    
+
     Args:
         supabase_client: Initialized Supabase client
-        
+
     Returns:
         Number of mappings loaded from DB
     """
     resolver = get_industry_resolver()
-    return resolver.load_from_db(supabase_client)
+    return await resolver.load_from_db(supabase_client)

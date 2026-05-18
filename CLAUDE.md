@@ -17,6 +17,34 @@ from core.llm import llm, structured_llm, grounded_search_model
 ```
 Root cause: duplicate `genai.configure()` creates global state pollution between endpoints.
 
+**ENGINEERING RULES — NON-NEGOTIABLE:**
+
+1. **No patch fixes. Find the root cause.**
+   Before writing any fix, identify WHY the problem happens, not just WHERE it happens.
+   A patch moves the failure threshold (e.g. `max_connections=2→10`) without fixing the
+   underlying design (e.g. Redis called on every request). Patches compound into technical
+   debt and create new failure modes at higher load.
+   Ask: "If traffic doubles, does this fix still hold?" If no → it's a patch.
+
+2. **Do not assume. Verify first.**
+   Read the actual code, read the actual logs, check the actual schema before writing anything.
+   If you're unsure what a function does or what a value contains — READ IT, don't guess.
+   Wrong assumptions cause fixes that look correct but break in production.
+
+3. **Push back when a proposed fix is wrong.**
+   If the user proposes a patch fix or a direction you believe is architecturally incorrect,
+   say so explicitly with your reasoning before implementing. Propose the better solution.
+   "I disagree because X, the better approach is Y" is the expected response, not silent compliance.
+
+4. **Research before acting on unfamiliar territory.**
+   If you don't know the correct solution to a problem (e.g. Redis connection pooling strategy,
+   React state initialization patterns, JWT revocation best practices), use WebSearch/WebFetch
+   to find authoritative guidance before writing code. Never invent solutions for known problems.
+
+5. **Define "done" before starting.**
+   For any non-trivial fix: state the root cause, the permanent solution, and what "fixed"
+   looks like in production logs/metrics before touching code.
+
 **CODE REVIEW RULES:**
 1. Do not delete or shorten functions unless explicitly requested
 2. Never make structural changes without explaining why first

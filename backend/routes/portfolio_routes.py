@@ -77,13 +77,13 @@ async def _save_persona_to_db(user_id: str, response: PersonaSummaryResponse, pr
     """SC-13: Persist persona to user_profiles.persona_summary_json (L2 cache)."""
     try:
         from utils.db_auth import get_shared_supabase
-        client, err = get_shared_supabase()
+        client, err = await get_shared_supabase()
         if not client:
             logger.warning("SC-13: DB unavailable, persona not persisted (%s)", err)
             return
         payload = response.dict()
         payload["_profile_hash"] = profile_hash
-        client.table("user_profiles").update(
+        await client.table("user_profiles").update(
             {"persona_summary_json": payload}
         ).eq("user_id", user_id).execute()
         logger.info("SC-13: persona persisted to DB for user=%s (hash=%s)", user_id[:8], profile_hash)
@@ -96,10 +96,10 @@ async def _load_persona_from_db(user_id: str, profile_hash: str) -> Optional[Per
     Returns None if stored hash doesn't match current profile hash."""
     try:
         from utils.db_auth import get_shared_supabase
-        client, err = get_shared_supabase()
+        client, err = await get_shared_supabase()
         if not client:
             return None
-        result = (
+        result = await (
             client.table("user_profiles")
             .select("persona_summary_json")
             .eq("user_id", user_id)

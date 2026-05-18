@@ -25,7 +25,7 @@ export default function AuthModalShell({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[300] flex items-center justify-center p-4 transition-all">
+    <div className="fixed inset-0 z-[var(--z-toast)] flex items-center justify-center p-4 transition-all">
       <div
         className="absolute inset-0 bg-black/60 backdrop-blur-[8px] animate-in fade-in duration-300"
         onClick={backdropClose ? onClose : undefined}

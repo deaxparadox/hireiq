@@ -301,7 +301,7 @@ async def _get_company_details(company_name: str) -> Dict[str, Any]:
     try:
         from utils.db_auth import get_shared_supabase
         from utils.sql import escape_ilike
-        client, error = get_shared_supabase()
+        client, error = await get_shared_supabase()
         if error or client is None:
             logger.warning(f"get_company_details: Supabase unavailable — {error}")
             return {"company": None}
@@ -311,13 +311,11 @@ async def _get_company_details(company_name: str) -> Dict[str, Any]:
         safe_name = escape_ilike(company_name)
         if not safe_name:
             return {"company": None}
-        response = await asyncio.to_thread(
-            lambda: client.table("companies")
-            .select("name, industry, location, description, website, open_job_count")
-            .ilike("name", f"%{safe_name}%")
-            .limit(1)
+        response = await client.table("companies") \
+            .select("name, industry, location, description, website, open_job_count") \
+            .ilike("name", f"%{safe_name}%") \
+            .limit(1) \
             .execute()
-        )
         if response.data:
             return {"company": response.data[0]}
     except (

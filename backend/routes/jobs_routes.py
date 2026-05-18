@@ -125,7 +125,7 @@ async def add_job_to_shortlist(shortlist_request: ShortlistJobRequest, request: 
             raise HTTPException(status_code=503, detail="Database service unavailable")
         
         # Check if job already shortlisted
-        existing = db_auth_manager.supabase.table('shortlisted_jobs').select('*').eq(
+        existing = await db_auth_manager.supabase.table('shortlisted_jobs').select('*').eq(
             'user_id', user_id
         ).eq('job_id', shortlist_request.job_id).execute()
         
@@ -144,7 +144,7 @@ async def add_job_to_shortlist(shortlist_request: ShortlistJobRequest, request: 
             'source': shortlist_request.source
         }
         
-        result = db_auth_manager.supabase.table('shortlisted_jobs').insert(shortlist_data).execute()
+        result = await db_auth_manager.supabase.table('shortlisted_jobs').insert(shortlist_data).execute()
         
         if result.data:
             logger.info(f"✅ SHORTLIST_ADD: Added job {shortlist_request.job_id} for user {user_id}")
@@ -191,7 +191,7 @@ async def get_shortlisted_jobs(
         # Get a page of shortlisted jobs for user, ordered by most recent first.
         # PostgREST `.range(start, end)` is INCLUSIVE on both ends, so we pass
         # offset .. offset + limit - 1. count='exact' returns the total.
-        result = db_auth_manager.supabase.table('shortlisted_jobs').select(
+        result = await db_auth_manager.supabase.table('shortlisted_jobs').select(
             '*', count='exact'
         ).eq(
             'user_id', user_id
@@ -250,7 +250,7 @@ async def remove_job_from_shortlist(job_id: str, request: Request):
         logger.info(f"🔍 SHORTLIST_REMOVE: Attempting to remove job_id='{job_id}' for user_id='{user_id}'")
 
         # First, check if the job exists in the user's shortlist
-        existing = db_auth_manager.supabase.table('shortlisted_jobs').select('*').eq(
+        existing = await db_auth_manager.supabase.table('shortlisted_jobs').select('*').eq(
             'user_id', user_id
         ).eq('job_id', job_id).execute()
 
@@ -258,7 +258,7 @@ async def remove_job_from_shortlist(job_id: str, request: Request):
             logger.warning(f"⚠️ SHORTLIST_REMOVE: Job {job_id} not found in shortlist for user {user_id}")
 
             # Check if job exists for ANY user (debugging)
-            all_jobs = db_auth_manager.supabase.table('shortlisted_jobs').select('job_id, user_id').eq(
+            all_jobs = await db_auth_manager.supabase.table('shortlisted_jobs').select('job_id, user_id').eq(
                 'job_id', job_id
             ).execute()
 
@@ -270,7 +270,7 @@ async def remove_job_from_shortlist(job_id: str, request: Request):
             raise HTTPException(status_code=404, detail="Job not found in shortlist")
 
         # Delete the specific job for this user
-        result = db_auth_manager.supabase.table('shortlisted_jobs').delete().eq(
+        result = await db_auth_manager.supabase.table('shortlisted_jobs').delete().eq(
             'user_id', user_id
         ).eq('job_id', job_id).execute()
 
@@ -312,7 +312,7 @@ async def bulk_delete_shortlisted_jobs(bulk_request: BulkDeleteRequest, request:
             raise HTTPException(status_code=400, detail="Invalid action. Only 'clear_all' is supported")
         
         # Delete all shortlisted jobs for this user
-        result = db_auth_manager.supabase.table('shortlisted_jobs').delete().eq('user_id', user_id).execute()
+        result = await db_auth_manager.supabase.table('shortlisted_jobs').delete().eq('user_id', user_id).execute()
         
         deleted_count = len(result.data) if result.data else 0
         
@@ -863,7 +863,7 @@ async def generate_networking_guidance(request: Request, connect_request: Connec
         # Get user profile for context
         user_profile = {}
         try:
-            profile_result = db_auth_manager.supabase.table('user_profiles').select('*').eq(
+            profile_result = await db_auth_manager.supabase.table('user_profiles').select('*').eq(
                 'user_id', user_id
             ).execute()
 
@@ -878,15 +878,12 @@ async def generate_networking_guidance(request: Request, connect_request: Connec
         if not connect_request.shortlisted_job_ids:
             return []
 
-        # Fetch job details from database
-        shortlisted_jobs = []
-        for job_id in connect_request.shortlisted_job_ids:
-            result = db_auth_manager.supabase.table('shortlisted_jobs').select('*').eq(
-                'user_id', user_id
-            ).eq('job_id', job_id).execute()
-
-            if result.data:
-                shortlisted_jobs.extend(result.data)
+        # Fetch job details in a single query (avoids N+1 per job_id)
+        job_ids = list(connect_request.shortlisted_job_ids)
+        result = await db_auth_manager.supabase.table('shortlisted_jobs').select('*').eq(
+            'user_id', user_id
+        ).in_('job_id', job_ids).execute()
+        shortlisted_jobs = result.data or []
 
         if not shortlisted_jobs:
             logger.warning(f"⚠️ No shortlisted jobs found for user {user_id}")
@@ -1243,7 +1240,7 @@ async def track_job_intent(intent_request: TrackIntentRequest, request: Request)
             }
 
             # Try to insert into job_pipeline table
-            result = db_auth_manager.supabase.table('job_pipeline').insert(intent_data).execute()
+            result = await db_auth_manager.supabase.table('job_pipeline').insert(intent_data).execute()
 
             if result.data:
                 logger.info(f"✅ INTENT_TRACK: {intent_request.intent_type} for {intent_request.job_title} at {intent_request.company_name}")

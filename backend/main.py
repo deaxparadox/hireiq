@@ -178,7 +178,10 @@ def _slowapi_runtime_error_passthrough(request: Request, exc: RuntimeError):
     _logging.getLogger(__name__).error(
         "slowapi internal RuntimeError on %s (failing open): %s", request.url.path, exc
     )
-    return None  # None → sync_check_limits returns (None, False) → SlowAPIMiddleware calls call_next
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "Service temporarily unavailable. Please try again."},
+    )
 
 app.add_exception_handler(RuntimeError, _slowapi_runtime_error_passthrough)
 
@@ -327,14 +330,14 @@ async def root_health_check():
     try:
         from utils.db_auth import get_shared_supabase
 
-        db, err = get_shared_supabase()
+        db, err = await get_shared_supabase()
         if not db:
             raise RuntimeError(err or "Supabase client not configured")
 
-        def _probe():
-            return db.table("user_profiles").select("id").limit(1).execute()
-
-        await asyncio.wait_for(asyncio.to_thread(_probe), timeout=3.0)
+        await asyncio.wait_for(
+            db.table("user_profiles").select("id").limit(1).execute(),
+            timeout=3.0,
+        )
         checks["database"] = "ok"
     except asyncio.TimeoutError:
         checks["database"] = "timeout"
@@ -438,6 +441,13 @@ async def startup_event():
     configure_logging(level=logging.INFO)
     startup_logger = logging.getLogger(__name__)
 
+    # Initialize async Supabase clients (must be first — other startup steps use them)
+    try:
+        await db_auth_manager.initialize()
+        startup_logger.info("Redis: Supabase async clients initialized")
+    except Exception as e:
+        startup_logger.warning("Supabase async client initialization failed: %s", e)
+
     # Initialize Redis (graceful — no-op if REDIS_URL unset)
     try:
         from utils.redis_client import get_redis
@@ -455,7 +465,7 @@ async def startup_event():
     try:
         from utils.db_auth import get_shared_supabase
 
-        db_client, db_err = get_shared_supabase()
+        db_client, db_err = await get_shared_supabase()
         if db_client is None:
             startup_logger.warning(
                 "⚠️ A2 startup probe skipped — Supabase client unavailable (%s)", db_err
@@ -469,7 +479,7 @@ async def startup_event():
             ]
             for table, feature in OPTIONAL_TABLES:
                 try:
-                    db_client.table(table).select("*").limit(1).execute()
+                    await db_client.table(table).select("*").limit(1).execute()
                     startup_logger.info("✅ Optional table present: %s", table)
                 except (PostgrestAPIError, httpx.HTTPError, RuntimeError, ValueError, KeyError) as probe_exc:
                     msg = str(probe_exc).lower()
@@ -574,9 +584,9 @@ async def startup_event():
         from services.search.industry_resolver import init_industry_resolver
         from graph.components.search.utils import get_supabase_client
         
-        supabase_client, error = get_supabase_client()
+        supabase_client, error = await get_supabase_client()
         if supabase_client:
-            mappings_count = init_industry_resolver(supabase_client)
+            mappings_count = await init_industry_resolver(supabase_client)
             startup_logger.info(f"✅ Industry resolver initialized")
             startup_logger.info(f"   📊 Loaded {mappings_count} industry mappings from DB into memory")
             startup_logger.info(f"   🔍 Will auto-resolve unknown LinkedIn industry strings via fuzzy matching")
@@ -595,7 +605,7 @@ async def startup_event():
         from core.field_coverage import refresh_coverage_cache, get_coverage_stats
         from graph.components.search.utils import get_supabase_client
 
-        supabase_client, error = get_supabase_client()
+        supabase_client, error = await get_supabase_client()
         if supabase_client:
             await refresh_coverage_cache(supabase_client)
             stats = get_coverage_stats()
@@ -629,18 +639,25 @@ async def startup_event():
     
     # Database configuration validation
     startup_logger.info(f"\n🚀 Database Configuration Validation:")
-    startup_logger.error(f"   - Supabase URL: {'✅ Configured' if settings.supabase_url else '❌ Missing'}")
     if settings.supabase_url:
+        startup_logger.info(f"   - Supabase URL: ✅ Configured")
         startup_logger.info(f"     Preview: {settings.supabase_url[:30]}...")
-    startup_logger.error(f"   - Supabase Key: {'✅ Configured (' + str(len(settings.supabase_key)) + ' chars)' if settings.supabase_key else '❌ Missing'}")
-    
+    else:
+        startup_logger.error(f"   - Supabase URL: ❌ Missing")
+    if settings.supabase_key:
+        startup_logger.info(f"   - Supabase Key: ✅ Configured ({len(settings.supabase_key)} chars)")
+    else:
+        startup_logger.error(f"   - Supabase Key: ❌ Missing")
+
     # Test database connectivity
     db_available = is_database_available()
-    startup_logger.error(f"   - Database Manager: {'✅ Available' if db_available else '❌ Unavailable'}")
+    if db_available:
+        startup_logger.info(f"   - Database Manager: ✅ Available")
+    else:
+        startup_logger.warning(f"   - Database Manager: ❌ Unavailable")
     
     if db_available:
         try:
-            from utils.db_auth import db_auth_manager
             test_status = await db_auth_manager.get_migration_status()
             startup_logger.info(f"   - Migration Status: ✅ Accessible")
             if isinstance(test_status, dict) and 'error' not in test_status:
@@ -654,17 +671,20 @@ async def startup_event():
     
     # API configuration validation
     startup_logger.info(f"\n🚀 API Configuration:")
-    startup_logger.error(f"   - Google API Key: {'✅ Configured' if settings.google_api_key else '❌ Missing'}")
+    if settings.google_api_key:
+        startup_logger.info(f"   - Google API Key: ✅ Configured")
+    else:
+        startup_logger.error(f"   - Google API Key: ❌ Missing")
     startup_logger.info(f"   - Frontend URL: {settings.frontend_url}")
-    startup_logger.error(f"   - Debug Mode: {'✅ Enabled' if settings.debug else '❌ Disabled'}")
+    startup_logger.info(f"   - Debug Mode: {'✅ Enabled' if settings.debug else 'Disabled'}")
     
     # Feature availability summary
     startup_logger.info(f"\n🚀 Feature Availability:")
     startup_logger.info(f"   - Authentication: ✅ JWT Validation Enabled")
-    startup_logger.error(f"   - Database Auth: {'✅ Supabase Connected' if db_available else '❌ Local Fallback'}")
-    startup_logger.warning(f"   - Profile Sanitizer: {'✅ Available' if PROFILE_SANITIZER_AVAILABLE else '⚠️ Fallback'}")
+    startup_logger.info(f"   - Database Auth: {'✅ Supabase Connected' if db_available else '⚠️ Local Fallback'}")
+    startup_logger.info(f"   - Profile Sanitizer: {'✅ Available' if PROFILE_SANITIZER_AVAILABLE else '⚠️ Fallback (using passthrough)'}")
     startup_logger.info(f"   - Workflow: ✅ Enhanced with Pending Suggestions")
-    startup_logger.warning(f"   - Search: {'✅ Supabase Primary' if settings.supabase_key else '⚠️ Local JSON'}")
+    startup_logger.info(f"   - Search: {'✅ Supabase Primary' if settings.supabase_key else '⚠️ Local JSON'}")
     startup_logger.info(f"   - Profile Updates: ✅ User-Approved Only")
     
     startup_logger.info(f"\n{'✅' * 80}")

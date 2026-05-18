@@ -90,9 +90,9 @@ class WebhookService:
             self._db_manager = db_auth_manager
         return self._db_manager
 
-    def _get_service_client(self):
+    async def _get_service_client(self):
         """Get explicit service-role client for webhook-managed tables."""
-        client, _ = get_shared_supabase_service_role()
+        client, _ = await get_shared_supabase_service_role()
         return client
 
     def verify_signature(self, payload: bytes, headers: Mapping[str, str]) -> bool:
@@ -175,12 +175,12 @@ class WebhookService:
             return False  # No ID = can't dedupe, accept it
 
         db = self._get_db_manager()
-        service_client = self._get_service_client()
+        service_client = await self._get_service_client()
         if not db.is_available() or service_client is None:
             return False  # Can't check, accept it
 
         try:
-            result = service_client.table('email_events')\
+            result = await service_client.table('email_events')\
                 .select('id')\
                 .eq('resend_event_id', resend_event_id)\
                 .limit(1)\
@@ -235,12 +235,12 @@ class WebhookService:
             return
 
         db = self._get_db_manager()
-        service_client = self._get_service_client()
+        service_client = await self._get_service_client()
         if not db.is_available() or service_client is None:
             return
 
         try:
-            service_client.table('company_contacts')\
+            await service_client.table('company_contacts')\
                 .update({
                     'email_status': 'invalid',
                     'bounce_reason': bounce_reason,
@@ -270,12 +270,12 @@ class WebhookService:
         """Add email hash to suppression_list (matches email_service hash format)."""
         if not email_address:
             return
-        service_client = self._get_service_client()
+        service_client = await self._get_service_client()
         if service_client is None:
             return
         email_hash = hashlib.sha256(email_address.strip().lower().encode("utf-8")).hexdigest()
         try:
-            service_client.table("suppression_list").upsert(
+            await service_client.table("suppression_list").upsert(
                 {"email_hash": email_hash, "reason": reason},
                 on_conflict="email_hash",
             ).execute()
@@ -616,14 +616,14 @@ class WebhookService:
             SentEmailRecord if found, None otherwise
         """
         db = self._get_db_manager()
-        service_client = self._get_service_client()
+        service_client = await self._get_service_client()
 
         if not db.is_available() or service_client is None:
             logger.warning("DB_UNAVAILABLE: cannot find email")
             return None
 
         try:
-            result = service_client.table('sent_emails')\
+            result = await service_client.table('sent_emails')\
                 .select('*')\
                 .eq('external_id', external_id)\
                 .execute()
@@ -681,7 +681,7 @@ class WebhookService:
             resend_event_id: Resend's unique event ID for idempotency
         """
         db = self._get_db_manager()
-        service_client = self._get_service_client()
+        service_client = await self._get_service_client()
 
         if not db.is_available() or service_client is None:
             logger.warning("DB_UNAVAILABLE: skipping event storage")
@@ -700,7 +700,7 @@ class WebhookService:
             if resend_event_id:
                 insert_data['resend_event_id'] = resend_event_id
 
-            service_client.table('email_events').insert(insert_data).execute()
+            await service_client.table('email_events').insert(insert_data).execute()
 
             logger.debug(
                 "STORED_EMAIL_EVENT",
@@ -731,7 +731,7 @@ class WebhookService:
             update: Fields to update
         """
         db = self._get_db_manager()
-        service_client = self._get_service_client()
+        service_client = await self._get_service_client()
 
         if not db.is_available() or service_client is None:
             logger.warning("DB_UNAVAILABLE: skipping engagement update")
@@ -742,7 +742,7 @@ class WebhookService:
             return
 
         try:
-            service_client.table('sent_emails')\
+            await service_client.table('sent_emails')\
                 .update(update_dict)\
                 .eq('id', email_id)\
                 .execute()
@@ -783,7 +783,7 @@ class WebhookService:
             metadata: Webhook payload for activity metadata
         """
         db = self._get_db_manager()
-        service_client = self._get_service_client()
+        service_client = await self._get_service_client()
 
         if not db.is_available() or service_client is None:
             return
@@ -804,7 +804,7 @@ class WebhookService:
             return
 
         try:
-            service_client.table('activities').insert({
+            await service_client.table('activities').insert({
                 'user_id': email.user_id,
                 'contact_id': email.contact_id,
                 'company_id': email.company_id,

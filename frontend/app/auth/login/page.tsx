@@ -20,7 +20,7 @@ function LoginContent() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isForgotPasswordOpen, setIsForgotPasswordOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const { signIn, user, session, error, clearError } = useAuth();
+  const { signIn, user, session, loading: authLoading, error, clearError } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawReturnUrl = searchParams?.get('returnUrl') ?? '';
@@ -76,11 +76,14 @@ function LoginContent() {
   }, []);
 
   useEffect(() => {
-    if (user && session?.access_token) {
+    // Gate on !authLoading: onAuthStateChange sets loading=true while syncing
+    // the backend cookie. Only route after loading=false confirms the cookie
+    // is ready, preventing profile-completeness from firing before it exists.
+    if (user && session?.access_token && !authLoading) {
       routeAfterLogin();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, session?.access_token]);
+  }, [user, session?.access_token, authLoading]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

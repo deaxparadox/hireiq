@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Figtree, Source_Serif_4, DM_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/Toast";
@@ -41,6 +41,12 @@ import { AkiraFloatingVoiceGate } from "@/components/voice/AkiraFloatingVoiceGat
 import CookieConsentBanner from "@/components/custom-ui/CookieConsentBanner";
 import SubscriptionRetryBridge from "@/components/custom-ui/SubscriptionRetryBridge";
 import { RootErrorBoundary } from "@/components/custom-ui/RootErrorBoundary";
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
+};
 
 export const metadata: Metadata = {
   title: "Trajectry",

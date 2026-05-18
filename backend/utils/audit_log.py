@@ -3,6 +3,7 @@ Centralized audit logging for security events.
 Writes to audit_logs table when DB is available; otherwise keeps in-memory buffer.
 """
 
+import asyncio
 import logging
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -37,7 +38,8 @@ def log_audit_event(
         "details": details or {},
         "ip_address": ip_address,
     }
-    # Try DB insert
+    # Try DB insert — fire-and-forget via asyncio task since the client is async.
+    # Falls through to in-memory if no event loop is running (e.g. CLI/scripts).
     try:
         from utils.db_auth import db_auth_manager
         if db_auth_manager.supabase and db_auth_manager.is_available():
@@ -50,13 +52,22 @@ def log_audit_event(
                 "details": details or {},
                 "ip_address": ip_address,
             }
-            r = db_auth_manager.supabase.table("audit_logs").insert(row).execute()
-            if r.data and len(r.data) > 0:
-                event["id"] = r.data[0].get("id")
-                logger.info("AUDIT: %s by user=%s on %s", action, (actor_id or "")[:8], target_type)
+
+            async def _insert():
+                try:
+                    r = await db_auth_manager.supabase.table("audit_logs").insert(row).execute()
+                    if r.data and len(r.data) > 0:
+                        logger.info("AUDIT: %s by user=%s on %s", action, (actor_id or "")[:8], target_type)
+                except Exception:
+                    pass  # Best-effort — never block caller on audit failure
+
+            try:
+                loop = asyncio.get_running_loop()
+                loop.create_task(_insert())
                 return event
+            except RuntimeError:
+                pass  # No running loop — fall through to in-memory
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
-        # TD1-2: Avoid blind exception handling; audit logging should degrade on expected transport/DB issues.
         logger.debug("Audit DB insert failed, using memory: %s", e)
     # Fallback: in-memory
     event["id"] = str(len(_memory_log) + 1)
@@ -67,7 +78,7 @@ def log_audit_event(
     return event
 
 
-def get_audit_events(
+async def get_audit_events(
     limit: int = 50,
     offset: int = 0,
     action_filter: Optional[str] = None,
@@ -87,7 +98,7 @@ def get_audit_events(
                 q = q.ilike("action", f"%{escape_ilike(action_filter)}%")
             if actor_filter:
                 q = q.ilike("actor_email", f"%{escape_ilike(actor_filter)}%")
-            r = q.range(offset, offset + limit - 1).execute()
+            r = await q.range(offset, offset + limit - 1).execute()
             rows = r.data or []
             total = getattr(r, "count", None) if r else None
             if total is None:

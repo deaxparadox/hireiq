@@ -25,7 +25,7 @@ export default function FloatingActionButtons({
   nextTitle,
 }: FloatingActionButtonsProps) {
   return (
-    <div className="fixed bottom-6 right-8 flex items-center gap-3 z-[60] p-2 rounded-[22px] animate-fade-in-up">
+    <div className="fixed bottom-6 right-8 flex items-center gap-3 z-[var(--z-sticky)] p-2 rounded-[22px] animate-fade-in-up">
       <Button
         type="button"
         variant="outline"

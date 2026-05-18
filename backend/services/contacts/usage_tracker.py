@@ -55,7 +55,7 @@ def _today_utc_iso() -> str:
     return datetime.now(timezone.utc).date().isoformat()
 
 
-def _get_admin_client():
+async def _get_admin_client():
     """Return the service-role Supabase client.
 
     Reads must use service role to bypass the SELECT RLS policy that
@@ -64,7 +64,7 @@ def _get_admin_client():
     """
     from utils.db_auth import get_shared_supabase_service_role
 
-    client, err = get_shared_supabase_service_role()
+    client, err = await get_shared_supabase_service_role()
     if client is None:
         logger.warning("CONTACT_BUDGET: service-role client unavailable: %s", err)
     return client
@@ -83,12 +83,12 @@ async def check_contact_budget(user_id: str) -> BudgetStatus:
         # slips through, fail open rather than crashing the request.
         return BudgetStatus(allowed=True, used=0, cap=cap)
 
-    client = _get_admin_client()
+    client = await _get_admin_client()
     if client is None:
         return BudgetStatus(allowed=True, used=0, cap=cap)
 
     try:
-        result = (
+        result = await (
             client.table("contact_usage_daily")
             .select("lookup_count")
             .eq("user_id", user_id)
@@ -118,7 +118,7 @@ async def record_contact_lookup(user_id: str, company_key: Optional[str] = None)
     if not user_id:
         return
 
-    client = _get_admin_client()
+    client = await _get_admin_client()
     if client is None:
         return
 
@@ -127,7 +127,7 @@ async def record_contact_lookup(user_id: str, company_key: Optional[str] = None)
         # Try to increment an existing row first; if no row matched we
         # fall through to insert. Two queries instead of an RPC keeps
         # the migration footprint small (no Postgres function needed).
-        existing = (
+        existing = await (
             client.table("contact_usage_daily")
             .select("lookup_count")
             .eq("user_id", user_id)
@@ -137,7 +137,7 @@ async def record_contact_lookup(user_id: str, company_key: Optional[str] = None)
         )
         if existing.data:
             new_count = int(existing.data[0]["lookup_count"]) + 1
-            client.table("contact_usage_daily").update(
+            await client.table("contact_usage_daily").update(
                 {
                     "lookup_count": new_count,
                     "last_company_key": (company_key or "")[:200],
@@ -145,7 +145,7 @@ async def record_contact_lookup(user_id: str, company_key: Optional[str] = None)
                 }
             ).eq("user_id", user_id).eq("day_utc", today).execute()
         else:
-            client.table("contact_usage_daily").insert(
+            await client.table("contact_usage_daily").insert(
                 {
                     "user_id": user_id,
                     "day_utc": today,

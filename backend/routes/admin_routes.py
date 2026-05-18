@@ -49,7 +49,7 @@ class AdminResult(BaseModel):
     data: Optional[Any] = None
 
 
-def _get_current_user_role(request: Request) -> tuple:
+async def _get_current_user_role(request: Request) -> tuple:
     """Returns (current_user, role). Raises HTTPException if not authenticated."""
     current_user = get_current_user(request)
     if not current_user:
@@ -57,10 +57,10 @@ def _get_current_user_role(request: Request) -> tuple:
     try:
         # TD1-4: Reuse shared service-role Supabase client (avoid per-request AsyncClient).
         from utils.db_auth import get_shared_supabase_service_role
-        admin_client, err = get_shared_supabase_service_role()
+        admin_client, err = await get_shared_supabase_service_role()
         if not admin_client:
             raise HTTPException(status_code=500, detail=err or "Service key not configured")
-        user_data = admin_client.auth.admin.get_user_by_id(current_user.id)
+        user_data = await admin_client.auth.admin.get_user_by_id(current_user.id)
         role = (user_data.user.app_metadata or {}).get("role", "user") if user_data.user else "user"
         return current_user, role
     except HTTPException:
@@ -77,7 +77,7 @@ def _get_current_user_role(request: Request) -> tuple:
         return current_user, "user"
 
 
-def require_admin(request: Request) -> AuthenticatedUser:
+async def require_admin(request: Request) -> AuthenticatedUser:
     """Require authenticated admin. Raises 401/403 if not. Returns current_user.
 
     Previously bypassed the role check when settings.debug was true — every
@@ -85,7 +85,7 @@ def require_admin(request: Request) -> AuthenticatedUser:
     on your account (set it via SQL once during local setup). Auto-grant in
     DEBUG is too easy to leak to prod where the JWT bypass is also active.
     """
-    current_user, role = _get_current_user_role(request)
+    current_user, role = await _get_current_user_role(request)
     if role != "admin":
         raise HTTPException(status_code=403, detail="Admin access required")
     return current_user
@@ -183,17 +183,17 @@ async def set_user_role(role_request: SetRoleRequest, request: Request):
     Set a user's role in app_metadata (admin only)
     This uses Supabase Admin API with service role key
     """
-    current_user = require_admin(request)
+    current_user = await require_admin(request)
     try:
         # TD1-4: Reuse shared service-role Supabase client (avoid per-request AsyncClient).
         from utils.db_auth import get_shared_supabase_service_role
-        admin_client, err = get_shared_supabase_service_role()
+        admin_client, err = await get_shared_supabase_service_role()
         if not admin_client:
             raise HTTPException(status_code=500, detail=err or "Service key not configured")
         if role_request.role not in ["user", "admin"]:
             raise HTTPException(status_code=400, detail="Role must be 'user' or 'admin'")
         logger.info("🔐 ADMIN: Setting role '%s' for user %s", role_request.role, role_request.target_user_id)
-        result = admin_client.auth.admin.update_user_by_id(
+        result = await admin_client.auth.admin.update_user_by_id(
             role_request.target_user_id,
             {"app_metadata": {"role": role_request.role}}
         )
@@ -241,14 +241,14 @@ async def get_all_users(
     returned page (not the global total — gotrue does not return a total in
     the SDK response); clients page forward until they get less than per_page.
     """
-    current_user = require_admin(request)
+    current_user = await require_admin(request)
     try:
         # TD1-4: Reuse shared service-role Supabase client (avoid per-request AsyncClient).
         from utils.db_auth import get_shared_supabase_service_role
-        admin_client, err = get_shared_supabase_service_role()
+        admin_client, err = await get_shared_supabase_service_role()
         if not admin_client:
             raise HTTPException(status_code=500, detail=err or "Service key not configured")
-        users_response = admin_client.auth.admin.list_users(page=page, per_page=per_page)
+        users_response = await admin_client.auth.admin.list_users(page=page, per_page=per_page)
 
         users = []
         for user in users_response:
@@ -293,9 +293,9 @@ async def get_audit_logs(
     Get audit logs (admin only)
     Returns recent admin actions with filtering support
     """
-    require_admin(request)
+    await require_admin(request)
     try:
-        result = get_audit_events(
+        result = await get_audit_events(
             limit=limit,
             offset=offset,
             action_filter=action_filter,
@@ -315,16 +315,16 @@ async def get_admin_analytics(request: Request):
     Get platform analytics (admin only)
     Returns user statistics, activity metrics, etc.
     """
-    require_admin(request)
+    await require_admin(request)
     try:
         from datetime import datetime, timedelta, timezone
 
         # TD1-4: Reuse shared service-role Supabase client (avoid per-request AsyncClient).
         from utils.db_auth import get_shared_supabase_service_role
-        admin_client, err = get_shared_supabase_service_role()
+        admin_client, err = await get_shared_supabase_service_role()
         if not admin_client:
             raise HTTPException(status_code=500, detail=err or "Service key not configured")
-        users = admin_client.auth.admin.list_users()
+        users = await admin_client.auth.admin.list_users()
 
         # Calculate analytics
         total_users = len(users)
@@ -348,7 +348,7 @@ async def get_admin_analytics(request: Request):
             if u.created_at and u.created_at > seven_days_ago
         )
 
-        audit_summary = get_audit_events(limit=5)
+        audit_summary = await get_audit_events(limit=5)
         logger.info("✅ ADMIN: Analytics generated")
         return {
             "success": True,
@@ -390,7 +390,7 @@ async def get_pipeline_funnel(request: Request):
     Aggregate saved_companies by status + email send/open counts.
     Single-table queries only — no joins.
     """
-    require_admin(request)
+    await require_admin(request)
 
     from utils.db_auth import db_auth_manager
     if not db_auth_manager.is_available():
@@ -400,7 +400,7 @@ async def get_pipeline_funnel(request: Request):
 
     try:
         # Funnel: fetch all statuses, count in Python
-        status_result = db.table("saved_companies").select("status").execute()
+        status_result = await db.table("saved_companies").select("status").execute()
         status_counts: dict = defaultdict(int)
         for row in status_result.data or []:
             s = row.get("status")
@@ -411,11 +411,11 @@ async def get_pipeline_funnel(request: Request):
         funnel = {k: status_counts.get(k, 0) for k in funnel_keys if status_counts.get(k, 0) > 0 or k in ("saved", "contacted", "applied", "interviewing", "offer")}
 
         # Email metrics: sent count (outreach only)
-        sent_result = db.table("sent_emails").select("id", count="exact").neq("email_type", "digest").execute()
+        sent_result = await db.table("sent_emails").select("id", count="exact").neq("email_type", "digest").execute()
         sent_count = sent_result.count if sent_result.count is not None else len(sent_result.data or [])
 
         # Open count from email_events
-        opened_result = db.table("email_events").select("id", count="exact").eq("event_type", "opened").execute()
+        opened_result = await db.table("email_events").select("id", count="exact").eq("event_type", "opened").execute()
         opened_count = opened_result.count if opened_result.count is not None else len(opened_result.data or [])
 
         open_rate = round(opened_count / sent_count, 4) if sent_count > 0 else 0.0
@@ -444,14 +444,14 @@ async def get_admin_feedback_analytics(request: Request):
     Platform-wide feedback analytics (admin only).
     Same logic as /api/feedback/analytics but without user_id filter.
     """
-    require_admin(request)
+    await require_admin(request)
 
     from utils.db_auth import db_auth_manager
     if not db_auth_manager.is_available():
         raise HTTPException(status_code=503, detail="Database unavailable")
 
     try:
-        result = db_auth_manager.supabase.table("user_feedback").select("feedback_type, feedback_value").execute()
+        result = await db_auth_manager.supabase.table("user_feedback").select("feedback_type, feedback_value").execute()
         rows = result.data or []
 
         total = len(rows)
@@ -482,15 +482,15 @@ async def get_admin_growth(request: Request):
     Daily new signup counts for the last 30 days.
     Reuses the list_users() service-role call; buckets created_at by date in Python.
     """
-    require_admin(request)
+    await require_admin(request)
 
     try:
         from utils.db_auth import get_shared_supabase_service_role
-        admin_client, err = get_shared_supabase_service_role()
+        admin_client, err = await get_shared_supabase_service_role()
         if not admin_client:
             raise HTTPException(status_code=500, detail=err or "Service key not configured")
 
-        users = admin_client.auth.admin.list_users()
+        users = await admin_client.auth.admin.list_users()
     except HTTPException:
         raise
     except (ImportError, AttributeError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
@@ -530,8 +530,8 @@ async def test_db_connection(request: Request):
     # SEC-6: Restrict to debug mode and require admin auth
     if not settings.debug:
         raise HTTPException(status_code=404, detail="Debug endpoints disabled")
-    require_admin(request)
-    
+    await require_admin(request)
+
     try:
         logger.info(f"🧪 DB_CONNECTION_TEST: Starting comprehensive test")
 

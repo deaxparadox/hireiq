@@ -96,7 +96,7 @@ class StripeBillingService:
         )
         return "cancelled"
 
-    def _upsert_billing_fields(self, *, user_id: str, email: Optional[str], fields: dict[str, Any]) -> None:
+    async def _upsert_billing_fields(self, *, user_id: str, email: Optional[str], fields: dict[str, Any]) -> None:
         """Single write path for billing fields in user_profiles."""
         if not db_auth_manager.supabase:
             return
@@ -110,7 +110,7 @@ class StripeBillingService:
         }
         payload = {k: v for k, v in payload.items() if v is not None}
         try:
-            existing = (
+            existing = await (
                 db_auth_manager.supabase.table("user_profiles")
                 .select("id")
                 .eq("user_id", user_id)
@@ -118,17 +118,17 @@ class StripeBillingService:
                 .execute()
             )
             if existing.data:
-                db_auth_manager.supabase.table("user_profiles").update(payload).eq("user_id", user_id).execute()
+                await db_auth_manager.supabase.table("user_profiles").update(payload).eq("user_id", user_id).execute()
             else:
-                db_auth_manager.supabase.table("user_profiles").insert(payload).execute()
+                await db_auth_manager.supabase.table("user_profiles").insert(payload).execute()
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as exc:
             logger.error("BILLING: failed to upsert billing fields for user=%s: %s", user_id[:8], exc)
             raise
 
-    def _load_billing_row(self, user_id: str) -> dict[str, Any]:
+    async def _load_billing_row(self, user_id: str) -> dict[str, Any]:
         if not db_auth_manager.supabase:
             return {}
-        result = (
+        result = await (
             db_auth_manager.supabase.table("user_profiles")
             .select(
                 "resume_email, subscription_status, trial_expires_at, subscription_current_period_end, "
@@ -140,8 +140,8 @@ class StripeBillingService:
         )
         return result.data[0] if result.data else {}
 
-    def ensure_customer(self, *, user_id: str, email: str) -> str:
-        row = self._load_billing_row(user_id)
+    async def ensure_customer(self, *, user_id: str, email: str) -> str:
+        row = await self._load_billing_row(user_id)
         existing_customer_id = row.get("stripe_customer_id")
         if existing_customer_id:
             return str(existing_customer_id)
@@ -154,7 +154,7 @@ class StripeBillingService:
             }
         )
         customer_id = str(_stripe_attr(customer, "id"))
-        self._upsert_billing_fields(
+        await self._upsert_billing_fields(
             user_id=user_id,
             email=email,
             fields={"stripe_customer_id": customer_id},
@@ -163,7 +163,7 @@ class StripeBillingService:
 
     async def get_status(self, *, user_id: str, email: str) -> BillingStatusResult:
         access: SubscriptionAccess = await subscription_service.get_access(user_id=user_id, email=email)
-        row = self._load_billing_row(user_id)
+        row = await self._load_billing_row(user_id)
         return BillingStatusResult(
             subscription_status=access.status,
             stripe_customer_id=row.get("stripe_customer_id"),
@@ -174,9 +174,9 @@ class StripeBillingService:
             access_allowed=access.access_allowed,
         )
 
-    def create_checkout_session(self, *, user_id: str, email: str, plan: str) -> CheckoutSessionResult:
+    async def create_checkout_session(self, *, user_id: str, email: str, plan: str) -> CheckoutSessionResult:
         client = self._get_client()
-        customer_id = self.ensure_customer(user_id=user_id, email=email)
+        customer_id = await self.ensure_customer(user_id=user_id, email=email)
         price_id = self._price_id_for_plan(plan)
         session = client.v1.checkout.sessions.create(
             params={
@@ -194,11 +194,11 @@ class StripeBillingService:
             session_id=str(_stripe_attr(session, "id")),
         )
 
-    def create_billing_portal_session(self, *, user_id: str, email: str) -> str:
-        row = self._load_billing_row(user_id)
+    async def create_billing_portal_session(self, *, user_id: str, email: str) -> str:
+        row = await self._load_billing_row(user_id)
         customer_id = row.get("stripe_customer_id")
         if not customer_id:
-            customer_id = self.ensure_customer(user_id=user_id, email=email)
+            customer_id = await self.ensure_customer(user_id=user_id, email=email)
 
         client = self._get_client()
         portal = client.v1.billing_portal.sessions.create(
@@ -215,7 +215,7 @@ class StripeBillingService:
         client = self._get_client()
         return client.construct_event(payload, signature, settings.stripe_webhook_secret)
 
-    def handle_webhook_event(self, event: Any) -> None:
+    async def handle_webhook_event(self, event: Any) -> None:
         event_type = _stripe_attr(event, "type")
         if event_type not in {
             "checkout.session.completed",
@@ -245,7 +245,7 @@ class StripeBillingService:
             current_period_end = None
 
         if not user_id and customer_id:
-            result = (
+            result = await (
                 db_auth_manager.supabase.table("user_profiles")
                 .select("user_id, resume_email")
                 .eq("stripe_customer_id", customer_id)
@@ -258,7 +258,7 @@ class StripeBillingService:
             logger.warning("BILLING: webhook ignored, no user mapping for event=%s", event_type)
             return
 
-        row = self._load_billing_row(user_id)
+        row = await self._load_billing_row(user_id)
         email = row.get("resume_email")
         subscription_status = self.map_stripe_status(stripe_status)
         fields = {
@@ -272,7 +272,7 @@ class StripeBillingService:
                 else row.get("subscription_current_period_end")
             ),
         }
-        self._upsert_billing_fields(user_id=user_id, email=email, fields=fields)
+        await self._upsert_billing_fields(user_id=user_id, email=email, fields=fields)
 
 
 stripe_billing_service = StripeBillingService()

@@ -46,14 +46,14 @@ class CoverLetterService:
         if not client:
             raise RuntimeError("Database unavailable")
 
-        profile_result = (
+        profile_result = await (
             client.table("user_profiles")
             .select("resume_skills, resume_work_experience, raw_cv_text, target_role, current_role, availability_to_start, persona_summary_json, quantified_achievements")
             .eq("user_id", user_id)
             .limit(1)
             .execute()
         )
-        job_result = (
+        job_result = await (
             client.table("jobs")
             .select("*")
             .eq("id", job_id)
@@ -71,7 +71,7 @@ class CoverLetterService:
 
         # Resolve company via job's own FK — avoids UUID drift between saved_companies and jobs table
         resolved_company_id = job.get("company_id") or company_id
-        company_result = (
+        company_result = await (
             client.table("companies")
             .select("*")
             .eq("id", resolved_company_id)

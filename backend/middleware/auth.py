@@ -299,11 +299,10 @@ class SupabaseJWTValidator:
             return None
 
         if settings.debug:
-            # SECURITY: signature verification BYPASSED. The startup guard
-            # in main.py refuses to boot if DEBUG=true with any prod signal,
-            # but log every bypass so it shows up in any monitoring that
-            # accidentally finds itself reading dev logs.
-            logger.warning("AUTH_BYPASS: JWT decoded without signature check (DEBUG=true)")
+            # SECURITY: signature verification BYPASSED. The startup already
+            # logs a one-time WARNING about DEBUG=true. Per-request bypass log
+            # is INFO (file only) to avoid terminal flood in dev.
+            logger.info("AUTH_BYPASS: JWT decoded without signature check (DEBUG=true)")
             user = self._validate_token_debug(token)
         elif not self.jwt_secret and not self.supabase_url:
             logger.warning(
@@ -369,6 +368,14 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
                 user = await jwt_validator.validate_token(token)
                 if user:
                     _request_access_token.set(token)
+                    # Pre-build the request-scoped async Supabase client so
+                    # db_auth_manager.supabase property can return it synchronously.
+                    # This restores user-JWT auth for RLS without making the property async.
+                    try:
+                        from utils.db_auth import get_request_scoped_supabase
+                        await get_request_scoped_supabase(token)
+                    except Exception:
+                        pass  # Best-effort; falls back to anon client
                     # SEC: log user.id[:8] (UUID slice, not PII) instead of email.
                     # This fires on EVERY authenticated request — at scale that's
                     # thousands of email-tagged log lines/day in CloudWatch/Datadog,

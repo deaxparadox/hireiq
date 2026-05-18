@@ -541,7 +541,7 @@ async def compute_tier_with_job_matching(
         jobs_query = jobs_query.in_("company_id", company_ids)
         jobs_query = jobs_query.eq("status", "open")
         jobs_query = jobs_query.limit(MAX_TOTAL_JOBS)
-        jobs_result = jobs_query.execute()
+        jobs_result = await jobs_query.execute()
         all_jobs = jobs_result.data or []
 
         logger.info(f"[{thread_id}] Fetched {len(all_jobs)} open jobs for tiering")

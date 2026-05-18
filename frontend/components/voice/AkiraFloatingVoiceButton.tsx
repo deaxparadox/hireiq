@@ -80,7 +80,7 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
   };
 
   return (
-    <div className="fixed bottom-8 right-8 z-[100] flex flex-col items-end gap-4">
+    <div className="fixed bottom-8 right-8 z-[var(--z-overlay)] flex flex-col items-end gap-4">
       {/* The Floating Button (rendered first so the call card appears below it) */}
       <motion.button
         onMouseEnter={() => setIsHovered(true)}

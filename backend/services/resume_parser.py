@@ -3,11 +3,14 @@
 
 from __future__ import annotations
 
+import asyncio
 import io
 import json
 import logging
 import re
 from typing import Any, Dict, List, Tuple
+
+import httpx
 
 from core.llm import llm_no_think as _resume_llm
 
@@ -211,8 +214,12 @@ RESUME TEXT:
 ---
 """
 
-    response = await _resume_llm.ainvoke(prompt)
-    raw = response.content if hasattr(response, "content") else str(response)
+    try:
+        response = await _resume_llm.ainvoke(prompt)
+        raw = response.content if hasattr(response, "content") else str(response)
+    except (asyncio.TimeoutError, httpx.HTTPError, ConnectionError, RuntimeError, ValueError, TypeError) as e:
+        logger.warning("resume_parser: Gemini call failed (%s) — returning empty parse", type(e).__name__)
+        return {}, {}
     m = re.search(r"\{[\s\S]*\}", raw)
     if not m:
         logger.warning("resume_parser: no JSON object in Gemini response")

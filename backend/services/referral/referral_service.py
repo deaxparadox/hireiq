@@ -29,14 +29,14 @@ class ReferralService:
     # Code management                                                      #
     # ------------------------------------------------------------------ #
 
-    def get_code(self, user_id: str) -> Optional[str]:
+    async def get_code(self, user_id: str) -> Optional[str]:
         """Return existing code for user, or None if not yet generated."""
         from utils.db_auth import db_auth_manager
 
         if not db_auth_manager.is_available():
             return None
         try:
-            result = (
+            result = await (
                 db_auth_manager.supabase.table("referral_codes")
                 .select("code")
                 .eq("user_id", user_id)
@@ -48,14 +48,14 @@ class ReferralService:
             logger.warning("REFERRAL_GET_CODE_ERROR user_id=%s", user_id, exc_info=True)
             return None
 
-    def ensure_code(self, user_id: str) -> Optional[str]:
+    async def ensure_code(self, user_id: str) -> Optional[str]:
         """Return existing code, creating one if it doesn't exist yet."""
-        existing = self.get_code(user_id)
+        existing = await self.get_code(user_id)
         if existing:
             return existing
-        return self._create_code(user_id)
+        return await self._create_code(user_id)
 
-    def _create_code(self, user_id: str) -> Optional[str]:
+    async def _create_code(self, user_id: str) -> Optional[str]:
         from utils.db_auth import db_auth_manager
 
         if not db_auth_manager.is_available():
@@ -65,7 +65,7 @@ class ReferralService:
         for _ in range(5):
             code = _generate_code()
             try:
-                result = (
+                result = await (
                     db_auth_manager.supabase.table("referral_codes")
                     .insert({"id": str(uuid.uuid4()), "user_id": user_id, "code": code})
                     .execute()
@@ -86,7 +86,7 @@ class ReferralService:
     # Click tracking                                                       #
     # ------------------------------------------------------------------ #
 
-    def log_click(self, code: str, ip: Optional[str] = None) -> Optional[str]:
+    async def log_click(self, code: str, ip: Optional[str] = None) -> Optional[str]:
         """Insert a click record; returns click_id or None."""
         from utils.db_auth import db_auth_manager
 
@@ -98,7 +98,7 @@ class ReferralService:
         )
         click_id = str(uuid.uuid4())
         try:
-            result = (
+            result = await (
                 db_auth_manager.supabase.table("referral_clicks")
                 .insert({
                     "id": click_id,
@@ -113,7 +113,7 @@ class ReferralService:
             logger.warning("REFERRAL_CLICK_ERROR code=%s", code, exc_info=True)
             return None
 
-    def convert(self, code: str, referred_user_id: str) -> bool:
+    async def convert(self, code: str, referred_user_id: str) -> bool:
         """Mark the most recent unconverted click for this code as converted."""
         from utils.db_auth import db_auth_manager
 
@@ -121,7 +121,7 @@ class ReferralService:
             return False
         try:
             # Find most recent unconverted click
-            result = (
+            result = await (
                 db_auth_manager.supabase.table("referral_clicks")
                 .select("id")
                 .eq("referral_code", code)
@@ -140,7 +140,7 @@ class ReferralService:
             # request claimed the click between our SELECT and UPDATE, the .eq filter
             # matches zero rows and result.data is empty — we report not-converted
             # so callers don't double-credit the referrer.
-            update_result = (
+            update_result = await (
                 db_auth_manager.supabase.table("referral_clicks")
                 .update({
                     "converted": True,
@@ -165,16 +165,16 @@ class ReferralService:
     # Stats                                                                #
     # ------------------------------------------------------------------ #
 
-    def get_stats(self, user_id: str) -> Dict[str, Any]:
+    async def get_stats(self, user_id: str) -> Dict[str, Any]:
         """Return click/conversion counts for the user's referral code."""
-        code = self.get_code(user_id)
+        code = await self.get_code(user_id)
         if not code:
             return {"code": None, "total_clicks": 0, "conversions": 0}
 
         from utils.db_auth import db_auth_manager
 
         try:
-            result = (
+            result = await (
                 db_auth_manager.supabase.table("referral_clicks")
                 .select("converted")
                 .eq("referral_code", code)
@@ -192,11 +192,11 @@ class ReferralService:
     # Code lookup (for click endpoint)                                     #
     # ------------------------------------------------------------------ #
 
-    def code_exists(self, code: str) -> bool:
+    async def code_exists(self, code: str) -> bool:
         from utils.db_auth import db_auth_manager
 
         try:
-            result = (
+            result = await (
                 db_auth_manager.supabase.table("referral_codes")
                 .select("code")
                 .eq("code", code)

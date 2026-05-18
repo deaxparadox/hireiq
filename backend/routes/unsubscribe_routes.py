@@ -26,7 +26,7 @@ async def unsubscribe(token: str = Query(..., description="Signed unsubscribe to
     if not db_auth_manager.is_available():
         return HTMLResponse("<h3>Unsubscribe temporarily unavailable. Please try later.</h3>", status_code=503)
 
-    service_client, _ = get_shared_supabase_service_role()
+    service_client, _ = await get_shared_supabase_service_role()
     if service_client is None:
         return HTMLResponse("<h3>Unsubscribe temporarily unavailable. Please try later.</h3>", status_code=503)
 
@@ -34,7 +34,7 @@ async def unsubscribe(token: str = Query(..., description="Signed unsubscribe to
     now = datetime.now(timezone.utc).isoformat()
 
     try:
-        service_client.table("suppression_list").upsert(
+        await service_client.table("suppression_list").upsert(
             {
                 "email_hash": email_hash,
                 "reason": "user_unsubscribe",
@@ -44,7 +44,7 @@ async def unsubscribe(token: str = Query(..., description="Signed unsubscribe to
             on_conflict="email_hash",
         ).execute()
 
-        service_client.table("company_contacts").update(
+        await service_client.table("company_contacts").update(
             {
                 "email_status": "unsubscribed",
                 "updated_at": now,
