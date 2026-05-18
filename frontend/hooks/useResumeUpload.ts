@@ -58,6 +58,7 @@ export function useResumeUpload({ onSuccess }: UseResumeUploadOptions = {}) {
       const data = await apiClient<{ parsed_profile?: Record<string, unknown>; raw_cv_text?: string; raw_cv_filename?: string; email_mismatch?: boolean; resume_email?: string }>('/user/upload-resume', {
         method: 'POST',
         signal: controller.signal,
+        timeoutMs: 90_000,
         body: fd,
       });
 
