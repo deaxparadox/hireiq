@@ -280,13 +280,13 @@ class EmailService:
             return True, "Suppression check unavailable"
         return False, None
 
-    def _get_referral_code(self, user_id: str) -> Optional[str]:
+    async def _get_referral_code(self, user_id: str) -> Optional[str]:
         """Look up the sender's referral code for CTA injection. Never raises."""
         try:
             from utils.db_auth import db_auth_manager
             if not db_auth_manager.is_available():
                 return None
-            result = (
+            result = await (
                 db_auth_manager.supabase.table("referral_codes")
                 .select("code")
                 .eq("user_id", user_id)
@@ -488,7 +488,7 @@ class EmailService:
 
         # From address (platform sends on behalf of user)
         from_email = f"{user_name} <noreply@{self.from_domain}>"
-        referral_code = self._get_referral_code(user_id)
+        referral_code = await self._get_referral_code(user_id)
         body_with_footer, list_unsubscribe_header = self._append_unsubscribe_footer(
             to_email, body_html, referral_code=referral_code
         )

@@ -1048,7 +1048,7 @@ class CompanyTieringService:
             # - salary_min/max: Available for future salary filtering
             # Sprint 3b Story 2: onet + first_seen_at + structured job locations for composite scoring.
             # SC-1: Added extracted_skills column for real skills (not PredictLeads keywords)
-            result = self.supabase.table('jobs').select(
+            result = await self.supabase.table('jobs').select(
                 'id, company_id, title, description, seniority, location, location_data, status, '
                 'posted_at, last_seen_at, first_seen_at, language, salary_min, salary_max, '
                 'salary_min_usd, salary_max_usd, salary_time_unit, employment_type, '
