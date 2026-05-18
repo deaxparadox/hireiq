@@ -284,12 +284,13 @@ class IndustryResolver:
         
         # Persist to DB (best effort, don't block if it fails)
         try:
-            from utils.db_auth import db_auth_manager
-            if not db_auth_manager.is_available():
-                logger.debug("IndustryResolver: DB not available, skipping persist")
+            from utils.db_auth import get_shared_supabase_service_role
+            service_client, service_err = await get_shared_supabase_service_role()
+            if not service_client:
+                logger.debug("IndustryResolver: service role client unavailable, skipping persist: %s", service_err)
                 return
-            
-            await db_auth_manager.supabase.table("industry_mappings").upsert(
+
+            await service_client.table("industry_mappings").upsert(
                 {
                     "linkedin_string": linkedin_string,
                     "ontology_key": ontology_key,

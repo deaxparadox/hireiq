@@ -1101,6 +1101,11 @@ async def get_user_conversations(user_id: str, limit: int = 10) -> List[Dict[str
 
 async def log_user_interaction(thread_id: str, user_id: Optional[str], interaction_data: Dict[str, Any]) -> bool:
     """Log a user interaction (PRESERVED)"""
+    import uuid as _uuid
+    try:
+        _uuid.UUID(str(thread_id))
+    except (ValueError, AttributeError, TypeError):
+        return False  # guest/non-UUID session — interaction_logs.thread_id is UUID
     print(f"📝 MAIN->DB: log_user_interaction({thread_id}, {user_id})")
     full_data = {
         'thread_id': thread_id,

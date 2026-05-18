@@ -69,4 +69,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
 # uvicorn so it inherits PID 1 and SIGTERM reaches the FastAPI shutdown
 # event handler. Without `exec`, the shell stays PID 1 and swallows the
 # signal — graceful shutdown never fires.
-CMD ["sh", "-c", "exec uvicorn main:app --host 0.0.0.0 --port ${PORT}"]
+CMD ["sh", "-c", "exec uvicorn main:app --host 0.0.0.0 --port ${PORT} --workers ${UVICORN_WORKERS:-4}"]

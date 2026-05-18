@@ -181,13 +181,14 @@ export async function apiClient<T = unknown>(
   const url = buildUrl(path);
   const sanitizedHeaders = stripAuthorizationHeader(extraHeaders ?? {});
   const baseMaxRetries = retries ?? (isRetryableMethod(fetchOptions.method) ? 2 : 0);
+  const effectiveTimeout = timeoutMs ?? 30_000;
   // The subscription-unavailable case may force extra retries on non-idempotent
   // requests since the request was rejected before processing.
   let maxRetries = baseMaxRetries;
   let subscriptionRetryNotified = false;
 
   for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
-    const { signal, cleanup } = createRequestSignal(fetchOptions.signal, timeoutMs);
+    const { signal, cleanup } = createRequestSignal(fetchOptions.signal, effectiveTimeout);
 
     try {
       const response = await fetch(url, {
