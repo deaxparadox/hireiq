@@ -699,13 +699,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
             (transferable_industries.also_fits?.length ?? 0) > 0
         ) && (
           <PersonaSectionRow
-            icon={
-              <IconBadge tone="green">
-                <Compass />
-              </IconBadge>
-            }
             title="Where they could fit"
-            tag="fit"
             subtitle="Industries with strong demand for this skill stack — primary fits plus adjacent options worth exploring."
           >
             <div className="space-y-4">
