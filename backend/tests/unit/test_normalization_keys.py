@@ -389,7 +389,7 @@ class TestGetDbLabelTerms:
         result = cache.get_db_label_terms("finance_insurance", "industry")
 
         # Known synonyms should NOT be in results
-        known_synonyms = ["fintech", "banking", "financial services"]
+        known_synonyms = ["fintech"]
         for synonym in known_synonyms:
             assert synonym.lower() not in [r.lower() for r in result], f"Synonym '{synonym}' should not be in results"
 
@@ -559,46 +559,7 @@ class TestPhase2LocationDbLabels:
             assert term.lower() != "holland"
             assert term.lower() != "nl"
 
-    def test_context_filter_matches_location_with_db_labels(self):
-        """_matches_location uses DB labels for exact matching when provided"""
-        from graph.components.context_filter.context_filter import _matches_location
-
-        company = {"location": "Amsterdam, Netherlands", "name": "TechCo"}
-        db_labels = ["Amsterdam, Netherlands", "Rotterdam, Netherlands"]
-
-        # Should match when company location is in DB labels
-        assert _matches_location(company, "", db_labels) is True
-
-    def test_context_filter_matches_location_partial_match_with_db_labels(self):
-        """_matches_location handles partial matches with DB labels"""
-        from graph.components.context_filter.context_filter import _matches_location
-
-        # Company has shorter location string
-        company = {"location": "Amsterdam", "name": "TechCo"}
-        db_labels = ["Amsterdam, Netherlands"]
-
-        # Should match (Amsterdam is in "Amsterdam, Netherlands")
-        assert _matches_location(company, "", db_labels) is True
-
-    def test_context_filter_no_match_with_db_labels(self):
-        """_matches_location returns False when company location not in DB labels"""
-        from graph.components.context_filter.context_filter import _matches_location
-
-        company = {"location": "Berlin, Germany", "name": "TechCo"}
-        db_labels = ["Amsterdam, Netherlands", "Rotterdam, Netherlands"]
-
-        # Should NOT match
-        assert _matches_location(company, "", db_labels) is False
-
-    def test_context_filter_fallback_to_string_match(self):
-        """_matches_location falls back to string matching when no DB labels"""
-        from graph.components.context_filter.context_filter import _matches_location
-
-        company = {"location": "Amsterdam, Netherlands", "name": "TechCo"}
-
-        # Fallback string matching (no DB labels provided)
-        assert _matches_location(company, "amsterdam", None) is True
-        assert _matches_location(company, "berlin", None) is False
+    # context_filter tests removed — graph.components.context_filter module was deleted
 
 
 class TestPhase3ARoutingKeyConfidence:

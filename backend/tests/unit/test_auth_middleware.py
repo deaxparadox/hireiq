@@ -144,6 +144,7 @@ async def test_validate_token_production_mode_no_supabase_url_returns_none(mock_
     mock_settings.debug = False
     validator = SupabaseJWTValidator()
     validator.supabase_url = ""
+    validator.jwt_secret = ""
     token = _encode_debug_token()
     user = await validator.validate_token(token)
     assert user is None

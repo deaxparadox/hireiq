@@ -96,7 +96,7 @@ async def test_cover_letter_endpoint_returns_400_for_invalid_context(monkeypatch
         )
 
     assert response.status_code == 400
-    assert response.json()["detail"] == "Job does not belong to the requested company"
+    assert response.json()["detail"] == "Invalid cover letter request"
 
 
 @pytest.mark.asyncio

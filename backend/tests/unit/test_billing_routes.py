@@ -97,4 +97,4 @@ async def test_stripe_webhook_rejects_invalid_signature(monkeypatch):
         )
 
     assert response.status_code == 400
-    assert response.json()["detail"] == "Invalid Stripe signature"
+    assert response.json()["detail"] == "Invalid webhook payload"

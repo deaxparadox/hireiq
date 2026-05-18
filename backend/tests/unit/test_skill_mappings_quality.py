@@ -240,7 +240,7 @@ class TestGetSkillsForProfessionIntegration:
         "civil_engineer": ["Structural", "Geotechnical", "CAD"],
         "electrical_engineer": ["Circuit", "PCB", "MATLAB"],
         "software_engineer": ["Python", "Algorithm", "Git"],
-        "hr_manager": ["HR", "Employee", "Talent"],
+        "hr_business_partner": ["HR", "Employee", "Talent"],
     }
 
     def test_spot_check_professions_return_relevant_skills(self):

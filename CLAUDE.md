@@ -45,6 +45,42 @@ Root cause: duplicate `genai.configure()` creates global state pollution between
    For any non-trivial fix: state the root cause, the permanent solution, and what "fixed"
    looks like in production logs/metrics before touching code.
 
+**SUPABASE — NEVER use sync .execute() inside async handlers:**
+```python
+# WRONG: blocks the entire uvicorn event loop
+async def get_user_profile(self, user_id):
+    result = self.supabase.table('user_profiles').select('*').eq('user_id', user_id).execute()
+
+# CORRECT: wrap sync calls in to_thread
+async def get_user_profile(self, user_id):
+    result = await asyncio.to_thread(
+        lambda: self.supabase.table('user_profiles').select('*').eq('user_id', user_id).execute()
+    )
+```
+Root cause: `create_client` (supabase==2.16.0) is synchronous. `.execute()` makes a blocking HTTP call. Inside `async def`, this freezes the event loop — no other request can process until Supabase responds. Works locally (1 user), breaks in prod (concurrent users). See `product-vision/incomplete/DEPLOYMENT_SYNC_ISSUES.txt` for full audit.
+
+**DOCKERFILE — NEVER bypass the app's worker config:**
+```dockerfile
+# WRONG: hardcodes single worker, ignores main.py --workers logic
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+# CORRECT: let the app manage workers
+CMD ["python", "main.py"]
+```
+Root cause: single-worker prod means one blocked request (sync DB call, slow LLM) stalls every other user. The app's entrypoint already handles `--workers` via env var.
+
+**HTTPX — ALWAYS set explicit timeout on external calls:**
+```python
+# WRONG: default timeout is infinite — hangs forever if upstream is down
+async with httpx.AsyncClient() as client:
+    resp = await client.get(url)
+
+# CORRECT: always set timeout (10s default, adjust per use case)
+async with httpx.AsyncClient(timeout=10) as client:
+    resp = await client.get(url)
+```
+Root cause: one hung external call (API down, DNS timeout) holds a worker indefinitely. With single/few workers this cascades into full outage.
+
 **CODE REVIEW RULES:**
 1. Do not delete or shorten functions unless explicitly requested
 2. Never make structural changes without explaining why first

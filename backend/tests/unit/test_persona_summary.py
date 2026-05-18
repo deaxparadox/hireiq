@@ -61,19 +61,19 @@ class TestBuildHeadline:
 
     def test_all_three_fields(self):
         result = _build_headline("Operations Director", "CTO", "Deep Tech")
-        assert result == "Operations Director → CTO in Deep Tech"
+        assert result == "Operations Director | Targeting CTO | Deep Tech"
 
     def test_current_and_target_role_only(self):
         result = _build_headline("Operations Director", "CTO", None)
-        assert result == "Operations Director → CTO"
+        assert result == "Operations Director | Targeting CTO"
 
     def test_target_role_only(self):
         result = _build_headline(None, "Data Scientist", None)
-        assert result == "Aspiring Data Scientist"
+        assert result == "Targeting Data Scientist"
 
     def test_current_role_only(self):
         result = _build_headline("Software Engineer", None, None)
-        assert result == "Software Engineer exploring new opportunities"
+        assert result == "Software Engineer"
 
     def test_no_roles(self):
         result = _build_headline(None, None, None)
@@ -84,14 +84,14 @@ class TestBuildHeadline:
         assert result == "Career explorer"
 
     def test_current_and_industry_no_target(self):
-        """Industry alone without target_role doesn't get used."""
+        """Current role with industry but no target uses pipe format."""
         result = _build_headline("PM", None, "Healthcare")
-        assert result == "PM exploring new opportunities"
+        assert result == "PM | Healthcare"
 
     def test_target_role_and_industry_no_current(self):
-        """Without current_role, falls to 'Aspiring target_role'."""
+        """Without current_role, uses 'Targeting target_role | industry'."""
         result = _build_headline(None, "UX Designer", "E-commerce")
-        assert result == "Aspiring UX Designer"
+        assert result == "Targeting UX Designer | E-commerce"
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -1031,7 +1031,7 @@ class TestGeneratePersonaSummary:
 
         # Response shape
         assert isinstance(result, PersonaSummaryResponse)
-        assert result.persona.headline == "Senior Software Engineer → Engineering Manager in FinTech"
+        assert result.persona.headline == "Senior Software Engineer | Targeting Engineering Manager | FinTech"
         assert len(result.persona.pitch) > 10
         assert result.persona.ai_verified is True
         assert result.persona.credibility_score == 0.78
@@ -1100,7 +1100,7 @@ class TestGeneratePersonaSummary:
                 user_id="user_123",
             )
 
-        assert result.persona.headline == "Analyst exploring new opportunities"
+        assert result.persona.headline == "Analyst"
         assert result.skill_plan is None
 
     @pytest.mark.asyncio
@@ -1129,8 +1129,8 @@ class TestGeneratePersonaSummary:
                 user_id=None,
             )
 
-        assert result.persona.headline == "PM → VP"
-        assert result.persona.pitch == "PM → VP"  # fallback to headline
+        assert result.persona.headline == "PM | Targeting VP"
+        assert result.persona.pitch == "PM | Targeting VP"  # fallback to headline
         assert result.metadata.llm_calls == 0
 
     @pytest.mark.asyncio
@@ -1148,7 +1148,7 @@ class TestGeneratePersonaSummary:
 
         # Should not raise — returns partial response
         assert isinstance(result, PersonaSummaryResponse)
-        assert result.persona.headline == "Engineer exploring new opportunities"
+        assert result.persona.headline == "Engineer"
         assert result.interview_profile is None
         assert result.skill_plan is None
         assert result.transferable_industries is None
@@ -1207,7 +1207,7 @@ class TestGeneratePersonaSummary:
 
         assert len(captured_prompt) == 1
         assert "Jane Doe" not in captured_prompt[0]
-        assert "Do not include the person's name" in captured_prompt[0]
+        assert "no name" in captured_prompt[0]
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

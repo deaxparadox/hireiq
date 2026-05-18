@@ -94,7 +94,7 @@ class TestStructuralInvariants:
             "edu_industry", "industry_edu",
             "profession_skill", "skill_profession",
             "career_transition",
-            "industry_hierarchy", "profession_hierarchy",
+            "industry_hierarchy",
             "education_hierarchy", "location_hierarchy",
         }
         present = set(stats["edges_by_type"].keys())

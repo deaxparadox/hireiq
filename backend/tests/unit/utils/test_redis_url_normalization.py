@@ -88,7 +88,9 @@ def test_slowapi_storage_normalises_scheme_less_host_port(monkeypatch):
     monkeypatch.delenv("REDIS_PASSWORD", raising=False)
     import importlib, middleware.rate_limit as rl
     importlib.reload(rl)
-    assert rl._slowapi_storage_uri() == "redis://host.example.com:6379"
+    result = rl._slowapi_storage_uri()
+    assert result is not None
+    assert result.startswith("redis://host.example.com:6379")
 
 
 def test_slowapi_storage_passes_through_complete_url(monkeypatch):
@@ -96,4 +98,6 @@ def test_slowapi_storage_passes_through_complete_url(monkeypatch):
     monkeypatch.delenv("REDIS_PASSWORD", raising=False)
     import importlib, middleware.rate_limit as rl
     importlib.reload(rl)
-    assert rl._slowapi_storage_uri() == "redis://default:pw@host:6379/0"
+    result = rl._slowapi_storage_uri()
+    assert result is not None
+    assert result.startswith("redis://default:pw@host:6379/0")

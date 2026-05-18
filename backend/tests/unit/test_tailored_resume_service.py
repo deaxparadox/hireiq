@@ -360,8 +360,8 @@ class TestRankExperience:
         ranked = self.svc._rank_experience(profile, self._job())
         assert ranked[0]["company"] == "Current Co"
 
-    def test_missing_endyear_sorts_below_dated_role_when_tied(self):
-        """Missing endYear (→ 0) sorts below a role with an explicit year when relevance is equal."""
+    def test_missing_endyear_treated_as_current(self):
+        """Missing endYear (→ 9999 via _sort_year) is treated as current, ranks above dated role."""
         profile = self._profile([
             {"company": "No Date Co", "role": "Python Engineer", "endYear": None,
              "description": ["Python engineering work"]},
@@ -369,7 +369,7 @@ class TestRankExperience:
              "description": ["Python engineering work"]},
         ])
         ranked = self.svc._rank_experience(profile, self._job())
-        assert ranked[-1]["company"] == "No Date Co"
+        assert ranked[0]["company"] == "No Date Co"
 
     def test_sort_year_present_returns_9999(self):
         from services.engage.tailored_resume_service import TailoredResumeService

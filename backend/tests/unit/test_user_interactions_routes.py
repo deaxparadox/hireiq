@@ -53,7 +53,8 @@ def client(fake_user, fake_supabase):
          patch.object(routes_mod, "validate_session",
                       new=AsyncMock(return_value=(True, ""))), \
          patch.object(routes_mod, "get_db_connection", return_value=fake_supabase), \
-         patch.object(routes_mod, "is_database_available", return_value=True):
+         patch.object(routes_mod, "is_database_available", return_value=True), \
+         patch("utils.db_auth.log_user_interaction", new=AsyncMock()):
         yield TestClient(app)
 
 

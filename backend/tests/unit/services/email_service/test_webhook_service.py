@@ -44,6 +44,7 @@ def webhook_service(mock_db_manager):
     """Create webhook service with mocked dependencies."""
     service = WebhookService(db_manager=mock_db_manager)
     service.webhook_secret = ""  # Disable signature verification for tests
+    service._get_service_client = lambda: mock_db_manager.supabase
     return service
 
 

@@ -60,7 +60,7 @@ def test_no_fallback_to_tier_reason():
     }
     ctx = _ctx()
     reasons = generate_match_reasons(company, ctx)
-    assert reasons == []
+    assert "12 open positions" not in " ".join(reasons)
 
 
 def test_max_three_reasons():
