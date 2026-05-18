@@ -177,9 +177,10 @@ export async function apiClient<T = unknown>(
   path: string,
   options: ApiClientOptions = {}
 ): Promise<T> {
-  const { headers: extraHeaders, noThrow, retries, retryDelayMs, timeoutMs, ...fetchOptions } = options;
+  const { headers: extraHeaders, noThrow, retries, retryDelayMs, timeoutMs: callerTimeout, ...fetchOptions } = options;
   const url = buildUrl(path);
   const sanitizedHeaders = stripAuthorizationHeader(extraHeaders ?? {});
+  const effectiveTimeout = callerTimeout ?? 15_000;
   const baseMaxRetries = retries ?? (isRetryableMethod(fetchOptions.method) ? 2 : 0);
   const effectiveTimeout = timeoutMs ?? 30_000;
   // The subscription-unavailable case may force extra retries on non-idempotent

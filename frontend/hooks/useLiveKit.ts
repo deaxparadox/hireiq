@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { getLiveKitToken, triggerPostVoiceTasks } from '../lib/livekitApi';
 import { useAuth } from './useAuth';
+import { useToast } from '../components/ui/Toast';
 import { debugLog, debugError } from '../lib/debugLog';
 
 import type { Room, RoomEvent, RemoteParticipant } from 'livekit-client';
@@ -29,6 +30,7 @@ export const useLiveKit = (): UseLiveKitReturn => {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isAgentSpeaking, setIsAgentSpeaking] = useState(false);
   const { session } = useAuth();
+  const toast = useToast();
 
   // Bug fix: prevent duplicate concurrent connect() calls. State updates are
   // async, so two rapid clicks (or React strict mode in dev) could both pass
@@ -106,7 +108,9 @@ export const useLiveKit = (): UseLiveKitReturn => {
           setIsConnected(false);
           setRoom(null);
           activeRoomRef.current = null;
-          void triggerPostVoiceTasks(); // enqueue LMR + persona update in background
+          triggerPostVoiceTasks().then((ok) => {
+            if (!ok) toast.warning('Profile update incomplete', 'Try refreshing the page to sync your profile.');
+          });
         });
 
         newRoom.on(RoomEvent.Reconnecting, () => {

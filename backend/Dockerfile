@@ -66,7 +66,7 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
     CMD curl --fail --silent --show-error "http://127.0.0.1:${PORT}/health" || exit 1
 
 # sh -c so $PORT expands at runtime; `exec` replaces the shell with
-# uvicorn so it inherits PID 1 and SIGTERM reaches the FastAPI shutdown
-# event handler. Without `exec`, the shell stays PID 1 and swallows the
-# signal — graceful shutdown never fires.
-CMD ["sh", "-c", "exec uvicorn main:app --host 0.0.0.0 --port ${PORT} --workers ${UVICORN_WORKERS:-4}"]
+# the python process so it inherits PID 1 and SIGTERM reaches the FastAPI
+# shutdown event handler. Uses main.py entry point so the multi-worker
+# logic (UVICORN_WORKERS, POSTGRES_CHECKPOINT_URL) is respected.
+CMD ["sh", "-c", "exec python main.py"]

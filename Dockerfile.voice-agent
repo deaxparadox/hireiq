@@ -13,4 +13,4 @@ RUN pip install --no-cache-dir -r /app/backend/requirements-voice-agent.txt
 COPY backend /app/backend
 
 # Run LiveKit worker in production mode.
-CMD ["python", "backend/agents/voice_agent.py", "dev"]
+CMD ["python", "backend/agents/voice_agent.py", "start"]

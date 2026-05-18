@@ -22,6 +22,9 @@ export interface ChatStreamRequest {
   message: string;
   thread_id?: string | null;
   signal?: AbortSignal;
+  /** Overall timeout in ms. Aborts the stream if no `done`/`error` event
+   *  arrives within this window. Defaults to 90 000 ms (90 s). */
+  timeoutMs?: number;
 }
 
 /**
@@ -31,10 +34,18 @@ export interface ChatStreamRequest {
  */
 export async function* streamChat(req: ChatStreamRequest): AsyncGenerator<ChatStreamEvent> {
   const url = `${API_URL}/chat/stream`;
+  const timeoutMs = req.timeoutMs ?? 90_000;
+
+  // Combine caller's abort signal with an automatic timeout so a hung
+  // backend doesn't leave the user stuck forever.
+  const signals: AbortSignal[] = [AbortSignal.timeout(timeoutMs)];
+  if (req.signal) signals.push(req.signal);
+  const combinedSignal = AbortSignal.any(signals);
+
   const response = await fetch(url, {
     method: 'POST',
     credentials: 'include',
-    signal: req.signal,
+    signal: combinedSignal,
     headers: {
       ...getAuthHeaders({}),
       'Content-Type': 'application/json',
