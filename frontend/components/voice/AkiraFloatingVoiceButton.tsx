@@ -33,11 +33,22 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
     isMuted,
     isSpeaking,
     isAgentSpeaking,
+    postVoiceStatus,
   } = useLiveKit();
 
   const [isHovered, setIsHovered] = useState(false);
   const [showCallUI, setShowCallUI] = useState(false);
   const [audioLevels, setAudioLevels] = useState({ micLevel: 0, remoteLevel: 0 });
+
+  useEffect(() => {
+    if (postVoiceStatus === 'updating') {
+      toast.info("Updating your profile...", "This takes up to a minute");
+    } else if (postVoiceStatus === 'done') {
+      toast.success("Profile updated", "Your matches will refresh shortly");
+    } else if (postVoiceStatus === 'timeout') {
+      toast.info("Profile update in progress", "Your matches will refresh soon");
+    }
+  }, [postVoiceStatus]);
 
   // Hide on Landing (/), About (/about), Auth pages, Explore pages (/app and /app/chat), Profile page, and Onboarding
   const isExcludedPage = 

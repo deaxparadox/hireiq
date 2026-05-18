@@ -63,17 +63,26 @@ def _build_location_or_clause(location: str) -> str:
     """
     Build a PostgREST `.or_()` clause for a location filter that is safe
     against embedded commas. Returns "" if location is unusable.
+
+    Handles both "city, country" ("Amsterdam, Netherlands") and
+    "country, country" ("Netherlands, Belgium") by generating ilike fallbacks
+    for every comma-separated part, not just the last one.
     """
+    raw_parts = [p.strip() for p in location.split(",") if p.strip()]
     parts = _parse_location_parts(location)
     terms: List[str] = []
     if parts["city"]:
         terms.append(f'location_data.cs.[{{"city":"{parts["city"]}"}}]')
     if parts["country"]:
         terms.append(f'location_data.cs.[{{"country":"{parts["country"]}"}}]')
-    if parts["fallback"]:
-        # location.ilike on the raw text column -- the wildcard match
-        # should succeed for both city-only and "city, country" rows.
-        terms.append(f"location.ilike.%{parts['fallback']}%")
+    # Generate ilike for ALL comma-separated parts so that "Netherlands, Belgium"
+    # matches companies in Netherlands as well as Belgium, not just Belgium.
+    seen: set = set()
+    for p in raw_parts:
+        term = f"location.ilike.%{p}%"
+        if term not in seen:
+            seen.add(term)
+            terms.append(term)
     return ",".join(terms)
 
 

@@ -69,7 +69,7 @@ export async function checkLiveKitHealth(): Promise<{
 
 /**
  * Trigger LMR + persona background tasks after voice session ends.
- * Returns false on failure so callers can show a retry prompt.
+ * Returns true if the job was successfully queued, false if the request failed.
  */
 export async function triggerPostVoiceTasks(): Promise<boolean> {
   try {

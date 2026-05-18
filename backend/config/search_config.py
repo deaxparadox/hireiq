@@ -53,6 +53,20 @@ COMPANY_TYPE_MISMATCH_SCORE = 0.1
 # Default 40 — with neutral null signals (0.5), a score of 40+ means
 # at least some real signal matches above neutral baseline.
 import os
+from pathlib import Path
+
+# search_config is imported early (before settings.py fires load_dotenv) via
+# the graph.workflow import chain. Load .env here so os.getenv() below picks
+# up SEARCH_PIPELINE_TIMEOUT / SEARCH_RETRIEVAL_TIMEOUT. override=False means
+# existing env vars (already loaded by settings.py) are never overwritten.
+try:
+    from dotenv import load_dotenv as _load_dotenv
+    _backend = Path(__file__).parent.parent
+    _load_dotenv(_backend.parent / ".env", override=False)  # project root first
+    _load_dotenv(_backend / ".env", override=False)          # backend/ fallback
+except ImportError:
+    pass
+
 MIN_SCORE_THRESHOLD = int(os.getenv("MIN_SCORE_THRESHOLD", "40"))
 
 # ── Skills Scoring Bands ──────────────────────────────────────────
@@ -134,8 +148,8 @@ MODE_FILTER_DEFAULT = MODE_FILTER_CONFIG["chat"]
 # ── Search Pipeline ───────────────────────────────────────────────
 SEARCH_CACHE_TTL_SECONDS = 300     # 5 min cache
 SEARCH_CACHE_MAX_ENTRIES = 1000
-SEARCH_PIPELINE_TIMEOUT = 15.0     # total pipeline timeout (seconds)
-RETRIEVAL_TIMEOUT = 10.0           # single DB retrieval timeout (seconds)
+SEARCH_PIPELINE_TIMEOUT = float(os.getenv("SEARCH_PIPELINE_TIMEOUT", "15"))  # override in local dev: SEARCH_PIPELINE_TIMEOUT=30
+RETRIEVAL_TIMEOUT = float(os.getenv("SEARCH_RETRIEVAL_TIMEOUT", "10"))  # single DB retrieval timeout (seconds)
 
 # ── Search Limits ─────────────────────────────────────────────────
 MAX_COMPANIES_PER_SEARCH = 10
