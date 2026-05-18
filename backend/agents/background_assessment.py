@@ -40,15 +40,19 @@ dimension, score it 0.5 (neutral) and note "No evidence — not discussed."
 Transcript:
 {transcript}
 
+IMPORTANT: Score based on the CONTENT of what was said, not HOW it was said.
+Do not penalise for informal language, short answers, non-native English phrasing,
+or indirect communication style. Only score based on the substance and evidence provided.
+
 Score each dimension:
-1. communication_clarity — How clearly did they communicate?
+1. communication_clarity — Did they explain their experience, skills, and goals in a structured, complete way? Score based on WHAT they communicated (completeness, relevance, logical structure), NOT on language fluency, accent, speaking style, or emotional expression.
 2. technical_depth — How deep was their technical knowledge?
 3. domain_expertise — How strong is their industry knowledge?
 4. problem_solving_rigor — How did they approach problems?
 5. ownership_accountability — Did they demonstrate initiative and ownership?
 6. experience_consistency — Were their claims consistent with their CV?
 7. impact_evidence — Did they provide quantified outcomes?
-8. overall_credibility — Overall impression.
+8. overall_credibility — Based on the 7 dimensions above, how credible is this candidate's professional profile? Do not add subjective impression — average the evidence from other scores.
 
 Respond with JSON only:
 {{
@@ -83,16 +87,17 @@ async def run_background_assessment(
     transcript: str,
     resume_email: str = "",
     model: str = "gpt-4o-mini",
-) -> None:
+) -> bool:
     """
     Score candidate on 8 dimensions using a cheap text model.
 
     Called as fire-and-forget after Realtime session ends.
-    On failure: logs warning and returns — does not propagate exceptions.
+    Returns True on success, False on failure or skip.
+    On failure: logs warning and returns False — does not propagate exceptions.
     """
     if not transcript or len(transcript.strip()) < 100:
         logger.info("BACKGROUND_ASSESSMENT: skipping — transcript too short (user=%s)", user_id[:8])
-        return
+        return False
 
     try:
         import openai as openai_lib
@@ -103,7 +108,7 @@ async def run_background_assessment(
             messages=[
                 {
                     "role": "system",
-                    "content": "You are an expert recruiter assessing candidates. Respond with valid JSON only.",
+                    "content": "You are an assessment system that evaluates the substantive content of candidate responses. Score based on information provided, not communication style. Respond with valid JSON only.",
                 },
                 {
                     "role": "user",
@@ -156,6 +161,8 @@ async def run_background_assessment(
             "BACKGROUND_ASSESSMENT: completed user=%s confidence=%s summary_len=%d",
             user_id[:8], confidence, len(assessment_summary),
         )
+        return True
 
     except Exception as e:
         logger.warning("BACKGROUND_ASSESSMENT: failed for user=%s: %s", user_id[:8], e)
+        return False

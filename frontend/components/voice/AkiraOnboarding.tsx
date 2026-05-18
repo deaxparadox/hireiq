@@ -204,26 +204,35 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
             localStorage, so a returning user who already consented never
             sees this checkbox again. */}
         {!voiceConsent && (
-          <label className={`flex items-start gap-3 max-w-md ${isCompact ? 'mb-4' : 'mb-8'} text-left text-sm cursor-pointer ${themeTextMutedClass}`}>
-            <input
-              type="checkbox"
-              checked={voiceConsent}
-              onChange={(e) => setVoiceConsent(e.target.checked)}
-              className="mt-1 h-4 w-4 shrink-0 rounded border-border"
-              aria-label="Consent to voice and transcript processing"
-            />
-            <span className={isCompact ? 'text-[11px] leading-tight' : ''}>
-              I agree that my voice and conversation may be processed by our AI providers (e.g. speech and language
-              models) to run this call and improve the service, as described in the{" "}
-              <Link href="/privacy" className="underline underline-offset-4 hover:opacity-80">
-                Privacy Policy
-              </Link>
-              {" "}and{" "}
-              <Link href="/terms" className="underline underline-offset-4 hover:opacity-80">
-                Terms of Service
-              </Link>.
-            </span>
-          </label>
+          <div className={`max-w-md ${isCompact ? 'mb-4' : 'mb-8'}`}>
+            <p className={`text-[12px] leading-relaxed ${themeTextMutedClass} mb-3 p-3 rounded-md bg-muted/40`}>
+              During this conversation, Akira will create a text transcript of what you say.
+              After the session, the transcript is analysed by AI to generate a profile assessment
+              across 8 professional dimensions (e.g. technical depth, communication clarity, domain expertise).
+              These scores help personalise your company recommendations. You can view your scores
+              at any time in your profile settings.
+            </p>
+            <label className={`flex items-start gap-3 text-left text-sm cursor-pointer ${themeTextMutedClass}`}>
+              <input
+                type="checkbox"
+                checked={voiceConsent}
+                onChange={(e) => setVoiceConsent(e.target.checked)}
+                className="mt-1 h-4 w-4 shrink-0 rounded border-border"
+                aria-label="Consent to voice and transcript processing"
+              />
+              <span className={isCompact ? 'text-[11px] leading-tight' : ''}>
+                I agree that my voice and conversation may be processed by our AI providers (e.g. speech and language
+                models) to run this call and improve the service, as described in the{" "}
+                <Link href="/privacy" className="underline underline-offset-4 hover:opacity-80">
+                  Privacy Policy
+                </Link>
+                {" "}and{" "}
+                <Link href="/terms" className="underline underline-offset-4 hover:opacity-80">
+                  Terms of Service
+                </Link>.
+              </span>
+            </label>
+          </div>
         )}
 
         {/* Single centered voice bot button */}
