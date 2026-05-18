@@ -484,10 +484,9 @@ async def startup_event():
                 except (PostgrestAPIError, httpx.HTTPError, RuntimeError, ValueError, KeyError) as probe_exc:
                     msg = str(probe_exc).lower()
                     if "does not exist" in msg or "schema cache" in msg or "could not find" in msg:
-                        startup_logger.error(
-                            "❌ MISSING_OPTIONAL_TABLE table=%s feature=%r — "
-                            "code paths referencing this table will silently no-op. "
-                            "Either ship a CREATE TABLE migration or remove the code path.",
+                        startup_logger.warning(
+                            "MISSING_OPTIONAL_TABLE table=%s feature=%r — "
+                            "no-op until migration is shipped (P-112).",
                             table, feature,
                         )
                     else:
