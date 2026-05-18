@@ -2,11 +2,14 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { getLiveKitToken, triggerPostVoiceTasks } from '../lib/livekitApi';
+import { apiClient } from '../lib/apiClient';
 import { useAuth } from './useAuth';
 import { useToast } from '../components/ui/Toast';
 import { debugLog, debugError } from '../lib/debugLog';
 
 import type { Room, RoomEvent, RemoteParticipant } from 'livekit-client';
+
+export type PostVoiceStatus = 'idle' | 'updating' | 'done' | 'timeout';
 
 export interface UseLiveKitReturn {
   room: Room | null;
@@ -19,7 +22,11 @@ export interface UseLiveKitReturn {
   isMuted: boolean;
   isSpeaking: boolean;
   isAgentSpeaking: boolean;
+  postVoiceStatus: PostVoiceStatus;
 }
+
+const POLL_INTERVAL_MS = 5_000;
+const POLL_TIMEOUT_MS = 60_000;
 
 export const useLiveKit = (): UseLiveKitReturn => {
   const [room, setRoom] = useState<Room | null>(null);
@@ -29,8 +36,54 @@ export const useLiveKit = (): UseLiveKitReturn => {
   const [isMuted, setIsMuted] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isAgentSpeaking, setIsAgentSpeaking] = useState(false);
+  const [postVoiceStatus, setPostVoiceStatusState] = useState<PostVoiceStatus>('idle');
   const { session } = useAuth();
   const toast = useToast();
+
+  // Ref so timeout/interval closures read current value without stale closure
+  const postVoiceStatusRef = useRef<PostVoiceStatus>('idle');
+  const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const pollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const setPostVoiceStatus = (s: PostVoiceStatus) => {
+    postVoiceStatusRef.current = s;
+    setPostVoiceStatusState(s);
+  };
+
+  const clearPolling = () => {
+    if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
+    if (pollTimeoutRef.current) clearTimeout(pollTimeoutRef.current);
+    pollIntervalRef.current = null;
+    pollTimeoutRef.current = null;
+  };
+
+  const startPostVoicePolling = (sessionEndTime: number) => {
+    setPostVoiceStatus('updating');
+
+    pollIntervalRef.current = setInterval(async () => {
+      try {
+        const res = await apiClient<{ profile?: { updated_at?: string } }>('/user/profile');
+        const updatedAt = res?.profile?.updated_at
+          ? new Date(res.profile.updated_at).getTime()
+          : 0;
+        if (updatedAt > sessionEndTime) {
+          clearPolling();
+          setPostVoiceStatus('done');
+          setTimeout(() => setPostVoiceStatus('idle'), 3_000);
+        }
+      } catch {
+        // polling is best-effort — ignore fetch errors
+      }
+    }, POLL_INTERVAL_MS);
+
+    pollTimeoutRef.current = setTimeout(() => {
+      if (postVoiceStatusRef.current === 'updating') {
+        clearPolling();
+        setPostVoiceStatus('timeout');
+        setTimeout(() => setPostVoiceStatus('idle'), 5_000);
+      }
+    }, POLL_TIMEOUT_MS);
+  };
 
   // Bug fix: prevent duplicate concurrent connect() calls. State updates are
   // async, so two rapid clicks (or React strict mode in dev) could both pass
@@ -108,9 +161,10 @@ export const useLiveKit = (): UseLiveKitReturn => {
           setIsConnected(false);
           setRoom(null);
           activeRoomRef.current = null;
-          triggerPostVoiceTasks().then((ok) => {
-            if (!ok) toast.warning('Profile update incomplete', 'Try refreshing the page to sync your profile.');
-          });
+
+          const sessionEndTime = Date.now();
+          void triggerPostVoiceTasks();
+          startPostVoicePolling(sessionEndTime);
         });
 
         newRoom.on(RoomEvent.Reconnecting, () => {
@@ -188,9 +242,10 @@ export const useLiveKit = (): UseLiveKitReturn => {
     }
   }, [room, isMuted]);
 
-  // Cleanup on unmount: disconnect room to release WebRTC connections and avoid leaks
+  // Cleanup on unmount: disconnect room and clear polling
   useEffect(() => {
     return () => {
+      clearPolling();
       if (room) {
         try {
           room.disconnect();
@@ -212,5 +267,6 @@ export const useLiveKit = (): UseLiveKitReturn => {
     isMuted,
     isSpeaking,
     isAgentSpeaking,
+    postVoiceStatus,
   };
 };
