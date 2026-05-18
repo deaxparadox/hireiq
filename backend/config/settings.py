@@ -71,6 +71,11 @@ class Settings(BaseSettings):
     # Cartesia TTS (replaces OpenAI TTS in voice pipeline)
     cartesia_api_key: str = os.getenv("CARTESIA_API_KEY", "")
 
+    # PredictLeads — job data enrichment
+    predictleads_api_key: str = os.getenv("PREDICTLEADS_API_KEY", "")
+    predictleads_api_token: str = os.getenv("PREDICTLEADS_API_TOKEN", "")
+    predictleads_base_url: str = os.getenv("PREDICTLEADS_BASE_URL", "https://predictleads.com/api/v3")
+
     # Voice agent model + VAD tuning (env-configurable for A/B and cost control)
     # Dev: AKIRA_REALTIME_MODEL=gpt-4o-mini-realtime-preview
     # Prod: AKIRA_REALTIME_MODEL=gpt-4o-realtime-preview (VA-6 default once M0d is live)
