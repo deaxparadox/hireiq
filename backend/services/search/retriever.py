@@ -109,7 +109,7 @@ def _resolve_location(ctx: NormalizedContext) -> str:
     """Extract a single location string from context, skipping work-arrangement values."""
     loc = ctx.location.value if ctx.location.is_set else ctx.raw_location
     if isinstance(loc, list):
-        loc = loc[0] if loc else None
+        loc = ", ".join(str(v).strip() for v in loc if str(v).strip()) if loc else None
     loc_str = str(loc).strip() if loc else ""
     if loc_str and _is_non_geographic_location(loc_str):
         logger.info("[%s] Skipping non-geographic location: %r", ctx.thread_id, loc_str)
@@ -247,14 +247,19 @@ def _apply_job_query_filters(
     if cutoff:
         query = query.gte("last_seen_at", cutoff)
     if lang:
-        safe_lang = _sanitize_ilike(lang)
-        if safe_lang:
-            from services.filtering.constants import LANGUAGE_ALIASES
-            lang_lower = safe_lang.lower()
-            iso_codes = [k for k, v in LANGUAGE_ALIASES.items() if v == lang_lower]
-            lang_clauses = [f"language.ilike.%{safe_lang}%"]
-            for code in iso_codes:
-                lang_clauses.append(f"language.eq.{code}")
+        from services.filtering.constants import LANGUAGE_ALIASES
+        lang_parts = [p.strip() for p in lang.split(",") if p.strip()]
+        lang_clauses: list = []
+        for lp in lang_parts:
+            safe_lp = _sanitize_ilike(lp)
+            if not safe_lp:
+                continue
+            lang_clauses.append(f"language.ilike.%{safe_lp}%")
+            lp_lower = safe_lp.lower()
+            for code, mapped in LANGUAGE_ALIASES.items():
+                if mapped == lp_lower:
+                    lang_clauses.append(f"language.eq.{code}")
+        if lang_clauses:
             lang_clauses.extend(["language.is.null", "language.eq."])
             query = query.or_(",".join(lang_clauses))
     for wm in (excluded_work_modes or []):

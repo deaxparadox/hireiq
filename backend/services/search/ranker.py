@@ -511,40 +511,49 @@ def _sig_industry_alignment(
     company: Dict, user_profile: Dict,
 ) -> Tuple[float, bool]:
     """Score how well the company's industry matches the user's target industry."""
-    target = (user_profile.get("target_industry") or "").strip().lower()
-    if not target:
+    target_raw = (user_profile.get("target_industry") or "").strip().lower()
+    if not target_raw:
         return 0.5, True
 
     company_industry = (company.get("industry") or "").strip().lower()
     if not company_industry:
         return 0.5, True
 
-    # Exact or bidirectional substring match on primary industry
-    if target == company_industry or target in company_industry or company_industry in target:
-        return 1.0, False
+    target_parts = [p.strip() for p in target_raw.split(",") if p.strip()]
+    if not target_parts:
+        return 0.5, True
 
-    # Ontology synonym expansion — check if they resolve to the same canonical term
-    try:
-        from core.ontology_cache import get_ontology_cache
-        cache = get_ontology_cache()
-        target_syns = {s.strip().lower() for s in cache.get_synonyms_for_term(target, "industry")}
-        if company_industry in target_syns:
-            return 0.9, False
-        company_syns = {s.strip().lower() for s in cache.get_synonyms_for_term(company_industry, "industry")}
-        if target_syns & company_syns:
-            return 0.8, False
-    except Exception:  # noqa: BLE001
-        pass
+    best_score = 0.2
 
-    # Category fallback — check if target appears in company categories
-    company_cats = company.get("categories") or []
-    if isinstance(company_cats, (list, tuple)):
-        for cat in company_cats:
-            cat_lower = str(cat).strip().lower()
-            if target in cat_lower or cat_lower in target:
-                return 0.7, False
+    for target in target_parts:
+        # Exact or bidirectional substring match on primary industry
+        if target == company_industry or target in company_industry or company_industry in target:
+            return 1.0, False
 
-    return 0.2, False
+        # Ontology synonym expansion
+        try:
+            from core.ontology_cache import get_ontology_cache
+            cache = get_ontology_cache()
+            target_syns = {s.strip().lower() for s in cache.get_synonyms_for_term(target, "industry")}
+            if company_industry in target_syns:
+                return 0.9, False
+            company_syns = {s.strip().lower() for s in cache.get_synonyms_for_term(company_industry, "industry")}
+            if target_syns & company_syns:
+                best_score = max(best_score, 0.8)
+                continue
+        except Exception:  # noqa: BLE001
+            pass
+
+        # Category fallback
+        company_cats = company.get("categories") or []
+        if isinstance(company_cats, (list, tuple)):
+            for cat in company_cats:
+                cat_lower = str(cat).strip().lower()
+                if target in cat_lower or cat_lower in target:
+                    best_score = max(best_score, 0.7)
+                    break
+
+    return best_score, False
 
 
 def _sig_location_proximity(
