@@ -62,7 +62,7 @@ class EmployerSignupRequest(BaseModel):
 
 
 class EmployerSignupResponse(BaseModel):
-    access_token: str
+    access_token: Optional[str] = None
     token_type: str = "bearer"
     user_id: str
     org_id: str

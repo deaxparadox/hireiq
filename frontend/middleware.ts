@@ -42,7 +42,7 @@ function buildCspWithNonce(nonce: string, isProd: boolean): string {
     "style-src 'self' 'unsafe-inline'",
     isProd
       ? `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`
-      : `script-src 'self' 'nonce-${nonce}' 'unsafe-inline' 'unsafe-eval'`,
+      : `script-src 'self' 'nonce-${nonce}' 'unsafe-inline' 'unsafe-eval' https://eu-assets.i.posthog.com`,
     isProd
       ? "connect-src 'self' https: wss:"
       : "connect-src 'self' http: https: ws: wss:",

@@ -28,36 +28,39 @@ async def employer_health():
 @router.post("/signup", response_model=EmployerSignupResponse)
 async def employer_signup(body: EmployerSignupRequest):
     """
-    Create an employer account via the backend so app_metadata.role can be set
-    using the service role key (not forgeable by clients via user_metadata).
+    Create an employer account.
 
     Flow:
-    1. Create Supabase auth user with app_metadata: { role: "employer" }
-    2. Create employer_orgs row
-    3. Create employer_team_members row (role: "owner")
-    4. Sign in to get session token → return to frontend
+    1. Anon sign_up → creates user AND sends confirmation email (same as candidate flow)
+    2. Admin update → sets app_metadata.role = "employer" (requires service role key)
+    3. Create employer_orgs + employer_team_members rows
+    4. Return without access_token — user must confirm email before logging in
     """
+    import asyncio
     from utils.db_auth import get_shared_supabase_service_role
     from config.settings import settings
+    from supabase import create_client
 
     db, err = await get_shared_supabase_service_role()
     if err or db is None:
         logger.error("employer_signup: service role client unavailable: %s", err)
         raise HTTPException(status_code=503, detail="Signup service temporarily unavailable")
 
-    # 1. Create Supabase auth user
+    # anon_client is sync SyncClient — asyncio.to_thread is correct
+    anon_client = create_client(settings.supabase_url, settings.supabase_key)
+
+    # 1. Create user via anon sign_up — this sends the confirmation email
     try:
-        import asyncio
-        create_result = await asyncio.to_thread(
-            lambda: db.auth.admin.create_user({
+        sign_up_result = await asyncio.to_thread(
+            lambda: anon_client.auth.sign_up({
                 "email": body.email,
                 "password": body.password,
-                "email_confirm": False,
-                "app_metadata": {"role": "employer"},
-                "user_metadata": {
-                    "org_name": body.org_name,
-                    "industry": body.industry,
-                    "company_size": body.company_size,
+                "options": {
+                    "data": {
+                        "org_name": body.org_name,
+                        "industry": body.industry,
+                        "company_size": body.company_size,
+                    }
                 },
             })
         )
@@ -68,9 +71,18 @@ async def employer_signup(body: EmployerSignupRequest):
             raise HTTPException(status_code=409, detail="An account with this email already exists")
         raise HTTPException(status_code=400, detail="Could not create account. Check your email and password.")
 
-    user_id = create_result.user.id
+    user_id = sign_up_result.user.id
 
-    # 2 + 3. Create org and add owner
+    # 2. Set employer role via admin — app_metadata requires service role key
+    # Non-fatal: require_employer dual-checks user_metadata.role as fallback
+    try:
+        await db.auth.admin.update_user_by_id(user_id, {
+            "app_metadata": {"role": "employer"},
+        })
+    except Exception as e:
+        logger.error("employer_signup: app_metadata update failed for user=%s: %s", user_id[:8], e)
+
+    # 3. Create org and add owner
     try:
         org = await OrgService().create_org(
             user_id=user_id,
@@ -80,34 +92,18 @@ async def employer_signup(body: EmployerSignupRequest):
         )
     except Exception as e:
         logger.error("employer_signup: org creation failed for user=%s: %s", user_id[:8], e)
-        # Clean up auth user so signup can be retried
         try:
-            await asyncio.to_thread(lambda: db.auth.admin.delete_user(user_id))
+            await db.auth.admin.delete_user(user_id)
         except Exception:
             pass
         raise HTTPException(status_code=500, detail="Account created but org setup failed. Please contact support.")
 
-    # 4. Sign in to return a session token
-    try:
-        import asyncio
-        from supabase import create_client
-        anon_client = create_client(settings.supabase_url, settings.supabase_key)
-        sign_in = await asyncio.to_thread(
-            lambda: anon_client.auth.sign_in_with_password({
-                "email": body.email,
-                "password": body.password,
-            })
-        )
-        access_token = sign_in.session.access_token
-    except Exception as e:
-        logger.error("employer_signup: sign-in after create failed: %s", e)
-        # Account and org exist — user can log in manually
-        raise HTTPException(
-            status_code=201,
-            detail="Account created. Please sign in at /employer/auth/login.",
-        )
-
-    logger.info("employer_signup_complete user=%s org=%s", user_id[:8], org.id)
+    # If Supabase project has email confirmations disabled, sign_up returns a session
+    # immediately (auto-confirmed). Return the token so the frontend can redirect to
+    # dashboard. If confirmations are enabled, session is None → frontend shows
+    # "Check your email" screen.
+    access_token = sign_up_result.session.access_token if sign_up_result.session else None
+    logger.info("employer_signup_complete user=%s org=%s confirmed=%s", user_id[:8], org.id, access_token is not None)
     return EmployerSignupResponse(
         access_token=access_token,
         user_id=user_id,

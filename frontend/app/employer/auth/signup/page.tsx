@@ -66,8 +66,12 @@ export default function EmployerSignupPage() {
         }
       );
 
-      await syncBackendSessionCookie(data.access_token);
-      router.replace('/employer/dashboard');
+      if (data.access_token) {
+        await syncBackendSessionCookie(data.access_token);
+        router.replace('/employer/dashboard');
+      } else {
+        setDone(true);
+      }
     } catch (err: unknown) {
       const msg =
         err instanceof Error ? err.message : 'Signup failed. Please try again.';

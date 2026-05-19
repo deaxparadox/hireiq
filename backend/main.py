@@ -210,7 +210,11 @@ if settings.debug:
     _allowed_origins.extend([
         "http://localhost:3000",
         "http://localhost:3001",
+        "http://localhost:3002",
+        "http://localhost:3003",
+        "http://localhost:3004",
         "http://localhost:8000",
+        "http://localhost:8001",
     ])
 # Add any additional origins (e.g., Vercel preview URLs)
 _allowed_origins.extend(settings.additional_cors_origins)
