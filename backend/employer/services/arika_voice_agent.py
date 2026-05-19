@@ -198,10 +198,25 @@ async def handle_session_end(state: ArikaConversationState) -> None:
 # ---------------------------------------------------------------------------
 
 def _parse_room_name(room_name: str) -> tuple[Optional[str], Optional[str]]:
-    """Extract org_id and role_id from room name: employer-{org_id}-{role_id}."""
+    """Extract org_id and role_id from room name: employer-{org_id}-{role_id}.
+
+    Supabase UUIDs are 36 chars (8-4-4-4-12) and contain dashes, so naive
+    split("-", 1) would break the org_id. Parse by position when the segment
+    after the prefix looks like a UUID.
+    """
     if not room_name.startswith(ROOM_PREFIX):
         return None, None
-    parts = room_name[len(ROOM_PREFIX):].split("-", 1)
+    rest = room_name[len(ROOM_PREFIX):]
+    UUID_LEN = 36
+    if len(rest) > UUID_LEN and rest[UUID_LEN] == "-":
+        # rest = "{36-char-uuid}-{role_id}"
+        org_id = rest[:UUID_LEN]
+        role_id = rest[UUID_LEN + 1:]
+        return org_id, role_id if role_id else None
+    if len(rest) == UUID_LEN:
+        return rest, None
+    # Fallback for short non-UUID ids (e.g. unit tests)
+    parts = rest.split("-", 1)
     if len(parts) == 2:
         return parts[0], parts[1]
     return parts[0] if parts else None, None

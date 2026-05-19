@@ -2,7 +2,7 @@ import logging
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from employer.models.employer import (
     EmployerOrg,
@@ -130,7 +130,7 @@ async def employer_me(user: AuthenticatedUser = Depends(require_employer)):
 # ---------------------------------------------------------------------------
 
 class CreateRoleRequest(BaseModel):
-    title: str
+    title: str = Field(..., min_length=1)
 
 
 @router.post("/roles", response_model=EmployerRole)
