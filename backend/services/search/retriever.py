@@ -87,12 +87,34 @@ def _build_onet_set(ctx: NormalizedContext) -> List[str]:
     return translate_profession_to_onet(str(role_key))
 
 
+_NON_GEOGRAPHIC = frozenset({
+    "flexible", "hybrid", "remote", "onsite", "on-site", "on site",
+})
+
+
+def _is_non_geographic_location(loc: str) -> bool:
+    """Return True if value is a work-arrangement preference, not a place."""
+    lower = loc.lower().strip()
+    if lower in _NON_GEOGRAPHIC:
+        return True
+    if any(phrase in lower for phrase in ("open to", "flexible", "various location")):
+        return True
+    parts = [p.strip().lower() for p in lower.split(",") if p.strip()]
+    if parts and all(p in _NON_GEOGRAPHIC or "open to" in p for p in parts):
+        return True
+    return False
+
+
 def _resolve_location(ctx: NormalizedContext) -> str:
-    """Extract a single location string from context."""
+    """Extract a single location string from context, skipping work-arrangement values."""
     loc = ctx.location.value if ctx.location.is_set else ctx.raw_location
     if isinstance(loc, list):
         loc = loc[0] if loc else None
-    return str(loc).strip() if loc else ""
+    loc_str = str(loc).strip() if loc else ""
+    if loc_str and _is_non_geographic_location(loc_str):
+        logger.info("[%s] Skipping non-geographic location: %r", ctx.thread_id, loc_str)
+        return ""
+    return loc_str
 
 
 def _dedupe_by_id(companies: List[Dict]) -> List[Dict]:
@@ -635,37 +657,45 @@ async def retrieve(ctx: NormalizedContext, limit: int = 200, exclude_ids: Option
         lang_filter or None, excluded_industry_terms,
     )
 
-    # Run all three paths + blacklist fetch in parallel
-    path_a, path_b, path_c, blacklist_ids = await asyncio.gather(
-        _path_a_jobs_backed(client, categories, onet_for_path_a, location, company_name_val, cap, thread_id, cutoff=cutoff, industry_terms=industry_terms, lang=lang_filter or None, excluded_industry_terms=excluded_industry_terms, excluded_work_modes=excluded_work_modes or None),
-        _path_b_industry_ilike(client, ctx, location, company_name_val, cap, thread_id, excluded_industry_terms=excluded_industry_terms),
-        _path_c_job_title_ilike(client, ctx.raw_role, location, company_name_val, cap, thread_id, cutoff=cutoff, lang=lang_filter or None, excluded_industry_terms=excluded_industry_terms, excluded_work_modes=excluded_work_modes or None, industry_terms=industry_terms),
+    async def _run_paths(loc: str) -> List[Dict]:
+        """Run all 3 retrieval paths with given location and return deduped results."""
+        pa, pb, pc = await asyncio.gather(
+            _path_a_jobs_backed(client, categories, onet_for_path_a, loc, company_name_val, cap, thread_id, cutoff=cutoff, industry_terms=industry_terms, lang=lang_filter or None, excluded_industry_terms=excluded_industry_terms, excluded_work_modes=excluded_work_modes or None),
+            _path_b_industry_ilike(client, ctx, loc, company_name_val, cap, thread_id, excluded_industry_terms=excluded_industry_terms),
+            _path_c_job_title_ilike(client, ctx.raw_role, loc, company_name_val, cap, thread_id, cutoff=cutoff, lang=lang_filter or None, excluded_industry_terms=excluded_industry_terms, excluded_work_modes=excluded_work_modes or None, industry_terms=industry_terms),
+            return_exceptions=True,
+        )
+        paths = []
+        for label, result in [("A", pa), ("B", pb), ("C", pc)]:
+            if isinstance(result, BaseException):
+                logger.error("[%s] Path %s exception: %s", thread_id, label, result)
+                paths.append([])
+            else:
+                paths.append(result)
+        ef = ctx.explicit_fields or set()
+        if "target_role" in ef and ctx.raw_role:
+            merged = list(paths[2]) + list(paths[0]) + list(paths[1])
+        else:
+            merged = list(paths[0]) + list(paths[1]) + list(paths[2])
+        return _dedupe_by_id(merged)
+
+    # Run paths + blacklist in parallel
+    deduped, blacklist_ids = await asyncio.gather(
+        _run_paths(location),
         _fetch_blacklist(client, thread_id),
         return_exceptions=True,
     )
-
-    # Graceful degradation: treat exceptions as empty results
-    if isinstance(path_a, BaseException):
-        logger.error("[%s] Path A exception: %s", thread_id, path_a)
-        path_a = []
-    if isinstance(path_b, BaseException):
-        logger.error("[%s] Path B exception: %s", thread_id, path_b)
-        path_b = []
-    if isinstance(path_c, BaseException):
-        logger.error("[%s] Path C exception: %s", thread_id, path_c)
-        path_c = []
+    if isinstance(deduped, BaseException):
+        logger.error("[%s] _run_paths exception: %s", thread_id, deduped)
+        deduped = []
     if isinstance(blacklist_ids, BaseException):
         logger.error("[%s] Blacklist exception: %s", thread_id, blacklist_ids)
         blacklist_ids = set()
 
-    # Merge order: when user explicitly asked for a role, Path C (exact
-    # title match) should get dedup priority over Path A (broad categories).
-    _ef = ctx.explicit_fields or set()
-    if "target_role" in _ef and ctx.raw_role:
-        all_companies = list(path_c) + list(path_a) + list(path_b)
-    else:
-        all_companies = list(path_a) + list(path_b) + list(path_c)
-    deduped = _dedupe_by_id(all_companies)
+    # Location fallback: if location filter killed all results, retry without it.
+    if not deduped and location:
+        logger.info("[%s] retrieve: 0 results with location=%r, retrying without location filter", thread_id, location)
+        deduped = await _run_paths("")
 
     # Blacklist exclusion
     if blacklist_ids:
@@ -689,8 +719,7 @@ async def retrieve(ctx: NormalizedContext, limit: int = 200, exclude_ids: Option
     # Cap at caller's limit — L3 scoring + quality floor handle precision filtering
     result = deduped[:limit]
     logger.info(
-        "[%s] retrieve: %d total → %d deduped → %d after blacklist/exclude → %d capped (limit=%d)",
-        thread_id, len(all_companies), len(deduped),
-        len(deduped), len(result), limit,
+        "[%s] retrieve: %d deduped → %d after blacklist/exclude → %d capped (limit=%d)",
+        thread_id, len(deduped), len(deduped), len(result), limit,
     )
     return result

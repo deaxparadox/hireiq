@@ -20,6 +20,7 @@ from services.search.retriever import (
     _apply_common_filters,
     _apply_job_query_filters,
     _dedupe_by_id,
+    _is_non_geographic_location,
     _sanitize_ilike,
     _path_a_jobs_backed,
     _path_b_industry_ilike,
@@ -75,6 +76,33 @@ def _mock_client(tables=None):
 
     client.table.side_effect = table_factory
     return client
+
+
+# ── _is_non_geographic_location ───────────────────────────────────
+
+class TestIsNonGeographicLocation:
+    @pytest.mark.parametrize("loc", [
+        "Flexible", "flexible", "Hybrid", "Remote", "remote",
+        "onsite", "on-site", "on site",
+    ])
+    def test_bare_work_modes(self, loc):
+        assert _is_non_geographic_location(loc) is True
+
+    @pytest.mark.parametrize("loc", [
+        "Open to remote or on-site",
+        "Open to on-site, remote, or hybrid",
+        "Open to various locations or Remote",
+        "Flexible, open to travel",
+    ])
+    def test_phrases_with_open_to(self, loc):
+        assert _is_non_geographic_location(loc) is True
+
+    @pytest.mark.parametrize("loc", [
+        "Netherlands", "Amsterdam", "Hyderabad", "London",
+        "Bangalore, India", "Finland and Netherlands",
+    ])
+    def test_real_locations(self, loc):
+        assert _is_non_geographic_location(loc) is False
 
 
 # ── _sanitize_ilike ────────────────────────────────────────────────
@@ -300,24 +328,50 @@ class TestPathCJobTitleIlike:
 
 # ── _fetch_blacklist ──────────────────────────────────────────────
 
+def _async_mock_client(tables=None):
+    """Like _mock_client but execute() returns an awaitable (for async functions)."""
+    tables = tables or {}
+    client = MagicMock()
+
+    def table_factory(table_name):
+        mock_table = MagicMock()
+        data = tables.get(table_name, [])
+        for method in ("select", "eq", "ilike", "overlaps", "or_", "in_", "limit", "range", "gte"):
+            getattr(mock_table, method).return_value = mock_table
+        not_mock = MagicMock()
+        for method in ("ilike", "eq"):
+            getattr(not_mock, method).return_value = mock_table
+        mock_table.not_ = not_mock
+        mock_result = MagicMock()
+        mock_result.data = data
+        mock_table.execute = AsyncMock(return_value=mock_result)
+        return mock_table
+
+    client.table.side_effect = table_factory
+    return client
+
+
 class TestFetchBlacklist:
-    def test_returns_ids(self):
-        client = _mock_client({"company_blacklist": [
+    @pytest.mark.asyncio
+    async def test_returns_ids(self):
+        client = _async_mock_client({"company_blacklist": [
             {"company_id": "bad1"},
             {"company_id": "bad2"},
         ]})
-        result = _fetch_blacklist(client, "test")
+        result = await _fetch_blacklist(client, "test")
         assert result == {"bad1", "bad2"}
 
-    def test_empty_blacklist(self):
-        client = _mock_client({"company_blacklist": []})
-        result = _fetch_blacklist(client, "test")
+    @pytest.mark.asyncio
+    async def test_empty_blacklist(self):
+        client = _async_mock_client({"company_blacklist": []})
+        result = await _fetch_blacklist(client, "test")
         assert result == set()
 
-    def test_error_returns_empty(self):
+    @pytest.mark.asyncio
+    async def test_error_returns_empty(self):
         client = MagicMock()
         client.table.side_effect = ValueError("DB error")
-        result = _fetch_blacklist(client, "test")
+        result = await _fetch_blacklist(client, "test")
         assert result == set()
 
 
@@ -336,7 +390,7 @@ class TestRetrieve:
         {"id": "c1", "name": "Alpha dupe"},  # dupe of path A
         {"id": "c3", "name": "Gamma"},
     ])
-    @patch("services.search.retriever._fetch_blacklist", return_value=set())
+    @patch("services.search.retriever._fetch_blacklist", new_callable=AsyncMock, return_value=set())
     async def test_parallel_dedup(self, mock_bl, mock_c, mock_b, mock_a, mock_client):
         mock_client.return_value = (MagicMock(), None)
         ctx = _ctx(
@@ -361,7 +415,7 @@ class TestRetrieve:
         {"id": "bad1", "name": "Blocked"},
     ])
     @patch("services.search.retriever._path_c_job_title_ilike", new_callable=AsyncMock, return_value=[])
-    @patch("services.search.retriever._fetch_blacklist", return_value={"bad1"})
+    @patch("services.search.retriever._fetch_blacklist", new_callable=AsyncMock, return_value={"bad1"})
     async def test_blacklist_exclusion(self, mock_bl, mock_c, mock_b, mock_a, mock_client):
         mock_client.return_value = (MagicMock(), None)
         ctx = _ctx(raw_industry="Tech")
@@ -377,7 +431,7 @@ class TestRetrieve:
         {"id": "c1", "name": "Survivor"},
     ])
     @patch("services.search.retriever._path_c_job_title_ilike", new_callable=AsyncMock, return_value=[])
-    @patch("services.search.retriever._fetch_blacklist", return_value=set())
+    @patch("services.search.retriever._fetch_blacklist", new_callable=AsyncMock, return_value=set())
     async def test_path_failure_graceful(self, mock_bl, mock_c, mock_b, mock_a, mock_client):
         mock_client.return_value = (MagicMock(), None)
         ctx = _ctx(raw_industry="Tech")
@@ -390,7 +444,7 @@ class TestRetrieve:
     @patch("services.search.retriever._path_a_jobs_backed", new_callable=AsyncMock, return_value=[])
     @patch("services.search.retriever._path_b_industry_ilike", new_callable=AsyncMock, return_value=[])
     @patch("services.search.retriever._path_c_job_title_ilike", new_callable=AsyncMock, return_value=[])
-    @patch("services.search.retriever._fetch_blacklist", return_value=set())
+    @patch("services.search.retriever._fetch_blacklist", new_callable=AsyncMock, return_value=set())
     async def test_empty_context_returns_empty(self, mock_bl, mock_c, mock_b, mock_a, mock_client):
         mock_client.return_value = (MagicMock(), None)
         ctx = _ctx()
@@ -404,7 +458,7 @@ class TestRetrieve:
     ])
     @patch("services.search.retriever._path_b_industry_ilike", new_callable=AsyncMock, return_value=[])
     @patch("services.search.retriever._path_c_job_title_ilike", new_callable=AsyncMock, return_value=[])
-    @patch("services.search.retriever._fetch_blacklist", return_value=set())
+    @patch("services.search.retriever._fetch_blacklist", new_callable=AsyncMock, return_value=set())
     async def test_limit_applied(self, mock_bl, mock_c, mock_b, mock_a, mock_client):
         mock_client.return_value = (MagicMock(), None)
         ctx = _ctx(normalized_keys={"target_industry": "it"})
