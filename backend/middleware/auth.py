@@ -60,6 +60,11 @@ PUBLIC_ROUTES = {
     "/apiv1/docs",
     "/apiv1/redoc",
     "/apiv1/openapi.json",
+    # Employer signup: creates a new account via service role key.
+    # No token exists yet — user is registering for the first time.
+    "/apiv1/api/employer/signup",
+    # Employer health: used by infra checks, no auth needed.
+    "/apiv1/api/employer/health",
 }
 
 # SEC-9: Cleaned up optional-auth routes - chat now requires auth to prevent LLM abuse
