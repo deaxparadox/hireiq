@@ -175,3 +175,61 @@ async def patch_role(
         return await RoleService().patch_role(role_id, body)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+# ---------------------------------------------------------------------------
+# LiveKit token endpoint (employer-specific, no budget gate — ISSUE-04)
+# ---------------------------------------------------------------------------
+
+class EmployerLiveKitTokenRequest(BaseModel):
+    role_id: str
+
+
+class EmployerLiveKitTokenResponse(BaseModel):
+    token: str
+    room: str
+
+
+@router.post("/livekit/token", response_model=EmployerLiveKitTokenResponse)
+async def employer_livekit_token(
+    body: EmployerLiveKitTokenRequest,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    from datetime import timedelta
+    from config.settings import settings
+    try:
+        from livekit import api
+    except ImportError:
+        raise HTTPException(status_code=503, detail="LiveKit not configured")
+
+    if not settings.LIVEKIT_API_KEY or not settings.LIVEKIT_API_SECRET:
+        raise HTTPException(status_code=503, detail="LiveKit credentials not configured")
+
+    org = await OrgService().get_org_for_user(user.id)
+    if org is None:
+        raise HTTPException(status_code=400, detail="No org found for this employer account")
+
+    role = await RoleService().get_role(body.role_id)
+    if role is None or role.org_id != org.id:
+        raise HTTPException(status_code=404, detail="Role not found")
+
+    room_name = f"employer-{org.id}-{body.role_id}"
+    token = (
+        api.AccessToken(settings.LIVEKIT_API_KEY, settings.LIVEKIT_API_SECRET)
+        .with_identity(user.id)
+        .with_name(user.email or user.id)
+        .with_ttl(timedelta(minutes=30))
+        .with_grants(
+            api.VideoGrants(
+                room_join=True,
+                room=room_name,
+                can_publish=True,
+                can_subscribe=True,
+                can_update_own_metadata=False,
+                can_publish_data=False,
+            )
+        )
+        .to_jwt()
+    )
+    logger.info("employer_livekit_token issued user=%s role=%s room=%s", user.id[:8], body.role_id, room_name)
+    return EmployerLiveKitTokenResponse(token=token, room=room_name)

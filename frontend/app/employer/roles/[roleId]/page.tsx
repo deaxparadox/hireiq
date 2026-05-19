@@ -7,6 +7,7 @@ import { apiClient } from '@/lib/apiClient';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { debugError } from '@/lib/debugLog';
+import { TalkToArikaButton } from '@/components/employer/TalkToArikaButton';
 
 interface EnrichedJD {
   title: string;
@@ -213,10 +214,7 @@ export default function RoleDetailPage() {
               Talk to Arika to define this role. She'll extract skills, experience, location, and more.
             </p>
           </div>
-          {/* TalkToArikaButton placeholder — wired in Story 6 */}
-          <Button size="sm" disabled className="opacity-50">
-            Talk to Arika — coming soon
-          </Button>
+          <TalkToArikaButton roleId={roleId} />
         </div>
       )}
     </div>
