@@ -227,7 +227,14 @@ def _apply_job_query_filters(
     if lang:
         safe_lang = _sanitize_ilike(lang)
         if safe_lang:
-            query = query.or_(f"language.is.null,language.eq.,language.ilike.%{safe_lang}%")
+            from services.filtering.constants import LANGUAGE_ALIASES
+            lang_lower = safe_lang.lower()
+            iso_codes = [k for k, v in LANGUAGE_ALIASES.items() if v == lang_lower]
+            lang_clauses = [f"language.ilike.%{safe_lang}%"]
+            for code in iso_codes:
+                lang_clauses.append(f"language.eq.{code}")
+            lang_clauses.extend(["language.is.null", "language.eq."])
+            query = query.or_(",".join(lang_clauses))
     for wm in (excluded_work_modes or []):
         query = query.not_.ilike("employment_type", f"%{wm}%")
     return query

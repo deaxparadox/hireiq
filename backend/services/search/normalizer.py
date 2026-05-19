@@ -386,7 +386,12 @@ async def normalize(
     target_salary = _tagged(ts_val, _source_for("target_salary", expl, mode)) if ts_val else TaggedField()
 
     lang_val = nf.get("working_language") or ef.get("working_language")
-    working_lang = _tagged(lang_val, _source_for("working_language", expl, mode)) if lang_val else TaggedField()
+    if not lang_val and profile.get("working_language_pref"):
+        lang_val = profile["working_language_pref"]
+        pfb.append("working_language")
+        working_lang = _tagged(lang_val, FieldSource.PROFILE)
+    else:
+        working_lang = _tagged(lang_val, _source_for("working_language", expl, mode)) if lang_val else TaggedField()
 
     wenv_val = nf.get("work_env_type") or ef.get("work_env_type")
     if not wenv_val and profile.get("remote_preference"):
