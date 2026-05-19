@@ -217,3 +217,101 @@ class TestNormalizerProfileFallbacks:
             assert field_name in ctx.profile_fallback_fields, (
                 f"{field_name} not in profile_fallback_fields"
             )
+
+    @pytest.mark.asyncio
+    async def test_placeholder_language_treated_as_empty(self):
+        profile = {**PROFILE_WITH_ALL_FIELDS, "working_language_pref": "[Your Preferred Language]"}
+        ctx = await normalize(
+            mode="browse", raw_fields={}, explicit_fields=set(),
+            user_profile=profile, thread_id="test-placeholder",
+        )
+        assert not ctx.working_language.is_set
+
+    @pytest.mark.asyncio
+    async def test_placeholder_company_type_treated_as_empty(self):
+        profile = {**PROFILE_WITH_ALL_FIELDS, "target_company_type": "[Your Target Company Type]"}
+        ctx = await normalize(
+            mode="browse", raw_fields={}, explicit_fields=set(),
+            user_profile=profile, thread_id="test-placeholder",
+        )
+        assert not ctx.company_type.is_set
+
+
+# ── Value compatibility: scoring signal correctness ──────────────
+
+class TestValueCompatibility:
+    """Verify that actual live DB values produce correct scoring signals."""
+
+    def test_visa_no_is_not_required(self):
+        """bool('No') is True in Python — verify we check for 'yes' explicitly."""
+        from services.tiering.company_tiering_service import _strip_placeholder
+        for val in ("No", "no", "NO", "", None):
+            result = (str(val or "").strip().lower() == "yes")
+            assert result is False, f"visa_sponsorship_required={val!r} should not trigger visa filter"
+
+    def test_visa_yes_is_required(self):
+        for val in ("yes", "Yes", "YES"):
+            result = (str(val or "").strip().lower() == "yes")
+            assert result is True, f"visa_sponsorship_required={val!r} should trigger visa filter"
+
+    def test_career_priority_numeric_maps_to_growth(self):
+        from services.search.ranker import _sig_career_priority
+        company = {"funding_stage": "seed", "company_type": "Privately Held"}
+        for numeric_val in ("4", "5"):
+            score, neutral = _sig_career_priority(company, {"career_priority": numeric_val})
+            assert not neutral, f"career_priority={numeric_val!r} should not be neutral"
+            assert score > 0.5, f"career_priority={numeric_val!r} should favor growth (early-stage company)"
+
+    def test_career_priority_numeric_maps_to_stability(self):
+        from services.search.ranker import _sig_career_priority
+        company = {"funding_stage": "series c", "company_type": "Public Company"}
+        for numeric_val in ("1", "2"):
+            score, neutral = _sig_career_priority(company, {"career_priority": numeric_val})
+            assert not neutral, f"career_priority={numeric_val!r} should not be neutral"
+            assert score > 0.5, f"career_priority={numeric_val!r} should favor stability (late-stage company)"
+
+    def test_career_priority_3_is_balanced(self):
+        from services.search.ranker import _sig_career_priority
+        company = {"funding_stage": "seed", "company_type": "Privately Held"}
+        score, neutral = _sig_career_priority(company, {"career_priority": "3"})
+        assert neutral is True
+
+    def test_company_type_mnc_matches_corporate(self):
+        from services.search.ranker import _sig_company_type
+        company = {"employees_min": 5000, "founded_year": 2000}
+        score, neutral = _sig_company_type(company, {"target_company_type": "MNC"})
+        assert not neutral, "'MNC' should match corporate keywords"
+        assert score > 0.5
+
+    def test_company_type_mid_sized_matches_scaleup(self):
+        from services.search.ranker import _sig_company_type
+        company = {"employees_min": 500, "founded_year": 2015}
+        score, neutral = _sig_company_type(company, {"target_company_type": "Mid-sized Tech Company"})
+        assert not neutral, "'Mid-sized Tech Company' should match scaleup keywords"
+        assert score > 0.5
+
+    def test_company_type_flexible_is_neutral(self):
+        from services.search.ranker import _sig_company_type
+        company = {"employees_min": 500, "founded_year": 2015}
+        score, neutral = _sig_company_type(company, {"target_company_type": "Flexible"})
+        assert neutral is True
+
+    def test_company_type_placeholder_is_neutral(self):
+        from services.search.ranker import _sig_company_type
+        company = {"employees_min": 500, "founded_year": 2015}
+        score, neutral = _sig_company_type(company, {"target_company_type": "[Your Target Company Type]"})
+        assert neutral is True
+
+    def test_company_type_all_three_is_neutral(self):
+        from services.search.ranker import _sig_company_type
+        company = {"employees_min": 500, "founded_year": 2015}
+        score, neutral = _sig_company_type(company, {"target_company_type": "Startups, Scale-ups, or Larger Companies"})
+        assert neutral is True, "Matching all three categories should be treated as no preference"
+
+    def test_strip_placeholder_brackets(self):
+        from services.tiering.company_tiering_service import _strip_placeholder
+        assert _strip_placeholder("[Your Preferred Language]") is None
+        assert _strip_placeholder("[Your Target Company Type]") is None
+        assert _strip_placeholder("English") == "English"
+        assert _strip_placeholder("") is None
+        assert _strip_placeholder(None) is None

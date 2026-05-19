@@ -410,8 +410,8 @@ def _sig_seniority_role(
 
 def _sig_company_type(company: Dict, user_profile: Dict) -> Tuple[float, bool]:
     """Score company size + age against user's target_company_type (Startup/Scaleup/Corporate)."""
-    pref = (user_profile.get("target_company_type") or "").lower()
-    if not pref:
+    pref = (user_profile.get("target_company_type") or "").strip().lower()
+    if not pref or pref.startswith("[") or pref == "flexible":
         return 0.5, True
 
     employees = company.get("employees_min") or 0
@@ -427,13 +427,16 @@ def _sig_company_type(company: Dict, user_profile: Dict) -> Tuple[float, bool]:
         founded_year = None
 
     _STARTUP = {"startup", "early stage", "seed", "small"}
-    _SCALEUP = {"scaleup", "scale-up", "growth", "series a", "series b"}
-    _CORPORATE = {"corporate", "enterprise", "large", "established"}
+    _SCALEUP = {"scaleup", "scale-up", "growth", "series a", "series b", "mid-size", "mid size", "medium"}
+    _CORPORATE = {"corporate", "enterprise", "large", "established", "mnc", "multinational"}
 
     is_startup = any(kw in pref for kw in _STARTUP)
     is_scaleup = any(kw in pref for kw in _SCALEUP)
     is_corporate = any(kw in pref for kw in _CORPORATE)
     if not is_startup and not is_scaleup and not is_corporate:
+        return 0.5, True
+    # All three matched = no real preference (e.g. "Startups, Scale-ups, or Larger Companies")
+    if is_startup and is_scaleup and is_corporate:
         return 0.5, True
 
     is_small = 0 < employees < 200
@@ -458,7 +461,16 @@ def _sig_company_type(company: Dict, user_profile: Dict) -> Tuple[float, bool]:
 
 def _sig_career_priority(company: Dict, user_profile: Dict) -> Tuple[float, bool]:
     """Score funding_stage + public/private against user's career_priority (Growth/Stability/Balanced)."""
-    pref = (user_profile.get("career_priority") or "").lower()
+    pref = (user_profile.get("career_priority") or "").strip().lower()
+
+    # Normalize Likert-scale numerics: 1-2 → stability, 3 → balanced, 4-5 → growth
+    if pref in ("1", "2"):
+        pref = "stability"
+    elif pref in ("4", "5"):
+        pref = "growth"
+    elif pref == "3":
+        pref = "balanced"
+
     if not pref or pref == "balanced":
         return 0.5, True
 

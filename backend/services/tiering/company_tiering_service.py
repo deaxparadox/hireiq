@@ -49,6 +49,14 @@ from config.search_config import TIERING_MAX_TOTAL_JOBS, TIERING_MAX_JOBS_PER_CO
 logger = logging.getLogger(__name__)
 
 
+def _strip_placeholder(val: Optional[str]) -> Optional[str]:
+    """Return None for bracket-wrapped template placeholders like '[Your Preferred Language]'."""
+    if not val:
+        return None
+    v = val.strip()
+    return None if v.startswith("[") else v
+
+
 # =============================================================================
 # ELIGIBILITY CLASS SYSTEM (Career Intelligence Matching)
 # =============================================================================
@@ -698,7 +706,7 @@ class CompanyTieringService:
         # - Treat skill matching as approximate, not precise
         user_for_filtering = {
             "id": user_profile.get("id", "") if user_profile else "",
-            "language": user_profile.get("working_language_pref") if user_profile else None,
+            "language": _strip_placeholder(user_profile.get("working_language_pref")) if user_profile else None,
             "location": user_profile.get("target_location") if user_profile else None,
             # Story 6: deal-breakers for fact filter (no onsite, no startups, etc.)
             "deal_breakers": user_profile.get("deal_breakers") if user_profile else None,
@@ -733,8 +741,9 @@ class CompanyTieringService:
         # Applied after job filtering. Companies excluded here are dropped
         # entirely — not assigned Tier C — because no applicable job exists.
         # =================================================================
-        _visa_required = bool(user_profile.get("visa_sponsorship_required")) if user_profile else False
-        _user_lang = (user_profile.get("working_language_pref") or "").strip() if user_profile else ""
+        _visa_required = (str(user_profile.get("visa_sponsorship_required") or "").strip().lower() == "yes") if user_profile else False
+        _raw_lang = (user_profile.get("working_language_pref") or "").strip() if user_profile else ""
+        _user_lang = "" if _raw_lang.startswith("[") else _raw_lang
 
         if _visa_required or _user_lang:
             pre_filter_excluded: Set[str] = set()

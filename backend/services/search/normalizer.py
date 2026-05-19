@@ -334,8 +334,9 @@ async def normalize(
 
     # ── Company type ─────────────────────────────────────────────
     ct_val = nf.get("target_company_type") or ef.get("target_company_type")
-    if not ct_val and profile.get("target_company_type"):
-        ct_val = profile["target_company_type"]
+    _raw_ct = (profile.get("target_company_type") or "").strip()
+    if not ct_val and _raw_ct and not _raw_ct.startswith("["):
+        ct_val = _raw_ct
         pfb.append("target_company_type")
         company_type = _tagged(ct_val, FieldSource.PROFILE)
     else:
@@ -396,8 +397,9 @@ async def normalize(
     target_salary = _tagged(ts_val, _source_for("target_salary", expl, mode)) if ts_val else TaggedField()
 
     lang_val = nf.get("working_language") or ef.get("working_language")
-    if not lang_val and profile.get("working_language_pref"):
-        lang_val = profile["working_language_pref"]
+    _raw_lang = (profile.get("working_language_pref") or "").strip()
+    if not lang_val and _raw_lang and not _raw_lang.startswith("["):
+        lang_val = _raw_lang
         pfb.append("working_language")
         working_lang = _tagged(lang_val, FieldSource.PROFILE)
     else:
