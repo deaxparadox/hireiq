@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Mic, MicOff, X, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -12,6 +13,7 @@ import { useAuth } from '@/hooks/useAuth';
 export function EmployerArikaOverlay() {
   const { isOpen, roleId, close, sessionStatus, setSessionStatus } = useEmployerArika();
   const { session } = useAuth();
+  const router = useRouter();
   const { enrichedJD, pollStatus, startPolling, reset } = useEmployerPostVoice();
 
   const handleSessionEnd = (rid: string) => {
@@ -120,7 +122,19 @@ export function EmployerArikaOverlay() {
               </p>
             )}
 
-            <Button size="sm" onClick={handleClose}>Done</Button>
+            <div className="flex gap-2">
+              {pollStatus === 'done' && roleId && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="flex-1"
+                  onClick={() => { handleClose(); router.push(`/employer/roles/${roleId}`); }}
+                >
+                  Edit role
+                </Button>
+              )}
+              <Button size="sm" className="flex-1" onClick={handleClose}>Done</Button>
+            </div>
           </div>
         )}
 
