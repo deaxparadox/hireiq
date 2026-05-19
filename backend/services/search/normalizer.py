@@ -544,6 +544,7 @@ async def normalize(
     # Browse mode passes raw values without ontology normalization — this
     # fills the gap so Path A (category translation) has fuel.
     _extra_industry_terms: List[str] = []
+    _all_industry_keys: List[str] = []
     if industry.is_set and not final_nk.get("target_industry"):
         try:
             from core.ontology_cache import get_ontology_cache
@@ -557,6 +558,7 @@ async def normalize(
                 _full_key = meta.get("key")
                 if _full_key:
                     final_nk["target_industry"] = _full_key
+                    _all_industry_keys.append(_full_key)
                     logger.info("[%s] Ontology key for industry %r → %r", thread_id, _pre_norm_ind, _full_key)
             # Try the (possibly normalized) full string
             if not final_nk.get("target_industry"):
@@ -564,6 +566,7 @@ async def normalize(
                 _full_key = meta.get("key")
                 if _full_key:
                     final_nk["target_industry"] = _full_key
+                    _all_industry_keys.append(_full_key)
                     logger.info("[%s] Ontology key for industry %r → %r", thread_id, _ind_str, _full_key)
             # Full string didn't resolve — try each comma-separated part
             if not final_nk.get("target_industry"):
@@ -575,18 +578,71 @@ async def normalize(
                         if key:
                             if not final_nk.get("target_industry"):
                                 final_nk["target_industry"] = key
-                                logger.info("[%s] Ontology key for industry %r → %r", thread_id, _ip, key)
-                            else:
-                                _extra_industry_terms.append(_ip)
-                                logger.info("[%s] Multi-value industry extra term: %r", thread_id, _ip)
+                            if key not in _all_industry_keys:
+                                _all_industry_keys.append(key)
+                            logger.info("[%s] Ontology key for industry %r → %r", thread_id, _ip, key)
+                        else:
+                            _extra_industry_terms.append(_ip)
+                            logger.info("[%s] Multi-value industry extra term: %r", thread_id, _ip)
+            # First key resolved from full/pre-norm string — resolve remaining parts too
+            elif final_nk.get("target_industry"):
+                _ind_parts = [p.strip() for p in _ind_str.split(",") if p.strip()]
+                if len(_ind_parts) > 1:
+                    for _ip in _ind_parts:
+                        _, meta = cache.normalize_term(_ip, "industry")
+                        key = meta.get("key")
+                        if key and key not in _all_industry_keys:
+                            _all_industry_keys.append(key)
+                            logger.info("[%s] Ontology key for industry part %r → %r", thread_id, _ip, key)
+                        elif not key:
+                            _extra_industry_terms.append(_ip)
+                            logger.info("[%s] Multi-value industry extra term: %r", thread_id, _ip)
         except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
             logger.debug("[%s] Industry ontology key resolution failed: %s", thread_id, e)
+    elif industry.is_set and final_nk.get("target_industry"):
+        # Chat mode already set target_industry — resolve any additional parts
+        _all_industry_keys.append(str(final_nk["target_industry"]))
+        try:
+            from core.ontology_cache import get_ontology_cache
+            cache = get_ontology_cache()
+            _ind_str = str(industry.value)
+            _ind_parts = [p.strip() for p in _ind_str.split(",") if p.strip()]
+            if len(_ind_parts) > 1:
+                for _ip in _ind_parts:
+                    _, meta = cache.normalize_term(_ip, "industry")
+                    key = meta.get("key")
+                    if key and key not in _all_industry_keys:
+                        _all_industry_keys.append(key)
+                        logger.info("[%s] Ontology key for industry part %r → %r", thread_id, _ip, key)
+                    elif not key:
+                        _extra_industry_terms.append(_ip)
+                        logger.info("[%s] Multi-value industry extra term: %r", thread_id, _ip)
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            logger.debug("[%s] Industry ontology key resolution (chat addl parts) failed: %s", thread_id, e)
+
+    if len(_all_industry_keys) > 1:
+        final_nk["target_industry_keys"] = _all_industry_keys
+        logger.info("[%s] All industry keys: %s", thread_id, _all_industry_keys)
 
     # ── Industry hierarchy expansion (AFTER key resolution so both
     #    chat and browse use the resolved ontology key, not the raw value) ──
-    expanded_terms = _resolve_industry_expansion(
-        industry.value if industry.is_set else None, final_nk,
-    )
+    if len(_all_industry_keys) > 1:
+        expanded_terms: List[str] = []
+        _seen_exp: set = set()
+        for _ik in _all_industry_keys:
+            _ik_nk = dict(final_nk)
+            _ik_nk["target_industry"] = _ik
+            _ik_terms = _resolve_industry_expansion(
+                industry.value if industry.is_set else None, _ik_nk,
+            )
+            for _t in _ik_terms:
+                if _t.lower() not in _seen_exp:
+                    _seen_exp.add(_t.lower())
+                    expanded_terms.append(_t)
+    else:
+        expanded_terms = _resolve_industry_expansion(
+            industry.value if industry.is_set else None, final_nk,
+        )
     # Merge extra terms from multi-value industry resolution
     if _extra_industry_terms:
         _seen_exp = {t.lower() for t in expanded_terms}
@@ -621,15 +677,19 @@ async def normalize(
                 industry = TaggedField(value=detected.canonical, source=industry.source)
                 logger.info("[%s] Industry canonical: %r → %r", thread_id, _ind_str, detected.canonical)
             else:
-                # Full string didn't resolve — try first comma-separated part
+                # Full string didn't resolve — resolve each comma-separated part
                 _can_parts = [p.strip() for p in _ind_str.split(",") if p.strip()]
                 if len(_can_parts) > 1:
+                    _resolved_canonicals: List[str] = []
                     for _cp in _can_parts:
                         detected = cache.detect_and_map_single_term(_cp, "industry")
                         if detected and detected.canonical:
-                            industry = TaggedField(value=detected.canonical, source=industry.source)
+                            _resolved_canonicals.append(detected.canonical)
                             logger.info("[%s] Industry canonical: %r → %r", thread_id, _cp, detected.canonical)
-                            break
+                        else:
+                            _resolved_canonicals.append(_cp)
+                    if _resolved_canonicals:
+                        industry = TaggedField(value=", ".join(_resolved_canonicals), source=industry.source)
         except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
             logger.debug("[%s] Industry canonical resolution failed: %s", thread_id, e)
 

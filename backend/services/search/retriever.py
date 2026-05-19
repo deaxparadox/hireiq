@@ -51,8 +51,10 @@ def _build_category_set(ctx: NormalizedContext) -> List[str]:
     cats: List[str] = []
     seen: Set[str] = set()
 
-    industry_key = ctx.normalized_keys.get("target_industry")
-    if industry_key:
+    _industry_keys = ctx.normalized_keys.get("target_industry_keys") or (
+        [ctx.normalized_keys["target_industry"]] if ctx.normalized_keys.get("target_industry") else []
+    )
+    for industry_key in _industry_keys:
         source1 = translate_industry_to_categories(str(industry_key))
         for c in source1:
             if c not in seen:
@@ -73,8 +75,8 @@ def _build_category_set(ctx: NormalizedContext) -> List[str]:
                 seen.add(c)
                 cats.append(c)
 
-    logger.debug("[%s] CATEGORIES: %d total (industry_key=%s, expanded=%d, transferable=%d)",
-                 ctx.thread_id, len(cats), industry_key,
+    logger.debug("[%s] CATEGORIES: %d total (industry_keys=%s, expanded=%d, transferable=%d)",
+                 ctx.thread_id, len(cats), _industry_keys,
                  len(ctx.expanded_industry_terms), len(ctx.transferable_industries))
     return cats
 
@@ -431,11 +433,14 @@ async def _path_b_industry_ilike(
         for part in str(ctx.industry.value).split(","):
             _add(part)
 
-    industry_key = ctx.normalized_keys.get("target_industry")
-    cache = get_ontology_cache() if industry_key else None
-    if industry_key and cache:
-        for db_term in cache.get_db_label_terms(str(industry_key), "industry", limit=7):
-            _add(db_term)
+    _b_industry_keys = ctx.normalized_keys.get("target_industry_keys") or (
+        [ctx.normalized_keys["target_industry"]] if ctx.normalized_keys.get("target_industry") else []
+    )
+    cache = get_ontology_cache() if _b_industry_keys else None
+    if _b_industry_keys and cache:
+        for _bik in _b_industry_keys:
+            for db_term in cache.get_db_label_terms(str(_bik), "industry", limit=7):
+                _add(db_term)
 
     # Synonym fallback: only when precise terms (raw + canonical + db_labels)
     # produce fewer than 3 ILIKE options (e.g. AI, Fintech).
