@@ -2,13 +2,17 @@ import logging
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import BaseModel
 
 from employer.models.employer import (
     EmployerOrg,
+    EmployerRole,
     EmployerSignupRequest,
     EmployerSignupResponse,
+    RolePatchRequest,
 )
 from employer.services.org_service import OrgService
+from employer.services.role_service import RoleService
 from middleware.auth import require_employer, AuthenticatedUser
 
 logger = logging.getLogger(__name__)
@@ -119,3 +123,55 @@ async def employer_me(user: AuthenticatedUser = Depends(require_employer)):
         "email": user.email,
         "org": org.model_dump() if org else None,
     }
+
+
+# ---------------------------------------------------------------------------
+# Role endpoints
+# ---------------------------------------------------------------------------
+
+class CreateRoleRequest(BaseModel):
+    title: str
+
+
+@router.post("/roles", response_model=EmployerRole)
+async def create_role(
+    body: CreateRoleRequest,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    org = await OrgService().get_org_for_user(user.id)
+    if org is None:
+        raise HTTPException(status_code=400, detail="No org found for this employer account")
+    return await RoleService().create_role(org_id=org.id, user_id=user.id, title=body.title)
+
+
+@router.get("/roles", response_model=list[EmployerRole])
+async def list_roles(user: AuthenticatedUser = Depends(require_employer)):
+    org = await OrgService().get_org_for_user(user.id)
+    if org is None:
+        return []
+    return await RoleService().get_roles_for_org(org.id)
+
+
+@router.get("/roles/{role_id}", response_model=EmployerRole)
+async def get_role(role_id: str, user: AuthenticatedUser = Depends(require_employer)):
+    org = await OrgService().get_org_for_user(user.id)
+    role = await RoleService().get_role(role_id)
+    if role is None or (org and role.org_id != org.id):
+        raise HTTPException(status_code=404, detail="Role not found")
+    return role
+
+
+@router.patch("/roles/{role_id}", response_model=EmployerRole)
+async def patch_role(
+    role_id: str,
+    body: RolePatchRequest,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    org = await OrgService().get_org_for_user(user.id)
+    role = await RoleService().get_role(role_id)
+    if role is None or (org and role.org_id != org.id):
+        raise HTTPException(status_code=404, detail="Role not found")
+    try:
+        return await RoleService().patch_role(role_id, body)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
