@@ -334,19 +334,29 @@ async def normalize(
 
     # ── Company type ─────────────────────────────────────────────
     ct_val = nf.get("target_company_type") or ef.get("target_company_type")
-    company_type = (
-        _tagged(ct_val, _source_for("target_company_type", expl, mode))
-        if ct_val
-        else TaggedField()
-    )
+    if not ct_val and profile.get("target_company_type"):
+        ct_val = profile["target_company_type"]
+        pfb.append("target_company_type")
+        company_type = _tagged(ct_val, FieldSource.PROFILE)
+    else:
+        company_type = (
+            _tagged(ct_val, _source_for("target_company_type", expl, mode))
+            if ct_val
+            else TaggedField()
+        )
 
     # ── Career priority ───────────────────────────────────────────
     cp_val = nf.get("career_priority") or ef.get("career_priority")
-    career_priority = (
-        _tagged(cp_val, _source_for("career_priority", expl, mode))
-        if cp_val
-        else TaggedField()
-    )
+    if not cp_val and profile.get("career_priority"):
+        cp_val = profile["career_priority"]
+        pfb.append("career_priority")
+        career_priority = _tagged(cp_val, FieldSource.PROFILE)
+    else:
+        career_priority = (
+            _tagged(cp_val, _source_for("career_priority", expl, mode))
+            if cp_val
+            else TaggedField()
+        )
 
     # ── Industry ─────────────────────────────────────────────────
     industry = _resolve_industry(
