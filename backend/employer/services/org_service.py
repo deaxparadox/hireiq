@@ -1,8 +1,7 @@
-import asyncio
 import logging
 from typing import Optional
 
-from employer.models.employer import EmployerOrg, EmployerTeamMember
+from employer.models.employer import EmployerOrg
 
 logger = logging.getLogger(__name__)
 
@@ -24,23 +23,19 @@ class OrgService:
     ) -> EmployerOrg:
         db = await self._client()
 
-        org_row = await asyncio.to_thread(
-            lambda: db.table("employer_orgs").insert({
-                "name": name,
-                "industry": industry,
-                "company_size": company_size,
-            }).execute()
-        )
+        org_row = await db.table("employer_orgs").insert({
+            "name": name,
+            "industry": industry,
+            "company_size": company_size,
+        }).execute()
         org = org_row.data[0]
 
-        await asyncio.to_thread(
-            lambda: db.table("employer_team_members").insert({
-                "org_id": org["id"],
-                "user_id": user_id,
-                "role": "owner",
-                "invited_by": None,
-            }).execute()
-        )
+        await db.table("employer_team_members").insert({
+            "org_id": org["id"],
+            "user_id": user_id,
+            "role": "owner",
+            "invited_by": None,
+        }).execute()
 
         logger.info("employer_org_created org_id=%s user=%s", org["id"], user_id[:8])
         return EmployerOrg(**org)
@@ -48,27 +43,23 @@ class OrgService:
     async def get_org_for_user(self, user_id: str) -> Optional[EmployerOrg]:
         db = await self._client()
 
-        result = await asyncio.to_thread(
-            lambda: db.table("employer_team_members")
-            .select("org_id")
-            .eq("user_id", user_id)
-            .limit(1)
+        result = await db.table("employer_team_members") \
+            .select("org_id") \
+            .eq("user_id", user_id) \
+            .limit(1) \
             .execute()
-        )
         if not result.data:
             return None
 
         org_id = result.data[0]["org_id"]
-        org_result = await asyncio.to_thread(
-            lambda: db.table("employer_orgs")
-            .select("*")
-            .eq("id", org_id)
-            .single()
+        org_result = await db.table("employer_orgs") \
+            .select("*") \
+            .eq("id", org_id) \
+            .limit(1) \
             .execute()
-        )
         if not org_result.data:
             return None
-        return EmployerOrg(**org_result.data)
+        return EmployerOrg(**org_result.data[0])
 
     async def update_org(
         self,
@@ -78,16 +69,13 @@ class OrgService:
     ) -> EmployerOrg:
         db = await self._client()
 
-        # Verify caller is owner or admin
-        member_result = await asyncio.to_thread(
-            lambda: db.table("employer_team_members")
-            .select("role")
-            .eq("org_id", org_id)
-            .eq("user_id", user_id)
-            .single()
+        member_result = await db.table("employer_team_members") \
+            .select("role") \
+            .eq("org_id", org_id) \
+            .eq("user_id", user_id) \
+            .limit(1) \
             .execute()
-        )
-        if not member_result.data or member_result.data["role"] not in ("owner", "admin"):
+        if not member_result.data or member_result.data[0]["role"] not in ("owner", "admin"):
             raise PermissionError("Only org owners and admins can update org details")
 
         allowed = {"name", "industry", "company_size", "website", "logo_url"}
@@ -98,10 +86,8 @@ class OrgService:
         from datetime import datetime, timezone
         safe_updates["updated_at"] = datetime.now(timezone.utc).isoformat()
 
-        result = await asyncio.to_thread(
-            lambda: db.table("employer_orgs")
-            .update(safe_updates)
-            .eq("id", org_id)
+        result = await db.table("employer_orgs") \
+            .update(safe_updates) \
+            .eq("id", org_id) \
             .execute()
-        )
         return EmployerOrg(**result.data[0])

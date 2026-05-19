@@ -1,4 +1,3 @@
-import asyncio
 import logging
 from datetime import datetime, timezone
 from typing import Optional
@@ -39,40 +38,34 @@ class RoleService:
 
     async def create_role(self, org_id: str, user_id: str, title: str) -> EmployerRole:
         db = await self._client()
-        result = await asyncio.to_thread(
-            lambda: db.table("employer_roles").insert({
-                "org_id": org_id,
-                "created_by": user_id,
-                "title": title,
-                "status": "draft",
-            }).execute()
-        )
+        result = await db.table("employer_roles").insert({
+            "org_id": org_id,
+            "created_by": user_id,
+            "title": title,
+            "status": "draft",
+        }).execute()
         logger.info("employer_role_created role=%s org=%s", result.data[0]["id"], org_id)
         return self._row_to_role(result.data[0])
 
     async def get_roles_for_org(self, org_id: str) -> list[EmployerRole]:
         db = await self._client()
-        result = await asyncio.to_thread(
-            lambda: db.table("employer_roles")
-            .select("*")
-            .eq("org_id", org_id)
-            .order("created_at", desc=True)
+        result = await db.table("employer_roles") \
+            .select("*") \
+            .eq("org_id", org_id) \
+            .order("created_at", desc=True) \
             .execute()
-        )
         return [self._row_to_role(r) for r in result.data]
 
     async def get_role(self, role_id: str) -> Optional[EmployerRole]:
         db = await self._client()
-        result = await asyncio.to_thread(
-            lambda: db.table("employer_roles")
-            .select("*")
-            .eq("id", role_id)
-            .single()
+        result = await db.table("employer_roles") \
+            .select("*") \
+            .eq("id", role_id) \
+            .limit(1) \
             .execute()
-        )
         if not result.data:
             return None
-        return self._row_to_role(result.data)
+        return self._row_to_role(result.data[0])
 
     async def patch_role(self, role_id: str, patch: RolePatchRequest) -> EmployerRole:
         db = await self._client()
@@ -101,26 +94,22 @@ class RoleService:
             return role
 
         updates["updated_at"] = datetime.now(timezone.utc).isoformat()
-        result = await asyncio.to_thread(
-            lambda: db.table("employer_roles")
-            .update(updates)
-            .eq("id", role_id)
+        result = await db.table("employer_roles") \
+            .update(updates) \
+            .eq("id", role_id) \
             .execute()
-        )
         return self._row_to_role(result.data[0])
 
     async def update_enriched_jd(self, role_id: str, enriched_jd: EnrichedJD) -> EmployerRole:
         """Write enriched_jd, intake_branch, and status atomically (ISSUE-06 fix)."""
         db = await self._client()
         new_status = "active" if enriched_jd.confidence >= 0.7 else "draft"
-        result = await asyncio.to_thread(
-            lambda: db.table("employer_roles").update({
-                "enriched_jd": enriched_jd.model_dump(),
-                "intake_branch": enriched_jd.intake_branch,
-                "status": new_status,
-                "updated_at": datetime.now(timezone.utc).isoformat(),
-            }).eq("id", role_id).execute()
-        )
+        result = await db.table("employer_roles").update({
+            "enriched_jd": enriched_jd.model_dump(),
+            "intake_branch": enriched_jd.intake_branch,
+            "status": new_status,
+            "updated_at": datetime.now(timezone.utc).isoformat(),
+        }).eq("id", role_id).execute()
         logger.info(
             "employer_role_enriched role=%s status=%s confidence=%.2f",
             role_id, new_status, enriched_jd.confidence,
