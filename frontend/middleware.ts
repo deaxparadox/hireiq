@@ -1,11 +1,12 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-const PROTECTED_PREFIXES = ['/app', '/admin'];
+const PROTECTED_PREFIXES = ['/app', '/admin', '/employer'];
 
 // Paths under PROTECTED_PREFIXES that are publicly accessible without auth.
 // /app/chat is open so the landing-page "Explore Matches" button works for all users.
-const PUBLIC_APP_PATHS = ['/app/chat'];
+// /employer/auth is open so employers can reach login/signup without a session.
+const PUBLIC_APP_PATHS = ['/app/chat', '/employer/auth'];
 
 function isProtectedPath(pathname: string): boolean {
   if (PUBLIC_APP_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
@@ -124,7 +125,7 @@ export async function middleware(request: NextRequest) {
   }
 
   const loginUrl = request.nextUrl.clone();
-  loginUrl.pathname = '/auth/login';
+  loginUrl.pathname = pathname.startsWith('/employer') ? '/employer/auth/login' : '/auth/login';
   loginUrl.search = '';
   loginUrl.searchParams.set('returnUrl', `${pathname}${search}`);
   const redirect = NextResponse.redirect(loginUrl);

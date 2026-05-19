@@ -450,6 +450,20 @@ def require_auth(request: Request) -> AuthenticatedUser:
     return user
 
 
+def require_employer(request: Request) -> AuthenticatedUser:
+    """Require authenticated employer; raise 401/403 if not.
+
+    Employer role is set in user_metadata.role during signup via
+    supabase.auth.signUp options.data. app_metadata (service-role only)
+    can be used in E-MVP-1 once the backend admin client is wired.
+    """
+    user = require_auth(request)
+    meta = user.raw_claims.get("user_metadata", {})
+    if meta.get("role") != "employer":
+        raise HTTPException(status_code=403, detail="Employer access required")
+    return user
+
+
 def optional_auth(request: Request) -> Optional[AuthenticatedUser]:
     """Return authenticated user or None — never raises 401."""
     return get_current_user(request)
