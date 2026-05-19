@@ -1,0 +1,107 @@
+import asyncio
+import logging
+from typing import Optional
+
+from employer.models.employer import EmployerOrg, EmployerTeamMember
+
+logger = logging.getLogger(__name__)
+
+
+class OrgService:
+    async def _client(self):
+        from utils.db_auth import get_shared_supabase_service_role
+        db, err = await get_shared_supabase_service_role()
+        if err or db is None:
+            raise RuntimeError(f"Supabase service client unavailable: {err}")
+        return db
+
+    async def create_org(
+        self,
+        user_id: str,
+        name: str,
+        industry: str,
+        company_size: str,
+    ) -> EmployerOrg:
+        db = await self._client()
+
+        org_row = await asyncio.to_thread(
+            lambda: db.table("employer_orgs").insert({
+                "name": name,
+                "industry": industry,
+                "company_size": company_size,
+            }).execute()
+        )
+        org = org_row.data[0]
+
+        await asyncio.to_thread(
+            lambda: db.table("employer_team_members").insert({
+                "org_id": org["id"],
+                "user_id": user_id,
+                "role": "owner",
+                "invited_by": None,
+            }).execute()
+        )
+
+        logger.info("employer_org_created org_id=%s user=%s", org["id"], user_id[:8])
+        return EmployerOrg(**org)
+
+    async def get_org_for_user(self, user_id: str) -> Optional[EmployerOrg]:
+        db = await self._client()
+
+        result = await asyncio.to_thread(
+            lambda: db.table("employer_team_members")
+            .select("org_id")
+            .eq("user_id", user_id)
+            .limit(1)
+            .execute()
+        )
+        if not result.data:
+            return None
+
+        org_id = result.data[0]["org_id"]
+        org_result = await asyncio.to_thread(
+            lambda: db.table("employer_orgs")
+            .select("*")
+            .eq("id", org_id)
+            .single()
+            .execute()
+        )
+        if not org_result.data:
+            return None
+        return EmployerOrg(**org_result.data)
+
+    async def update_org(
+        self,
+        org_id: str,
+        user_id: str,
+        updates: dict,
+    ) -> EmployerOrg:
+        db = await self._client()
+
+        # Verify caller is owner or admin
+        member_result = await asyncio.to_thread(
+            lambda: db.table("employer_team_members")
+            .select("role")
+            .eq("org_id", org_id)
+            .eq("user_id", user_id)
+            .single()
+            .execute()
+        )
+        if not member_result.data or member_result.data["role"] not in ("owner", "admin"):
+            raise PermissionError("Only org owners and admins can update org details")
+
+        allowed = {"name", "industry", "company_size", "website", "logo_url"}
+        safe_updates = {k: v for k, v in updates.items() if k in allowed}
+        if not safe_updates:
+            raise ValueError("No valid fields to update")
+
+        from datetime import datetime, timezone
+        safe_updates["updated_at"] = datetime.now(timezone.utc).isoformat()
+
+        result = await asyncio.to_thread(
+            lambda: db.table("employer_orgs")
+            .update(safe_updates)
+            .eq("id", org_id)
+            .execute()
+        )
+        return EmployerOrg(**result.data[0])

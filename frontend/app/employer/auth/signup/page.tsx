@@ -5,7 +5,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff } from 'lucide-react';
-import { createBrowserClient } from '@supabase/ssr';
+import { apiClient } from '@/lib/apiClient';
+import { syncBackendSessionCookie } from '@/lib/authSession';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -31,11 +32,6 @@ export default function EmployerSignupPage() {
 
   const router = useRouter();
 
-  const supabase = createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-  );
-
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setFormError(null);
@@ -56,27 +52,31 @@ export default function EmployerSignupPage() {
 
     setIsSubmitting(true);
     try {
-      const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
-      const { error } = await supabase.auth.signUp({
-        email: trimmedEmail,
-        password,
-        options: {
-          emailRedirectTo: `${baseUrl}/employer/auth/login`,
-          data: {
-            role: 'employer',
+      const data = await apiClient<{ access_token: string; user_id: string; org_id: string }>(
+        '/api/employer/signup',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            email: trimmedEmail,
+            password,
             org_name: orgName.trim(),
             industry,
             company_size: companySize,
-          },
-        },
-      });
+          }),
+        }
+      );
 
-      if (error) {
-        setFormError(error.message);
-        return;
+      await syncBackendSessionCookie(data.access_token);
+      router.replace('/employer/dashboard');
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error ? err.message : 'Signup failed. Please try again.';
+      // 409 = duplicate email
+      if (typeof err === 'object' && err !== null && 'status' in err && (err as { status: number }).status === 409) {
+        setFormError('An account with this email already exists.');
+      } else {
+        setFormError(msg);
       }
-
-      setDone(true);
     } finally {
       setIsSubmitting(false);
     }
