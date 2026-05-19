@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import httpx
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from postgrest.exceptions import APIError as PostgrestAPIError
 
@@ -579,7 +579,7 @@ async def get_saved_companies(request: Request, limit: int = 100):
 @router.get("/companies/browse", response_model=ApiListResponse)
 async def browse_companies(
     request: Request,
-    limit: int = 10,
+    limit: int = Query(10, ge=1, le=50),
     sort: Optional[str] = "best_match",
     industry: Optional[str] = None,
     search: Optional[str] = None,

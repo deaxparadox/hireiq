@@ -178,6 +178,64 @@ async def execute_core_search(
         )
 
 
+async def execute_core_search_with_retry(
+    raw_fields: Dict[str, Any],
+    explicit_fields: Set[str],
+    mode: Literal["chat", "browse"],
+    user_profile: Optional[Dict] = None,
+    user_preferences: Optional[List[Dict[str, Any]]] = None,
+    limit: int = 10,
+    thread_id: str = "unknown",
+    exclude_ids: Optional[Set[str]] = None,
+    use_profile_fallback: bool = True,
+) -> CoreSearchResult:
+    """Search with progressive field-dropping retry on 0 results.
+
+    Retry strategy:
+      A. Drop industry → keep role + location + skills
+      B. Drop skills  → keep role + location only
+      C. Drop role    → keep industry + location (if industry was given)
+    Stops at the first retry that returns results.
+    """
+    async def _run(rf: Dict, ef: Set) -> CoreSearchResult:
+        return await execute_core_search(
+            search_input=CoreSearchInput(raw_fields=rf, explicit_fields=ef),
+            mode=mode,
+            user_profile=user_profile,
+            user_preferences=user_preferences,
+            limit=limit,
+            thread_id=thread_id,
+            exclude_ids=exclude_ids if exclude_ids else None,
+            use_profile_fallback=use_profile_fallback,
+        )
+
+    result = await _run(raw_fields, explicit_fields)
+    if result.success and result.companies:
+        return result
+
+    target_role = raw_fields.get("target_role")
+    target_industry = raw_fields.get("target_industry")
+    skills = raw_fields.get("skills")
+
+    if not result.companies and target_industry and (target_role or skills):
+        raw_a = {k: v for k, v in raw_fields.items() if k != "target_industry"}
+        result = await _run(raw_a, explicit_fields - {"target_industry"})
+        if result.success and result.companies:
+            return result
+
+    if not result.companies and skills and target_role:
+        raw_b = {k: v for k, v in raw_fields.items() if k not in ("target_industry", "skills")}
+        result = await _run(raw_b, explicit_fields - {"target_industry", "skills"})
+        if result.success and result.companies:
+            return result
+
+    if not result.companies and target_industry and target_role:
+        raw_c = {k: v for k, v in raw_fields.items() if k not in ("target_role", "skills")}
+        result = await _run(raw_c, explicit_fields - {"target_role", "skills"})
+
+    return result
+
+
 async def _execute_core_search_impl(
     search_input: CoreSearchInput,
     mode: Literal["chat", "browse"],
@@ -191,6 +249,15 @@ async def _execute_core_search_impl(
     """Inner implementation; wrapped by execute_core_search with 15s timeout (Story 9)."""
     start_time = time.time()
     explicit_fields = search_input.explicit_fields or set()
+
+    # Auto-fetch user_preferences when caller didn't provide them (e.g. /browse).
+    # Chat already passes them; this closes the parity gap.
+    if user_preferences is None and user_profile and user_profile.get("user_id"):
+        try:
+            from utils.db_auth import get_user_preferences
+            user_preferences = await get_user_preferences(user_profile["user_id"])
+        except Exception as e:  # noqa: BLE001
+            logger.debug("[%s] Auto-fetch user_preferences failed: %s", thread_id, e)
 
     logger.debug(f"[{thread_id}] CORE SEARCH: mode={mode} explicit={list(explicit_fields)}")
 
@@ -276,7 +343,7 @@ async def _execute_core_search_impl(
                         normalized_fields=normalized_fields,
                         normalized_keys=normalized_keys,
                         profile=user_profile,
-                        limit=limit * 5,
+                        limit=min(limit * 5, 250),
                         thread_id=thread_id,
                         mode=mode,
                         transferable_industry_names=transferable_industry_names,

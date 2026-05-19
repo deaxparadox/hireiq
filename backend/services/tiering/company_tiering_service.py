@@ -361,7 +361,7 @@ def _get_matched_skills(job: Dict[str, Any], user_skills: List[str]) -> List[str
 # =============================================================================
 # CAREER LEVEL COMPATIBILITY
 # =============================================================================
-LEVEL_ORDER = ["junior", "intern", "entry", "mid", "senior", "staff", "principal", "lead", "director", "vp", "c-level", "executive"]
+from services.filtering.constants import LEVEL_ORDER
 
 
 def _is_level_compatible(user_level: str, job_level: str) -> bool:
@@ -1390,7 +1390,10 @@ class CompanyTieringService:
                 # Location: MUST if explicit
                 if not exclude and "location" in explicit_fields and user_location:
                     job_location = str(job.get("location", "")).lower()
-                    user_location_lower = str(user_location).lower()
+                    if isinstance(user_location, (list, tuple)):
+                        user_location_lower = ", ".join(str(l).lower() for l in user_location if l)
+                    else:
+                        user_location_lower = str(user_location).lower()
                     if user_location_lower not in job_location and job_location not in user_location_lower:
                         user_city = user_location_lower.split(",")[0].strip()
                         job_city = job_location.split(",")[0].strip() if job_location else ""

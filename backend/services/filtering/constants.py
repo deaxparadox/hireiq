@@ -17,18 +17,22 @@ from typing import Dict, Set, Tuple
 # Example: Mid-level user can apply to Senior (distance=1) but not VP (distance=3)
 MAX_LEVEL_DISTANCE: int = 2
 
-# Ordered list of career levels from lowest to highest
-# Distance is calculated as abs(index difference)
+# Ordered list of career levels from lowest to highest.
+# Single source of truth — also imported by company_tiering_service.
+# Distance is calculated as abs(index difference).
 LEVEL_ORDER: Tuple[str, ...] = (
     "intern",
+    "entry",
     "junior",
     "mid",
     "senior",
+    "lead",
     "staff",
     "principal",
     "director",
     "vp",
-    "c_level",
+    "c-level",
+    "executive",
 )
 
 # Common aliases for level names

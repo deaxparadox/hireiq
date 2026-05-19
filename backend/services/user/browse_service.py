@@ -38,7 +38,7 @@ import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
 
 # UNIFIED SEARCH: Single source of truth
-from services.search.core_search_service import execute_core_search, CoreSearchInput
+from services.search.core_search_service import execute_core_search_with_retry
 
 logger = logging.getLogger(__name__)
 
@@ -224,19 +224,13 @@ class BrowseService:
             # as /chat - single source of truth. Profile fallback merge
             # happens inside core_search_service.
             # ============================================================
-            search_input = CoreSearchInput(
+            result = await execute_core_search_with_retry(
                 raw_fields=raw_fields,
                 explicit_fields=explicit_fields,
-            )
-
-            result = await execute_core_search(
-                search_input=search_input,
                 mode="browse",
                 user_profile=user_profile,
                 limit=limit,
                 thread_id=thread_id,
-                # Audit H1: exclude companies the user already saw on the
-                # chat side so cross-view navigation never serves a duplicate.
                 exclude_ids=exclude_ids or None,
             )
 

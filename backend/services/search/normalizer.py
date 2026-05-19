@@ -32,6 +32,7 @@ _SOFT_PREFERENCE_MAPPINGS = {
     "career_priority": "career_priority",
     "visa_sponsorship_required": "visa_sponsorship",
     "min_salary_fulltime": "min_salary",
+    "target_salary": "target_salary",
     "working_language_pref": "working_language",
 }
 
@@ -351,10 +352,10 @@ async def normalize(
     if not cp_val and profile.get("career_priority"):
         cp_val = profile["career_priority"]
         pfb.append("career_priority")
-        career_priority = _tagged(cp_val, FieldSource.PROFILE)
+        career_priority = _tagged(str(cp_val), FieldSource.PROFILE)
     else:
         career_priority = (
-            _tagged(cp_val, _source_for("career_priority", expl, mode))
+            _tagged(str(cp_val), _source_for("career_priority", expl, mode))
             if cp_val
             else TaggedField()
         )
@@ -386,15 +387,28 @@ async def normalize(
     if not visa_val and profile.get("visa_sponsorship_required"):
         visa_val = profile["visa_sponsorship_required"]
         pfb.append("visa_sponsorship")
-        visa = _tagged(visa_val, FieldSource.PROFILE)
+    # Normalize to canonical "yes" or None — prevents bool("No") == True downstream
+    if visa_val and str(visa_val).strip().lower() == "yes":
+        visa_src = FieldSource.PROFILE if "visa_sponsorship" in pfb else _source_for("visa_sponsorship", expl, mode)
+        visa = _tagged("yes", visa_src)
     else:
-        visa = _tagged(visa_val, _source_for("visa_sponsorship", expl, mode)) if visa_val else TaggedField()
+        visa = TaggedField()
 
     salary_val = nf.get("min_salary") or ef.get("min_salary")
-    min_salary = _tagged(salary_val, _source_for("min_salary", expl, mode)) if salary_val else TaggedField()
+    if not salary_val and profile.get("min_salary_fulltime"):
+        salary_val = profile["min_salary_fulltime"]
+        pfb.append("min_salary")
+        min_salary = _tagged(salary_val, FieldSource.PROFILE)
+    else:
+        min_salary = _tagged(salary_val, _source_for("min_salary", expl, mode)) if salary_val else TaggedField()
 
     ts_val = nf.get("target_salary") or ef.get("target_salary")
-    target_salary = _tagged(ts_val, _source_for("target_salary", expl, mode)) if ts_val else TaggedField()
+    if not ts_val and profile.get("target_salary"):
+        ts_val = profile["target_salary"]
+        pfb.append("target_salary")
+        target_salary = _tagged(ts_val, FieldSource.PROFILE)
+    else:
+        target_salary = _tagged(ts_val, _source_for("target_salary", expl, mode)) if ts_val else TaggedField()
 
     lang_val = nf.get("working_language") or ef.get("working_language")
     _raw_lang = (profile.get("working_language_pref") or "").strip()
@@ -473,6 +487,8 @@ async def normalize(
         hard_filter_keys.add("visa_sponsorship")
     if min_salary.is_set:
         hard_filter_keys.add("min_salary")
+    if target_salary.is_set:
+        hard_filter_keys.add("target_salary")
     if working_lang.is_set:
         hard_filter_keys.add("working_language")
     soft_prefs = _build_soft_preferences(hard_filter_keys, profile)
@@ -563,6 +579,14 @@ async def normalize(
         pfb,
     )
 
+    # ── LMR / persona data for scoring boosts ───────────────────
+    _lmr_industries = profile.get("cached_lmr_industries") or []
+    if not isinstance(_lmr_industries, list):
+        _lmr_industries = []
+    _lmr_research = profile.get("labor_market_research") or {}
+    if not isinstance(_lmr_research, dict):
+        _lmr_research = {}
+
     return NormalizedContext(
         industry=industry,
         location=location,
@@ -593,4 +617,6 @@ async def normalize(
         profile_fallback_fields=pfb,
         thread_id=thread_id,
         user_id=profile.get("user_id", ""),
+        cached_lmr_industries=_lmr_industries,
+        labor_market_research=_lmr_research,
     )

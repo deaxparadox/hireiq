@@ -92,13 +92,14 @@ def _build_user_profile(ctx: NormalizedContext) -> Dict[str, Any]:
         "target_industry": ctx.industry.value if ctx.industry else None,
         "working_language_pref": ctx.working_language.value if ctx.working_language else None,
         "remote_preference": ctx.work_env_type.value if ctx.work_env_type else None,
-        # Phase 1 additions
         "target_salary": ctx.target_salary.value if ctx.target_salary else None,
         "target_company_type": (ctx.company_type.value if ctx.company_type
                                 else ctx.soft_preferences.get("company_type")),
         "career_priority": (ctx.career_priority.value if ctx.career_priority
                             else ctx.soft_preferences.get("career_priority")),
         "career_level": ctx.career_level.value if ctx.career_level else None,
+        "cached_lmr_industries": ctx.cached_lmr_industries,
+        "labor_market_research": ctx.labor_market_research,
     }
 
 
@@ -121,11 +122,13 @@ def _build_user_profile(ctx: NormalizedContext) -> Dict[str, Any]:
 #     are equally fresh; scoring freshness is pointless.
 # Added: company_type (split from career_priority into its own signal).
 _UNIFIED_WEIGHTS: Dict[str, float] = {
-    "skill_overlap":    0.35,
-    "salary_match":     0.25,
-    "seniority_role":   0.20,
-    "company_type":     0.10,
-    "career_priority":  0.10,
+    "skill_overlap":        0.25,
+    "salary_match":         0.15,
+    "seniority_role":       0.15,
+    "industry_alignment":   0.15,
+    "location_proximity":   0.10,
+    "company_type":         0.10,
+    "career_priority":      0.10,
 }
 
 _UNIFIED_WEIGHT_TOTAL = sum(_UNIFIED_WEIGHTS.values())
@@ -504,6 +507,84 @@ def _sig_career_priority(company: Dict, user_profile: Dict) -> Tuple[float, bool
     return (funding_score * 0.6 + type_score * 0.4), False
 
 
+def _sig_industry_alignment(
+    company: Dict, user_profile: Dict,
+) -> Tuple[float, bool]:
+    """Score how well the company's industry matches the user's target industry."""
+    target = (user_profile.get("target_industry") or "").strip().lower()
+    if not target:
+        return 0.5, True
+
+    company_industry = (company.get("industry") or "").strip().lower()
+    if not company_industry:
+        return 0.5, True
+
+    # Exact or bidirectional substring match on primary industry
+    if target == company_industry or target in company_industry or company_industry in target:
+        return 1.0, False
+
+    # Ontology synonym expansion — check if they resolve to the same canonical term
+    try:
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+        target_syns = {s.strip().lower() for s in cache.get_synonyms_for_term(target, "industry")}
+        if company_industry in target_syns:
+            return 0.9, False
+        company_syns = {s.strip().lower() for s in cache.get_synonyms_for_term(company_industry, "industry")}
+        if target_syns & company_syns:
+            return 0.8, False
+    except Exception:  # noqa: BLE001
+        pass
+
+    # Category fallback — check if target appears in company categories
+    company_cats = company.get("categories") or []
+    if isinstance(company_cats, (list, tuple)):
+        for cat in company_cats:
+            cat_lower = str(cat).strip().lower()
+            if target in cat_lower or cat_lower in target:
+                return 0.7, False
+
+    return 0.2, False
+
+
+def _sig_location_proximity(
+    company: Dict, user_profile: Dict,
+) -> Tuple[float, bool]:
+    """Score how well the company's location matches the user's target location."""
+    user_loc = (user_profile.get("target_location") or "").strip().lower()
+    if not user_loc:
+        return 0.5, True
+
+    # Handle comma-separated multi-location preferences (e.g. "Netherlands, Belgium")
+    user_locs = [p.strip() for p in user_loc.split(",") if p.strip()]
+
+    # Try structured location_data first (city/country pairs)
+    location_data = company.get("location_data")
+    if isinstance(location_data, list) and location_data:
+        for loc_entry in location_data:
+            if not isinstance(loc_entry, dict):
+                continue
+            city = (loc_entry.get("city") or "").strip().lower()
+            country = (loc_entry.get("country") or "").strip().lower()
+            for ul in user_locs:
+                if ul == city or ul == country:
+                    return 1.0, False
+                if ul in city or ul in country or city in ul or country in ul:
+                    return 0.8, False
+
+    # Fall back to free-text location field
+    company_loc = (company.get("location") or "").strip().lower()
+    if not company_loc:
+        return 0.5, True
+
+    for ul in user_locs:
+        if ul in company_loc or company_loc in ul:
+            return 1.0, False
+
+    # Different location entirely
+    return 0.2, False
+
+
 def compute_unified_score(
     company: Dict[str, Any],
     best_job: Optional[Dict[str, Any]],
@@ -546,12 +627,16 @@ def compute_unified_score(
     sk, sk_n = _sig_skill_overlap(best_job, company, skill_terms, skills_from_different_role)
     sal, sal_n = _sig_salary_match(best_job, target_salary)
     sr, sr_n = _sig_seniority_role(best_job, user_profile, profession_key, assessments, onet_prefixes=onet_prefixes)
+    ia, ia_n = _sig_industry_alignment(company, user_profile)
+    lp, lp_n = _sig_location_proximity(company, user_profile)
     ct, ct_n = _sig_company_type(company, user_profile)
     cp, cp_n = _sig_career_priority(company, user_profile)
 
     skill_score = sk if not sk_n else 0.5
     salary_score = sal if not sal_n else 0.5
     role_score = sr if not sr_n else 0.5
+    industry_score = ia if not ia_n else 0.5
+    location_score = lp if not lp_n else 0.5
     company_type_score = ct if not ct_n else 0.5
     career_score = cp if not cp_n else 0.5
 
@@ -559,6 +644,8 @@ def compute_unified_score(
         skill_score * _UNIFIED_WEIGHTS["skill_overlap"]
         + salary_score * _UNIFIED_WEIGHTS["salary_match"]
         + role_score * _UNIFIED_WEIGHTS["seniority_role"]
+        + industry_score * _UNIFIED_WEIGHTS["industry_alignment"]
+        + location_score * _UNIFIED_WEIGHTS["location_proximity"]
         + company_type_score * _UNIFIED_WEIGHTS["company_type"]
         + career_score * _UNIFIED_WEIGHTS["career_priority"]
     )
@@ -635,18 +722,20 @@ def compute_unified_score(
                     break
 
     return final, {
-        "skill_overlap":   skill_score,
-        "salary_match":    salary_score,
-        "seniority_role":  role_score,
-        "company_type":    company_type_score,
-        "career_priority": career_score,
-        "lmr_boost":       lmr_boost_applied,
-        "assessment_boost": round(assessment_boost_applied, 4),
+        "skill_overlap":        skill_score,
+        "salary_match":         salary_score,
+        "seniority_role":       role_score,
+        "industry_alignment":   industry_score,
+        "location_proximity":   location_score,
+        "company_type":         company_type_score,
+        "career_priority":      career_score,
+        "lmr_boost":            lmr_boost_applied,
+        "assessment_boost":     round(assessment_boost_applied, 4),
         "persona_category_boost": round(persona_category_boost_applied, 4),
-        "null_signals":    sum(1 for n in (sk_n, sal_n, sr_n, ct_n, cp_n) if n),
-        "raw_weighted_01": round(raw, 4),
-        "deal_breaker":    False,
-        "preference_penalty": preference_penalty,
+        "null_signals":         sum(1 for n in (sk_n, sal_n, sr_n, ia_n, lp_n, ct_n, cp_n) if n),
+        "raw_weighted_01":      round(raw, 4),
+        "deal_breaker":         False,
+        "preference_penalty":   preference_penalty,
     }
 
 
@@ -807,11 +896,6 @@ async def rank_and_filter(
         logger.info("[%s] FactFilter removed %d jobs", thread_id, total_removed)
 
     # EXPLICIT hard filters on remaining jobs
-    visa_required = (
-        ctx.visa_sponsorship.value
-        if ctx.visa_sponsorship and ctx.visa_sponsorship.source == FieldSource.EXPLICIT
-        else None
-    )
     career_level = search_context.get("career_level")
     explicit_fields = ctx.explicit_fields
 
@@ -821,11 +905,7 @@ async def rank_and_filter(
             for job in jobs_by_company[cid]:
                 exclude = False
 
-                if ("visa_support_required" in explicit_fields or "visa" in explicit_fields) and visa_required:
-                    if job.get("visa_sponsorship") is False:
-                        exclude = True
-
-                if not exclude and "career_level" in explicit_fields and career_level:
+                if "career_level" in explicit_fields and career_level:
                     job_level = job.get("seniority")
                     if job_level and career_level:
                         from services.tiering.company_tiering_service import _is_level_compatible
@@ -1142,10 +1222,11 @@ async def rank_and_filter(
     for _c in _sorted_for_log[:5]:
         _bd = _c.get("score_breakdown") or {}
         logger.info(
-            "[%s] SCORE: %s = %d (skill=%.2f salary=%.2f role=%.2f ctype=%.2f career=%.2f | nulls=%d raw=%.4f)",
+            "[%s] SCORE: %s = %d (skill=%.2f sal=%.2f role=%.2f ind=%.2f loc=%.2f ctype=%.2f career=%.2f | nulls=%d raw=%.4f)",
             thread_id, _c.get("name", "?"), _c.get("composite_score", 0),
             _bd.get("skill_overlap", 0), _bd.get("salary_match", 0),
-            _bd.get("seniority_role", 0), _bd.get("company_type", 0),
+            _bd.get("seniority_role", 0), _bd.get("industry_alignment", 0),
+            _bd.get("location_proximity", 0), _bd.get("company_type", 0),
             _bd.get("career_priority", 0),
             _bd.get("null_signals", 0), _bd.get("raw_weighted_01", 0),
         )
@@ -1263,7 +1344,7 @@ async def rank_and_filter(
     # `null_signals` ranges 0..5 (five signal dimensions: skills, salary,
     # seniority/role, company-type, career-priority); coverage = the
     # fraction of dimensions WITH data, averaged across the result set.
-    total_dims = 5
+    total_dims = 7
     null_counts = [
         int((c.get("score_breakdown") or {}).get("null_signals") or 0)
         for c in final
