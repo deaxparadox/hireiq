@@ -38,6 +38,7 @@ export function useEmployerLiveKit(
   const [postVoiceStatus, setPostVoiceStatusState] = useState<EmployerPostVoiceStatus>('idle');
 
   const roomRef = useRef<import('livekit-client').Room | null>(null);
+  const audioElementsRef = useRef<HTMLAudioElement[]>([]);
   const inflightRef = useRef<Promise<void> | null>(null);
   const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const pollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -121,11 +122,34 @@ export function useEmployerLiveKit(
           debugLog('useEmployerLiveKit: room disconnected');
           setIsConnected(false);
           roomRef.current = null;
+          audioElementsRef.current.forEach((el) => {
+            try { el.pause(); el.srcObject = null; el.remove(); } catch {}
+          });
+          audioElementsRef.current = [];
           const rid = currentRoleIdRef.current;
           if (rid) startPostVoicePolling(rid);
         });
 
+        const attachAudio = (track: import('livekit-client').Track) => {
+          if (track.kind !== 'audio') return;
+          const audioEl = document.createElement('audio');
+          audioEl.autoplay = true;
+          track.attach(audioEl);
+          audioEl.style.display = 'none';
+          document.body.appendChild(audioEl);
+          audioElementsRef.current.push(audioEl);
+        };
+
+        room.on(RoomEvent.TrackSubscribed, attachAudio);
+
         await room.connect(livekitUrl, tokenData.token);
+
+        // Backfill tracks already subscribed before handler was registered
+        room.remoteParticipants.forEach((participant) => {
+          participant.audioTrackPublications.forEach((pub) => {
+            if (pub.track) attachAudio(pub.track);
+          });
+        });
         await room.localParticipant.setMicrophoneEnabled(true);
 
         roomRef.current = room;

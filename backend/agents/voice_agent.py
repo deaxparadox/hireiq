@@ -422,6 +422,11 @@ server = AgentServer()
 
 @server.rtc_session()
 async def my_agent(ctx: agents.JobContext) -> None:
+    # SPEC-065: Only handle candidate rooms — employer rooms go to arika_voice_agent.py
+    if ctx.room.name.startswith("employer-"):
+        logger.info("voice_agent: skipping employer room %s", ctx.room.name)
+        return
+
     start_time = time.monotonic()
     slog = SessionLogger(session_id=ctx.room.name, log_dir=VOICE_SESSION_LOG_DIR)
     state: Optional[ConversationState] = None

@@ -99,11 +99,38 @@ Rules:
 - Return JSON only, no markdown fences.
 """
 
+    def _placeholder(self, state: ArikaConversationState):
+        from employer.models.employer import EnrichedJD
+        return EnrichedJD(
+            title=state.enriched_jd.get("title", "Unknown") if state.enriched_jd else "Unknown",
+            seniority_level="mid",
+            employment_type="full_time",
+            location="Unknown",
+            remote_policy="onsite",
+            required_skills=[],
+            preferred_skills=[],
+            required_experience_years=0,
+            required_industries=[],
+            key_responsibilities=[],
+            intake_branch=state.intake_branch or "unknown",
+            confidence=0.0,
+        )
+
     async def extract(self, state: ArikaConversationState):
         import json
         import re
         from employer.models.employer import EnrichedJD
         from core.llm import structured_llm
+
+        user_words = sum(
+            len(m["content"].split()) for m in state.messages if m["role"] == "user"
+        )
+        if user_words < 15:
+            logger.warning(
+                "arika_jd_extractor: skipping extraction — too short user_words=%d role=%s",
+                user_words, state.role_id,
+            )
+            return self._placeholder(state)
 
         transcript_lines = [
             f"{m['role'].upper()}: {m['content']}"
@@ -134,22 +161,7 @@ Rules:
 
         except Exception as e:
             logger.error("arika_jd_extractor: extraction failed: %s", e)
-            # Return a minimal placeholder rather than crashing post-session
-            from employer.models.employer import EnrichedJD
-            return EnrichedJD(
-                title=state.enriched_jd.get("title", "Unknown") if state.enriched_jd else "Unknown",
-                seniority_level="mid",
-                employment_type="full_time",
-                location="Unknown",
-                remote_policy="onsite",
-                required_skills=[],
-                preferred_skills=[],
-                required_experience_years=0,
-                required_industries=[],
-                key_responsibilities=[],
-                intake_branch=state.intake_branch or "unknown",
-                confidence=0.0,
-            )
+            return self._placeholder(state)
 
 
 # ---------------------------------------------------------------------------
