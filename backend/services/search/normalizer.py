@@ -402,7 +402,12 @@ async def normalize(
         work_env = _tagged(wenv_val, _source_for("work_env_type", expl, mode)) if wenv_val else TaggedField()
 
     cl_val = nf.get("career_level") or ef.get("career_level")
-    career_level = _tagged(cl_val, _source_for("career_level", expl, mode)) if cl_val else TaggedField()
+    if not cl_val and profile.get("experience_level"):
+        cl_val = profile["experience_level"]
+        pfb.append("career_level")
+        career_level = _tagged(cl_val, FieldSource.PROFILE)
+    else:
+        career_level = _tagged(cl_val, _source_for("career_level", expl, mode)) if cl_val else TaggedField()
 
     db_val = nf.get("deal_breakers") or ef.get("deal_breakers")
     if not db_val and profile.get("deal_breakers"):

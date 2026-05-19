@@ -79,10 +79,10 @@ def _build_browse_explicitness(
         "industry": ("target_industry", "target_industry"),
         "location": ("location", "target_location"),
         "role": ("target_role", "target_role"),
-        "skills": ("skills", "skills"),
+        "skills": ("skills", "resume_skills"),
         # Story 6: align profile key name with persisted schema.
         "visa": ("visa_sponsorship", "visa_sponsorship_required"),
-        "career_level": ("career_level", "career_level"),
+        "career_level": ("career_level", "experience_level"),
         "languages": ("languages", "working_language_pref"),
         "work_arrangement": ("work_arrangement", "remote_preference"),
         "search": ("search_query", None),  # No profile fallback for search
