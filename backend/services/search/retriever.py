@@ -571,7 +571,7 @@ async def _path_c_job_title_ilike(
                 cq = cq.or_(loc_clause)
         if industry_terms:
             ind_clauses = ",".join(
-                f'industry.ilike."%{_sanitize_ilike(t)}%"'
+                f"industry.ilike.%{_sanitize_ilike(t)}%"
                 for t in industry_terms
                 if _sanitize_ilike(t)
             )

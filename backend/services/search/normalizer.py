@@ -79,14 +79,49 @@ def _source_for(
 
 _SEPARATOR_RE = re.compile(r"\s+or\s+|\s*/\s*|\s+and\s+", re.IGNORECASE)
 
+# LinkedIn industry names that are single categories containing " and " — never split these.
+_LINKEDIN_COMPOUND_INDUSTRIES = frozenset({
+    "staffing and recruiting",
+    "sports and recreation",
+    "food and beverages",
+    "banking and mortgage",
+    "cosmetics and beauty supply",
+    "arts and crafts",
+    "arts and entertainment",
+    "arts and humanities",
+    "music and audio",
+    "publishing and printing",
+    "oil and energy",
+    "oil and gas",
+    "legal and paralegal",
+    "law and legal services",
+    "health and fitness",
+    "health and wellness",
+    "accounting and auditing",
+    "building and construction",
+    "research and development",
+    "media and entertainment",
+    "logistics and supply chain",
+    "travel and hospitality",
+    "engineering and technology",
+    "science and engineering",
+    "retail and consumer goods",
+    "professional and business services",
+    "environment and sustainability",
+    "design and creative",
+})
+
 
 def _normalize_separators(value: str) -> str:
     """Convert 'or' / '/' / 'and' separators to commas for multi-value fields.
 
     Short-circuits when commas already present (e.g. "Amsterdam, Netherlands").
     Does NOT split on '&' to preserve compound terms like "Finance & Insurance".
+    Does NOT split known LinkedIn compound industry names like "Staffing and Recruiting".
     """
     if not value or "," in value:
+        return value
+    if value.strip().lower() in _LINKEDIN_COMPOUND_INDUSTRIES:
         return value
     parts = _SEPARATOR_RE.split(value)
     if len(parts) <= 1:

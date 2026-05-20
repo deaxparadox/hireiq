@@ -57,7 +57,6 @@ LEVEL_ALIASES: Dict[str, str] = {
     "sr": "senior",
     "senior level": "senior",
     "senior-level": "senior",
-    "lead": "senior",
     # Staff variations
     "staff engineer": "staff",
     "staff level": "staff",
@@ -73,11 +72,10 @@ LEVEL_ALIASES: Dict[str, str] = {
     "vice president": "vp",
     "vp of engineering": "vp",
     # C-level variations
-    "cto": "c_level",
-    "ceo": "c_level",
-    "c-level": "c_level",
-    "chief": "c_level",
-    "executive": "c_level",
+    "cto": "c-level",
+    "ceo": "c-level",
+    "c-level": "c-level",
+    "chief": "c-level",
 }
 
 

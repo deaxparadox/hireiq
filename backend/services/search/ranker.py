@@ -33,6 +33,7 @@ from config.search_config import (
 )
 from config.settings import settings
 from services.search.normalized_context import FieldSource, NormalizedContext
+from services.search.retriever import _is_non_geographic_location
 from services.filtering import FactFilterService
 from graph.components.search.utils import get_supabase_client
 
@@ -562,6 +563,8 @@ def _sig_location_proximity(
     """Score how well the company's location matches the user's target location."""
     user_loc = (user_profile.get("target_location") or "").strip().lower()
     if not user_loc:
+        return 0.5, True
+    if _is_non_geographic_location(user_loc):
         return 0.5, True
 
     # Handle comma-separated multi-location preferences (e.g. "Netherlands, Belgium")

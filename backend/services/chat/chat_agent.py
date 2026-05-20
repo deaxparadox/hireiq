@@ -247,6 +247,13 @@ async def _search_companies_tool(
 
     exclude_ids = set(shown_company_ids) | set(tool_args.get("exclude_ids") or [])
 
+    user_preferences = None
+    try:
+        from utils.db_auth import get_user_preferences
+        user_preferences = await get_user_preferences(profile.get("user_id"))
+    except Exception as e:
+        logger.warning("_search_companies_tool: user_preferences fetch failed: %s", e)
+
     raw: Dict[str, Any] = {}
     explicit: set = set()
     if target_role:     raw["target_role"] = target_role;         explicit.add("target_role")
@@ -263,6 +270,7 @@ async def _search_companies_tool(
         thread_id=thread_id,
         exclude_ids=exclude_ids if exclude_ids else None,
         use_profile_fallback=False,
+        user_preferences=user_preferences,
     )
 
     return {
