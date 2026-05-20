@@ -375,11 +375,15 @@ def _resolve_level_idx(raw: str) -> int:
     if norm in LEVEL_ORDER:
         return LEVEL_ORDER.index(norm)
 
-    # 2. LEVEL_ALIASES lookup (resolves "cto" → "c-level", "sr" → "senior", etc.)
-    if norm in LEVEL_ALIASES:
-        target = LEVEL_ALIASES[norm]
-        if target in LEVEL_ORDER:
-            return LEVEL_ORDER.index(target)
+    # 2. LEVEL_ALIASES lookup — try hyphenated form, then original space-form.
+    #    Multi-word aliases ("engineering manager", "head of") use spaces as keys.
+    space_form = str(raw).lower().strip().replace("_", " ")
+    space_form = re.sub(r"\s+", " ", space_form)
+    for candidate in (norm, space_form):
+        if candidate in LEVEL_ALIASES:
+            target = LEVEL_ALIASES[candidate]
+            if target in LEVEL_ORDER:
+                return LEVEL_ORDER.index(target)
 
     # 3. Token-based scan — whole words only (prevents "lead" matching in "leader")
     #    Sorted longest-first so "c-level" wins over "lead" on short inputs.
