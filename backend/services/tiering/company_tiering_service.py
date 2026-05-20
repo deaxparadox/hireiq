@@ -32,6 +32,7 @@ Career Intelligence Refactor: 2026-01-15 (eligibility classes replace point scor
 """
 
 import logging
+import re
 from typing import Dict, List, Optional, Any, TypedDict, Literal, Tuple, Set
 from datetime import datetime, timedelta, timezone
 from enum import Enum
@@ -361,40 +362,48 @@ def _get_matched_skills(job: Dict[str, Any], user_skills: List[str]) -> List[str
 # =============================================================================
 # CAREER LEVEL COMPATIBILITY
 # =============================================================================
-from services.filtering.constants import LEVEL_ORDER
+from services.filtering.constants import LEVEL_ORDER, LEVEL_ALIASES
+
+
+def _resolve_level_idx(raw: str) -> int:
+    """Resolve a level string to its LEVEL_ORDER index. Returns -1 if unresolvable."""
+    # Normalise separators to hyphen (unifies c_level, c level, c-level → c-level)
+    norm = str(raw).lower().strip().replace("_", "-").replace(" ", "-")
+    norm = re.sub(r"-+", "-", norm)
+
+    # 1. Exact match in LEVEL_ORDER
+    if norm in LEVEL_ORDER:
+        return LEVEL_ORDER.index(norm)
+
+    # 2. LEVEL_ALIASES lookup (resolves "cto" → "c-level", "sr" → "senior", etc.)
+    if norm in LEVEL_ALIASES:
+        target = LEVEL_ALIASES[norm]
+        if target in LEVEL_ORDER:
+            return LEVEL_ORDER.index(target)
+
+    # 3. Token-based scan — whole words only (prevents "lead" matching in "leader")
+    #    Sorted longest-first so "c-level" wins over "lead" on short inputs.
+    tokens = set(re.findall(r"[a-z0-9-]+", str(raw).lower()))
+    for level in sorted(LEVEL_ORDER, key=len, reverse=True):
+        if level in tokens:
+            return LEVEL_ORDER.index(level)
+
+    return -1
 
 
 def _is_level_compatible(user_level: str, job_level: str) -> bool:
-    """
-    Check if user's career level is compatible with job level.
+    """Return True if user's career level is compatible with a job's seniority level.
 
-    Compatible means: same level OR within one level (user can apply to slightly higher).
-
-    Args:
-        user_level: User's career level
-        job_level: Job's required level
-
-    Returns:
-        True if compatible
+    Compatible means: same level OR within one step in LEVEL_ORDER.
     """
     if not user_level or not job_level:
         return False
-
-    # Normalize levels
-    user_norm = str(user_level).lower().replace("_", " ")
-    job_norm = str(job_level).lower().replace("_", " ")
-
-    # Direct match
-    if user_norm in job_norm or job_norm in user_norm:
+    if str(user_level).lower().strip() == str(job_level).lower().strip():
         return True
-
-    # Level hierarchy compatibility (user can apply to same or one level up/down)
-    user_idx = next((i for i, l in enumerate(LEVEL_ORDER) if l in user_norm), -1)
-    job_idx = next((i for i, l in enumerate(LEVEL_ORDER) if l in job_norm), -1)
-
+    user_idx = _resolve_level_idx(user_level)
+    job_idx = _resolve_level_idx(job_level)
     if user_idx >= 0 and job_idx >= 0:
-        return abs(user_idx - job_idx) <= 1  # Within one level
-
+        return abs(user_idx - job_idx) <= 1
     return False
 
 

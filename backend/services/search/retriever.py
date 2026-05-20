@@ -91,6 +91,7 @@ def _build_onet_set(ctx: NormalizedContext) -> List[str]:
 
 _NON_GEOGRAPHIC = frozenset({
     "flexible", "hybrid", "remote", "onsite", "on-site", "on site",
+    "worldwide", "anywhere", "global",
 })
 
 

@@ -64,6 +64,10 @@ LEVEL_ALIASES: Dict[str, str] = {
     "principal engineer": "principal",
     "distinguished": "principal",
     "fellow": "principal",
+    # Manager variations (between senior IC and director in career ladder)
+    "manager": "director",
+    "engineering manager": "director",
+    "em": "director",
     # Director variations
     "engineering director": "director",
     "director of engineering": "director",
