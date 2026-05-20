@@ -71,13 +71,16 @@ class Settings(BaseSettings):
     # Cartesia TTS (replaces OpenAI TTS in voice pipeline)
     cartesia_api_key: str = os.getenv("CARTESIA_API_KEY", "")
 
+    # Deepgram STT (streaming, replaces OpenAI Whisper for lower latency)
+    deepgram_api_key: str = os.getenv("DEEPGRAM_API_KEY", "")
+
     # Voice agent model + VAD tuning (env-configurable for A/B and cost control)
     # Dev: AKIRA_REALTIME_MODEL=gpt-4o-mini-realtime-preview
     # Prod: AKIRA_REALTIME_MODEL=gpt-4o-realtime-preview (VA-6 default once M0d is live)
     AKIRA_REALTIME_MODEL: str = os.getenv("AKIRA_REALTIME_MODEL", "gpt-4o-mini-realtime-preview")
     AKIRA_VAD_THRESHOLD: float = float(os.getenv("AKIRA_VAD_THRESHOLD", "0.7"))
     AKIRA_VAD_PREFIX_MS: int = int(os.getenv("AKIRA_VAD_PREFIX_MS", "500"))
-    AKIRA_VAD_SILENCE_MS: int = int(os.getenv("AKIRA_VAD_SILENCE_MS", "850"))
+    AKIRA_VAD_SILENCE_MS: int = int(os.getenv("AKIRA_VAD_SILENCE_MS", "500"))
     
     # App Settings
     app_name: str = "Career Advisor Platform"

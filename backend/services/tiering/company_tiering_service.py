@@ -32,6 +32,7 @@ Career Intelligence Refactor: 2026-01-15 (eligibility classes replace point scor
 """
 
 import logging
+import re
 from typing import Dict, List, Optional, Any, TypedDict, Literal, Tuple, Set
 from datetime import datetime, timedelta, timezone
 from enum import Enum
@@ -47,6 +48,14 @@ from services.tiering.apply_now_composite_scoring import compute_apply_now_compo
 from config.search_config import TIERING_MAX_TOTAL_JOBS, TIERING_MAX_JOBS_PER_COMPANY
 
 logger = logging.getLogger(__name__)
+
+
+def _strip_placeholder(val: Optional[str]) -> Optional[str]:
+    """Return None for bracket-wrapped template placeholders like '[Your Preferred Language]'."""
+    if not val:
+        return None
+    v = val.strip()
+    return None if v.startswith("[") else v
 
 
 # =============================================================================
@@ -353,40 +362,52 @@ def _get_matched_skills(job: Dict[str, Any], user_skills: List[str]) -> List[str
 # =============================================================================
 # CAREER LEVEL COMPATIBILITY
 # =============================================================================
-LEVEL_ORDER = ["junior", "intern", "entry", "mid", "senior", "staff", "principal", "lead", "director", "vp", "c-level", "executive"]
+from services.filtering.constants import LEVEL_ORDER, LEVEL_ALIASES
+
+
+def _resolve_level_idx(raw: str) -> int:
+    """Resolve a level string to its LEVEL_ORDER index. Returns -1 if unresolvable."""
+    # Normalise separators to hyphen (unifies c_level, c level, c-level → c-level)
+    norm = str(raw).lower().strip().replace("_", "-").replace(" ", "-")
+    norm = re.sub(r"-+", "-", norm)
+
+    # 1. Exact match in LEVEL_ORDER
+    if norm in LEVEL_ORDER:
+        return LEVEL_ORDER.index(norm)
+
+    # 2. LEVEL_ALIASES lookup — try hyphenated form, then original space-form.
+    #    Multi-word aliases ("engineering manager", "head of") use spaces as keys.
+    space_form = str(raw).lower().strip().replace("_", " ")
+    space_form = re.sub(r"\s+", " ", space_form)
+    for candidate in (norm, space_form):
+        if candidate in LEVEL_ALIASES:
+            target = LEVEL_ALIASES[candidate]
+            if target in LEVEL_ORDER:
+                return LEVEL_ORDER.index(target)
+
+    # 3. Token-based scan — whole words only (prevents "lead" matching in "leader")
+    #    Sorted longest-first so "c-level" wins over "lead" on short inputs.
+    tokens = set(re.findall(r"[a-z0-9-]+", str(raw).lower()))
+    for level in sorted(LEVEL_ORDER, key=len, reverse=True):
+        if level in tokens:
+            return LEVEL_ORDER.index(level)
+
+    return -1
 
 
 def _is_level_compatible(user_level: str, job_level: str) -> bool:
-    """
-    Check if user's career level is compatible with job level.
+    """Return True if user's career level is compatible with a job's seniority level.
 
-    Compatible means: same level OR within one level (user can apply to slightly higher).
-
-    Args:
-        user_level: User's career level
-        job_level: Job's required level
-
-    Returns:
-        True if compatible
+    Compatible means: same level OR within one step in LEVEL_ORDER.
     """
     if not user_level or not job_level:
         return False
-
-    # Normalize levels
-    user_norm = str(user_level).lower().replace("_", " ")
-    job_norm = str(job_level).lower().replace("_", " ")
-
-    # Direct match
-    if user_norm in job_norm or job_norm in user_norm:
+    if str(user_level).lower().strip() == str(job_level).lower().strip():
         return True
-
-    # Level hierarchy compatibility (user can apply to same or one level up/down)
-    user_idx = next((i for i, l in enumerate(LEVEL_ORDER) if l in user_norm), -1)
-    job_idx = next((i for i, l in enumerate(LEVEL_ORDER) if l in job_norm), -1)
-
+    user_idx = _resolve_level_idx(user_level)
+    job_idx = _resolve_level_idx(job_level)
     if user_idx >= 0 and job_idx >= 0:
-        return abs(user_idx - job_idx) <= 1  # Within one level
-
+        return abs(user_idx - job_idx) <= 1
     return False
 
 
@@ -698,7 +719,7 @@ class CompanyTieringService:
         # - Treat skill matching as approximate, not precise
         user_for_filtering = {
             "id": user_profile.get("id", "") if user_profile else "",
-            "language": user_profile.get("working_language_pref") if user_profile else None,
+            "language": _strip_placeholder(user_profile.get("working_language_pref")) if user_profile else None,
             "location": user_profile.get("target_location") if user_profile else None,
             # Story 6: deal-breakers for fact filter (no onsite, no startups, etc.)
             "deal_breakers": user_profile.get("deal_breakers") if user_profile else None,
@@ -733,8 +754,9 @@ class CompanyTieringService:
         # Applied after job filtering. Companies excluded here are dropped
         # entirely — not assigned Tier C — because no applicable job exists.
         # =================================================================
-        _visa_required = bool(user_profile.get("visa_sponsorship_required")) if user_profile else False
-        _user_lang = (user_profile.get("working_language_pref") or "").strip() if user_profile else ""
+        _visa_required = (str(user_profile.get("visa_sponsorship_required") or "").strip().lower() == "yes") if user_profile else False
+        _raw_lang = (user_profile.get("working_language_pref") or "").strip() if user_profile else ""
+        _user_lang = "" if _raw_lang.startswith("[") else _raw_lang
 
         if _visa_required or _user_lang:
             pre_filter_excluded: Set[str] = set()
@@ -1381,7 +1403,10 @@ class CompanyTieringService:
                 # Location: MUST if explicit
                 if not exclude and "location" in explicit_fields and user_location:
                     job_location = str(job.get("location", "")).lower()
-                    user_location_lower = str(user_location).lower()
+                    if isinstance(user_location, (list, tuple)):
+                        user_location_lower = ", ".join(str(l).lower() for l in user_location if l)
+                    else:
+                        user_location_lower = str(user_location).lower()
                     if user_location_lower not in job_location and job_location not in user_location_lower:
                         user_city = user_location_lower.split(",")[0].strip()
                         job_city = job_location.split(",")[0].strip() if job_location else ""

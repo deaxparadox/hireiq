@@ -36,7 +36,7 @@ load_dotenv(_project_root / ".env")
 
 from livekit import agents, rtc
 from livekit.agents import AgentServer, AgentSession, room_io
-from livekit.plugins import openai, cartesia, noise_cancellation, silero
+from livekit.plugins import openai, deepgram, cartesia, noise_cancellation, silero
 
 from config.settings import settings
 from agents.conversation_state import ConversationState, FIELD_DISPLAY_NAMES
@@ -57,7 +57,9 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 # ---------------------------------------------------------------------------
 
 # Pipeline model config (env-overridable for A/B testing and cost control)
-STT_MODEL = os.getenv("AKIRA_STT_MODEL", "gpt-4o-mini-transcribe")
+STT_PROVIDER = os.getenv("AKIRA_STT_PROVIDER", "deepgram")  # "deepgram" or "openai"
+STT_MODEL_DEEPGRAM = os.getenv("AKIRA_STT_MODEL_DEEPGRAM", "nova-3")
+STT_MODEL_OPENAI = os.getenv("AKIRA_STT_MODEL", "gpt-4o-mini-transcribe")
 LLM_MODEL_VOICE = os.getenv("AKIRA_LLM_MODEL_VOICE", "gpt-4o-mini")
 # Cartesia TTS — sonic-3 is their latest model (lower latency than OpenAI tts-1)
 CARTESIA_TTS_MODEL = os.getenv("AKIRA_CARTESIA_MODEL", "sonic-3")
@@ -77,7 +79,7 @@ CARTESIA_VOICE_ID = os.getenv("AKIRA_CARTESIA_VOICE_ID", "f786b574-daa5-4673-aa0
 #     background noise (typing, fans, distant talking) but catches normal
 #     conversational speech.
 #   SILENCE: how long after speech stops before VAD declares "user done".
-#     800ms gives natural pauses room to breathe ("So... I'm thinking...").
+#     500ms balances responsiveness with natural pauses. Safe at 0.7 threshold.
 #   PREFIX: how much pre-speech audio to send. 500ms helps the model hear
 #     the start of words that begin softly.
 VAD_THRESHOLD = settings.AKIRA_VAD_THRESHOLD
@@ -461,32 +463,30 @@ async def my_agent(ctx: agents.JobContext) -> None:
 
         # 5. Create pipeline session: STT + LLM + TTS (separate components).
         #
-        # Pipeline mode replaces the all-in-one Realtime API with three
-        # independent services using the same livekit-plugins-openai package:
-        #   STT: gpt-4o-mini-transcribe (cheap, fast, accurate)
-        #   LLM: gpt-4o-mini text mode (16x cheaper than Realtime audio tokens)
-        #   TTS: Cartesia sonic-3 (lower latency than OpenAI tts-1, better voice quality)
+        # Default STT: Deepgram Nova-3 (streaming — starts transcribing as
+        # user speaks, ~100ms to first partial vs Whisper's full-chunk latency).
+        # Fallback: set AKIRA_STT_PROVIDER=openai for Whisper if needed.
         #
-        # Cost: ~$560/month at 10K users vs ~$11,900 with Realtime API.
-        # Latency: ~400-500ms (vs ~300ms Realtime) — acceptable tradeoff.
-        #
-        # VAD tuning is preserved from live testing (threshold=0.7, silence=850ms).
-        # openai.STT (Whisper) is non-streaming — requires an explicit VAD.
-        # silero.VAD.load() provides client-side voice activity detection.
-        # Parameters map from the old TurnDetection config:
-        #   activation_threshold   ← VAD_THRESHOLD (0.7)
-        #   min_silence_duration   ← VAD_SILENCE_DURATION_MS / 1000 (0.85s)
-        #   prefix_padding_duration ← VAD_PREFIX_PADDING_MS / 1000 (0.5s)
+        # LLM: gpt-4o-mini text mode (16x cheaper than Realtime audio tokens)
+        # TTS: Cartesia sonic-3 (lower latency than OpenAI tts-1)
+        if STT_PROVIDER == "deepgram":
+            stt_instance = deepgram.STT(
+                model=STT_MODEL_DEEPGRAM,
+                language="en",
+            )
+        else:
+            stt_instance = openai.STT(
+                model=STT_MODEL_OPENAI,
+                language="en",
+            )
+
         session = AgentSession(
             vad=silero.VAD.load(
                 activation_threshold=VAD_THRESHOLD,
                 min_silence_duration=VAD_SILENCE_DURATION_MS / 1000,
                 prefix_padding_duration=VAD_PREFIX_PADDING_MS / 1000,
             ),
-            stt=openai.STT(
-                model=STT_MODEL,
-                language="en",
-            ),
+            stt=stt_instance,
             llm=openai.LLM(model=LLM_MODEL_VOICE),
             tts=cartesia.TTS(
                 model=CARTESIA_TTS_MODEL,

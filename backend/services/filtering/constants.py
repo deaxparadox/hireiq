@@ -17,18 +17,22 @@ from typing import Dict, Set, Tuple
 # Example: Mid-level user can apply to Senior (distance=1) but not VP (distance=3)
 MAX_LEVEL_DISTANCE: int = 2
 
-# Ordered list of career levels from lowest to highest
-# Distance is calculated as abs(index difference)
+# Ordered list of career levels from lowest to highest.
+# Single source of truth — also imported by company_tiering_service.
+# Distance is calculated as abs(index difference).
 LEVEL_ORDER: Tuple[str, ...] = (
     "intern",
+    "entry",
     "junior",
     "mid",
     "senior",
+    "lead",
     "staff",
     "principal",
     "director",
     "vp",
-    "c_level",
+    "c-level",
+    "executive",
 )
 
 # Common aliases for level names
@@ -53,7 +57,6 @@ LEVEL_ALIASES: Dict[str, str] = {
     "sr": "senior",
     "senior level": "senior",
     "senior-level": "senior",
-    "lead": "senior",
     # Staff variations
     "staff engineer": "staff",
     "staff level": "staff",
@@ -61,6 +64,10 @@ LEVEL_ALIASES: Dict[str, str] = {
     "principal engineer": "principal",
     "distinguished": "principal",
     "fellow": "principal",
+    # Manager variations (between senior IC and director in career ladder)
+    "manager": "director",
+    "engineering manager": "director",
+    "em": "director",
     # Director variations
     "engineering director": "director",
     "director of engineering": "director",
@@ -69,11 +76,10 @@ LEVEL_ALIASES: Dict[str, str] = {
     "vice president": "vp",
     "vp of engineering": "vp",
     # C-level variations
-    "cto": "c_level",
-    "ceo": "c_level",
-    "c-level": "c_level",
-    "chief": "c_level",
-    "executive": "c_level",
+    "cto": "c-level",
+    "ceo": "c-level",
+    "c-level": "c-level",
+    "chief": "c-level",
 }
 
 

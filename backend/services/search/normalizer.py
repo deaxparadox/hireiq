@@ -13,6 +13,7 @@ Absorbs:
 """
 
 import logging
+import re
 from typing import Any, Dict, List, Literal, Optional, Set
 
 from services.search.normalized_context import (
@@ -32,6 +33,7 @@ _SOFT_PREFERENCE_MAPPINGS = {
     "career_priority": "career_priority",
     "visa_sponsorship_required": "visa_sponsorship",
     "min_salary_fulltime": "min_salary",
+    "target_salary": "target_salary",
     "working_language_pref": "working_language",
 }
 
@@ -73,6 +75,58 @@ def _source_for(
     if field_name in explicit_fields:
         return FieldSource.EXPLICIT
     return FieldSource.PROFILE
+
+
+_SEPARATOR_RE = re.compile(r"\s+or\s+|\s*/\s*|\s+and\s+", re.IGNORECASE)
+
+# LinkedIn industry names that are single categories containing " and " — never split these.
+_LINKEDIN_COMPOUND_INDUSTRIES = frozenset({
+    "staffing and recruiting",
+    "sports and recreation",
+    "food and beverages",
+    "banking and mortgage",
+    "cosmetics and beauty supply",
+    "arts and crafts",
+    "arts and entertainment",
+    "arts and humanities",
+    "music and audio",
+    "publishing and printing",
+    "oil and energy",
+    "oil and gas",
+    "legal and paralegal",
+    "law and legal services",
+    "health and fitness",
+    "health and wellness",
+    "accounting and auditing",
+    "building and construction",
+    "research and development",
+    "media and entertainment",
+    "logistics and supply chain",
+    "travel and hospitality",
+    "engineering and technology",
+    "science and engineering",
+    "retail and consumer goods",
+    "professional and business services",
+    "environment and sustainability",
+    "design and creative",
+})
+
+
+def _normalize_separators(value: str) -> str:
+    """Convert 'or' / '/' / 'and' separators to commas for multi-value fields.
+
+    Short-circuits when commas already present (e.g. "Amsterdam, Netherlands").
+    Does NOT split on '&' to preserve compound terms like "Finance & Insurance".
+    Does NOT split known LinkedIn compound industry names like "Staffing and Recruiting".
+    """
+    if not value or "," in value:
+        return value
+    if value.strip().lower() in _LINKEDIN_COMPOUND_INDUSTRIES:
+        return value
+    parts = _SEPARATOR_RE.split(value)
+    if len(parts) <= 1:
+        return value
+    return ", ".join(p.strip() for p in parts if p.strip())
 
 
 # ── field resolvers ──────────────────────────────────────────────
@@ -156,9 +210,7 @@ def _resolve_location(
         if raw_location:
             raw_value = raw_location
         elif raw_value:
-            first = str(raw_value[0])
-            parts = [p.strip() for p in first.split(",")]
-            raw_value = parts[-1] if len(parts) > 1 else first
+            raw_value = ", ".join(str(v).strip() for v in raw_value if str(v).strip())
         else:
             raw_value = None
         if raw_value:
@@ -327,6 +379,24 @@ async def normalize(
     expl = set(explicit_fields or set())
     pfb: List[str] = []
 
+    # Snapshot raw values BEFORE separator normalization so raw_industry /
+    # raw_location preserve the user's original phrasing for ILIKE matching.
+    _pre_norm_nf_industry = nf.get("target_industry")
+    _pre_norm_ef_industry = ef.get("target_industry")
+    _pre_norm_nf_location = nf.get("location")
+    _pre_norm_ef_location = ef.get("location")
+
+    # Normalize multi-value separators ("or" / "/" / "and" → commas)
+    _MULTI_VALUE_NF_EF = ("target_industry", "location", "target_company_type", "working_language")
+    _MULTI_VALUE_PROFILE = ("target_industry", "target_location", "target_company_type", "working_language_pref")
+    for key in _MULTI_VALUE_NF_EF:
+        for d in (nf, ef):
+            if isinstance(d.get(key), str):
+                d[key] = _normalize_separators(d[key])
+    for key in _MULTI_VALUE_PROFILE:
+        if isinstance(profile.get(key), str):
+            profile[key] = _normalize_separators(profile[key])
+
     logger.info("[%s] NORMALIZE (mode=%s): fields=%s", thread_id, mode, list(nf.keys()))
 
     # ── Resolve location (needed by industry broadening check) ───
@@ -334,19 +404,30 @@ async def normalize(
 
     # ── Company type ─────────────────────────────────────────────
     ct_val = nf.get("target_company_type") or ef.get("target_company_type")
-    company_type = (
-        _tagged(ct_val, _source_for("target_company_type", expl, mode))
-        if ct_val
-        else TaggedField()
-    )
+    _raw_ct = (profile.get("target_company_type") or "").strip()
+    if not ct_val and _raw_ct and not _raw_ct.startswith("["):
+        ct_val = _raw_ct
+        pfb.append("target_company_type")
+        company_type = _tagged(ct_val, FieldSource.PROFILE)
+    else:
+        company_type = (
+            _tagged(ct_val, _source_for("target_company_type", expl, mode))
+            if ct_val
+            else TaggedField()
+        )
 
     # ── Career priority ───────────────────────────────────────────
     cp_val = nf.get("career_priority") or ef.get("career_priority")
-    career_priority = (
-        _tagged(cp_val, _source_for("career_priority", expl, mode))
-        if cp_val
-        else TaggedField()
-    )
+    if not cp_val and profile.get("career_priority"):
+        cp_val = profile["career_priority"]
+        pfb.append("career_priority")
+        career_priority = _tagged(str(cp_val), FieldSource.PROFILE)
+    else:
+        career_priority = (
+            _tagged(str(cp_val), _source_for("career_priority", expl, mode))
+            if cp_val
+            else TaggedField()
+        )
 
     # ── Industry ─────────────────────────────────────────────────
     industry = _resolve_industry(
@@ -375,18 +456,37 @@ async def normalize(
     if not visa_val and profile.get("visa_sponsorship_required"):
         visa_val = profile["visa_sponsorship_required"]
         pfb.append("visa_sponsorship")
-        visa = _tagged(visa_val, FieldSource.PROFILE)
+    # Normalize to canonical "yes" or None — prevents bool("No") == True downstream
+    if visa_val and str(visa_val).strip().lower() == "yes":
+        visa_src = FieldSource.PROFILE if "visa_sponsorship" in pfb else _source_for("visa_sponsorship", expl, mode)
+        visa = _tagged("yes", visa_src)
     else:
-        visa = _tagged(visa_val, _source_for("visa_sponsorship", expl, mode)) if visa_val else TaggedField()
+        visa = TaggedField()
 
     salary_val = nf.get("min_salary") or ef.get("min_salary")
-    min_salary = _tagged(salary_val, _source_for("min_salary", expl, mode)) if salary_val else TaggedField()
+    if not salary_val and profile.get("min_salary_fulltime"):
+        salary_val = profile["min_salary_fulltime"]
+        pfb.append("min_salary")
+        min_salary = _tagged(salary_val, FieldSource.PROFILE)
+    else:
+        min_salary = _tagged(salary_val, _source_for("min_salary", expl, mode)) if salary_val else TaggedField()
 
     ts_val = nf.get("target_salary") or ef.get("target_salary")
-    target_salary = _tagged(ts_val, _source_for("target_salary", expl, mode)) if ts_val else TaggedField()
+    if not ts_val and profile.get("target_salary"):
+        ts_val = profile["target_salary"]
+        pfb.append("target_salary")
+        target_salary = _tagged(ts_val, FieldSource.PROFILE)
+    else:
+        target_salary = _tagged(ts_val, _source_for("target_salary", expl, mode)) if ts_val else TaggedField()
 
     lang_val = nf.get("working_language") or ef.get("working_language")
-    working_lang = _tagged(lang_val, _source_for("working_language", expl, mode)) if lang_val else TaggedField()
+    _raw_lang = (profile.get("working_language_pref") or "").strip()
+    if not lang_val and _raw_lang and not _raw_lang.startswith("["):
+        lang_val = _raw_lang
+        pfb.append("working_language")
+        working_lang = _tagged(lang_val, FieldSource.PROFILE)
+    else:
+        working_lang = _tagged(lang_val, _source_for("working_language", expl, mode)) if lang_val else TaggedField()
 
     wenv_val = nf.get("work_env_type") or ef.get("work_env_type")
     if not wenv_val and profile.get("remote_preference"):
@@ -397,7 +497,12 @@ async def normalize(
         work_env = _tagged(wenv_val, _source_for("work_env_type", expl, mode)) if wenv_val else TaggedField()
 
     cl_val = nf.get("career_level") or ef.get("career_level")
-    career_level = _tagged(cl_val, _source_for("career_level", expl, mode)) if cl_val else TaggedField()
+    if not cl_val and profile.get("experience_level"):
+        cl_val = profile["experience_level"]
+        pfb.append("career_level")
+        career_level = _tagged(cl_val, FieldSource.PROFILE)
+    else:
+        career_level = _tagged(cl_val, _source_for("career_level", expl, mode)) if cl_val else TaggedField()
 
     db_val = nf.get("deal_breakers") or ef.get("deal_breakers")
     if not db_val and profile.get("deal_breakers"):
@@ -416,8 +521,8 @@ async def normalize(
     # Priority: normalization_metadata.raw_input > extracted_fields > normalized_fields
     raw_industry = (
         _get_raw_input(nm, "target_industry")
-        or ef.get("target_industry")
-        or nf.get("target_industry") or nf.get("industry")
+        or _pre_norm_ef_industry
+        or _pre_norm_nf_industry or nf.get("industry")
     )
     raw_role_val = (
         _get_raw_input(nm, "current_role")
@@ -432,8 +537,8 @@ async def normalize(
 
     raw_location_val = (
         _get_raw_input(nm, "location")
-        or ef.get("location")
-        or nf.get("location")
+        or _pre_norm_ef_location
+        or _pre_norm_nf_location
     )
     if not raw_location_val and location.is_set:
         raw_location_val = str(location.value)
@@ -451,6 +556,8 @@ async def normalize(
         hard_filter_keys.add("visa_sponsorship")
     if min_salary.is_set:
         hard_filter_keys.add("min_salary")
+    if target_salary.is_set:
+        hard_filter_keys.add("target_salary")
     if working_lang.is_set:
         hard_filter_keys.add("working_language")
     soft_prefs = _build_soft_preferences(hard_filter_keys, profile)
@@ -471,23 +578,113 @@ async def normalize(
     # Ensure ontology keys exist when we have resolved values but no key.
     # Browse mode passes raw values without ontology normalization — this
     # fills the gap so Path A (category translation) has fuel.
+    _extra_industry_terms: List[str] = []
+    _all_industry_keys: List[str] = []
     if industry.is_set and not final_nk.get("target_industry"):
         try:
             from core.ontology_cache import get_ontology_cache
             cache = get_ontology_cache()
-            _, meta = cache.normalize_term(str(industry.value), "industry")
-            key = meta.get("key")
-            if key:
-                final_nk["target_industry"] = key
-                logger.info("[%s] Ontology key for industry %r → %r", thread_id, industry.value, key)
+            _ind_str = str(industry.value)
+            # Try the pre-normalization value first (handles compound names
+            # like "staffing and recruiting" that _normalize_separators split)
+            _pre_norm_ind = _pre_norm_nf_industry or _pre_norm_ef_industry
+            if _pre_norm_ind and isinstance(_pre_norm_ind, str) and _pre_norm_ind != _ind_str:
+                _, meta = cache.normalize_term(_pre_norm_ind, "industry")
+                _full_key = meta.get("key")
+                if _full_key:
+                    final_nk["target_industry"] = _full_key
+                    _all_industry_keys.append(_full_key)
+                    logger.info("[%s] Ontology key for industry %r → %r", thread_id, _pre_norm_ind, _full_key)
+            # Try the (possibly normalized) full string
+            if not final_nk.get("target_industry"):
+                _, meta = cache.normalize_term(_ind_str, "industry")
+                _full_key = meta.get("key")
+                if _full_key:
+                    final_nk["target_industry"] = _full_key
+                    _all_industry_keys.append(_full_key)
+                    logger.info("[%s] Ontology key for industry %r → %r", thread_id, _ind_str, _full_key)
+            # Full string didn't resolve — try each comma-separated part
+            if not final_nk.get("target_industry"):
+                _ind_parts = [p.strip() for p in _ind_str.split(",") if p.strip()]
+                if len(_ind_parts) > 1:
+                    for _ip in _ind_parts:
+                        _, meta = cache.normalize_term(_ip, "industry")
+                        key = meta.get("key")
+                        if key:
+                            if not final_nk.get("target_industry"):
+                                final_nk["target_industry"] = key
+                            if key not in _all_industry_keys:
+                                _all_industry_keys.append(key)
+                            logger.info("[%s] Ontology key for industry %r → %r", thread_id, _ip, key)
+                        else:
+                            _extra_industry_terms.append(_ip)
+                            logger.info("[%s] Multi-value industry extra term: %r", thread_id, _ip)
+            # First key resolved from full/pre-norm string — resolve remaining parts too
+            elif final_nk.get("target_industry"):
+                _ind_parts = [p.strip() for p in _ind_str.split(",") if p.strip()]
+                if len(_ind_parts) > 1:
+                    for _ip in _ind_parts:
+                        _, meta = cache.normalize_term(_ip, "industry")
+                        key = meta.get("key")
+                        if key and key not in _all_industry_keys:
+                            _all_industry_keys.append(key)
+                            logger.info("[%s] Ontology key for industry part %r → %r", thread_id, _ip, key)
+                        elif not key:
+                            _extra_industry_terms.append(_ip)
+                            logger.info("[%s] Multi-value industry extra term: %r", thread_id, _ip)
         except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
             logger.debug("[%s] Industry ontology key resolution failed: %s", thread_id, e)
+    elif industry.is_set and final_nk.get("target_industry"):
+        # Chat mode already set target_industry — resolve any additional parts
+        _all_industry_keys.append(str(final_nk["target_industry"]))
+        try:
+            from core.ontology_cache import get_ontology_cache
+            cache = get_ontology_cache()
+            _ind_str = str(industry.value)
+            _ind_parts = [p.strip() for p in _ind_str.split(",") if p.strip()]
+            if len(_ind_parts) > 1:
+                for _ip in _ind_parts:
+                    _, meta = cache.normalize_term(_ip, "industry")
+                    key = meta.get("key")
+                    if key and key not in _all_industry_keys:
+                        _all_industry_keys.append(key)
+                        logger.info("[%s] Ontology key for industry part %r → %r", thread_id, _ip, key)
+                    elif not key:
+                        _extra_industry_terms.append(_ip)
+                        logger.info("[%s] Multi-value industry extra term: %r", thread_id, _ip)
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            logger.debug("[%s] Industry ontology key resolution (chat addl parts) failed: %s", thread_id, e)
+
+    if len(_all_industry_keys) > 1:
+        final_nk["target_industry_keys"] = _all_industry_keys
+        logger.info("[%s] All industry keys: %s", thread_id, _all_industry_keys)
 
     # ── Industry hierarchy expansion (AFTER key resolution so both
     #    chat and browse use the resolved ontology key, not the raw value) ──
-    expanded_terms = _resolve_industry_expansion(
-        industry.value if industry.is_set else None, final_nk,
-    )
+    if len(_all_industry_keys) > 1:
+        expanded_terms: List[str] = []
+        _seen_exp: set = set()
+        for _ik in _all_industry_keys:
+            _ik_nk = dict(final_nk)
+            _ik_nk["target_industry"] = _ik
+            _ik_terms = _resolve_industry_expansion(
+                industry.value if industry.is_set else None, _ik_nk,
+            )
+            for _t in _ik_terms:
+                if _t.lower() not in _seen_exp:
+                    _seen_exp.add(_t.lower())
+                    expanded_terms.append(_t)
+    else:
+        expanded_terms = _resolve_industry_expansion(
+            industry.value if industry.is_set else None, final_nk,
+        )
+    # Merge extra terms from multi-value industry resolution
+    if _extra_industry_terms:
+        _seen_exp = {t.lower() for t in expanded_terms}
+        for _et in _extra_industry_terms:
+            if _et.lower() not in _seen_exp:
+                expanded_terms.append(_et)
+                _seen_exp.add(_et.lower())
 
     # ── LMR cached industries (pre-computed post-voice, supplement expansion) ──
     # Only used when no explicit industry was given, to avoid overriding user intent.
@@ -508,10 +705,26 @@ async def normalize(
         try:
             from core.ontology_cache import get_ontology_cache
             cache = get_ontology_cache()
-            detected = cache.detect_and_map_single_term(str(industry.value), "industry")
+            _ind_str = str(industry.value)
+            # Try full string first
+            detected = cache.detect_and_map_single_term(_ind_str, "industry")
             if detected and detected.canonical:
                 industry = TaggedField(value=detected.canonical, source=industry.source)
-                logger.info("[%s] Industry canonical: %r → %r", thread_id, raw_industry, detected.canonical)
+                logger.info("[%s] Industry canonical: %r → %r", thread_id, _ind_str, detected.canonical)
+            else:
+                # Full string didn't resolve — resolve each comma-separated part
+                _can_parts = [p.strip() for p in _ind_str.split(",") if p.strip()]
+                if len(_can_parts) > 1:
+                    _resolved_canonicals: List[str] = []
+                    for _cp in _can_parts:
+                        detected = cache.detect_and_map_single_term(_cp, "industry")
+                        if detected and detected.canonical:
+                            _resolved_canonicals.append(detected.canonical)
+                            logger.info("[%s] Industry canonical: %r → %r", thread_id, _cp, detected.canonical)
+                        else:
+                            _resolved_canonicals.append(_cp)
+                    if _resolved_canonicals:
+                        industry = TaggedField(value=", ".join(_resolved_canonicals), source=industry.source)
         except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
             logger.debug("[%s] Industry canonical resolution failed: %s", thread_id, e)
 
@@ -540,6 +753,14 @@ async def normalize(
         location.value if location.is_set else None,
         pfb,
     )
+
+    # ── LMR / persona data for scoring boosts ───────────────────
+    _lmr_industries = profile.get("cached_lmr_industries") or []
+    if not isinstance(_lmr_industries, list):
+        _lmr_industries = []
+    _lmr_research = profile.get("labor_market_research") or {}
+    if not isinstance(_lmr_research, dict):
+        _lmr_research = {}
 
     return NormalizedContext(
         industry=industry,
@@ -571,4 +792,6 @@ async def normalize(
         profile_fallback_fields=pfb,
         thread_id=thread_id,
         user_id=profile.get("user_id", ""),
+        cached_lmr_industries=_lmr_industries,
+        labor_market_research=_lmr_research,
     )

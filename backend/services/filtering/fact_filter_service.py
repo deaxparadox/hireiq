@@ -24,9 +24,6 @@ from .models import (
 from .fact_filter import remove_impossible_jobs
 from .constants import (
     LANGUAGE_ALIASES,
-    LEVEL_ORDER,
-    LEVEL_ALIASES,
-    MAX_LEVEL_DISTANCE,
     REGION_COUNTRIES,
     ONSITE_ARRANGEMENTS,
     REMOTE_ARRANGEMENTS,

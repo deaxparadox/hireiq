@@ -161,3 +161,6 @@ pytest-asyncio>=0.21.0
 # Optional ML dependencies for enhanced semantic understanding
 scikit-learn>=1.0.0            # Machine learning utilities (optional)
 torch --index-url https://download.pytorch.org/whl/cpu
+
+
+livekit-plugins-deepgram

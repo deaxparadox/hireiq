@@ -97,3 +97,7 @@ class NormalizedContext:
 
     # ── User ID (for assessments fetch in L3) ─────────────────────
     user_id: str = ""
+
+    # ── LMR / persona data (for scoring boosts in L3) ──────────────
+    cached_lmr_industries: List[str] = field(default_factory=list)
+    labor_market_research: Dict[str, Any] = field(default_factory=dict)

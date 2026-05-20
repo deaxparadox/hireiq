@@ -17,7 +17,7 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from config.settings import settings
 from core.llm import llm, protected_ainvoke, protected_astream
 from services.chat.tools import CHAT_TOOLS
-from services.search.core_search_service import CoreSearchInput, execute_core_search
+from services.search.core_search_service import execute_core_search_with_retry
 
 logger = logging.getLogger(__name__)
 
@@ -247,23 +247,13 @@ async def _search_companies_tool(
 
     exclude_ids = set(shown_company_ids) | set(tool_args.get("exclude_ids") or [])
 
-    from utils.db_auth import get_user_preferences
-    user_preferences = await get_user_preferences(profile.get("user_id"))
+    user_preferences = None
+    try:
+        from utils.db_auth import get_user_preferences
+        user_preferences = await get_user_preferences(profile.get("user_id"))
+    except Exception as e:
+        logger.warning("_search_companies_tool: user_preferences fetch failed: %s", e)
 
-    async def _run(raw: Dict[str, Any], explicit: set) -> list:
-        result = await execute_core_search(
-            search_input=CoreSearchInput(raw_fields=raw, explicit_fields=explicit),
-            mode="chat",
-            user_profile=profile,
-            user_preferences=user_preferences,
-            limit=10,
-            thread_id=thread_id,
-            exclude_ids=exclude_ids if exclude_ids else None,
-            use_profile_fallback=False,
-        )
-        return result.companies if result.success else []
-
-    # Build original search
     raw: Dict[str, Any] = {}
     explicit: set = set()
     if target_role:     raw["target_role"] = target_role;         explicit.add("target_role")
@@ -271,28 +261,22 @@ async def _search_companies_tool(
     if location:        raw["location"] = location;               explicit.add("location")
     if skills:          raw["skills"] = skills;                   explicit.add("skills")
 
-    companies = await _run(raw, explicit)
-    original_context = dict(raw)
-
-    # Retry A: drop industry if present and we still have a role or skills
-    if not companies and target_industry and (target_role or skills):
-        raw_a = {k: v for k, v in raw.items() if k != "target_industry"}
-        companies = await _run(raw_a, explicit - {"target_industry"})
-
-    # Retry B: also drop skills — bare role + location
-    if not companies and skills and target_role:
-        raw_b = {k: v for k, v in raw.items() if k not in ("target_industry", "skills")}
-        companies = await _run(raw_b, explicit - {"target_industry", "skills"})
-
-    # Retry C: drop role, keep industry + location (only makes sense if industry was given)
-    if not companies and target_industry and target_role:
-        raw_c = {k: v for k, v in raw.items() if k not in ("target_role", "skills")}
-        companies = await _run(raw_c, explicit - {"target_role", "skills"})
+    result = await execute_core_search_with_retry(
+        raw_fields=raw,
+        explicit_fields=explicit,
+        mode="chat",
+        user_profile=profile,
+        limit=10,
+        thread_id=thread_id,
+        exclude_ids=exclude_ids if exclude_ids else None,
+        use_profile_fallback=False,
+        user_preferences=user_preferences,
+    )
 
     return {
-        "companies": companies,
+        "companies": result.companies if result.success else [],
         "normalized_fields": {},
-        "search_context": original_context,
+        "search_context": dict(raw),
     }
 
 
