@@ -491,7 +491,12 @@ class AkiraAgent(Agent):
             elif stripped:
                 raw["deal_breakers"] = [s.strip() for s in deal_breakers.split(",") if s.strip()]
         if resume_skills and isinstance(resume_skills, str):
-            raw["resume_skills"] = [s.strip() for s in resume_skills.split(",") if s.strip()]
+            new_skills = [s.strip() for s in resume_skills.split(",") if s.strip()]
+            existing_skills: list[str] = self._state.profile.get("resume_skills") or []
+            if isinstance(existing_skills, str):
+                existing_skills = [s.strip() for s in existing_skills.split(",") if s.strip()]
+            existing_lower = {s.lower() for s in existing_skills}
+            raw["resume_skills"] = existing_skills + [s for s in new_skills if s.lower() not in existing_lower]
         if quantified_achievements and isinstance(quantified_achievements, str):
             raw["quantified_achievements"] = [s.strip() for s in quantified_achievements.split(",") if s.strip()]
 
