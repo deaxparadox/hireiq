@@ -312,7 +312,7 @@ async def _run_post_session_tasks(
                 await db.table("voice_session_summaries").update({
                     "transcript_text": None,
                     "transcript_cleaned_at": datetime.now(timezone.utc).isoformat(),
-                }).eq("id", session_id).execute()
+                }).eq("session_id", session_id).execute()
                 slog.system("transcript_cleaned", session_id=session_id)
             except Exception as e:
                 slog.system("transcript_cleanup_failed", session_id=session_id, error=str(e))
