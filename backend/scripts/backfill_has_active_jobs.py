@@ -42,6 +42,7 @@ async def backfill_has_active_jobs(dry_run: bool = False):
     logger.info("SC-12: Backfill companies.has_active_jobs")
     logger.info("="*80)
 
+    await db_auth_manager.initialize()
     if not db_auth_manager.is_available():
         logger.error("❌ Database not available. Check Supabase configuration.")
         return
