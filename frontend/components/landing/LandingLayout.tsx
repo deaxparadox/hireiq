@@ -74,6 +74,9 @@ function LandingLayout({ children }: LandingLayoutProps) {
             <Link href="#faq" className="landing-nav-link hidden md:inline">
               FAQ
             </Link>
+            <Link href="/employer/auth/login" className="landing-nav-link hidden md:inline">
+              For Employers
+            </Link>
             {!user && (
               <Link href="/auth/login" className="landing-nav-login">
                 Login
