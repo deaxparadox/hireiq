@@ -708,8 +708,9 @@ async def retrieve(
     company_name_val = ctx.company_name.value if ctx.company_name.is_set else None
     cutoff = (datetime.now(timezone.utc) - timedelta(days=settings.max_job_age_days)).isoformat()
 
-    # Language filter
-    lang_filter = (ctx.working_language.value or "").strip() if ctx.working_language and ctx.working_language.value else ""
+    # Language filter — read directly from user profile; no profile → no filter
+    _raw_lang = user_profile.get("working_language_pref") or ""
+    lang_filter = _raw_lang.strip() if isinstance(_raw_lang, str) else ",".join(str(v) for v in _raw_lang if v)
 
     # Deal-breaker exclusions
     db_raw = ctx.deal_breakers.value if ctx.deal_breakers and ctx.deal_breakers.is_set else []
