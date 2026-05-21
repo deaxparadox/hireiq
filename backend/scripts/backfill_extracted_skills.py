@@ -78,7 +78,7 @@ QUOTA_BACKOFF_S = 60.0
 # ---------------------------------------------------------------------------
 
 
-def _print_coverage_report() -> None:
+async def _print_coverage_report() -> None:
     """One-shot read-only report of jobs / extracted_skills / tags coverage.
 
     Cheap — three count queries. Useful before kicking off a large
@@ -87,32 +87,35 @@ def _print_coverage_report() -> None:
     """
     sb = db_auth_manager.supabase
 
-    total = sb.table("jobs").select("id", count="exact").limit(1).execute().count or 0
+    total = (await sb.table("jobs").select("id", count="planned").limit(1).execute()).count or 0
     with_skills = (
-        sb.table("jobs")
-        .select("id", count="exact")
-        .not_.is_("extracted_skills", "null")
-        .limit(1)
-        .execute()
-        .count
+        (
+            await sb.table("jobs")
+            .select("id", count="planned")
+            .not_.is_("extracted_skills", "null")
+            .limit(1)
+            .execute()
+        ).count
         or 0
     )
     with_tags = (
-        sb.table("jobs")
-        .select("id", count="exact")
-        .not_.is_("tags", "null")
-        .limit(1)
-        .execute()
-        .count
+        (
+            await sb.table("jobs")
+            .select("id", count="planned")
+            .not_.is_("tags", "null")
+            .limit(1)
+            .execute()
+        ).count
         or 0
     )
     with_description = (
-        sb.table("jobs")
-        .select("id", count="exact")
-        .not_.is_("description", "null")
-        .limit(1)
-        .execute()
-        .count
+        (
+            await sb.table("jobs")
+            .select("id", count="planned")
+            .not_.is_("description", "null")
+            .limit(1)
+            .execute()
+        ).count
         or 0
     )
 
@@ -303,12 +306,13 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 async def _amain(args: argparse.Namespace) -> int:
+    await db_auth_manager.initialize()
     if not db_auth_manager.is_available():
         logger.error("Database not available. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.")
         return 2
 
     if args.report:
-        _print_coverage_report()
+        await _print_coverage_report()
         return 0
 
     if args.drain_all:
@@ -327,7 +331,7 @@ async def _amain(args: argparse.Namespace) -> int:
     # End every run with a coverage snapshot so cron logs show progress.
     if not args.dry_run:
         try:
-            _print_coverage_report()
+            await _print_coverage_report()
         except (PostgrestAPIError, RuntimeError) as e:
             logger.warning("Coverage report failed (non-critical): %s", e)
 
