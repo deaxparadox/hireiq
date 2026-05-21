@@ -66,12 +66,10 @@ def test_unified_ranker_weights_sum_to_one():
     assert math.isclose(total, 1.0, abs_tol=1e-9), f"_UNIFIED_WEIGHTS must sum to 1.0; got {total}"
 
 
-def test_unified_ranker_has_five_components():
-    """The 5-component contract is documented in ranker.py and consumed
-    explicitly by name at the scoring site (skill_overlap, salary_match,
-    seniority_role, company_type, career_priority). Adding/removing a
-    key without updating the scoring formula would silently zero a
-    component."""
+def test_unified_ranker_has_expected_components():
+    """The backward-compat _UNIFIED_WEIGHTS has 7 components (used by
+    legacy compute_unified_score). The new scoring path uses BUCKET_WEIGHTS
+    from search_config instead."""
     from services.search.ranker import _UNIFIED_WEIGHTS
 
     expected = {
@@ -80,6 +78,8 @@ def test_unified_ranker_has_five_components():
         "seniority_role",
         "company_type",
         "career_priority",
+        "location_proximity",
+        "industry_alignment",
     }
     assert set(_UNIFIED_WEIGHTS.keys()) == expected, (
         f"_UNIFIED_WEIGHTS keys must match the scoring formula. "

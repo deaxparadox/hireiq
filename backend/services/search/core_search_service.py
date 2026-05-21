@@ -454,6 +454,7 @@ async def _execute_core_search_impl(
             companies=companies,
             limit=limit,
             user_preferences=user_preferences,
+            user_profile=user_profile,
         )
         final_companies = ranked.companies
         apply_now_distribution = compute_apply_now_distribution(final_companies)
@@ -540,7 +541,7 @@ async def _search_companies_core(
     from services.search.retriever import retrieve
 
     try:
-        companies = await retrieve(normalized_context, limit=limit, exclude_ids=exclude_ids)
+        companies = await retrieve(normalized_context, limit=limit, exclude_ids=exclude_ids, user_profile=profile)
         logger.debug(f"[{thread_id}] Layer 2 retrieve() returned {len(companies)} companies")
         return CoreSearchRetrieval(
             companies=companies,

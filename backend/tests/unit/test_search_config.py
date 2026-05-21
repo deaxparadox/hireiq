@@ -9,11 +9,10 @@ from config.search_config import (
     FRESHNESS_SCORE_RECENT, FRESHNESS_SCORE_MODERATE, FRESHNESS_SCORE_OLD,
     ROLE_MATCH_ONET_EXACT, ROLE_MATCH_ONET_FAMILY, ROLE_MATCH_CATEGORY,
     ROLE_MATCH_TITLE, ROLE_MATCH_SKILLS_BOOST,
-    TIER_DEFAULT_SCORES,
+    BUCKET_WEIGHTS,
     SENIORITY_MISALIGNMENT_PENALTY,
     LOCATION_CONTINENT_MATCH_SCORE,
     STARTUP_MAX_EMPLOYEES, ENTERPRISE_MIN_EMPLOYEES,
-    MODE_FILTER_CONFIG, MODE_FILTER_DEFAULT,
     SEARCH_CACHE_TTL_SECONDS, SEARCH_CACHE_MAX_ENTRIES,
     SEARCH_PIPELINE_TIMEOUT, RETRIEVAL_TIMEOUT,
     MAX_COMPANIES_PER_SEARCH, MIN_DB_RESULTS_BEFORE_LLM_FALLBACK,
@@ -60,18 +59,24 @@ class TestFreshness:
         assert FRESHNESS_SCORE_RECENT > FRESHNESS_SCORE_MODERATE > FRESHNESS_SCORE_OLD
 
 
-class TestModeFilterConfig:
-    def test_all_modes_present(self):
-        assert set(MODE_FILTER_CONFIG.keys()) == {"browse", "chat", "auto_draft"}
+class TestBucketWeights:
+    def test_all_buckets_present(self):
+        assert set(BUCKET_WEIGHTS.keys()) == {"A", "B", "C"}
 
-    def test_required_keys_per_mode(self):
-        required = {"composite_floor", "threshold_auto", "threshold_show", "threshold_watch"}
-        for mode, cfg in MODE_FILTER_CONFIG.items():
-            missing = required - set(cfg.keys())
-            assert not missing, f"Mode '{mode}' missing keys: {missing}"
+    def test_each_bucket_sums_to_one(self):
+        for bucket, weights in BUCKET_WEIGHTS.items():
+            total = sum(weights.values())
+            assert abs(total - 1.0) < 1e-9, f"Bucket {bucket} weights sum to {total}"
 
-    def test_default_is_chat(self):
-        assert MODE_FILTER_DEFAULT == MODE_FILTER_CONFIG["chat"]
+    def test_all_values_positive(self):
+        for bucket, weights in BUCKET_WEIGHTS.items():
+            for signal, w in weights.items():
+                assert w > 0, f"BUCKET_WEIGHTS[{bucket}][{signal}] must be positive"
+
+    def test_industry_alignment_only_in_watchlist(self):
+        assert "industry_alignment" not in BUCKET_WEIGHTS["A"]
+        assert "industry_alignment" not in BUCKET_WEIGHTS["B"]
+        assert "industry_alignment" in BUCKET_WEIGHTS["C"]
 
 
 class TestThresholds:
@@ -106,11 +111,3 @@ class TestRoleMatchScoring:
         for s in [ROLE_MATCH_ONET_EXACT, ROLE_MATCH_ONET_FAMILY, ROLE_MATCH_CATEGORY,
                   ROLE_MATCH_TITLE, ROLE_MATCH_SKILLS_BOOST]:
             assert 0 < s <= 1.0
-
-
-class TestTierDefaults:
-    def test_all_tiers_present(self):
-        assert set(TIER_DEFAULT_SCORES.keys()) == {"A", "B", "C"}
-
-    def test_scores_ordered(self):
-        assert TIER_DEFAULT_SCORES["A"] > TIER_DEFAULT_SCORES["B"] > TIER_DEFAULT_SCORES["C"]

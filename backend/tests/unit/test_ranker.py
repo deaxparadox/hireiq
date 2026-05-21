@@ -1,48 +1,234 @@
-"""Tests confirming LMR industries boost in ranker (P-076)."""
+"""Tests for Layer 3 ranker: bucket classification, per-bucket scoring, signal functions."""
+
+import pytest
+from datetime import datetime, timezone, timedelta
+
+from services.search.ranker import (
+    _sig_freshness,
+    _sig_attractiveness,
+    _sig_hiring_activity,
+    _sig_skill_overlap,
+    _sig_salary_match,
+    _sig_location_proximity,
+    _sig_industry_alignment,
+    _score_company,
+    LMR_INDUSTRY_BOOST,
+    compute_unified_score,
+    BUCKET_WEIGHTS,
+)
 
 
-def test_lmr_industry_boost_constant_is_positive_and_bounded():
-    """LMR_INDUSTRY_BOOST must be > 0 and small enough not to override skill matches."""
-    from services.search.ranker import LMR_INDUSTRY_BOOST
-    assert 0 < LMR_INDUSTRY_BOOST <= 0.10, (
-        f"LMR_INDUSTRY_BOOST={LMR_INDUSTRY_BOOST} should be small (0 < x <= 0.10)"
-    )
+# ── Signal functions ──────────────────────────────────────────────
 
 
-def test_compute_unified_score_applies_lmr_boost():
-    """compute_unified_score must boost companies in lmr_favored_industries."""
-    from services.search.ranker import compute_unified_score
+class TestSigFreshness:
+    def test_recent_job(self):
+        yesterday = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
+        assert _sig_freshness({"last_seen_at": yesterday}, {}) == 1.0
 
-    company = {
-        "id": "c1",
-        "name": "FinTech BV",
-        "industry": "Financial Technology",
-        "company_type": "startup",
-        "jobs_by_class": {"A": [], "B": []},
-        "has_matching_jobs": False,
-    }
-    user_profile = {"resume_skills": [], "career_priority": ""}
+    def test_moderate_job(self):
+        five_days = (datetime.now(timezone.utc) - timedelta(days=5)).isoformat()
+        assert _sig_freshness({"last_seen_at": five_days}, {}) == 0.7
 
-    # Score without LMR boost
-    score_without, _ = compute_unified_score(
-        company=company,
-        best_job=None,
-        user_profile=user_profile,
-        profession_key=None,
-        assessments={},
-        lmr_favored_industries=[],
-    )
+    def test_old_job(self):
+        thirty_days = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()
+        assert _sig_freshness({"last_seen_at": thirty_days}, {}) == 0.4
 
-    # Score with LMR boost (company industry matches)
-    score_with, _ = compute_unified_score(
-        company=company,
-        best_job=None,
-        user_profile=user_profile,
-        profession_key=None,
-        assessments={},
-        lmr_favored_industries=["Financial Technology"],
-    )
+    def test_no_job_falls_back_to_company(self):
+        yesterday = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
+        assert _sig_freshness(None, {"_most_recent_job_seen_at": yesterday}) == 1.0
 
-    assert score_with > score_without, (
-        "LMR-boosted score should be higher than non-boosted score"
-    )
+    def test_no_data_returns_neutral(self):
+        assert _sig_freshness(None, {}) == 0.5
+
+
+class TestSigHiringActivity:
+    def test_zero_jobs(self):
+        assert _sig_hiring_activity({"_open_job_count": 0}) == 0.0
+
+    def test_ten_jobs(self):
+        assert _sig_hiring_activity({"_open_job_count": 10}) == 0.5
+
+    def test_twenty_jobs_caps_at_one(self):
+        assert _sig_hiring_activity({"_open_job_count": 20}) == 1.0
+
+    def test_fifty_jobs_still_one(self):
+        assert _sig_hiring_activity({"_open_job_count": 50}) == 1.0
+
+    def test_no_key_returns_zero(self):
+        assert _sig_hiring_activity({}) == 0.0
+
+
+class TestSigAttractiveness:
+    def test_neutral_when_no_preferences(self):
+        assert _sig_attractiveness({}, {}) == 0.5
+
+    def test_startup_preference_small_company(self):
+        company = {"employees_min": 30, "founded_year": 2022}
+        profile = {"target_company_type": "startup", "career_priority": ""}
+        score = _sig_attractiveness(company, profile)
+        assert score > 0.7
+
+    def test_corporate_preference_large_company(self):
+        company = {"employees_min": 5000, "founded_year": 2000}
+        profile = {"target_company_type": "corporate", "career_priority": ""}
+        score = _sig_attractiveness(company, profile)
+        assert score > 0.7
+
+
+class TestSigSkillOverlap:
+    def test_full_overlap(self):
+        job = {"extracted_skills": ["python", "react", "sql", "docker", "kubernetes"]}
+        score, _ = _sig_skill_overlap(job, {}, {"python", "react", "sql", "docker", "kubernetes"})
+        assert score == 1.0
+
+    def test_partial_overlap(self):
+        job = {"extracted_skills": ["python", "react", "sql"]}
+        score, _ = _sig_skill_overlap(job, {}, {"python", "react", "java"})
+        assert 0.5 < score <= 1.0
+
+    def test_no_overlap(self):
+        job = {"extracted_skills": ["java", "spring"]}
+        score, _ = _sig_skill_overlap(job, {}, {"python", "react"})
+        assert score <= 0.2
+
+    def test_no_job_no_company_data(self):
+        # No best_job and empty company → no skills found → 0.1
+        score, _ = _sig_skill_overlap(None, {}, {"python"})
+        assert score == 0.1
+
+    def test_no_user_skills_returns_neutral(self):
+        score, _ = _sig_skill_overlap({"extracted_skills": ["python"]}, {}, set())
+        assert score == 0.5
+
+
+class TestSigSalaryMatch:
+    def test_above_target(self):
+        job = {"salary_max_usd": 120000}
+        score, _ = _sig_salary_match(job, 100000)
+        assert score == 1.0
+
+    def test_no_salary_data(self):
+        score, _ = _sig_salary_match({}, 100000)
+        assert score == 0.5
+
+    def test_no_job(self):
+        score, _ = _sig_salary_match(None, 100000)
+        assert score == 0.5
+
+
+# ── _score_company ────────────────────────────────────────────────
+
+
+class TestScoreCompany:
+    def _make_company(self, **kwargs):
+        defaults = {
+            "id": "c1",
+            "name": "TestCo",
+            "industry": "Technology",
+            "_open_job_count": 5,
+            "_most_recent_job_seen_at": datetime.now(timezone.utc).isoformat(),
+        }
+        defaults.update(kwargs)
+        return defaults
+
+    def _make_job(self, **kwargs):
+        defaults = {
+            "id": "j1",
+            "title": "Software Engineer",
+            "extracted_skills": ["python", "react"],
+            "last_seen_at": datetime.now(timezone.utc).isoformat(),
+            "salary_max_usd": 100000,
+        }
+        defaults.update(kwargs)
+        return defaults
+
+    def test_score_in_range(self):
+        company = self._make_company()
+        job = self._make_job()
+        score = _score_company(company, job, "A", {}, {"python"})
+        assert 0 <= score <= 100
+
+    def test_tier_a_uses_a_weights(self):
+        company = self._make_company()
+        job = self._make_job()
+        score = _score_company(company, job, "A", {}, {"python"})
+        assert score > 0
+
+    def test_tier_c_uses_c_weights(self):
+        company = self._make_company()
+        score = _score_company(company, None, "C", {}, set())
+        assert 0 <= score <= 100
+
+    def test_better_signals_higher_score(self):
+        company = self._make_company(_open_job_count=20)
+        job = self._make_job(
+            extracted_skills=["python", "react", "sql", "docker", "kubernetes"],
+        )
+        good_score = _score_company(company, job, "A", {}, {"python", "react", "sql", "docker", "kubernetes"})
+
+        bad_company = self._make_company(_open_job_count=0)
+        bad_job = self._make_job(
+            extracted_skills=["java"],
+            last_seen_at=(datetime.now(timezone.utc) - timedelta(days=30)).isoformat(),
+        )
+        bad_score = _score_company(bad_company, bad_job, "A", {}, {"python", "react"})
+
+        assert good_score > bad_score
+
+
+# ── BUCKET_WEIGHTS validation ────────────────────────────────────
+
+
+class TestBucketWeights:
+    def test_industry_alignment_only_in_c(self):
+        assert "industry_alignment" not in BUCKET_WEIGHTS["A"]
+        assert "industry_alignment" not in BUCKET_WEIGHTS["B"]
+        assert "industry_alignment" in BUCKET_WEIGHTS["C"]
+
+    def test_skills_overlap_in_a_and_b(self):
+        assert "skills_overlap" in BUCKET_WEIGHTS["A"]
+        assert "skills_overlap" in BUCKET_WEIGHTS["B"]
+        assert "skills_overlap" not in BUCKET_WEIGHTS["C"]
+
+    def test_each_bucket_sums_to_one(self):
+        for bucket, weights in BUCKET_WEIGHTS.items():
+            total = sum(weights.values())
+            assert abs(total - 1.0) < 1e-9, f"Bucket {bucket} sums to {total}"
+
+
+# ── Backward compatibility ────────────────────────────────────────
+
+
+class TestBackwardCompat:
+    def test_lmr_industry_boost_constant_is_positive_and_bounded(self):
+        assert 0 < LMR_INDUSTRY_BOOST <= 0.10
+
+    def test_compute_unified_score_applies_lmr_boost(self):
+        company = {
+            "id": "c1",
+            "name": "FinTech BV",
+            "industry": "Financial Technology",
+            "company_type": "startup",
+            "jobs_by_class": {"A": [], "B": []},
+            "has_matching_jobs": False,
+        }
+        user_profile = {"resume_skills": [], "career_priority": ""}
+
+        score_without, _ = compute_unified_score(
+            company=company,
+            best_job=None,
+            user_profile=user_profile,
+            profession_key=None,
+            assessments={},
+            lmr_favored_industries=[],
+        )
+        score_with, _ = compute_unified_score(
+            company=company,
+            best_job=None,
+            user_profile=user_profile,
+            profession_key=None,
+            assessments={},
+            lmr_favored_industries=["Financial Technology"],
+        )
+        assert score_with > score_without

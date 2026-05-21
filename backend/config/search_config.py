@@ -48,10 +48,6 @@ COMPANY_TYPE_EXACT_SCORE = 1.0
 COMPANY_TYPE_RELATED_SCORE = 0.6  # e.g. user wants "startup", company is "private"
 COMPANY_TYPE_MISMATCH_SCORE = 0.1
 
-# ── Quality Floor ────────────────────────────────────────────────────
-# Minimum composite score (0-100) for a company to appear in results.
-# Default 40 — with neutral null signals (0.5), a score of 40+ means
-# at least some real signal matches above neutral baseline.
 import os
 from pathlib import Path
 
@@ -66,8 +62,6 @@ try:
     _load_dotenv(_backend / ".env", override=False)          # backend/ fallback
 except ImportError:
     pass
-
-MIN_SCORE_THRESHOLD = int(os.getenv("MIN_SCORE_THRESHOLD", "40"))
 
 # ── Skills Scoring Bands ──────────────────────────────────────────
 # Number of overlapping skills → score
@@ -100,9 +94,26 @@ ROLE_MATCH_CATEGORY = 0.5      # PredictLeads category overlap
 ROLE_MATCH_TITLE = 0.3         # ontology title match
 ROLE_MATCH_SKILLS_BOOST = 0.1  # additive boost for skill overlap
 
-# ── Tier Default Scores ──────────────────────────────────────────
-# Fallback composite scores when scoring hasn't run for a company
-TIER_DEFAULT_SCORES = {"A": 80, "B": 60, "C": 40}
+# ── Bucket Weights (per-bucket signal weights for 2-stage ranker) ──
+# Each bucket has a different weight vector. All weights within a bucket
+# must sum to 1.0. "A" = Match Now, "B" = Skills Match, "C" = Watchlist.
+BUCKET_WEIGHTS = {
+    "A": {
+        "skills_overlap": 0.25, "salary_match": 0.10, "freshness": 0.25,
+        "location": 0.15, "attractiveness": 0.15, "hiring_activity": 0.10,
+    },
+    "B": {
+        "skills_overlap": 0.35, "salary_match": 0.10, "freshness": 0.15,
+        "location": 0.15, "attractiveness": 0.15, "hiring_activity": 0.10,
+    },
+    "C": {
+        "freshness": 0.10, "location": 0.30, "attractiveness": 0.20,
+        "hiring_activity": 0.15, "industry_alignment": 0.25,
+    },
+}
+for _bk, _bw in BUCKET_WEIGHTS.items():
+    _bsum = sum(_bw.values())
+    assert abs(_bsum - 1.0) < 1e-9, f"BUCKET_WEIGHTS[{_bk}] must sum to 1.0, got {_bsum:.4f}"
 
 # ── Seniority ─────────────────────────────────────────────────────
 SENIORITY_MISALIGNMENT_PENALTY = 0.6  # multiplier when >50% jobs misaligned
@@ -113,37 +124,6 @@ LOCATION_CONTINENT_MATCH_SCORE = 0.4
 # ── Company Size Detection ────────────────────────────────────────
 STARTUP_MAX_EMPLOYEES = 50
 ENTERPRISE_MIN_EMPLOYEES = 5000
-
-# ── Mode Filter Config ────────────────────────────────────────────
-# Per-mode thresholds for composite floor and action assignment.
-# composite_floor: minimum score to include in results
-# threshold_auto: score ≥ this → auto_draft action
-# threshold_show: score ≥ this → recommend action
-# threshold_watch: score ≥ this → watchlist action
-MODE_FILTER_CONFIG = {
-    "browse": {
-        "composite_floor": 0,        # show everything with a matching job
-        "skip_ignore_filter": True,   # discovery UI — recall over precision
-        "threshold_auto": 90,
-        "threshold_show": 75,
-        "threshold_watch": 60,
-    },
-    "chat": {
-        "composite_floor": 0,         # same as browse — let results through
-        "skip_ignore_filter": True,   # same as browse — recall over precision
-        "threshold_auto": 90,
-        "threshold_show": 75,
-        "threshold_watch": 40,
-    },
-    "auto_draft": {
-        "composite_floor": 60,        # high precision — only strong matches
-        "skip_ignore_filter": False,
-        "threshold_auto": 85,
-        "threshold_show": 70,
-        "threshold_watch": 55,
-    },
-}
-MODE_FILTER_DEFAULT = MODE_FILTER_CONFIG["chat"]
 
 # ── Search Pipeline ───────────────────────────────────────────────
 SEARCH_CACHE_TTL_SECONDS = 300     # 5 min cache
