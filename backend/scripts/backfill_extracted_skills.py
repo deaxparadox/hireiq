@@ -147,7 +147,7 @@ async def _process_one_batch(batch_size: int, dry_run: bool) -> tuple[int, int, 
     """
     sb = db_auth_manager.supabase
 
-    result = (
+    result = await (
         sb.table("jobs")
         .select("id, title, description")
         .is_("extracted_skills", "null")
@@ -199,7 +199,7 @@ async def _process_one_batch(batch_size: int, dry_run: bool) -> tuple[int, int, 
             updated += 1
         else:
             try:
-                sb.table("jobs").update({"extracted_skills": skills}).eq("id", job_id).execute()
+                await sb.table("jobs").update({"extracted_skills": skills}).eq("id", job_id).execute()
                 logger.info("  ✓ wrote %d skills: %s", len(skills), skills[:5])
                 updated += 1
             except (PostgrestAPIError, RuntimeError, ValueError, TypeError) as e:
