@@ -211,12 +211,16 @@ def _build_role_terms(ctx: NormalizedContext) -> List[str]:
         for part in ctx.raw_role.split(","):
             _add(part)
 
-    profession_key = ctx.normalized_keys.get("target_role")
-    if profession_key:
-        for t in expand_for_search(str(profession_key), "profession"):
+    role_keys = ctx.normalized_keys.get("target_role_keys") or []
+    if not role_keys:
+        single = ctx.normalized_keys.get("target_role")
+        if single:
+            role_keys = [single]
+    for rk in role_keys:
+        for t in expand_for_search(str(rk), "profession"):
             _add(t)
 
-    return terms[:10]
+    return terms[:10 * max(len(role_keys), 1)]
 
 
 def _build_industry_terms(ctx: NormalizedContext, cap: int = 7) -> List[str]:
@@ -237,8 +241,12 @@ def _build_industry_terms(ctx: NormalizedContext, cap: int = 7) -> List[str]:
         for p in str(ctx.industry.value).split(","):
             _add(p)
 
-    ind_key = ctx.normalized_keys.get("target_industry")
-    if ind_key:
+    ind_keys = ctx.normalized_keys.get("target_industry_keys") or []
+    if not ind_keys:
+        single = ctx.normalized_keys.get("target_industry")
+        if single:
+            ind_keys = [single]
+    for ind_key in ind_keys:
         for t in expand_for_search(str(ind_key), "industry"):
             _add(t)
 
@@ -363,7 +371,7 @@ async def _channel_b_industry(
 async def _channel_c_geography(
     client: Any,
     location: str,
-    location_key: Optional[str],
+    location_keys: Optional[List[str]],
     cap: int,
     thread_id: str,
 ) -> List[Dict]:
@@ -382,17 +390,25 @@ async def _channel_c_geography(
             return []
         query = query.or_(loc_clause)
 
-        # Expand with ontology location labels for nearby cities
-        if location_key:
+        # Expand with ontology location labels for nearby cities (all keys)
+        if location_keys:
             try:
                 from core.ontology_cache import get_ontology_cache
                 cache = get_ontology_cache()
                 if cache:
-                    db_labels = cache.get_db_label_terms(str(location_key), "location", limit=20)
-                    if db_labels:
+                    all_labels: List[str] = []
+                    seen_labels: Set[str] = set()
+                    for lk in location_keys:
+                        db_labels = cache.get_db_label_terms(str(lk), "location", limit=20)
+                        for lb in (db_labels or []):
+                            lb_lower = lb.lower()
+                            if lb_lower not in seen_labels:
+                                seen_labels.add(lb_lower)
+                                all_labels.append(lb)
+                    if all_labels:
                         extra_clauses = ",".join(
                             f"location.ilike.%{_sanitize_ilike(lb)}%"
-                            for lb in db_labels
+                            for lb in all_labels
                             if _sanitize_ilike(lb)
                         )
                         if extra_clauses:
@@ -703,7 +719,8 @@ async def retrieve(
 
     # Build terms
     role_terms = _build_role_terms(ctx)
-    industry_terms = _build_industry_terms(ctx, cap=7)
+    _n_ind_keys = len(ctx.normalized_keys.get("target_industry_keys") or []) or 1
+    industry_terms = _build_industry_terms(ctx, cap=7 * _n_ind_keys)
     location = _resolve_location(ctx)
     company_name_val = ctx.company_name.value if ctx.company_name.is_set else None
     cutoff = (datetime.now(timezone.utc) - timedelta(days=settings.max_job_age_days)).isoformat()
@@ -722,8 +739,12 @@ async def retrieve(
     # Company type for Channel B
     company_type_val = ctx.company_type.value if ctx.company_type and ctx.company_type.is_set else None
 
-    # Location key for Channel C expansion
-    location_key = ctx.normalized_keys.get("target_location") or ctx.normalized_keys.get("location")
+    # Location keys for Channel C expansion
+    location_keys = ctx.normalized_keys.get("target_location_keys") or []
+    if not location_keys:
+        single_loc = ctx.normalized_keys.get("target_location") or ctx.normalized_keys.get("location")
+        if single_loc:
+            location_keys = [single_loc]
 
     # LMR industries for Channel D
     lmr_industries = ctx.cached_lmr_industries or []
@@ -757,7 +778,7 @@ async def retrieve(
                 excluded_industry_terms, min(cap, 200), thread_id,
             ),
             _channel_c_geography(
-                client, loc, location_key, min(cap, 300), thread_id,
+                client, loc, location_keys, min(cap, 300), thread_id,
             ),
             _channel_d_lmr(
                 client, lmr_industries, 200, thread_id,

@@ -162,10 +162,15 @@ async def run_trace():
         return
 
     role_terms = _build_role_terms(ctx)
-    industry_terms = _build_industry_terms(ctx, cap=7)
+    _n_ind_keys = len(ctx.normalized_keys.get("target_industry_keys") or []) or 1
+    industry_terms = _build_industry_terms(ctx, cap=7 * _n_ind_keys)
     location = _resolve_location(ctx)
     cutoff = (datetime.now(timezone.utc) - timedelta(days=settings.max_job_age_days)).isoformat()
-    location_key = ctx.normalized_keys.get("target_location") or ctx.normalized_keys.get("location")
+    location_keys = ctx.normalized_keys.get("target_location_keys") or []
+    if not location_keys:
+        single_loc = ctx.normalized_keys.get("target_location") or ctx.normalized_keys.get("location")
+        if single_loc:
+            location_keys = [single_loc]
 
     # Language filter — match retriever: read from profile, not ctx
     _raw_lang = TEST_PROFILE.get("working_language_pref") or ""
@@ -180,7 +185,7 @@ async def run_trace():
     print(f"  role_terms    : {role_terms}")
     print(f"  industry_terms: {industry_terms}")
     print(f"  location      : {location!r}")
-    print(f"  location_key  : {location_key!r}")
+    print(f"  location_keys : {location_keys!r}")
     print(f"  cutoff        : {cutoff[:10]}")
     print(f"  lang_filter   : {lang_filter!r}")
 
@@ -190,7 +195,7 @@ async def run_trace():
     ch_a, ch_b, ch_c, ch_d, ch_e = await asyncio.gather(
         _channel_a_role(client, role_terms, min(cap, 200), thread_id, cutoff=cutoff, lang=lang_filter or None),
         _channel_b_industry(client, industry_terms, company_type_val, excluded_industry_terms, min(cap, 200), thread_id),
-        _channel_c_geography(client, location, location_key, min(cap, 300), thread_id),
+        _channel_c_geography(client, location, location_keys, min(cap, 300), thread_id),
         _channel_d_lmr(client, lmr_industries, 200, thread_id),
         _channel_e_skills(client, user_skills, 200, thread_id, cutoff=cutoff),
         return_exceptions=True,
@@ -379,13 +384,15 @@ async def run_trace():
         from graph.components.search.strategies.text_search import _build_location_or_clause
         _lc = _build_location_or_clause(location)
         _all_loc_clauses = [_lc] if _lc else []
-        if location_key:
+        if location_keys:
             try:
-                _loc_labels = cache.get_db_label_terms(str(location_key), "location", limit=20)
-                if _loc_labels:
-                    for lb in _loc_labels:
+                _seen_loc = set()
+                for _lk in location_keys:
+                    _loc_labels = cache.get_db_label_terms(str(_lk), "location", limit=20)
+                    for lb in (_loc_labels or []):
                         s = _san(lb)
-                        if s:
+                        if s and s.lower() not in _seen_loc:
+                            _seen_loc.add(s.lower())
                             _all_loc_clauses.append(f"location.ilike.%{s}%")
             except Exception:
                 pass

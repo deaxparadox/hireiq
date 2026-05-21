@@ -734,11 +734,19 @@ async def normalize(
             cache = get_ontology_cache()
             professions = cache.profession_taxonomy.get("professions", {})
             from graph.components.normalization import fast_profession_lookup
-            result = fast_profession_lookup(str(role.value).lower(), str(role.value), professions)
-            key = result.get("normalized_key") if result else None
-            if key:
-                final_nk["target_role"] = key
-                logger.info("[%s] Ontology key for role %r → %r", thread_id, role.value, key)
+            _role_parts = [p.strip() for p in str(role.value).split(",") if p.strip()]
+            _all_role_keys: list = []
+            for _rp in _role_parts:
+                result = fast_profession_lookup(_rp.lower(), _rp, professions)
+                key = result.get("normalized_key") if result else None
+                if key and key not in _all_role_keys:
+                    _all_role_keys.append(key)
+                    logger.info("[%s] Ontology key for role part %r → %r", thread_id, _rp, key)
+            if _all_role_keys:
+                final_nk["target_role"] = _all_role_keys[0]
+                if len(_all_role_keys) > 1:
+                    final_nk["target_role_keys"] = _all_role_keys
+                    logger.info("[%s] All role keys: %s", thread_id, _all_role_keys)
         except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
             logger.debug("[%s] Role ontology key resolution failed: %s", thread_id, e)
 
@@ -747,12 +755,19 @@ async def normalize(
             from core.ontology_cache import get_ontology_cache
             cache = get_ontology_cache()
             if cache and cache.is_loaded():
-                _, loc_meta = cache.normalize_term(str(location.value).lower(), "location")
-                loc_key = loc_meta.get("key")
-                if loc_key:
-                    final_nk["target_location"] = loc_key
-                    logger.info("[%s] Ontology key for location %r -> %r",
-                                thread_id, location.value, loc_key)
+                _loc_parts = [p.strip() for p in str(location.value).split(",") if p.strip()]
+                _all_loc_keys: list = []
+                for _lp in _loc_parts:
+                    _, loc_meta = cache.normalize_term(_lp.lower(), "location")
+                    loc_key = loc_meta.get("key")
+                    if loc_key and loc_key not in _all_loc_keys:
+                        _all_loc_keys.append(loc_key)
+                        logger.info("[%s] Ontology key for location part %r -> %r", thread_id, _lp, loc_key)
+                if _all_loc_keys:
+                    final_nk["target_location"] = _all_loc_keys[0]
+                    if len(_all_loc_keys) > 1:
+                        final_nk["target_location_keys"] = _all_loc_keys
+                        logger.info("[%s] All location keys: %s", thread_id, _all_loc_keys)
         except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
             logger.debug("[%s] Location ontology key resolution failed: %s", thread_id, e)
 
