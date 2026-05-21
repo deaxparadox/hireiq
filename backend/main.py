@@ -46,6 +46,7 @@ from routes import (
     retention_routes,
 )
 from routes.chat_routes import router as chat_router
+from employer.routes.employer_routes import router as employer_router
 
 # Core imports
 from config.settings import settings
@@ -209,7 +210,11 @@ if settings.debug:
     _allowed_origins.extend([
         "http://localhost:3000",
         "http://localhost:3001",
+        "http://localhost:3002",
+        "http://localhost:3003",
+        "http://localhost:3004",
         "http://localhost:8000",
+        "http://localhost:8001",
     ])
 # Add any additional origins (e.g., Vercel preview URLs)
 _allowed_origins.extend(settings.additional_cors_origins)
@@ -263,6 +268,7 @@ api_v1_router.include_router(referral_routes.router)
 api_v1_router.include_router(salary_routes.router)
 api_v1_router.include_router(notifications_routes.router)
 api_v1_router.include_router(retention_routes.router)
+api_v1_router.include_router(employer_router)  # Employer bounded context
 
 app.include_router(api_v1_router)
 

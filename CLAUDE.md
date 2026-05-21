@@ -17,6 +17,28 @@ from core.llm import llm, structured_llm, grounded_search_model
 ```
 Root cause: duplicate `genai.configure()` creates global state pollution between endpoints.
 
+**SPEC-FIRST WORKFLOW — MANDATORY. NO EXCEPTIONS.**
+
+Strict order — never reversed, never skipped:
+1. Write the full SPEC section INTO THE SPEC FILE: root cause, fix plan, exact files, DoD
+2. Only after the spec section exists in the file → write the code
+3. Writing the spec in chat/terminal does NOT count — it must be in the file
+4. Never write code and spec simultaneously
+5. Retroactive specs (written after code) are violations — log them under "What Was Done Out of Order" in the SPEC file
+
+SPEC file location: `/home/lap-68/Documents/gt-deepanshu/careet-advisor-bot-analysis/specs/`
+Naming: `SPEC_0NN_short_description.md` — current next number: **SPEC-063**
+
+**Every SPEC must contain:**
+- Root cause (WHY, not just where)
+- Fix plan (exact code changes)
+- Files table: `| File | Change | Bug/IMP | Committed Y/N |`
+- Definition of done (verifiable)
+- "What Was Done Out of Order" section if any violations occurred
+
+**Applies to:** bugs, improvements, features, refactors — anything touching >1 file or
+with a non-obvious root cause.
+
 **ENGINEERING RULES — NON-NEGOTIABLE:**
 
 1. **No patch fixes. Find the root cause.**

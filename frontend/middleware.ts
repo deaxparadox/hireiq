@@ -1,11 +1,12 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-const PROTECTED_PREFIXES = ['/app', '/admin'];
+const PROTECTED_PREFIXES = ['/app', '/admin', '/employer'];
 
 // Paths under PROTECTED_PREFIXES that are publicly accessible without auth.
 // /app/chat is open so the landing-page "Explore Matches" button works for all users.
-const PUBLIC_APP_PATHS = ['/app/chat'];
+// /employer/auth is open so employers can reach login/signup without a session.
+const PUBLIC_APP_PATHS = ['/app/chat', '/employer/auth'];
 
 function isProtectedPath(pathname: string): boolean {
   if (PUBLIC_APP_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
@@ -41,7 +42,7 @@ function buildCspWithNonce(nonce: string, isProd: boolean): string {
     "style-src 'self' 'unsafe-inline'",
     isProd
       ? `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`
-      : `script-src 'self' 'nonce-${nonce}' 'unsafe-inline' 'unsafe-eval'`,
+      : `script-src 'self' 'nonce-${nonce}' 'unsafe-inline' 'unsafe-eval' https://eu-assets.i.posthog.com`,
     isProd
       ? "connect-src 'self' https: wss:"
       : "connect-src 'self' http: https: ws: wss:",
@@ -124,7 +125,7 @@ export async function middleware(request: NextRequest) {
   }
 
   const loginUrl = request.nextUrl.clone();
-  loginUrl.pathname = '/auth/login';
+  loginUrl.pathname = pathname.startsWith('/employer') ? '/employer/auth/login' : '/auth/login';
   loginUrl.search = '';
   loginUrl.searchParams.set('returnUrl', `${pathname}${search}`);
   const redirect = NextResponse.redirect(loginUrl);

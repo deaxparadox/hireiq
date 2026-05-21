@@ -298,9 +298,24 @@ async def _run_post_session_tasks(
 
     async def _assessment() -> None:
         from agents.background_assessment import run_background_assessment
+        from datetime import datetime, timezone
 
-        await run_background_assessment(user_id, transcript_text)
-        slog.system("background_task_completed", task="assessment")
+        success = await run_background_assessment(user_id, transcript_text)
+        slog.system("background_task_completed", task="assessment", success=success)
+
+        if success and session_id:
+            # GDPR Art 5(1)(e): transcript served its purpose — null it out.
+            # Keep on failure so assessment can be retried with the transcript.
+            try:
+                from agents.database import _get_supabase_client
+                db = await _get_supabase_client()
+                await db.table("voice_session_summaries").update({
+                    "transcript_text": None,
+                    "transcript_cleaned_at": datetime.now(timezone.utc).isoformat(),
+                }).eq("id", session_id).execute()
+                slog.system("transcript_cleaned", session_id=session_id)
+            except Exception as e:
+                slog.system("transcript_cleanup_failed", session_id=session_id, error=str(e))
 
     async def _summary() -> None:
         await _generate_session_summary(user_id, session_id, transcript_text, slog, state)
@@ -407,6 +422,11 @@ server = AgentServer()
 
 @server.rtc_session()
 async def my_agent(ctx: agents.JobContext) -> None:
+    # SPEC-065: Only handle candidate rooms — employer rooms go to arika_voice_agent.py
+    if ctx.room.name.startswith("employer-"):
+        logger.info("voice_agent: skipping employer room %s", ctx.room.name)
+        return
+
     start_time = time.monotonic()
     slog = SessionLogger(session_id=ctx.room.name, log_dir=VOICE_SESSION_LOG_DIR)
     state: Optional[ConversationState] = None

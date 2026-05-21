@@ -60,6 +60,11 @@ PUBLIC_ROUTES = {
     "/apiv1/docs",
     "/apiv1/redoc",
     "/apiv1/openapi.json",
+    # Employer signup: creates a new account via service role key.
+    # No token exists yet — user is registering for the first time.
+    "/apiv1/api/employer/signup",
+    # Employer health: used by infra checks, no auth needed.
+    "/apiv1/api/employer/health",
 }
 
 # SEC-9: Cleaned up optional-auth routes - chat now requires auth to prevent LLM abuse
@@ -447,6 +452,21 @@ def require_auth(request: Request) -> AuthenticatedUser:
     user = get_current_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Authentication required")
+    return user
+
+
+def require_employer(request: Request) -> AuthenticatedUser:
+    """Require authenticated employer; raise 401/403 if not.
+
+    Checks app_metadata.role (E-MVP-1+ accounts created via backend signup)
+    and user_metadata.role (E-MVP-0 accounts created via frontend Supabase call).
+    Remove the user_metadata fallback once all test accounts are migrated.
+    """
+    user = require_auth(request)
+    app_meta = user.raw_claims.get("app_metadata", {})
+    user_meta = user.raw_claims.get("user_metadata", {})
+    if app_meta.get("role") != "employer" and user_meta.get("role") != "employer":
+        raise HTTPException(status_code=403, detail="Employer access required")
     return user
 
 

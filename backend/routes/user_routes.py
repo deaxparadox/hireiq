@@ -787,3 +787,42 @@ async def accept_terms(request: Request):
             )
         logger.error("TERMS_ACCEPT FAILED: %s", e)
         raise HTTPException(status_code=500, detail="Failed to record terms acceptance")
+
+
+@router.patch("/user/employer-discovery-opt-out")
+async def update_employer_discovery_opt_out(request: Request):
+    """
+    Toggle employer discovery opt-out for the authenticated user.
+
+    Default: FALSE (candidate is in the discovery pool).
+    Setting to TRUE removes them from all future reverse matching runs.
+
+    Required by: E-MVP-2 ReverseMatchingService pre-filter gate 0.
+    """
+    current_user = get_current_user(request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+
+    if not db_auth_manager.is_available():
+        raise HTTPException(status_code=500, detail="Database not available")
+
+    try:
+        body = await request.json()
+        opt_out = bool(body.get("opt_out", False))
+    except Exception:
+        raise HTTPException(status_code=422, detail="Request body must be JSON with opt_out boolean")
+
+    try:
+        await db_auth_manager.supabase.table("user_profiles").update({
+            "employer_discovery_opt_out": opt_out,
+        }).eq("user_id", current_user.id).execute()
+
+        logger.info(
+            "EMPLOYER_DISCOVERY_OPT_OUT: user=%s opt_out=%s",
+            current_user.id[:8], opt_out,
+        )
+        return {"opt_out": opt_out}
+
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        logger.error("EMPLOYER_DISCOVERY_OPT_OUT FAILED: user=%s %s", current_user.id[:8], e)
+        raise HTTPException(status_code=500, detail="Failed to update employer discovery preference")

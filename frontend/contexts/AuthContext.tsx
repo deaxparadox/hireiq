@@ -163,10 +163,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // isn't silently stuck on a page that requires auth.
       if (event === 'SIGNED_OUT') {
         if (typeof window !== 'undefined') {
-          const isAuthPage = window.location.pathname.startsWith('/auth')
-          const isPublicPage = window.location.pathname === '/' || window.location.pathname.startsWith('/app/chat')
+          const path = window.location.pathname
+          const isAuthPage = path.startsWith('/auth') || path.startsWith('/employer/auth')
+          const isPublicPage = path === '/' || path.startsWith('/app/chat')
           if (!isAuthPage && !isPublicPage) {
-            window.location.href = '/auth/login'
+            window.location.href = path.startsWith('/employer') ? '/employer/auth/login' : '/auth/login'
           }
         }
       }
