@@ -1,15 +1,22 @@
 """
 Ontology Runtime Translator (Sprint 2b Story 3; Sprint 3b Story 1 alignment)
 
-Bridges ontology concepts (industry/profession keys) to PredictLeads-native
-search fields (jobs.categories, jobs.onet_code / jobs.onet_family) at runtime.
+DEPRECATED for search pipeline use as of Search Simplification (2026-05).
+The retriever and ranker now use expand_for_search() from industry_expansion.py
+which uses ontology synonyms/keywords instead of hardcoded category maps.
 
-Sprint 3b Story 1 (Apply Now): use ``translate_profession_to_onet`` and
-``translate_industry_to_categories`` when building open-job queries — no derived DB columns.
+Still used by:
+  - resolve_industry_key() — profile ingestion, graph ranking, industry resolver
+  - LINKEDIN_TO_INDUSTRY_KEY — industry resolver lookup
+  - translate_categories_to_industry() — graph ranking
+  - translate_profession_to_pl_categories() — apply_now_composite_scoring
 
-Important:
-- This module does NOT write derived fields to the database.
-- It translates concepts at query/ranking time only.
+Functions no longer used by search pipeline (retriever/ranker):
+  - translate_industry_to_categories()
+  - translate_user_industry_phrase_to_categories()
+  - translate_profession_to_onet()
+  - INDUSTRY_TO_CATEGORIES dict
+  - PROFESSION_TO_ONET dict
 """
 
 from __future__ import annotations

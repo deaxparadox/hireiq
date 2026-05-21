@@ -1,7 +1,7 @@
 """
-Tests for Layer 2 retrieve() — pure database retrieval from NormalizedContext.
+Tests for Layer 2 retrieve() — 4-channel semantic retrieval from NormalizedContext.
 
-Covers: _build_category_set, _build_onet_set, _path_a/b/c, _dedupe_by_id,
+Covers: _build_role_terms, _build_industry_terms, _channel_a/b/c/d, _dedupe_by_id,
 retrieve (parallel execution, dedup, blacklist, graceful failure, empty).
 """
 
@@ -14,18 +14,18 @@ from services.search.normalized_context import (
     TaggedField,
 )
 from services.search.retriever import (
-    _build_category_set,
-    _build_industry_terms,
-    _build_onet_set,
     _apply_common_filters,
     _apply_job_query_filters,
+    _build_role_terms,
+    _build_industry_terms,
+    _channel_a_role,
+    _channel_b_industry,
+    _channel_c_geography,
+    _channel_d_market,
     _dedupe_by_id,
+    _fetch_blacklist,
     _is_non_geographic_location,
     _sanitize_ilike,
-    _path_a_jobs_backed,
-    _path_b_industry_ilike,
-    _path_c_job_title_ilike,
-    _fetch_blacklist,
     retrieve,
 )
 
@@ -118,57 +118,61 @@ class TestSanitizeIlike:
         assert _sanitize_ilike("Software Engineer") == "Software Engineer"
 
 
-# ── _build_category_set ───────────────────────────────────────────
+# ── _build_role_terms ────────────────────────────────────────────
 
-class TestBuildCategorySet:
+class TestBuildRoleTerms:
+    @patch("services.search.retriever.expand_for_search", return_value=("Product Manager", "Product Owner"))
+    def test_raw_plus_expansion(self, mock_expand):
+        ctx = _ctx(raw_role="PM", normalized_keys={"target_role": "product_managers"})
+        terms = _build_role_terms(ctx)
+        # PM is < 4 chars but comes from raw_role (no length filter there)
+        assert "PM" in terms
+        assert "Product Manager" in terms
+        assert "Product Owner" in terms
+
     def test_empty_context(self):
         ctx = _ctx()
-        assert _build_category_set(ctx) == []
+        assert _build_role_terms(ctx) == []
 
-    @patch("services.search.retriever.translate_industry_to_categories", return_value=["software_development", "it"])
-    def test_primary_industry_key(self, mock_translate):
-        ctx = _ctx(normalized_keys={"target_industry": "information_technology"})
-        cats = _build_category_set(ctx)
-        assert "software_development" in cats
-        assert "it" in cats
-        mock_translate.assert_called_once_with("information_technology")
-
-    @patch("services.search.retriever.translate_user_industry_phrase_to_categories", return_value=["finance"])
-    @patch("services.search.retriever.translate_industry_to_categories", return_value=["software_development"])
-    def test_expanded_and_transferable_merged(self, mock_ind, mock_phrase):
-        ctx = _ctx(
-            normalized_keys={"target_industry": "it"},
-            expanded_industry_terms=["Finance"],
-            transferable_industries=["Healthcare"],
-        )
-        cats = _build_category_set(ctx)
-        assert "software_development" in cats
-        assert "finance" in cats
-
-    @patch("services.search.retriever.translate_industry_to_categories", return_value=["it", "it"])
-    def test_dedup(self, mock_translate):
-        ctx = _ctx(normalized_keys={"target_industry": "it"})
-        cats = _build_category_set(ctx)
-        assert cats.count("it") == 1
+    @patch("services.search.retriever.expand_for_search", return_value=())
+    def test_raw_only(self, _):
+        ctx = _ctx(raw_role="Engineer")
+        terms = _build_role_terms(ctx)
+        assert "Engineer" in terms
 
 
-# ── _build_onet_set ───────────────────────────────────────────────
+# ── _build_industry_terms ─────────────────────────────────────────
 
-class TestBuildOnetSet:
-    def test_empty_context(self):
+class TestBuildIndustryTerms:
+    @patch("services.search.retriever.expand_for_search", return_value=())
+    def test_empty_context(self, _):
         ctx = _ctx()
-        assert _build_onet_set(ctx) == []
+        assert _build_industry_terms(ctx) == []
 
-    @patch("services.search.retriever.translate_profession_to_onet", return_value=["15-1252"])
-    def test_known_role(self, mock_translate):
-        ctx = _ctx(normalized_keys={"target_role": "software_developers"})
-        codes = _build_onet_set(ctx)
-        assert "15-1252" in codes
+    @patch("services.search.retriever.expand_for_search", return_value=())
+    def test_raw_industry(self, _):
+        ctx = _ctx(raw_industry="fintech")
+        terms = _build_industry_terms(ctx)
+        assert "fintech" in terms
 
-    @patch("services.search.retriever.translate_profession_to_onet", return_value=[])
-    def test_unknown_role(self, mock_translate):
-        ctx = _ctx(normalized_keys={"target_role": "unknown_role_xyz"})
-        assert _build_onet_set(ctx) == []
+    @patch("services.search.retriever.expand_for_search", return_value=("Financial Services", "Banking"))
+    def test_with_expansion(self, mock_expand):
+        ctx = _ctx(raw_industry="finance", normalized_keys={"target_industry": "finance_insurance"})
+        terms = _build_industry_terms(ctx)
+        assert "finance" in terms
+        assert "Financial Services" in terms
+
+    @patch("services.search.retriever.expand_for_search", return_value=())
+    def test_dedup_raw_and_canonical(self, _):
+        ctx = _ctx(raw_industry="Finance", industry=_tagged("Finance"))
+        terms = _build_industry_terms(ctx)
+        assert terms.count("Finance") == 1
+
+    @patch("services.search.retriever.expand_for_search", return_value=())
+    def test_cap_respected(self, _):
+        ctx = _ctx(raw_industry="a,b,c,d,e,f,g,h,i,j")
+        terms = _build_industry_terms(ctx, cap=3)
+        assert len(terms) == 3
 
 
 # ── _dedupe_by_id ─────────────────────────────────────────────────
@@ -210,126 +214,171 @@ class TestDedupeById:
         assert len(result) == 1
 
 
-# ── _path_a_jobs_backed ───────────────────────────────────────────
+# ── _channel_a_role ─────────────────────────────────────────────
 
-class TestPathAJobsBacked:
+class TestChannelARole:
     @pytest.mark.asyncio
-    async def test_no_signals_returns_empty(self):
+    async def test_no_terms_returns_empty(self):
         client = _mock_client()
-        result = await _path_a_jobs_backed(client, [], [], "", None, 100, "test")
+        result = await _channel_a_role(client, [], 100, "test")
         assert result == []
 
     @pytest.mark.asyncio
-    async def test_categories_match(self):
+    async def test_match(self):
         client = MagicMock()
         jobs_table = MagicMock()
         companies_table = MagicMock()
 
-        for m in ("select", "eq", "overlaps", "or_", "in_", "limit", "ilike"):
+        for m in ("select", "eq", "ilike", "or_", "in_", "limit", "gte"):
             getattr(jobs_table, m).return_value = jobs_table
             getattr(companies_table, m).return_value = companies_table
+        not_mock_j = MagicMock()
+        not_mock_j.ilike.return_value = jobs_table
+        jobs_table.not_ = not_mock_j
 
         jobs_result = MagicMock()
         jobs_result.data = [{"company_id": "c1"}, {"company_id": "c2"}]
-        jobs_table.execute.return_value = jobs_result
+        jobs_table.execute = AsyncMock(return_value=jobs_result)
 
         companies_result = MagicMock()
-        companies_result.data = [{"id": "c1", "name": "Company1"}]
-        companies_table.execute.return_value = companies_result
+        companies_result.data = [{"id": "c1", "name": "TechCo"}, {"id": "c2", "name": "EngCo"}]
+        companies_table.execute = AsyncMock(return_value=companies_result)
 
         def table_switch(name):
             return jobs_table if name == "jobs" else companies_table
         client.table.side_effect = table_switch
 
-        result = await _path_a_jobs_backed(
-            client, ["software_development"], [], "", None, 100, "test"
-        )
-        assert len(result) == 1
-        assert result[0]["name"] == "Company1"
+        result = await _channel_a_role(client, ["Engineer", "Software Developer"], 100, "test")
+        assert len(result) == 2
 
     @pytest.mark.asyncio
-    async def test_no_jobs_match_returns_empty(self):
-        client = _mock_client({"jobs": [], "companies": []})
-        result = await _path_a_jobs_backed(
-            client, ["software_development"], ["15-1252"], "", None, 100, "test"
-        )
+    async def test_no_jobs_returns_empty(self):
+        client = _async_mock_client({"jobs": [], "companies": []})
+        result = await _channel_a_role(client, ["Engineer"], 100, "test")
         assert result == []
 
 
-# ── _path_b_industry_ilike ────────────────────────────────────────
+# ── _channel_b_industry ──────────────────────────────────────────
 
-class TestPathBIndustryIlike:
+class TestChannelBIndustry:
     @pytest.mark.asyncio
-    async def test_match(self):
-        client = _mock_client({
-            "companies": [{"id": "c1", "name": "Finco", "industry": "Finance"}],
-            "jobs": [{"company_id": "c1"}],
-        })
-        ctx = _ctx(raw_industry="Finance")
-        result = await _path_b_industry_ilike(client, ctx, "", None, 100, "test")
-        assert len(result) == 1
-
-    @pytest.mark.asyncio
-    async def test_no_raw_returns_empty(self):
+    async def test_no_terms_returns_empty(self):
         client = _mock_client()
-        ctx = _ctx()
-        result = await _path_b_industry_ilike(client, ctx, "", None, 100, "test")
+        result = await _channel_b_industry(client, [], None, None, 100, "test")
         assert result == []
 
     @pytest.mark.asyncio
-    async def test_special_chars_sanitized(self):
-        client = _mock_client({"companies": [], "jobs": []})
-        ctx = _ctx(raw_industry="Fin%(ance)")
-        result = await _path_b_industry_ilike(client, ctx, "", None, 100, "test")
-        assert result == []
-        client.table.assert_called()
+    async def test_match_with_jobs(self):
+        client = MagicMock()
+        companies_table = MagicMock()
+        jobs_table = MagicMock()
+
+        for m in ("select", "eq", "ilike", "or_", "in_", "limit", "gte"):
+            getattr(companies_table, m).return_value = companies_table
+            getattr(jobs_table, m).return_value = jobs_table
+        not_mock = MagicMock()
+        not_mock.ilike.return_value = companies_table
+        companies_table.not_ = not_mock
+
+        companies_result = MagicMock()
+        companies_result.data = [{"id": "c1", "name": "Finco", "industry": "Finance"}]
+        companies_table.execute = AsyncMock(return_value=companies_result)
+
+        jobs_result = MagicMock()
+        jobs_result.data = [{"company_id": "c1"}]
+        jobs_table.execute = AsyncMock(return_value=jobs_result)
+
+        def table_switch(name):
+            return jobs_table if name == "jobs" else companies_table
+        client.table.side_effect = table_switch
+
+        result = await _channel_b_industry(client, ["Finance"], None, None, 100, "test")
+        assert len(result) == 1
 
 
-# ── _path_c_job_title_ilike ───────────────────────────────────────
+# ── _channel_c_geography ─────────────────────────────────────────
 
-class TestPathCJobTitleIlike:
+class TestChannelCGeography:
     @pytest.mark.asyncio
-    async def test_match(self):
+    async def test_no_location_returns_empty(self):
+        client = _mock_client()
+        result = await _channel_c_geography(client, "", None, 100, "test")
+        assert result == []
+
+    @pytest.mark.asyncio
+    @patch("services.search.retriever._build_location_or_clause", return_value="location.ilike.%Amsterdam%")
+    async def test_location_match(self, _):
+        client = MagicMock()
+        companies_table = MagicMock()
+        jobs_table = MagicMock()
+
+        for m in ("select", "eq", "ilike", "or_", "in_", "limit", "gte"):
+            getattr(companies_table, m).return_value = companies_table
+            getattr(jobs_table, m).return_value = jobs_table
+
+        companies_result = MagicMock()
+        companies_result.data = [{"id": "c1", "name": "NL Corp", "location": "Amsterdam"}]
+        companies_table.execute = AsyncMock(return_value=companies_result)
+
+        jobs_result = MagicMock()
+        jobs_result.data = [{"company_id": "c1"}]
+        jobs_table.execute = AsyncMock(return_value=jobs_result)
+
+        def table_switch(name):
+            return jobs_table if name == "jobs" else companies_table
+        client.table.side_effect = table_switch
+
+        result = await _channel_c_geography(client, "Amsterdam", None, 100, "test")
+        assert len(result) == 1
+
+
+# ── _channel_d_market ────────────────────────────────────────────
+
+class TestChannelDMarket:
+    @pytest.mark.asyncio
+    async def test_no_recent_jobs(self):
+        client = _async_mock_client({"jobs": []})
+        result = await _channel_d_market(client, "", 100, "test")
+        assert result == []
+
+    @pytest.mark.asyncio
+    async def test_returns_top_hirers(self):
         client = MagicMock()
         jobs_table = MagicMock()
         companies_table = MagicMock()
 
-        for m in ("select", "eq", "ilike", "or_", "in_", "limit"):
+        for m in ("select", "eq", "ilike", "or_", "in_", "limit", "gte"):
             getattr(jobs_table, m).return_value = jobs_table
             getattr(companies_table, m).return_value = companies_table
 
         jobs_result = MagicMock()
-        jobs_result.data = [{"company_id": "c5"}]
-        jobs_table.execute.return_value = jobs_result
+        jobs_result.data = [
+            {"company_id": "c1"}, {"company_id": "c1"}, {"company_id": "c1"},
+            {"company_id": "c2"},
+        ]
+        jobs_table.execute = AsyncMock(return_value=jobs_result)
 
         companies_result = MagicMock()
-        companies_result.data = [{"id": "c5", "name": "TechCo"}]
-        companies_table.execute.return_value = companies_result
+        companies_result.data = [
+            {"id": "c1", "name": "HotStartup", "location": "Amsterdam"},
+            {"id": "c2", "name": "OtherCo", "location": "Berlin"},
+        ]
+        companies_table.execute = AsyncMock(return_value=companies_result)
 
         def table_switch(name):
             return jobs_table if name == "jobs" else companies_table
         client.table.side_effect = table_switch
 
-        result = await _path_c_job_title_ilike(client, "Engineer", "", None, 100, "test")
-        assert len(result) == 1
-
-    @pytest.mark.asyncio
-    async def test_no_raw_returns_empty(self):
-        client = _mock_client()
-        result = await _path_c_job_title_ilike(client, None, "", None, 100, "test")
-        assert result == []
-
-    @pytest.mark.asyncio
-    async def test_no_jobs_match(self):
-        client = _mock_client({"jobs": []})
-        result = await _path_c_job_title_ilike(client, "Nonexistent Role", "", None, 100, "test")
-        assert result == []
+        result = await _channel_d_market(client, "Amsterdam", 100, "test")
+        assert len(result) == 2
+        # c1 should come first (more jobs + location match)
+        assert result[0]["name"] == "HotStartup"
 
 
 # ── _fetch_blacklist ──────────────────────────────────────────────
 
 def _async_mock_client(tables=None):
-    """Like _mock_client but execute() returns an awaitable (for async functions)."""
+    """Like _mock_client but execute() returns an awaitable."""
     tables = tables or {}
     client = MagicMock()
 
@@ -380,18 +429,21 @@ class TestFetchBlacklist:
 class TestRetrieve:
     @pytest.mark.asyncio
     @patch("services.search.retriever.get_supabase_client")
-    @patch("services.search.retriever._path_a_jobs_backed", new_callable=AsyncMock, return_value=[
+    @patch("services.search.retriever._channel_a_role", new_callable=AsyncMock, return_value=[
         {"id": "c1", "name": "Alpha"},
     ])
-    @patch("services.search.retriever._path_b_industry_ilike", new_callable=AsyncMock, return_value=[
+    @patch("services.search.retriever._channel_b_industry", new_callable=AsyncMock, return_value=[
         {"id": "c2", "name": "Beta"},
     ])
-    @patch("services.search.retriever._path_c_job_title_ilike", new_callable=AsyncMock, return_value=[
-        {"id": "c1", "name": "Alpha dupe"},  # dupe of path A
+    @patch("services.search.retriever._channel_c_geography", new_callable=AsyncMock, return_value=[
+        {"id": "c1", "name": "Alpha dupe"},
         {"id": "c3", "name": "Gamma"},
     ])
+    @patch("services.search.retriever._channel_d_market", new_callable=AsyncMock, return_value=[
+        {"id": "c4", "name": "Delta"},
+    ])
     @patch("services.search.retriever._fetch_blacklist", new_callable=AsyncMock, return_value=set())
-    async def test_parallel_dedup(self, mock_bl, mock_c, mock_b, mock_a, mock_client):
+    async def test_parallel_dedup(self, mock_bl, mock_d, mock_c, mock_b, mock_a, mock_client):
         mock_client.return_value = (MagicMock(), None)
         ctx = _ctx(
             normalized_keys={"target_industry": "it"},
@@ -399,24 +451,25 @@ class TestRetrieve:
             raw_role="Engineer",
         )
         result = await retrieve(ctx, limit=200)
-        # c1 should appear once (from path A), c2 from B, c3 from C
         ids = [c["id"] for c in result]
         assert ids.count("c1") == 1
         assert "c2" in ids
         assert "c3" in ids
-        assert len(result) == 3
+        assert "c4" in ids
+        assert len(result) == 4
 
     @pytest.mark.asyncio
     @patch("services.search.retriever.get_supabase_client")
-    @patch("services.search.retriever._path_a_jobs_backed", new_callable=AsyncMock, return_value=[
+    @patch("services.search.retriever._channel_a_role", new_callable=AsyncMock, return_value=[
         {"id": "c1", "name": "Good"},
     ])
-    @patch("services.search.retriever._path_b_industry_ilike", new_callable=AsyncMock, return_value=[
+    @patch("services.search.retriever._channel_b_industry", new_callable=AsyncMock, return_value=[
         {"id": "bad1", "name": "Blocked"},
     ])
-    @patch("services.search.retriever._path_c_job_title_ilike", new_callable=AsyncMock, return_value=[])
+    @patch("services.search.retriever._channel_c_geography", new_callable=AsyncMock, return_value=[])
+    @patch("services.search.retriever._channel_d_market", new_callable=AsyncMock, return_value=[])
     @patch("services.search.retriever._fetch_blacklist", new_callable=AsyncMock, return_value={"bad1"})
-    async def test_blacklist_exclusion(self, mock_bl, mock_c, mock_b, mock_a, mock_client):
+    async def test_blacklist_exclusion(self, mock_bl, mock_d, mock_c, mock_b, mock_a, mock_client):
         mock_client.return_value = (MagicMock(), None)
         ctx = _ctx(raw_industry="Tech")
         result = await retrieve(ctx, limit=200)
@@ -426,13 +479,14 @@ class TestRetrieve:
 
     @pytest.mark.asyncio
     @patch("services.search.retriever.get_supabase_client")
-    @patch("services.search.retriever._path_a_jobs_backed", new_callable=AsyncMock, side_effect=ValueError("boom"))
-    @patch("services.search.retriever._path_b_industry_ilike", new_callable=AsyncMock, return_value=[
+    @patch("services.search.retriever._channel_a_role", new_callable=AsyncMock, side_effect=ValueError("boom"))
+    @patch("services.search.retriever._channel_b_industry", new_callable=AsyncMock, return_value=[
         {"id": "c1", "name": "Survivor"},
     ])
-    @patch("services.search.retriever._path_c_job_title_ilike", new_callable=AsyncMock, return_value=[])
+    @patch("services.search.retriever._channel_c_geography", new_callable=AsyncMock, return_value=[])
+    @patch("services.search.retriever._channel_d_market", new_callable=AsyncMock, return_value=[])
     @patch("services.search.retriever._fetch_blacklist", new_callable=AsyncMock, return_value=set())
-    async def test_path_failure_graceful(self, mock_bl, mock_c, mock_b, mock_a, mock_client):
+    async def test_channel_failure_graceful(self, mock_bl, mock_d, mock_c, mock_b, mock_a, mock_client):
         mock_client.return_value = (MagicMock(), None)
         ctx = _ctx(raw_industry="Tech")
         result = await retrieve(ctx, limit=200)
@@ -441,11 +495,12 @@ class TestRetrieve:
 
     @pytest.mark.asyncio
     @patch("services.search.retriever.get_supabase_client")
-    @patch("services.search.retriever._path_a_jobs_backed", new_callable=AsyncMock, return_value=[])
-    @patch("services.search.retriever._path_b_industry_ilike", new_callable=AsyncMock, return_value=[])
-    @patch("services.search.retriever._path_c_job_title_ilike", new_callable=AsyncMock, return_value=[])
+    @patch("services.search.retriever._channel_a_role", new_callable=AsyncMock, return_value=[])
+    @patch("services.search.retriever._channel_b_industry", new_callable=AsyncMock, return_value=[])
+    @patch("services.search.retriever._channel_c_geography", new_callable=AsyncMock, return_value=[])
+    @patch("services.search.retriever._channel_d_market", new_callable=AsyncMock, return_value=[])
     @patch("services.search.retriever._fetch_blacklist", new_callable=AsyncMock, return_value=set())
-    async def test_empty_context_returns_empty(self, mock_bl, mock_c, mock_b, mock_a, mock_client):
+    async def test_empty_context_returns_empty(self, mock_bl, mock_d, mock_c, mock_b, mock_a, mock_client):
         mock_client.return_value = (MagicMock(), None)
         ctx = _ctx()
         result = await retrieve(ctx, limit=200)
@@ -453,13 +508,14 @@ class TestRetrieve:
 
     @pytest.mark.asyncio
     @patch("services.search.retriever.get_supabase_client")
-    @patch("services.search.retriever._path_a_jobs_backed", new_callable=AsyncMock, return_value=[
+    @patch("services.search.retriever._channel_a_role", new_callable=AsyncMock, return_value=[
         {"id": f"c{i}", "name": f"Company{i}"} for i in range(10)
     ])
-    @patch("services.search.retriever._path_b_industry_ilike", new_callable=AsyncMock, return_value=[])
-    @patch("services.search.retriever._path_c_job_title_ilike", new_callable=AsyncMock, return_value=[])
+    @patch("services.search.retriever._channel_b_industry", new_callable=AsyncMock, return_value=[])
+    @patch("services.search.retriever._channel_c_geography", new_callable=AsyncMock, return_value=[])
+    @patch("services.search.retriever._channel_d_market", new_callable=AsyncMock, return_value=[])
     @patch("services.search.retriever._fetch_blacklist", new_callable=AsyncMock, return_value=set())
-    async def test_limit_applied(self, mock_bl, mock_c, mock_b, mock_a, mock_client):
+    async def test_limit_applied(self, mock_bl, mock_d, mock_c, mock_b, mock_a, mock_client):
         mock_client.return_value = (MagicMock(), None)
         ctx = _ctx(normalized_keys={"target_industry": "it"})
         result = await retrieve(ctx, limit=5)
@@ -472,39 +528,6 @@ class TestRetrieve:
         ctx = _ctx()
         result = await retrieve(ctx, limit=200)
         assert result == []
-
-
-# ── _build_industry_terms ─────────────────────────────────────────
-
-class TestBuildIndustryTerms:
-    @patch("core.ontology_cache.get_ontology_cache", return_value=None)
-    def test_empty_context(self, _):
-        ctx = _ctx()
-        assert _build_industry_terms(ctx) == []
-
-    @patch("core.ontology_cache.get_ontology_cache", return_value=None)
-    def test_raw_industry(self, _):
-        ctx = _ctx(raw_industry="fintech")
-        terms = _build_industry_terms(ctx)
-        assert "fintech" in terms
-
-    @patch("core.ontology_cache.get_ontology_cache", return_value=None)
-    def test_canonical_industry(self, _):
-        ctx = _ctx(industry=_tagged("Financial Services"))
-        terms = _build_industry_terms(ctx)
-        assert "Financial Services" in terms
-
-    @patch("core.ontology_cache.get_ontology_cache", return_value=None)
-    def test_dedup_raw_and_canonical(self, _):
-        ctx = _ctx(raw_industry="Finance", industry=_tagged("Finance"))
-        terms = _build_industry_terms(ctx)
-        assert terms.count("Finance") == 1
-
-    @patch("core.ontology_cache.get_ontology_cache", return_value=None)
-    def test_cap_respected(self, _):
-        ctx = _ctx(raw_industry="a,b,c,d,e,f,g,h,i,j")
-        terms = _build_industry_terms(ctx, cap=3)
-        assert len(terms) == 3
 
 
 # ── _apply_common_filters ─────────────────────────────────────────
@@ -569,87 +592,3 @@ class TestApplyCommonFilters:
         companies = [{"id": "1"}]
         result = _apply_common_filters(companies)
         assert len(result) == 1
-
-
-# ── Path C industry filter regression ─────────────────────────────
-
-class TestPathCIndustryFilter:
-    @pytest.mark.asyncio
-    async def test_industry_terms_excludes_off_industry(self):
-        """Regression: Path C with industry_terms should filter out companies
-        whose industry doesn't match, even if they have matching job titles."""
-        client = MagicMock()
-        jobs_table = MagicMock()
-        companies_table = MagicMock()
-
-        for m in ("select", "eq", "ilike", "or_", "in_", "limit", "gte"):
-            getattr(jobs_table, m).return_value = jobs_table
-            getattr(companies_table, m).return_value = companies_table
-        not_mock_j = MagicMock()
-        not_mock_j.ilike.return_value = jobs_table
-        jobs_table.not_ = not_mock_j
-        not_mock_c = MagicMock()
-        not_mock_c.ilike.return_value = companies_table
-        companies_table.not_ = not_mock_c
-
-        jobs_result = MagicMock()
-        jobs_result.data = [{"company_id": "c1"}, {"company_id": "c2"}, {"company_id": "c3"}]
-        jobs_table.execute.return_value = jobs_result
-
-        companies_result = MagicMock()
-        companies_result.data = [
-            {"id": "c1", "name": "FintechCo", "industry": "Financial Technology"},
-            {"id": "c2", "name": "UtilityCo", "industry": "Utilities"},
-            {"id": "c3", "name": "AdCo", "industry": "Advertising"},
-        ]
-        companies_table.execute.return_value = companies_result
-
-        def table_switch(name):
-            return jobs_table if name == "jobs" else companies_table
-        client.table.side_effect = table_switch
-
-        result = await _path_c_job_title_ilike(
-            client, "Product Owner", "", None, 100, "test",
-            industry_terms=["fintech", "financial"],
-        )
-        ids = [c["id"] for c in result]
-        assert "c1" in ids
-        assert "c2" not in ids
-        assert "c3" not in ids
-
-    @pytest.mark.asyncio
-    async def test_no_industry_terms_returns_all(self):
-        """Without industry_terms, Path C returns all matching companies."""
-        client = MagicMock()
-        jobs_table = MagicMock()
-        companies_table = MagicMock()
-
-        for m in ("select", "eq", "ilike", "or_", "in_", "limit", "gte"):
-            getattr(jobs_table, m).return_value = jobs_table
-            getattr(companies_table, m).return_value = companies_table
-        not_mock_j = MagicMock()
-        not_mock_j.ilike.return_value = jobs_table
-        jobs_table.not_ = not_mock_j
-        not_mock_c = MagicMock()
-        not_mock_c.ilike.return_value = companies_table
-        companies_table.not_ = not_mock_c
-
-        jobs_result = MagicMock()
-        jobs_result.data = [{"company_id": "c1"}, {"company_id": "c2"}]
-        jobs_table.execute.return_value = jobs_result
-
-        companies_result = MagicMock()
-        companies_result.data = [
-            {"id": "c1", "name": "TechCo", "industry": "Tech"},
-            {"id": "c2", "name": "UtilityCo", "industry": "Utilities"},
-        ]
-        companies_table.execute.return_value = companies_result
-
-        def table_switch(name):
-            return jobs_table if name == "jobs" else companies_table
-        client.table.side_effect = table_switch
-
-        result = await _path_c_job_title_ilike(
-            client, "Engineer", "", None, 100, "test",
-        )
-        assert len(result) == 2

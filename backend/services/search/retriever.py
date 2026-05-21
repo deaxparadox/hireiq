@@ -1,17 +1,19 @@
 """
 Layer 2: retrieve() — Pure database retrieval from NormalizedContext.
 
-Three parallel paths:
-  A. Ontology-translated: industry keys → PL categories, role → O*NET codes → jobs → companies
-  B. Raw industry ILIKE: raw_industry → companies.industry ILIKE
-  C. Raw role ILIKE: raw_role → jobs.title ILIKE → companies
+Four parallel semantic channels:
+  A. Role channel:      role expansion → jobs.title/onet_occupation ILIKE → companies
+  B. Industry channel:  industry expansion → companies.industry ILIKE
+  C. Geography channel: location → companies location filter
+  D. Market channel:    hiring velocity (recent job count) → top employers
 
-All paths share location filtering and company_name filtering.
-Results are deduped by company id and blacklist-filtered.
+All channels share blacklist filtering and exclude-ids pagination.
+Results are deduped by company id.
 """
 
 import asyncio
 import logging
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Set
 
@@ -20,11 +22,7 @@ from postgrest.exceptions import APIError as PostgrestAPIError
 
 from config.settings import settings
 from services.search.normalized_context import NormalizedContext
-from services.search.ontology_translator import (
-    translate_industry_to_categories,
-    translate_profession_to_onet,
-    translate_user_industry_phrase_to_categories,
-)
+from services.search.industry_expansion import expand_for_search
 from graph.components.search.strategies.text_search import _build_location_or_clause
 from graph.components.search.utils import get_supabase_client
 
@@ -39,54 +37,6 @@ def _sanitize_ilike(term: str) -> str:
     if not term:
         return ""
     return term.replace("%", "").replace("(", "").replace(")", "").replace(",", "")
-
-
-def _build_category_set(ctx: NormalizedContext) -> List[str]:
-    """
-    Merge PL categories from:
-    - normalized_keys["target_industry"] via translate_industry_to_categories
-    - expanded_industry_terms via translate_user_industry_phrase_to_categories
-    - transferable_industries via translate_user_industry_phrase_to_categories
-    """
-    cats: List[str] = []
-    seen: Set[str] = set()
-
-    _industry_keys = ctx.normalized_keys.get("target_industry_keys") or (
-        [ctx.normalized_keys["target_industry"]] if ctx.normalized_keys.get("target_industry") else []
-    )
-    for industry_key in _industry_keys:
-        source1 = translate_industry_to_categories(str(industry_key))
-        for c in source1:
-            if c not in seen:
-                seen.add(c)
-                cats.append(c)
-
-    for term in ctx.expanded_industry_terms:
-        source2 = translate_user_industry_phrase_to_categories(term)
-        for c in source2:
-            if c not in seen:
-                seen.add(c)
-                cats.append(c)
-
-    for term in ctx.transferable_industries:
-        source3 = translate_user_industry_phrase_to_categories(term)
-        for c in source3:
-            if c not in seen:
-                seen.add(c)
-                cats.append(c)
-
-    logger.debug("[%s] CATEGORIES: %d total (industry_keys=%s, expanded=%d, transferable=%d)",
-                 ctx.thread_id, len(cats), _industry_keys,
-                 len(ctx.expanded_industry_terms), len(ctx.transferable_industries))
-    return cats
-
-
-def _build_onet_set(ctx: NormalizedContext) -> List[str]:
-    """Translate role key → O*NET code prefixes."""
-    role_key = ctx.normalized_keys.get("target_role") or ctx.normalized_keys.get("current_role")
-    if not role_key:
-        return []
-    return translate_profession_to_onet(str(role_key))
 
 
 _NON_GEOGRAPHIC = frozenset({
@@ -134,12 +84,7 @@ def _dedupe_by_id(companies: List[Dict]) -> List[Dict]:
 
 
 def _parse_deal_breaker_exclusions(deal_breakers: Any) -> List[str]:
-    """Extract industry exclusion terms from deal_breakers for SQL NOT ILIKE filtering.
-
-    Strips negation prefixes and returns up to 5 sanitized terms.
-    Generic work-mode terms (remote, hybrid, overtime) are skipped to avoid
-    over-restricting the industry filter.
-    """
+    """Extract industry exclusion terms from deal_breakers for SQL NOT ILIKE filtering."""
     if not deal_breakers:
         return []
     if isinstance(deal_breakers, str):
@@ -171,11 +116,7 @@ def _parse_deal_breaker_exclusions(deal_breakers: Any) -> List[str]:
 
 
 def _parse_work_mode_exclusions(deal_breakers: Any) -> List[str]:
-    """Extract work-mode exclusion terms from deal_breakers for SQL NOT ILIKE on employment_type.
-
-    Returns values that map to jobs.employment_type (e.g. "remote", "hybrid", "onsite").
-    Only activates when explicitly negated: "no remote", "no hybrid", "no onsite".
-    """
+    """Extract work-mode exclusion terms from deal_breakers for SQL NOT ILIKE on employment_type."""
     if not deal_breakers:
         return []
     if isinstance(deal_breakers, str):
@@ -199,7 +140,6 @@ def _parse_work_mode_exclusions(deal_breakers: Any) -> List[str]:
         if not db or not isinstance(db, str):
             continue
         clean = db.strip().lower()
-        # Only apply if explicitly negated
         for prefix in ("no ", "not ", "avoid ", "exclude ", "no-"):
             if clean.startswith(prefix):
                 rest = clean[len(prefix):].strip()
@@ -210,34 +150,6 @@ def _parse_work_mode_exclusions(deal_breakers: Any) -> List[str]:
                 break
 
     return exclusions
-
-
-def _build_industry_terms(ctx: NormalizedContext, cap: int = 7) -> List[str]:
-    """Build industry ILIKE terms from raw, canonical, and ontology sources."""
-    from core.ontology_cache import get_ontology_cache
-
-    terms: List[str] = []
-    seen: Set[str] = set()
-
-    def _add(t: str) -> None:
-        s = t.strip()
-        if s and s.lower() not in seen:
-            seen.add(s.lower())
-            terms.append(s)
-
-    if ctx.raw_industry:
-        for p in ctx.raw_industry.split(","):
-            _add(p)
-    if ctx.industry and ctx.industry.is_set and ctx.industry.value:
-        for p in str(ctx.industry.value).split(","):
-            _add(p)
-    ind_key = ctx.normalized_keys.get("target_industry")
-    if ind_key:
-        cache = get_ontology_cache()
-        if cache:
-            for dbt in cache.get_db_label_terms(str(ind_key), "industry", limit=7):
-                _add(dbt)
-    return terms[:cap]
 
 
 def _apply_job_query_filters(
@@ -311,112 +223,8 @@ def _apply_common_filters(
     return companies
 
 
-# ── parallel retrieval paths ──────────────────────────────────────
-
-
-async def _path_a_jobs_backed(
-    client: Any,
-    categories: List[str],
-    onet_codes: List[str],
-    location: str,
-    company_name: Optional[str],
-    cap: int,
-    thread_id: str,
-    cutoff: Optional[str] = None,
-    industry_terms: Optional[List[str]] = None,
-    lang: Optional[str] = None,
-    excluded_industry_terms: Optional[List[str]] = None,
-    excluded_work_modes: Optional[List[str]] = None,
-) -> List[Dict]:
-    """
-    Path A: ontology-translated job matching.
-    categories → jobs.overlaps + onet_code.ilike → company_ids → companies.
-    """
-    if not categories and not onet_codes:
-        return []
-
-    try:
-        # Freshness gate restored after migration 031 added the
-        # idx_jobs_status_last_seen composite index. The earlier comment
-        # ("status='open' already guarantees freshness; skip date cutoff
-        # to avoid full-table scans") was wrong on both counts:
-        # PredictLeads keeps re-crawling evergreen listings (so 'open' +
-        # posted_at from 2013 is real), and the index now covers the
-        # status+last_seen_at predicate without a seq scan.
-        query = client.table("jobs").select("company_id").eq("status", "open")
-        query = _apply_job_query_filters(query, cutoff=cutoff, lang=lang, excluded_work_modes=excluded_work_modes)
-
-        if categories:
-            query = query.overlaps("categories", categories)
-        if onet_codes:
-            code_clauses = ",".join(f"onet_code.ilike.{c}%" for c in onet_codes if c)
-            if code_clauses:
-                query = query.or_(code_clauses)
-        # Location filter skipped on jobs — location_data JSONB scan causes timeouts
-        # on 90k rows. Companies table is filtered by location after joining.
-
-        result = await query.limit(cap).execute()
-        company_ids = {
-            row.get("company_id")
-            for row in (result.data or [])
-            if row.get("company_id")
-        }
-
-        if not company_ids:
-            logger.info("[%s] Path A: no matching jobs", thread_id)
-            return []
-
-        cq = client.table("companies").select("*")
-        cq = cq.in_("id", list(company_ids))
-        if company_name:
-            cq = cq.ilike("name", f"%{_sanitize_ilike(company_name)}%")
-        if location:
-            loc_clause = _build_location_or_clause(location)
-            if loc_clause:
-                cq = cq.or_(loc_clause)
-        # When industry terms are available, filter companies by industry to
-        # prevent category contamination (PL categories are job functions like
-        # "software_development", not company industries — they match broadly).
-        if industry_terms:
-            ind_clauses = ",".join(
-                f"industry.ilike.%{_sanitize_ilike(t)}%"
-                for t in industry_terms
-                if _sanitize_ilike(t)
-            )
-            if ind_clauses:
-                cq = cq.or_(ind_clauses)
-        # Deal-breaker hard exclusion: drop companies whose industry matches a user exclusion term.
-        for exc_term in (excluded_industry_terms or []):
-            cq = cq.not_.ilike("industry", f"%{exc_term}%")
-
-        cresult = await cq.limit(cap).execute()
-        companies = cresult.data or []
-        companies = _apply_common_filters(companies, industry_terms=industry_terms, excluded_industry_terms=excluded_industry_terms, thread_id=thread_id, path_label="A")
-        logger.info("[%s] Path A: %d companies (cats=%d, onet=%d, ind_filter=%d, exc=%d)", thread_id, len(companies), len(categories), len(onet_codes), len(industry_terms or []), len(excluded_industry_terms or []))
-        return companies
-
-    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
-        logger.error("[%s] Path A failed: %s", thread_id, e)
-        return []
-
-
-async def _path_b_industry_ilike(
-    client: Any,
-    ctx: NormalizedContext,
-    location: str,
-    company_name: Optional[str],
-    cap: int,
-    thread_id: str,
-    excluded_industry_terms: Optional[List[str]] = None,
-) -> List[Dict]:
-    """
-    Path B: industry ILIKE using three sources (no tokenization):
-      1. raw_industry (user's exact words)
-      2. ctx.industry.value (canonical name from Layer 1)
-      3. get_db_label_terms(key, "industry") (ontology's DB-matching terms)
-    """
-    from core.ontology_cache import get_ontology_cache
-
+def _build_role_terms(ctx: NormalizedContext) -> List[str]:
+    """Build role ILIKE terms from raw_role + profession expansion."""
     terms: List[str] = []
     seen: Set[str] = set()
 
@@ -426,62 +234,132 @@ async def _path_b_industry_ilike(
             seen.add(safe.lower())
             terms.append(safe)
 
+    if ctx.raw_role:
+        for part in ctx.raw_role.split(","):
+            _add(part)
+
+    profession_key = ctx.normalized_keys.get("target_role")
+    if profession_key:
+        for t in expand_for_search(str(profession_key), "profession"):
+            _add(t)
+
+    return terms[:10]
+
+
+def _build_industry_terms(ctx: NormalizedContext, cap: int = 7) -> List[str]:
+    """Build industry ILIKE terms from raw, canonical, and ontology expansion."""
+    terms: List[str] = []
+    seen: Set[str] = set()
+
+    def _add(t: str) -> None:
+        s = t.strip()
+        if s and s.lower() not in seen:
+            seen.add(s.lower())
+            terms.append(s)
+
     if ctx.raw_industry:
-        for part in ctx.raw_industry.split(","):
-            _add(part)
-
+        for p in ctx.raw_industry.split(","):
+            _add(p)
     if ctx.industry and ctx.industry.is_set and ctx.industry.value:
-        for part in str(ctx.industry.value).split(","):
-            _add(part)
+        for p in str(ctx.industry.value).split(","):
+            _add(p)
 
-    _b_industry_keys = ctx.normalized_keys.get("target_industry_keys") or (
-        [ctx.normalized_keys["target_industry"]] if ctx.normalized_keys.get("target_industry") else []
-    )
-    cache = get_ontology_cache() if _b_industry_keys else None
-    if _b_industry_keys and cache:
-        for _bik in _b_industry_keys:
-            for db_term in cache.get_db_label_terms(str(_bik), "industry", limit=7):
-                _add(db_term)
+    ind_key = ctx.normalized_keys.get("target_industry")
+    if ind_key:
+        for t in expand_for_search(str(ind_key), "industry"):
+            _add(t)
 
-    # Synonym fallback: only when precise terms (raw + canonical + db_labels)
-    # produce fewer than 3 ILIKE options (e.g. AI, Fintech).
-    # Skip short synonyms (<4 chars) — "ai", "ml", "PR" match too broadly in ILIKE.
-    if len(terms) < 3 and cache and ctx.raw_industry:
-        for syn in cache.get_synonyms_for_term(ctx.raw_industry, "industry"):
-            if len(syn.strip()) >= 4:
-                _add(syn)
+    return terms[:cap]
 
-    logger.info(f"PATH B TERMS ({len(terms)}): {terms}")
-    if not terms:
+
+# ── semantic channels ────────────────────────────────────────────
+
+
+async def _channel_a_role(
+    client: Any,
+    role_terms: List[str],
+    cap: int,
+    thread_id: str,
+    cutoff: Optional[str] = None,
+    lang: Optional[str] = None,
+    excluded_work_modes: Optional[List[str]] = None,
+) -> List[Dict]:
+    """
+    Channel A — Role: find companies with open jobs matching user's role family.
+    No location or industry filter — pure role signal.
+    """
+    if not role_terms:
         return []
 
-    # Cap at 7 terms to prevent statement timeout on 18K+ companies table.
-    # Terms are ordered by specificity: raw → canonical → db_labels → synonyms.
-    # (9+ terms caused timeout; 7 is safe while keeping key labels like "Financial Services")
-    if len(terms) > 7:
-        logger.info("[%s] Path B: capping ILIKE terms %d → 7: dropped %s", thread_id, len(terms), terms[7:])
-        terms = terms[:7]
+    try:
+        jq = client.table("jobs").select("company_id").eq("status", "open")
+        jq = _apply_job_query_filters(jq, cutoff=cutoff, lang=lang, excluded_work_modes=excluded_work_modes)
+
+        clauses = []
+        for t in role_terms:
+            clauses.append(f"title.ilike.%{t}%")
+            clauses.append(f"onet_occupation.ilike.%{t}%")
+        jq = jq.or_(",".join(clauses))
+
+        jresult = await jq.limit(cap).execute()
+        company_ids = list({
+            row.get("company_id")
+            for row in (jresult.data or [])
+            if row.get("company_id")
+        })
+
+        if not company_ids:
+            logger.info("[%s] Channel A: no matching jobs for role terms %s", thread_id, role_terms[:3])
+            return []
+
+        cq = client.table("companies").select("*").in_("id", company_ids[:cap])
+        cresult = await cq.limit(cap).execute()
+        companies = cresult.data or []
+
+        logger.info("[%s] Channel A (role): %d companies from %d job matches (terms=%s)",
+                    thread_id, len(companies), len(company_ids), role_terms[:3])
+        return companies
+
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        logger.error("[%s] Channel A failed: %s", thread_id, e)
+        return []
+
+
+async def _channel_b_industry(
+    client: Any,
+    industry_terms: List[str],
+    company_type: Optional[str],
+    excluded_industry_terms: Optional[List[str]],
+    cap: int,
+    thread_id: str,
+) -> List[Dict]:
+    """
+    Channel B — Industry: find companies whose industry matches user's target.
+    No location filter — pure industry signal.
+    Post-filters for open-jobs existence.
+    """
+    if not industry_terms:
+        return []
 
     try:
         query = client.table("companies").select("*")
-        ilike_clauses = ",".join(f"industry.ilike.%{t}%" for t in terms)
+        ilike_clauses = ",".join(f"industry.ilike.%{_sanitize_ilike(t)}%" for t in industry_terms if _sanitize_ilike(t))
+        if not ilike_clauses:
+            return []
         query = query.or_(ilike_clauses)
-        if company_name:
-            query = query.ilike("name", f"%{_sanitize_ilike(company_name)}%")
-        if location:
-            loc_clause = _build_location_or_clause(location)
-            if loc_clause:
-                query = query.or_(loc_clause)
+
+        if company_type:
+            safe_ct = _sanitize_ilike(company_type)
+            if safe_ct:
+                query = query.ilike("company_type", f"%{safe_ct}%")
+
         for exc_term in (excluded_industry_terms or []):
             query = query.not_.ilike("industry", f"%{exc_term}%")
 
         result = await query.limit(cap).execute()
         companies = result.data or []
 
-        # Only return companies that have at least 1 open job.
-        # PostgREST silently caps results at 1000 rows, so batch the
-        # lookup to avoid missing companies whose IDs fall outside the
-        # first 1000 returned rows.
+        # Post-filter: open-jobs existence check (batch)
         if companies:
             cids = [str(c["id"]) for c in companies if c.get("id")]
             if cids:
@@ -497,98 +375,144 @@ async def _path_b_industry_ilike(
                     pre = len(companies)
                     companies = [c for c in companies if str(c.get("id")) in has_jobs]
                     if pre != len(companies):
-                        logger.info("[%s] Path B job-existence: %d → %d", thread_id, pre, len(companies))
+                        logger.info("[%s] Channel B job-existence: %d -> %d", thread_id, pre, len(companies))
                 except (PostgrestAPIError, httpx.HTTPError, TimeoutError) as e:
-                    logger.warning("[%s] Path B job check failed (keeping all): %s", thread_id, e)
+                    logger.warning("[%s] Channel B job check failed (keeping all): %s", thread_id, e)
 
-        companies = _apply_common_filters(companies, excluded_industry_terms=excluded_industry_terms, thread_id=thread_id, path_label="B")
-        logger.info(f"PATH B RESULT: {len(companies)} companies")
-        logger.info("[%s] Path B: %d companies (%d ilike terms: %s)", thread_id, len(companies), len(terms), terms[:5])
+        logger.info("[%s] Channel B (industry): %d companies (terms=%s)",
+                    thread_id, len(companies), industry_terms[:3])
         return companies
 
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
-        logger.error("[%s] Path B failed: %s", thread_id, e)
+        logger.error("[%s] Channel B failed: %s", thread_id, e)
         return []
 
 
-async def _path_c_job_title_ilike(
+async def _channel_c_geography(
     client: Any,
-    raw_role: Optional[str],
     location: str,
-    company_name: Optional[str],
+    location_key: Optional[str],
     cap: int,
     thread_id: str,
-    cutoff: Optional[str] = None,
-    lang: Optional[str] = None,
-    excluded_industry_terms: Optional[List[str]] = None,
-    excluded_work_modes: Optional[List[str]] = None,
-    industry_terms: Optional[List[str]] = None,
 ) -> List[Dict]:
     """
-    Path C: raw role string → jobs.title ILIKE → company_ids → companies.
-    Catches job titles by raw text when ontology mapping misses.
+    Channel C — Geography: find companies near user's location.
+    No industry or role filter — pure geography signal.
+    Post-filters for open-jobs existence.
     """
-    if not raw_role:
-        return []
-
-    # Split comma-separated roles into individual ILIKE terms
-    role_parts = [_sanitize_ilike(p.strip()) for p in raw_role.split(",") if p.strip()]
-    role_parts = [p for p in role_parts if p]
-    if not role_parts:
+    if not location:
         return []
 
     try:
-        # Freshness gate restored after migration 031 added the
-        # idx_jobs_status_last_seen composite index. See _path_a_jobs_backed
-        # above for the rationale — same fix, same index covers both paths.
-        jq = client.table("jobs").select("company_id").eq("status", "open")
-        jq = _apply_job_query_filters(jq, cutoff=cutoff, lang=lang, excluded_work_modes=excluded_work_modes)
-        if len(role_parts) == 1:
-            jq = jq.ilike("title", f"%{role_parts[0]}%")
-        else:
-            role_clauses = ",".join(f"title.ilike.%{p}%" for p in role_parts)
-            jq = jq.or_(role_clauses)
-        # Location filter skipped on jobs — location_data JSONB scan causes timeouts
-        # on 90k rows. Companies table is filtered by location after joining.
-
-        jresult = await jq.limit(cap).execute()
-        company_ids = {
-            row.get("company_id")
-            for row in (jresult.data or [])
-            if row.get("company_id")
-        }
-
-        if not company_ids:
-            logger.info("[%s] Path C: no matching jobs for role %r", thread_id, raw_role)
+        query = client.table("companies").select("*")
+        loc_clause = _build_location_or_clause(location)
+        if not loc_clause:
             return []
+        query = query.or_(loc_clause)
 
-        cq = client.table("companies").select("*")
-        cq = cq.in_("id", list(company_ids))
-        if company_name:
-            cq = cq.ilike("name", f"%{_sanitize_ilike(company_name)}%")
-        if location:
-            loc_clause = _build_location_or_clause(location)
-            if loc_clause:
-                cq = cq.or_(loc_clause)
-        if industry_terms:
-            ind_clauses = ",".join(
-                f"industry.ilike.%{_sanitize_ilike(t)}%"
-                for t in industry_terms
-                if _sanitize_ilike(t)
-            )
-            if ind_clauses:
-                cq = cq.or_(ind_clauses)
-        for exc_term in (excluded_industry_terms or []):
-            cq = cq.not_.ilike("industry", f"%{exc_term}%")
+        # Expand with ontology location labels for nearby cities
+        if location_key:
+            try:
+                from core.ontology_cache import get_ontology_cache
+                cache = get_ontology_cache()
+                if cache:
+                    db_labels = cache.get_db_label_terms(str(location_key), "location", limit=20)
+                    if db_labels:
+                        extra_clauses = ",".join(
+                            f"location.ilike.%{_sanitize_ilike(lb)}%"
+                            for lb in db_labels
+                            if _sanitize_ilike(lb)
+                        )
+                        if extra_clauses:
+                            query = query.or_(extra_clauses)
+            except Exception:  # noqa: BLE001 — location expansion is best-effort
+                pass
 
-        cresult = await cq.limit(cap).execute()
-        companies = cresult.data or []
-        companies = _apply_common_filters(companies, industry_terms=industry_terms, excluded_industry_terms=excluded_industry_terms, thread_id=thread_id, path_label="C")
-        logger.info("[%s] Path C: %d companies (raw_role=%r, ind_filter=%d, exc=%d)", thread_id, len(companies), raw_role, len(industry_terms or []), len(excluded_industry_terms or []))
+        result = await query.limit(cap).execute()
+        companies = result.data or []
+
+        # Post-filter: open-jobs existence check (batch)
+        if companies:
+            cids = [str(c["id"]) for c in companies if c.get("id")]
+            if cids:
+                try:
+                    has_jobs: Set[str] = set()
+                    _BATCH = 100
+                    for i in range(0, len(cids), _BATCH):
+                        chunk = cids[i : i + _BATCH]
+                        jr = await client.table("jobs").select("company_id").in_(
+                            "company_id", chunk
+                        ).eq("status", "open").limit(1000).execute()
+                        has_jobs.update(str(r["company_id"]) for r in (jr.data or []) if r.get("company_id"))
+                    pre = len(companies)
+                    companies = [c for c in companies if str(c.get("id")) in has_jobs]
+                    if pre != len(companies):
+                        logger.info("[%s] Channel C job-existence: %d -> %d", thread_id, pre, len(companies))
+                except (PostgrestAPIError, httpx.HTTPError, TimeoutError) as e:
+                    logger.warning("[%s] Channel C job check failed (keeping all): %s", thread_id, e)
+
+        logger.info("[%s] Channel C (geography): %d companies (loc=%r)",
+                    thread_id, len(companies), location[:30])
         return companies
 
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
-        logger.error("[%s] Path C failed: %s", thread_id, e)
+        logger.error("[%s] Channel C failed: %s", thread_id, e)
+        return []
+
+
+async def _channel_d_market(
+    client: Any,
+    location: str,
+    cap: int,
+    thread_id: str,
+) -> List[Dict]:
+    """
+    Channel D — Market opportunity: find companies with high hiring velocity.
+    Looks at job posting count in last 30 days.
+    Location is a soft boost (companies near user sort first but all are returned).
+    """
+    try:
+        cutoff_30d = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()
+        jq = client.table("jobs").select("company_id").eq("status", "open").gte("first_seen_at", cutoff_30d)
+        jresult = await jq.limit(3000).execute()
+
+        if not jresult.data:
+            logger.info("[%s] Channel D: no recent jobs found", thread_id)
+            return []
+
+        # Group by company_id, count, take top N
+        counts = Counter(
+            str(row["company_id"])
+            for row in jresult.data
+            if row.get("company_id")
+        )
+        top_ids = [cid for cid, _ in counts.most_common(cap)]
+
+        if not top_ids:
+            return []
+
+        cq = client.table("companies").select("*").in_("id", top_ids[:cap])
+        cresult = await cq.limit(cap).execute()
+        companies = cresult.data or []
+
+        # Soft location boost: sort companies near user first
+        if location and companies:
+            loc_lower = location.lower()
+
+            def _loc_sort_key(c: Dict) -> int:
+                c_loc = (c.get("location") or "").lower()
+                if loc_lower in c_loc or c_loc in loc_lower:
+                    return 0
+                return 1
+
+            companies.sort(key=_loc_sort_key)
+
+        logger.info("[%s] Channel D (market): %d companies (top hiring velocity, %d recent jobs)",
+                    thread_id, len(companies), len(jresult.data))
+        return companies
+
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        logger.error("[%s] Channel D failed: %s", thread_id, e)
         return []
 
 
@@ -619,8 +543,13 @@ async def retrieve(ctx: NormalizedContext, limit: int = 200, exclude_ids: Option
     """
     Layer 2: Pure database retrieval from NormalizedContext.
 
-    Runs three parallel paths (ontology jobs, raw industry, raw role),
-    deduplicates by company id, applies blacklist, excludes already-shown
+    Runs four parallel semantic channels:
+      A. Role — jobs matching user's role family
+      B. Industry — companies matching user's target industry
+      C. Geography — companies near user's location
+      D. Market — companies with high hiring velocity
+
+    Deduplicates by company id, applies blacklist, excludes already-shown
     companies (for "show me more"), and caps at limit.
 
     Returns raw company dicts (no scoring, no tiering).
@@ -632,81 +561,108 @@ async def retrieve(ctx: NormalizedContext, limit: int = 200, exclude_ids: Option
         logger.error("[%s] retrieve: Supabase unavailable: %s", thread_id, client_error)
         return []
 
-    categories = _build_category_set(ctx)
-    onet_codes = _build_onet_set(ctx)
+    # Build terms
+    role_terms = _build_role_terms(ctx)
+    industry_terms = _build_industry_terms(ctx, cap=7)
     location = _resolve_location(ctx)
     company_name_val = ctx.company_name.value if ctx.company_name.is_set else None
     cutoff = (datetime.now(timezone.utc) - timedelta(days=settings.max_job_age_days)).isoformat()
 
-    # Language filter for SQL jobs query (moved from ranker to retriever)
+    # Language filter
     lang_filter = (ctx.working_language.value or "").strip() if ctx.working_language and ctx.working_language.value else ""
 
-    # Deal-breaker hard exclusion terms for companies SQL query
+    # Deal-breaker exclusions
     db_raw = ctx.deal_breakers.value if ctx.deal_breakers and ctx.deal_breakers.is_set else []
     excluded_industry_terms = _parse_deal_breaker_exclusions(db_raw)
+    excluded_work_modes = _parse_work_mode_exclusions(db_raw)
+
     if excluded_industry_terms:
         logger.info("[%s] Deal-breaker industry exclusions: %s", thread_id, excluded_industry_terms)
-
-    # Deal-breaker work-mode exclusions for jobs SQL query (employment_type filter)
-    excluded_work_modes = _parse_work_mode_exclusions(db_raw)
     if excluded_work_modes:
         logger.info("[%s] Deal-breaker work-mode exclusions: %s", thread_id, excluded_work_modes)
 
-    # Profile role should influence tiering (Layer 3), not narrow retrieval.
-    # Only use onet_codes in Path A when role was explicitly mentioned.
-    _ef = ctx.explicit_fields or set()
-    onet_for_path_a = onet_codes if "target_role" in _ef else []
+    # Company type for Channel B
+    company_type_val = ctx.company_type.value if ctx.company_type and ctx.company_type.is_set else None
+
+    # Location key for Channel C expansion
+    location_key = ctx.normalized_keys.get("target_location") or ctx.normalized_keys.get("location")
 
     cap = max(limit * 3, 300)
 
-    industry_terms = _build_industry_terms(ctx, cap=7)
-
     logger.info(
-        "[%s] retrieve: cats=%d onet=%d (path_a=%d) loc=%r raw_ind=%r raw_role=%r company=%r ind_filter=%s lang=%r exc=%s",
-        thread_id, len(categories), len(onet_codes), len(onet_for_path_a), location,
-        ctx.raw_industry, ctx.raw_role, company_name_val, industry_terms,
-        lang_filter or None, excluded_industry_terms,
+        "[%s] retrieve: role_terms=%s ind_terms=%s loc=%r company=%r lang=%r exc_ind=%s exc_wm=%s",
+        thread_id, role_terms[:3], industry_terms[:3], location,
+        company_name_val, lang_filter or None, excluded_industry_terms, excluded_work_modes,
     )
 
-    async def _run_paths(loc: str) -> List[Dict]:
-        """Run all 3 retrieval paths with given location and return deduped results."""
-        pa, pb, pc = await asyncio.gather(
-            _path_a_jobs_backed(client, categories, onet_for_path_a, loc, company_name_val, cap, thread_id, cutoff=cutoff, industry_terms=industry_terms, lang=lang_filter or None, excluded_industry_terms=excluded_industry_terms, excluded_work_modes=excluded_work_modes or None),
-            _path_b_industry_ilike(client, ctx, loc, company_name_val, cap, thread_id, excluded_industry_terms=excluded_industry_terms),
-            _path_c_job_title_ilike(client, ctx.raw_role, loc, company_name_val, cap, thread_id, cutoff=cutoff, lang=lang_filter or None, excluded_industry_terms=excluded_industry_terms, excluded_work_modes=excluded_work_modes or None, industry_terms=industry_terms),
+    async def _run_channels(loc: str) -> List[Dict]:
+        """Run all 4 channels with given location and return deduped results."""
+        ch_a, ch_b, ch_c, ch_d = await asyncio.gather(
+            _channel_a_role(
+                client, role_terms, min(cap, 200), thread_id,
+                cutoff=cutoff, lang=lang_filter or None,
+                excluded_work_modes=excluded_work_modes or None,
+            ),
+            _channel_b_industry(
+                client, industry_terms, company_type_val,
+                excluded_industry_terms, min(cap, 200), thread_id,
+            ),
+            _channel_c_geography(
+                client, loc, location_key, min(cap, 300), thread_id,
+            ),
+            _channel_d_market(
+                client, loc, 100, thread_id,
+            ),
             return_exceptions=True,
         )
-        paths = []
-        for label, result in [("A", pa), ("B", pb), ("C", pc)]:
+
+        channels = []
+        for label, result in [("A", ch_a), ("B", ch_b), ("C", ch_c), ("D", ch_d)]:
             if isinstance(result, BaseException):
-                logger.error("[%s] Path %s exception: %s", thread_id, label, result)
-                paths.append([])
+                logger.error("[%s] Channel %s exception: %s", thread_id, label, result)
+                channels.append([])
             else:
-                paths.append(result)
+                channels.append(result)
+
+        # Priority merge: if role was explicit, A first; otherwise B first
         ef = ctx.explicit_fields or set()
-        if "target_role" in ef and ctx.raw_role:
-            merged = list(paths[2]) + list(paths[0]) + list(paths[1])
+        if "target_role" in ef:
+            merged = channels[0] + channels[1] + channels[2] + channels[3]
         else:
-            merged = list(paths[0]) + list(paths[1]) + list(paths[2])
+            merged = channels[1] + channels[0] + channels[2] + channels[3]
+
+        # Company name filter (applied across all channels)
+        if company_name_val:
+            safe_name = company_name_val.lower()
+            merged = [c for c in merged if safe_name in (c.get("name") or "").lower()]
+
+        # Deal-breaker exclusion across all channels
+        merged = _apply_common_filters(
+            merged,
+            excluded_industry_terms=excluded_industry_terms,
+            thread_id=thread_id,
+            path_label="merge",
+        )
+
         return _dedupe_by_id(merged)
 
-    # Run paths + blacklist in parallel
+    # Run channels + blacklist in parallel
     deduped, blacklist_ids = await asyncio.gather(
-        _run_paths(location),
+        _run_channels(location),
         _fetch_blacklist(client, thread_id),
         return_exceptions=True,
     )
     if isinstance(deduped, BaseException):
-        logger.error("[%s] _run_paths exception: %s", thread_id, deduped)
+        logger.error("[%s] _run_channels exception: %s", thread_id, deduped)
         deduped = []
     if isinstance(blacklist_ids, BaseException):
         logger.error("[%s] Blacklist exception: %s", thread_id, blacklist_ids)
         blacklist_ids = set()
 
-    # Location fallback: if location filter killed all results, retry without it.
+    # Location fallback: if location filter killed all results, retry without it
     if not deduped and location:
         logger.info("[%s] retrieve: 0 results with location=%r, retrying without location filter", thread_id, location)
-        deduped = await _run_paths("")
+        deduped = await _run_channels("")
 
     # Blacklist exclusion
     if blacklist_ids:
@@ -727,10 +683,10 @@ async def retrieve(ctx: NormalizedContext, limit: int = 200, exclude_ids: Option
         ]
         logger.info("[%s] Excluded %d already-shown companies", thread_id, pre_exclude - len(deduped))
 
-    # Cap at caller's limit — L3 scoring + quality floor handle precision filtering
+    # Cap at caller's limit
     result = deduped[:limit]
     logger.info(
-        "[%s] retrieve: %d deduped → %d after blacklist/exclude → %d capped (limit=%d)",
+        "[%s] retrieve: %d deduped -> %d after blacklist/exclude -> %d capped (limit=%d)",
         thread_id, len(deduped), len(deduped), len(result), limit,
     )
     return result

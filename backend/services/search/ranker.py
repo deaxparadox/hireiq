@@ -340,16 +340,17 @@ def _sig_seniority_role(
     user_profile: Dict,
     profession_key: Optional[str],
     assessments: Optional[Dict] = None,
-    onet_prefixes: Optional[List[str]] = None,
+    role_synonyms: Optional[List[str]] = None,
 ) -> Tuple[float, bool]:
     if not best_job:
         return 0.5, True
     total, n = 0.0, 0
 
     if profession_key:
-        onet_code = str(best_job.get("onet_code") or "")
-        if onet_prefixes and onet_code:
-            if any(onet_code.startswith(p) for p in onet_prefixes):
+        onet_occupation = str(best_job.get("onet_occupation") or "").lower()
+        job_title = str(best_job.get("title") or "").lower()
+        if role_synonyms and (onet_occupation or job_title):
+            if any(syn.lower() in onet_occupation or syn.lower() in job_title for syn in role_synonyms):
                 total += 1.0
             else:
                 total += 0.3
@@ -606,7 +607,7 @@ def compute_unified_score(
     user_preferences: Optional[List[Dict]] = None,
     assessments: Optional[Dict[str, Any]] = None,
     skills_from_different_role: bool = False,
-    onet_prefixes: Optional[List[str]] = None,
+    role_synonyms: Optional[List[str]] = None,
     lmr_favored_industries: Optional[List[str]] = None,
     persona_favored_categories: Optional[List[str]] = None,
 ) -> Tuple[int, Dict[str, Any]]:
@@ -638,7 +639,7 @@ def compute_unified_score(
 
     sk, sk_n = _sig_skill_overlap(best_job, company, skill_terms, skills_from_different_role)
     sal, sal_n = _sig_salary_match(best_job, target_salary)
-    sr, sr_n = _sig_seniority_role(best_job, user_profile, profession_key, assessments, onet_prefixes=onet_prefixes)
+    sr, sr_n = _sig_seniority_role(best_job, user_profile, profession_key, assessments, role_synonyms=role_synonyms)
     ia, ia_n = _sig_industry_alignment(company, user_profile)
     lp, lp_n = _sig_location_proximity(company, user_profile)
     ct, ct_n = _sig_company_type(company, user_profile)
@@ -785,10 +786,10 @@ async def rank_and_filter(
     user_profile = _build_user_profile(ctx)
     user_for_filtering = _build_user_for_filtering(ctx)
     profession_key = ctx.normalized_keys.get("target_role")
-    onet_prefixes: List[str] = []
+    role_synonyms: List[str] = []
     if profession_key:
-        from services.search.ontology_translator import translate_profession_to_onet
-        onet_prefixes = translate_profession_to_onet(profession_key)
+        from services.search.industry_expansion import expand_for_search
+        role_synonyms = list(expand_for_search(str(profession_key), "profession"))
 
     # When user explicitly searches a different role than their profile
     # (e.g. searching "Product Manager" but profile skills are Python/React),
@@ -1168,7 +1169,7 @@ async def rank_and_filter(
             user_preferences=user_preferences,
             assessments=_user_assessments,
             skills_from_different_role=_skills_from_different_role,
-            onet_prefixes=onet_prefixes,
+            role_synonyms=role_synonyms,
             lmr_favored_industries=lmr_favored or None,
             persona_favored_categories=persona_favored or None,
         )

@@ -1,4 +1,4 @@
-"""Regression: retriever paths A and C must apply the last_seen_at cutoff.
+"""Regression: retriever Channel A (role) must apply the last_seen_at cutoff.
 
 Background — the freshness gate (.gte("last_seen_at", cutoff)) was
 added on 2026-04-24, removed three days later because last_seen_at had
@@ -8,7 +8,7 @@ return.
 
 These tests fail loudly if anyone removes the .gte() again. Mock-only
 — no Supabase round-trip. We assert the chained .gte("last_seen_at",
-...) calls land on the jobs query for both paths.
+...) calls land on the jobs query.
 """
 
 from unittest.mock import MagicMock
@@ -51,22 +51,19 @@ def _make_client_returning_chain(jobs_chain, companies_chain=None):
 
 
 # ---------------------------------------------------------------------------
-# Path A — categories / onet codes → jobs.company_id → companies
+# Channel A — role terms → jobs.title/onet_occupation ILIKE → company_ids → companies
 # ---------------------------------------------------------------------------
 
 
 @pytest.mark.asyncio
-async def test_path_a_applies_last_seen_cutoff_when_provided():
+async def test_channel_a_applies_last_seen_cutoff_when_provided():
     jobs_chain = _make_jobs_chain()
     client, _ = _make_client_returning_chain(jobs_chain)
 
     cutoff = "2026-04-08T00:00:00+00:00"
-    await r._path_a_jobs_backed(
+    await r._channel_a_role(
         client=client,
-        categories=["software_development"],
-        onet_codes=[],
-        location="",
-        company_name=None,
+        role_terms=["Software Engineer"],
         cap=300,
         thread_id="t1",
         cutoff=cutoff,
@@ -74,25 +71,22 @@ async def test_path_a_applies_last_seen_cutoff_when_provided():
 
     gte_calls = [tuple(c.args) for c in jobs_chain.gte.call_args_list]
     assert ("last_seen_at", cutoff) in gte_calls, (
-        f"Audit regression: Path A must filter by last_seen_at >= cutoff. "
+        f"Audit regression: Channel A must filter by last_seen_at >= cutoff. "
         f"gte() calls were {gte_calls!r}"
     )
 
 
 @pytest.mark.asyncio
-async def test_path_a_skips_cutoff_when_none():
+async def test_channel_a_skips_cutoff_when_none():
     """When cutoff is None (e.g. caller disabled the freshness gate
     intentionally), the .gte() call must NOT happen — otherwise we'd
     accidentally pass None to PostgREST and crash the query."""
     jobs_chain = _make_jobs_chain()
     client, _ = _make_client_returning_chain(jobs_chain)
 
-    await r._path_a_jobs_backed(
+    await r._channel_a_role(
         client=client,
-        categories=["software_development"],
-        onet_codes=[],
-        location="",
-        company_name=None,
+        role_terms=["Software Engineer"],
         cap=300,
         thread_id="t1",
         cutoff=None,
@@ -100,55 +94,8 @@ async def test_path_a_skips_cutoff_when_none():
 
     gte_calls = [tuple(c.args) for c in jobs_chain.gte.call_args_list]
     assert not any(c[0] == "last_seen_at" for c in gte_calls), (
-        "Path A must NOT apply gte('last_seen_at', None) when cutoff is None"
+        "Channel A must NOT apply gte('last_seen_at', None) when cutoff is None"
     )
-
-
-# ---------------------------------------------------------------------------
-# Path C — raw role title ILIKE → jobs.company_id → companies
-# ---------------------------------------------------------------------------
-
-
-@pytest.mark.asyncio
-async def test_path_c_applies_last_seen_cutoff_when_provided():
-    jobs_chain = _make_jobs_chain()
-    client, _ = _make_client_returning_chain(jobs_chain)
-
-    cutoff = "2026-04-08T00:00:00+00:00"
-    await r._path_c_job_title_ilike(
-        client=client,
-        raw_role="software engineer",
-        location="",
-        company_name=None,
-        cap=300,
-        thread_id="t1",
-        cutoff=cutoff,
-    )
-
-    gte_calls = [tuple(c.args) for c in jobs_chain.gte.call_args_list]
-    assert ("last_seen_at", cutoff) in gte_calls, (
-        f"Audit regression: Path C must filter by last_seen_at >= cutoff. "
-        f"gte() calls were {gte_calls!r}"
-    )
-
-
-@pytest.mark.asyncio
-async def test_path_c_skips_cutoff_when_none():
-    jobs_chain = _make_jobs_chain()
-    client, _ = _make_client_returning_chain(jobs_chain)
-
-    await r._path_c_job_title_ilike(
-        client=client,
-        raw_role="software engineer",
-        location="",
-        company_name=None,
-        cap=300,
-        thread_id="t1",
-        cutoff=None,
-    )
-
-    gte_calls = [tuple(c.args) for c in jobs_chain.gte.call_args_list]
-    assert not any(c[0] == "last_seen_at" for c in gte_calls)
 
 
 # ---------------------------------------------------------------------------

@@ -1,22 +1,16 @@
 # backend/services/search/industry_expansion.py
 """
-Industry Hierarchy Expansion Service
+Industry & Profession Expansion Service
 
-Expands user-requested industries to include related subcategories.
-Uses OntologyCache.get_db_label_terms() for parent→child traversal.
+Two functions:
+  expand_industry_terms() — legacy, expands industry key via get_db_label_terms()
+  expand_for_search()     — unified expansion for industry + profession,
+                            uses synonyms/keywords/canonical names from ontology
 
-Example:
-  "Healthcare" → ["Healthcare", "Biotechnology", "Medical Devices", "Pharmaceuticals"]
-
-Architecture Notes:
-- Memoization: Uses lru_cache to avoid repeated ontology lookups
-- Pure functions: No side effects, deterministic output
-- Single responsibility: Only handles industry expansion, nothing else
-
-Feature Flag: INDUSTRY_HIERARCHY_EXPANSION (default: True)
+expand_for_search() is the primary function used by the retriever (L2) and ranker (L3).
 """
 
-from typing import List, Set
+from typing import List, Set, Tuple
 from functools import lru_cache
 import logging
 
@@ -117,4 +111,77 @@ def clear_expansion_cache() -> None:
     Useful for testing or when ontology data changes.
     """
     expand_industry_terms.cache_clear()
+    expand_for_search.cache_clear()
     logger.info("Industry expansion cache cleared")
+
+
+@lru_cache(maxsize=512)
+def expand_for_search(key: str, taxonomy_type: str, cap: int = 10) -> Tuple[str, ...]:
+    """
+    Unified expansion for retriever ILIKE queries.
+
+    Returns a tuple (for lru_cache hashability) of DB-matchable terms.
+    Skips terms < 4 chars to prevent broad ILIKE on "AI", "EV", "PR".
+
+    Industry: synonyms + canonical_name + keywords + parent/children canonicals
+    Profession: canonical + synonyms via get_synonyms_for_term()
+    """
+    from core.ontology_cache import get_ontology_cache
+
+    try:
+        cache = get_ontology_cache()
+        if not cache or not cache.is_loaded():
+            return (key,) if key else ()
+
+        terms: List[str] = []
+        seen: Set[str] = set()
+
+        def _add(t: str) -> None:
+            s = t.strip()
+            if s and len(s) >= 4 and s.lower() not in seen:
+                seen.add(s.lower())
+                terms.append(s)
+
+        if taxonomy_type == "industry":
+            entry, parent_entry = cache._find_industry_entry_with_parent(key)
+            if not entry:
+                _add(key.replace("_", " ").title())
+                return tuple(terms[:cap])
+
+            canonical = entry.get("canonical_name")
+            if canonical:
+                _add(canonical)
+
+            for syn in entry.get("synonyms", []):
+                _add(syn)
+
+            for kw in entry.get("keywords", []):
+                _add(kw)
+
+            if parent_entry:
+                parent_canonical = parent_entry.get("canonical_name")
+                if parent_canonical:
+                    _add(parent_canonical)
+
+            if not entry.get("parent_industry"):
+                industries = cache.industry_taxonomy.get("industries", {})
+                for child_key, child_entry in industries.items():
+                    if child_entry.get("parent_industry") == key:
+                        child_canonical = child_entry.get("canonical_name")
+                        if child_canonical:
+                            _add(child_canonical)
+
+        elif taxonomy_type == "profession":
+            result = cache.lookup_term(key.replace("_", " "), "profession")
+            if result:
+                _add(result["canonical"])
+                for syn in result.get("synonyms", []):
+                    _add(syn)
+            else:
+                _add(key.replace("_", " ").title())
+
+        return tuple(terms[:cap])
+
+    except Exception:  # noqa: BLE001 — expansion is best-effort
+        logger.warning("expand_for_search failed for key=%s type=%s", key, taxonomy_type)
+        return (key,) if key else ()
