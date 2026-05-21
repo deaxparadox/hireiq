@@ -187,13 +187,37 @@ def expand_for_search(key: str, taxonomy_type: str, cap: int = 15) -> Tuple[str,
                             _add(child_canonical)
 
         elif taxonomy_type == "profession":
-            result = cache.lookup_term(key.replace("_", " "), "profession")
-            if result:
-                _add(result["canonical"])
-                for syn in result.get("synonyms", []):
+            professions = cache.profession_taxonomy.get("professions", {})
+            entry = professions.get(key)  # direct key lookup first
+
+            if not entry:
+                result = cache.lookup_term(key.replace("_", " "), "profession")
+                if result and result.get("key"):
+                    entry = professions.get(result["key"])
+
+            if entry:
+                canonical = entry.get("canonical_name")
+                if canonical:
+                    _add(canonical)
+                for syn in entry.get("synonyms", []):
                     _add(syn)
             else:
                 _add(key.replace("_", " ").title())
+
+        elif taxonomy_type == "location":
+            result = cache.lookup_term(key.replace("_", " "), "location")
+            resolved_key = key
+            if result and result.get("key"):
+                resolved_key = result["key"]
+                canonical = result.get("canonical")
+                if canonical:
+                    _add(canonical)
+                for syn in result.get("synonyms", []):
+                    _add(syn)
+
+            entry, db_labels = cache._find_location_entry_with_db_labels(resolved_key)
+            for lb in db_labels:
+                _add(lb)
 
         return tuple(terms[:cap])
 

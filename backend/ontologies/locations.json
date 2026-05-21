@@ -711,7 +711,12 @@
           "canonical_name": "London",
           "description": "Global financial and tech center",
           "database_locations": [
-            "London, UK"
+            "London, UK",
+            "London, England",
+            "London, United Kingdom",
+            "London, England, United Kingdom",
+            "Greater London, England, United Kingdom",
+            "City of London, England, United Kingdom"
           ],
           "synonyms": [
             "london",
@@ -726,7 +731,9 @@
           "canonical_name": "Edinburgh",
           "description": "Scotland's financial center",
           "database_locations": [
-            "Edinburgh, UK"
+            "Edinburgh, UK",
+            "Edinburgh, Scotland",
+            "Edinburgh, Scotland, United Kingdom"
           ],
           "synonyms": [
             "edinburgh scotland",
@@ -740,7 +747,10 @@
           "canonical_name": "Manchester",
           "description": "Northern England tech hub",
           "database_locations": [
-            "Manchester, UK"
+            "Manchester, UK",
+            "Manchester, England",
+            "Manchester, England, United Kingdom",
+            "Greater Manchester, England, United Kingdom"
           ],
           "synonyms": [
             "manchester england",
@@ -781,6 +791,28 @@
           "keywords": [
             "cambridge uk"
           ]
+        },
+        "birmingham": {
+          "canonical_name": "Birmingham",
+          "synonyms": [
+            "birmingham"
+          ],
+          "database_locations": [
+            "Birmingham, UK",
+            "Birmingham, England",
+            "Birmingham, England, United Kingdom"
+          ]
+        },
+        "leeds": {
+          "canonical_name": "Leeds",
+          "synonyms": [
+            "leeds"
+          ],
+          "database_locations": [
+            "Leeds, UK",
+            "Leeds, England",
+            "Leeds, England, United Kingdom"
+          ]
         }
       },
       "country_mapping": {
@@ -789,7 +821,12 @@
         "database_locations": [
           "London, UK",
           "Edinburgh, UK",
-          "Manchester, UK"
+          "Manchester, UK",
+          "Birmingham, UK",
+          "Leeds, UK",
+          "Bristol, UK",
+          "Cambridge, UK",
+          "United Kingdom"
         ]
       }
     },
@@ -804,7 +841,9 @@
           "canonical_name": "Berlin",
           "description": "Germany's startup capital",
           "database_locations": [
-            "Berlin, Germany"
+            "Berlin, Germany",
+            "Berlin, Deutschland",
+            "Berlin, Berlin, Germany"
           ],
           "synonyms": [
             "berlin"
@@ -840,7 +879,10 @@
           "canonical_name": "Frankfurt",
           "description": "Financial center of Germany",
           "database_locations": [
-            "Frankfurt, Germany"
+            "Frankfurt, Germany",
+            "Frankfurt am Main, Germany",
+            "Frankfurt, Hesse, Germany",
+            "Frankfurt am Main, Hessen, Germany"
           ],
           "synonyms": [
             "frankfurt",
@@ -854,13 +896,40 @@
           "canonical_name": "Hamburg",
           "description": "Media and logistics hub",
           "database_locations": [
-            "Hamburg, Germany"
+            "Hamburg, Germany",
+            "Hamburg, Hamburg, Germany",
+            "Hamburg, Deutschland"
           ],
           "synonyms": [
             "hamburg"
           ],
           "keywords": [
             "hamburg"
+          ]
+        },
+        "dusseldorf": {
+          "canonical_name": "Düsseldorf",
+          "synonyms": [
+            "dusseldorf",
+            "düsseldorf",
+            "duesseldorf"
+          ],
+          "database_locations": [
+            "Düsseldorf, Germany",
+            "Dusseldorf, Germany",
+            "Düsseldorf, North Rhine-Westphalia, Germany",
+            "Cologne, Germany",
+            "Köln, Deutschland"
+          ]
+        },
+        "stuttgart": {
+          "canonical_name": "Stuttgart",
+          "synonyms": [
+            "stuttgart"
+          ],
+          "database_locations": [
+            "Stuttgart, Germany",
+            "Stuttgart, Baden-Württemberg, Germany"
           ]
         }
       },
@@ -871,7 +940,11 @@
           "Berlin, Germany",
           "Munich, Germany",
           "Frankfurt, Germany",
-          "Hamburg, Germany"
+          "Hamburg, Germany",
+          "Düsseldorf, Germany",
+          "Cologne, Germany",
+          "Stuttgart, Germany",
+          "Germany"
         ]
       }
     },
@@ -886,7 +959,9 @@
           "canonical_name": "Paris",
           "description": "France's business and tech capital",
           "database_locations": [
-            "Paris, France"
+            "Paris, France",
+            "Paris, Île-de-France, France",
+            "Paris, Ile-de-France, France"
           ],
           "synonyms": [
             "paris"
@@ -899,7 +974,8 @@
           "canonical_name": "Lyon",
           "description": "Biotech and pharma hub",
           "database_locations": [
-            "Lyon, France"
+            "Lyon, France",
+            "Lyon, Auvergne-Rhône-Alpes, France"
           ],
           "synonyms": [
             "lyon"
@@ -934,6 +1010,27 @@
           "keywords": [
             "france"
           ]
+        },
+        "toulouse": {
+          "canonical_name": "Toulouse",
+          "synonyms": [
+            "toulouse"
+          ],
+          "database_locations": [
+            "Toulouse, France",
+            "Toulouse, Occitanie, France"
+          ]
+        },
+        "marseille": {
+          "canonical_name": "Marseille",
+          "synonyms": [
+            "marseille",
+            "marseilles"
+          ],
+          "database_locations": [
+            "Marseille, France",
+            "Marseille, Provence-Alpes-Côte d'Azur, France"
+          ]
         }
       },
       "country_mapping": {
@@ -942,7 +1039,10 @@
         "database_locations": [
           "Paris, France",
           "Lyon, France",
-          "Nantes, France"
+          "Nantes, France",
+          "Toulouse, France",
+          "Marseille, France",
+          "France"
         ]
       }
     },
@@ -1389,6 +1489,28 @@
           "keywords": [
             "geneva"
           ]
+        },
+        "basel": {
+          "canonical_name": "Basel",
+          "synonyms": [
+            "basel",
+            "bâle"
+          ],
+          "database_locations": [
+            "Basel, Switzerland",
+            "Basel, Basel-Stadt, Switzerland"
+          ]
+        },
+        "bern": {
+          "canonical_name": "Bern",
+          "synonyms": [
+            "bern",
+            "berne"
+          ],
+          "database_locations": [
+            "Bern, Switzerland",
+            "Bern, Bern, Switzerland"
+          ]
         }
       },
       "country_mapping": {
@@ -1396,7 +1518,10 @@
         "includes_all_regions": true,
         "database_locations": [
           "Zurich, Switzerland",
-          "Geneva, Switzerland"
+          "Geneva, Switzerland",
+          "Basel, Switzerland",
+          "Bern, Switzerland",
+          "Switzerland"
         ]
       }
     },
@@ -3375,17 +3500,74 @@
       "synonyms": [
         "austria",
         "at",
-        "osterreich"
+        "osterreich",
+        "österreich"
       ],
+      "country_mapping": {
+        "database_locations": [
+          "Vienna, Austria",
+          "Graz, Austria",
+          "Linz, Austria",
+          "Salzburg, Austria",
+          "Innsbruck, Austria",
+          "Austria"
+        ]
+      },
       "regions": {
         "vienna": {
           "canonical_name": "Vienna",
-          "cities": [
-            "Vienna"
-          ],
           "synonyms": [
             "vienna",
             "wien"
+          ],
+          "database_locations": [
+            "Vienna, Austria",
+            "Wien, Österreich",
+            "Wien, Austria",
+            "Vienna, Wien, Austria"
+          ]
+        },
+        "graz": {
+          "canonical_name": "Graz",
+          "synonyms": [
+            "graz"
+          ],
+          "database_locations": [
+            "Graz, Austria",
+            "Graz, Styria, Austria",
+            "Graz, Steiermark, Austria"
+          ]
+        },
+        "linz": {
+          "canonical_name": "Linz",
+          "synonyms": [
+            "linz"
+          ],
+          "database_locations": [
+            "Linz, Austria",
+            "Linz, Upper Austria, Austria",
+            "Linz, Oberösterreich, Austria"
+          ]
+        },
+        "salzburg": {
+          "canonical_name": "Salzburg",
+          "synonyms": [
+            "salzburg"
+          ],
+          "database_locations": [
+            "Salzburg, Austria",
+            "Salzburg, Salzburg, Austria"
+          ]
+        },
+        "innsbruck": {
+          "canonical_name": "Innsbruck",
+          "synonyms": [
+            "innsbruck"
+          ],
+          "database_locations": [
+            "Innsbruck, Austria",
+            "Innsbruck, Tyrol, Austria",
+            "Innsbruck, Tirol, Austria"
           ]
         }
       }
@@ -3395,17 +3577,70 @@
       "country_code": "BE",
       "synonyms": [
         "belgium",
-        "be"
+        "be",
+        "belgique",
+        "belgië"
       ],
+      "country_mapping": {
+        "database_locations": [
+          "Brussels, Belgium",
+          "Antwerp, Belgium",
+          "Ghent, Belgium",
+          "Leuven, Belgium",
+          "Bruges, Belgium",
+          "Belgium"
+        ]
+      },
       "regions": {
         "brussels": {
           "canonical_name": "Brussels",
-          "cities": [
-            "Brussels"
-          ],
           "synonyms": [
             "brussels",
-            "bruxelles"
+            "bruxelles",
+            "brussel"
+          ],
+          "database_locations": [
+            "Brussels, Belgium",
+            "Bruxelles, Belgique",
+            "Brussels, Brussels Capital, Belgium",
+            "Brussels, Brussels-Capital Region, Belgium"
+          ]
+        },
+        "antwerp": {
+          "canonical_name": "Antwerp",
+          "synonyms": [
+            "antwerp",
+            "antwerpen",
+            "anvers"
+          ],
+          "database_locations": [
+            "Antwerp, Belgium",
+            "Antwerp, Flanders, Belgium",
+            "Antwerpen, België"
+          ]
+        },
+        "ghent": {
+          "canonical_name": "Ghent",
+          "synonyms": [
+            "ghent",
+            "gent",
+            "gand"
+          ],
+          "database_locations": [
+            "Ghent, Belgium",
+            "Ghent, Flanders, Belgium",
+            "Gent, België"
+          ]
+        },
+        "leuven": {
+          "canonical_name": "Leuven",
+          "synonyms": [
+            "leuven",
+            "louvain"
+          ],
+          "database_locations": [
+            "Leuven, Belgium",
+            "Leuven, Flemish Brabant, Belgium"
           ]
         }
       }

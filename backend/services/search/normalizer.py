@@ -742,6 +742,20 @@ async def normalize(
         except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
             logger.debug("[%s] Role ontology key resolution failed: %s", thread_id, e)
 
+    if location.is_set and not final_nk.get("target_location"):
+        try:
+            from core.ontology_cache import get_ontology_cache
+            cache = get_ontology_cache()
+            if cache and cache.is_loaded():
+                _, loc_meta = cache.normalize_term(str(location.value).lower(), "location")
+                loc_key = loc_meta.get("key")
+                if loc_key:
+                    final_nk["target_location"] = loc_key
+                    logger.info("[%s] Ontology key for location %r -> %r",
+                                thread_id, location.value, loc_key)
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            logger.debug("[%s] Location ontology key resolution failed: %s", thread_id, e)
+
     if expanded_terms:
         final_nk["target_industry_expanded"] = expanded_terms
 

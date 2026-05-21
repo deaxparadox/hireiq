@@ -1,10 +1,10 @@
 {
   "schema_metadata": {
     "version": "5.0.0",
-    "last_updated": "2026-05-08",
+    "last_updated": "2026-05-21",
     "total_professions": 364,
     "total_synonyms": 2554,
-    "description": "Profession taxonomy with 355 specific roles derived from skill_profession_mappings",
+    "description": "Profession taxonomy with 364 roles. Keys normalized to singular underscore form.",
     "source": "Rebuilt from skill_profession_mappings.json keys + generated synonyms"
   },
   "professions": {
@@ -25,7 +25,7 @@
       "profession_id": "PROF001",
       "isco_code": "2512"
     },
-    "data_scientists": {
+    "data_scientist": {
       "canonical_name": "Data Scientist",
       "synonyms": [
         "data scientist",
@@ -47,7 +47,7 @@
       "profession_id": "PROF003",
       "isco_code": "2521"
     },
-    "product_managers": {
+    "product_manager": {
       "canonical_name": "Product Manager",
       "synonyms": [
         "product manager",
@@ -59,7 +59,7 @@
       "profession_id": "PROF004",
       "isco_code": "1213"
     },
-    "ux_designers": {
+    "ux_designer": {
       "canonical_name": "UX Designer",
       "synonyms": [
         "UX designer",
@@ -71,7 +71,7 @@
       "profession_id": "PROF005",
       "isco_code": "2166"
     },
-    "devops_engineers": {
+    "devops_engineer": {
       "canonical_name": "DevOps Engineer",
       "synonyms": [
         "devops engineer",
@@ -160,7 +160,7 @@
       "profession_id": "PROF012",
       "isco_code": "2511"
     },
-    "financial_analysts": {
+    "financial_analyst": {
       "canonical_name": "Financial Analyst",
       "synonyms": [
         "financial analyst",
@@ -173,7 +173,7 @@
       "profession_id": "PROF013",
       "isco_code": "2411"
     },
-    "marketing_managers": {
+    "marketing_manager": {
       "canonical_name": "Marketing Manager",
       "synonyms": [
         "marketing manager",
@@ -309,7 +309,7 @@
       "profession_id": "PROF_CSM",
       "isco_code": "1213"
     },
-    "management_consultants": {
+    "management_consultant": {
       "canonical_name": "Management Consultant",
       "synonyms": [
         "management consultant",
@@ -332,7 +332,7 @@
       "profession_id": "PROF_BDM",
       "isco_code": "1221"
     },
-    "operations_managers": {
+    "operations_manager": {
       "canonical_name": "Operations Manager",
       "synonyms": [
         "operations manager",
@@ -345,7 +345,7 @@
       "profession_id": "PROF_OM",
       "isco_code": "1219"
     },
-    "project_managers": {
+    "project_manager": {
       "canonical_name": "Project Manager",
       "synonyms": [
         "project manager",
@@ -446,7 +446,7 @@
       "profession_id": "PROF_TAX",
       "isco_code": "2411"
     },
-    "auditors": {
+    "auditor": {
       "canonical_name": "Auditor",
       "synonyms": [
         "Auditor",
@@ -553,7 +553,7 @@
       "profession_id": "PROF_DMM",
       "isco_code": "1221"
     },
-    "content_strategists": {
+    "content_strategist": {
       "canonical_name": "Content Strategist",
       "synonyms": [
         "Content Strategist",
@@ -614,7 +614,7 @@
       "profession_id": "PROF_MRA",
       "isco_code": "2422"
     },
-    "corporate_lawyers": {
+    "corporate_lawyer": {
       "canonical_name": "Corporate Lawyer",
       "synonyms": [
         "Corporate Lawyer",
@@ -645,7 +645,7 @@
       "profession_id": "PROF_CON",
       "isco_code": "2619"
     },
-    "paralegals": {
+    "paralegal": {
       "canonical_name": "Paralegal",
       "synonyms": [
         "Paralegal",
@@ -694,7 +694,7 @@
       "profession_id": "PROF_ESG",
       "isco_code": "1213"
     },
-    "research_scientists": {
+    "research_scientist": {
       "canonical_name": "Research Scientist",
       "synonyms": [
         "Research Scientist",
@@ -743,7 +743,7 @@
       "profession_id": "PROF_ECO",
       "isco_code": "2631"
     },
-    "quantitative_analysts": {
+    "quantitative_analyst": {
       "canonical_name": "Quantitative Analyst",
       "synonyms": [
         "Quantitative Analyst",
@@ -856,7 +856,7 @@
       "profession_id": "PROF_IE",
       "isco_code": "2141"
     },
-    "manufacturing_engineers": {
+    "manufacturing_engineer": {
       "canonical_name": "Manufacturing Engineer",
       "synonyms": [
         "Manufacturing Engineer",
@@ -873,7 +873,7 @@
       "profession_id": "PROF_ME",
       "isco_code": "2144"
     },
-    "supply_chain_managers": {
+    "supply_chain_manager": {
       "canonical_name": "Supply Chain Manager",
       "synonyms": [
         "Supply Chain Manager",
@@ -904,7 +904,7 @@
       "profession_id": "PROF_PROC",
       "isco_code": "1324"
     },
-    "architects": {
+    "architect": {
       "canonical_name": "Architect",
       "synonyms": [
         "Architect",
@@ -935,7 +935,7 @@
       "profession_id": "PROF_UP",
       "isco_code": "2164"
     },
-    "interior_designers": {
+    "interior_designer": {
       "canonical_name": "Interior Designer",
       "synonyms": [
         "Interior Designer",
@@ -966,7 +966,7 @@
       "profession_id": "PROF_CT",
       "isco_code": "2359"
     },
-    "academic_advisors": {
+    "academic_advisor": {
       "canonical_name": "Academic Advisor",
       "synonyms": [
         "Academic Advisor",
@@ -997,7 +997,7 @@
       "profession_id": "PROF_EC",
       "isco_code": "2351"
     },
-    "instructional_designers": {
+    "instructional_designer": {
       "canonical_name": "Instructional Designer",
       "synonyms": [
         "Instructional Designer",
@@ -2627,7 +2627,7 @@
       "profession_id": "PROF021",
       "isco_code": "2642"
     },
-    "photographers": {
+    "photographer": {
       "canonical_name": "Photographer",
       "synonyms": [
         "Photographer",
@@ -3361,7 +3361,7 @@
       "profession_id": "PROF074",
       "isco_code": "2522"
     },
-    "cloud_architects": {
+    "cloud_architect": {
       "canonical_name": "Cloud Architect",
       "synonyms": [
         "Cloud Architect",
@@ -4243,7 +4243,7 @@
       "profession_id": "PROF146",
       "isco_code": "0310"
     },
-    "prompt_engineers": {
+    "prompt_engineer": {
       "canonical_name": "Prompt Engineer",
       "synonyms": [
         "Prompt Engineer",
@@ -4516,7 +4516,7 @@
       "profession_id": "PROF167",
       "isco_code": "2433"
     },
-    "aerospace_engineers": {
+    "aerospace_engineer": {
       "canonical_name": "Aerospace Engineer",
       "synonyms": [
         "Aerospace Engineer",
@@ -4532,7 +4532,7 @@
       "profession_id": "PROF_AEROSPAC",
       "isco_code": "2144"
     },
-    "biomedical_engineers": {
+    "biomedical_engineer": {
       "canonical_name": "Biomedical Engineer",
       "synonyms": [
         "Biomedical Engineer",
@@ -4543,7 +4543,7 @@
       "profession_id": "PROF168",
       "isco_code": "2149"
     },
-    "blockchain_developers": {
+    "blockchain_developer": {
       "canonical_name": "Blockchain Developer",
       "synonyms": [
         "Blockchain Developer",
@@ -4559,7 +4559,7 @@
       "profession_id": "PROF_BLOCKCHA",
       "isco_code": "2512"
     },
-    "business_analysts": {
+    "business_analyst": {
       "canonical_name": "Business Analyst",
       "synonyms": [
         "Business Analyst",
@@ -4571,7 +4571,7 @@
       "profession_id": "PROF_BUSINESS",
       "isco_code": "2421"
     },
-    "carpenters": {
+    "carpenter": {
       "canonical_name": "Carpenter",
       "synonyms": [
         "Carpenter",
@@ -4581,7 +4581,7 @@
       "profession_id": "PROF_CARPENTE",
       "isco_code": "7115"
     },
-    "chemical_engineers": {
+    "chemical_engineer": {
       "canonical_name": "Chemical Engineer",
       "synonyms": [
         "Chemical Engineer",
@@ -4592,7 +4592,7 @@
       "profession_id": "PROF_CHEMICAL",
       "isco_code": "2145"
     },
-    "civil_engineers": {
+    "civil_engineer": {
       "canonical_name": "Civil Engineer",
       "synonyms": [
         "Civil Engineer",
@@ -4603,7 +4603,7 @@
       "profession_id": "PROF169",
       "isco_code": "2142"
     },
-    "compliance_officers": {
+    "compliance_officer": {
       "canonical_name": "Compliance Officer",
       "synonyms": [
         "Compliance Officer",
@@ -4619,7 +4619,7 @@
       "profession_id": "PROF_COMPLIAN",
       "isco_code": "2421"
     },
-    "customer_success_managers": {
+    "customer_success_manager": {
       "canonical_name": "Customer Success Manager",
       "synonyms": [
         "Customer Success Manager",
@@ -4631,7 +4631,7 @@
       "profession_id": "PROF_CUSTOMER",
       "isco_code": "2431"
     },
-    "digital_marketers": {
+    "digital_marketer": {
       "canonical_name": "Digital Marketer",
       "synonyms": [
         "Digital Marketer",
@@ -4647,7 +4647,7 @@
       "profession_id": "PROF170",
       "isco_code": "2431"
     },
-    "electrical_engineers": {
+    "electrical_engineer": {
       "canonical_name": "Electrical Engineer",
       "synonyms": [
         "Electrical Engineer",
@@ -4659,7 +4659,7 @@
       "profession_id": "PROF171",
       "isco_code": "2151"
     },
-    "electricians": {
+    "electrician": {
       "canonical_name": "Electrician",
       "synonyms": [
         "Electrician",
@@ -4675,7 +4675,7 @@
       "profession_id": "PROF_ELECTRIC",
       "isco_code": "7411"
     },
-    "environmental_engineers": {
+    "environmental_engineer": {
       "canonical_name": "Environmental Engineer",
       "synonyms": [
         "Environmental Engineer",
@@ -4691,7 +4691,7 @@
       "profession_id": "PROF_ENVIRONM",
       "isco_code": "2143"
     },
-    "growth_hackers": {
+    "growth_hacker": {
       "canonical_name": "Growth Hacker",
       "synonyms": [
         "Growth Hacker",
@@ -4708,7 +4708,7 @@
       "profession_id": "PROF_GROWTH_H",
       "isco_code": "2431"
     },
-    "hvac_technicians": {
+    "hvac_technician": {
       "canonical_name": "Hvac Technician",
       "synonyms": [
         "Hvac Technician",
@@ -4725,7 +4725,7 @@
       "profession_id": "PROF_HVAC_TEC",
       "isco_code": "7127"
     },
-    "interaction_designers": {
+    "interaction_designer": {
       "canonical_name": "Interaction Designer",
       "synonyms": [
         "Interaction Designer",
@@ -4742,7 +4742,7 @@
       "profession_id": "PROF172",
       "isco_code": "2163"
     },
-    "mechanical_engineers": {
+    "mechanical_engineer": {
       "canonical_name": "Mechanical Engineer",
       "synonyms": [
         "Mechanical Engineer",
@@ -4754,7 +4754,7 @@
       "profession_id": "PROF173",
       "isco_code": "2145"
     },
-    "medical_technologists": {
+    "medical_technologist": {
       "canonical_name": "Medical Technologist",
       "synonyms": [
         "Medical Technologist",
@@ -4771,7 +4771,7 @@
       "profession_id": "PROF_MEDICAL_",
       "isco_code": "3212"
     },
-    "musicians": {
+    "musician": {
       "canonical_name": "Musician",
       "synonyms": [
         "Musician",
@@ -4788,7 +4788,7 @@
       "profession_id": "PROF174",
       "isco_code": "2652"
     },
-    "pharmacists": {
+    "pharmacist": {
       "canonical_name": "Pharmacist",
       "synonyms": [
         "Pharmacist",
@@ -4805,7 +4805,7 @@
       "profession_id": "PROF_PHARMACI",
       "isco_code": "2262"
     },
-    "physical_therapists": {
+    "physical_therapist": {
       "canonical_name": "Physical Therapist",
       "synonyms": [
         "Physical Therapist",
@@ -4822,7 +4822,7 @@
       "profession_id": "PROF_PHYSICAL",
       "isco_code": "2264"
     },
-    "plumbers": {
+    "plumber": {
       "canonical_name": "Plumber",
       "synonyms": [
         "Plumber",
@@ -4839,7 +4839,7 @@
       "profession_id": "PROF_PLUMBERS",
       "isco_code": "7126"
     },
-    "product_designers": {
+    "product_designer": {
       "canonical_name": "Product Designer",
       "synonyms": [
         "Product Designer",
@@ -4850,7 +4850,7 @@
       "profession_id": "PROF175",
       "isco_code": "2163"
     },
-    "risk_analysts": {
+    "risk_analyst": {
       "canonical_name": "Risk Analyst",
       "synonyms": [
         "Risk Analyst",
@@ -4867,7 +4867,7 @@
       "profession_id": "PROF_RISK_ANA",
       "isco_code": "2412"
     },
-    "robotics_engineers": {
+    "robotics_engineer": {
       "canonical_name": "Robotics Engineer",
       "synonyms": [
         "Robotics Engineer",
@@ -4884,7 +4884,7 @@
       "profession_id": "PROF_ROBOTICS",
       "isco_code": "2144"
     },
-    "software_developers": {
+    "software_developer": {
       "canonical_name": "Software Developer",
       "synonyms": [
         "Software Developer",
@@ -4901,7 +4901,7 @@
       "profession_id": "PROF176",
       "isco_code": "2512"
     },
-    "technical_writers": {
+    "technical_writer": {
       "canonical_name": "Technical Writer",
       "synonyms": [
         "Technical Writer",
@@ -4913,7 +4913,7 @@
       "profession_id": "PROF_TECHNICA",
       "isco_code": "2641"
     },
-    "veterinarians": {
+    "veterinarian": {
       "canonical_name": "Veterinarian",
       "synonyms": [
         "Veterinarian",
@@ -4930,7 +4930,7 @@
       "profession_id": "PROF_VETERINA",
       "isco_code": "2250"
     },
-    "video_editors": {
+    "video_editor": {
       "canonical_name": "Video Editor",
       "synonyms": [
         "Video Editor",
@@ -4947,7 +4947,7 @@
       "profession_id": "PROF_VIDEO_ED",
       "isco_code": "2166"
     },
-    "visual_designers": {
+    "visual_designer": {
       "canonical_name": "Visual Designer",
       "synonyms": [
         "Visual Designer",
@@ -4964,7 +4964,7 @@
       "profession_id": "PROF177",
       "isco_code": "2166"
     },
-    "welders": {
+    "welder": {
       "canonical_name": "Welder",
       "synonyms": [
         "Welder",
@@ -4981,7 +4981,7 @@
       "profession_id": "PROF_WELDERS",
       "isco_code": "7212"
     },
-    "mlops_engineers": {
+    "mlops_engineer": {
       "canonical_name": "MLOps Engineer",
       "synonyms": [
         "MLOps Engineer",
