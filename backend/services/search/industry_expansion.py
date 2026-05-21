@@ -116,15 +116,18 @@ def clear_expansion_cache() -> None:
 
 
 @lru_cache(maxsize=512)
-def expand_for_search(key: str, taxonomy_type: str, cap: int = 10) -> Tuple[str, ...]:
+def expand_for_search(key: str, taxonomy_type: str, cap: int = 15) -> Tuple[str, ...]:
     """
     Unified expansion for retriever ILIKE queries.
 
     Returns a tuple (for lru_cache hashability) of DB-matchable terms.
     Skips terms < 4 chars to prevent broad ILIKE on "AI", "EV", "PR".
 
-    Industry: synonyms + canonical_name + keywords + parent/children canonicals
-    Profession: canonical + synonyms via get_synonyms_for_term()
+    Industry: canonical + parent canonical + synonyms + keywords + children
+    Profession: canonical + synonyms via lookup_term()
+
+    Priority order for industry ensures parent canonical (which often matches
+    LinkedIn industry labels in the DB) isn't cut off by the cap.
     """
     from core.ontology_cache import get_ontology_cache
 
@@ -144,25 +147,37 @@ def expand_for_search(key: str, taxonomy_type: str, cap: int = 10) -> Tuple[str,
 
         if taxonomy_type == "industry":
             entry, parent_entry = cache._find_industry_entry_with_parent(key)
+
+            # Fallback: if key is raw text (not an ontology key), resolve it
+            if not entry:
+                resolved = cache.lookup_term(key.replace("_", " "), "industry")
+                if resolved and resolved.get("key"):
+                    entry, parent_entry = cache._find_industry_entry_with_parent(resolved["key"])
+
             if not entry:
                 _add(key.replace("_", " ").title())
                 return tuple(terms[:cap])
 
+            # 1. Entry canonical (highest priority)
             canonical = entry.get("canonical_name")
             if canonical:
                 _add(canonical)
 
-            for syn in entry.get("synonyms", []):
-                _add(syn)
-
-            for kw in entry.get("keywords", []):
-                _add(kw)
-
+            # 2. Parent canonical — often matches LinkedIn industry labels in DB
             if parent_entry:
                 parent_canonical = parent_entry.get("canonical_name")
                 if parent_canonical:
                     _add(parent_canonical)
 
+            # 3. Synonyms from entry
+            for syn in entry.get("synonyms", []):
+                _add(syn)
+
+            # 4. Keywords from entry
+            for kw in entry.get("keywords", []):
+                _add(kw)
+
+            # 5. Children canonicals (for parent-level entries)
             if not entry.get("parent_industry"):
                 industries = cache.industry_taxonomy.get("industries", {})
                 for child_key, child_entry in industries.items():

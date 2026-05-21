@@ -2,8 +2,8 @@
 Tests for Layer 2 retrieve() — 5-channel semantic retrieval from NormalizedContext.
 
 Covers: _build_role_terms, _build_industry_terms, _channel_a/b/c/d_lmr/e_skills,
-_dedupe_by_id, _work_mode_exclusions, _batch_fetch_jobs, retrieve (parallel
-execution, dedup, blacklist, job attachment, graceful failure, empty).
+_dedupe_by_id, _batch_fetch_jobs, retrieve (parallel execution, dedup, blacklist,
+job attachment, graceful failure, empty).
 """
 
 import pytest
@@ -25,7 +25,6 @@ from services.search.retriever import (
     _channel_d_lmr,
     _channel_e_skills,
     _batch_fetch_jobs,
-    _work_mode_exclusions,
     _dedupe_by_id,
     _fetch_blacklist,
     _is_non_geographic_location,
@@ -363,6 +362,51 @@ class TestChannelDLmr:
         assert len(result) == 1
         assert result[0]["name"] == "FinCo"
 
+    @pytest.mark.asyncio
+    @patch("services.search.retriever.expand_for_search", return_value=())
+    async def test_multiple_industries_get_separate_queries(self, _):
+        """Each LMR industry fires its own query so no single industry dominates."""
+        call_count = 0
+        client = MagicMock()
+        companies_table = MagicMock()
+        for m in ("select", "eq", "ilike", "or_", "in_", "limit", "gte"):
+            getattr(companies_table, m).return_value = companies_table
+
+        async def _execute():
+            nonlocal call_count
+            call_count += 1
+            if call_count == 1:
+                return MagicMock(data=[{"id": "c1", "name": "TechCo", "industry": "Software"}])
+            elif call_count == 2:
+                return MagicMock(data=[{"id": "c2", "name": "MfgCo", "industry": "Manufacturing"}])
+            return MagicMock(data=[{"id": "c3", "name": "FinCo", "industry": "Financial"}])
+
+        companies_table.execute = _execute
+        client.table.side_effect = lambda name: companies_table
+
+        result = await _channel_d_lmr(
+            client, ["Technology", "Manufacturing", "Finance"], 200, "test",
+        )
+        assert call_count == 3, f"Expected 3 queries (one per industry), got {call_count}"
+        assert len(result) == 3
+        names = {c["name"] for c in result}
+        assert names == {"TechCo", "MfgCo", "FinCo"}
+
+    @pytest.mark.asyncio
+    @patch("services.search.retriever.expand_for_search", return_value=())
+    async def test_deduplicates_across_industries(self, _):
+        """Same company from two LMR industries is only returned once."""
+        client = MagicMock()
+        companies_table = MagicMock()
+        for m in ("select", "eq", "ilike", "or_", "in_", "limit", "gte"):
+            getattr(companies_table, m).return_value = companies_table
+        shared = {"id": "c1", "name": "SharedCo", "industry": "Mixed"}
+        companies_table.execute = AsyncMock(return_value=MagicMock(data=[shared]))
+        client.table.side_effect = lambda name: companies_table
+
+        result = await _channel_d_lmr(client, ["Tech", "Finance"], 200, "test")
+        assert len(result) == 1
+
 
 # ── _channel_e_skills ─────────────────────────────────────────
 
@@ -402,24 +446,6 @@ class TestChannelESkills:
         result = await _channel_e_skills(client, ["Python", "React"], 100, "test")
         assert len(result) == 2
 
-
-# ── _work_mode_exclusions ─────────────────────────────────────
-
-class TestWorkModeExclusions:
-    def test_remote_excludes_onsite(self):
-        assert _work_mode_exclusions("remote") == ["onsite"]
-
-    def test_onsite_excludes_remote(self):
-        assert _work_mode_exclusions("onsite") == ["remote"]
-
-    def test_hybrid_excludes_nothing(self):
-        assert _work_mode_exclusions("hybrid") == []
-
-    def test_none_excludes_nothing(self):
-        assert _work_mode_exclusions(None) == []
-
-    def test_empty_excludes_nothing(self):
-        assert _work_mode_exclusions("") == []
 
 
 # ── _fetch_blacklist ──────────────────────────────────────────────

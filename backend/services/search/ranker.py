@@ -708,25 +708,13 @@ async def rank_and_filter(
     if total_removed > 0:
         logger.info("[%s] FactFilter removed %d jobs", thread_id, total_removed)
 
-    # Visa company-level exclude
-    visa_required = (
-        bool(ctx.visa_sponsorship.value)
-        and str(ctx.visa_sponsorship.value).lower() in ("yes", "true", "required")
-    ) if ctx.visa_sponsorship and ctx.visa_sponsorship.is_set else False
-
-    visa_excluded: Set[str] = set()
-    if visa_required:
-        for company in verified_companies:
-            cid = str(company.get("id") or company.get("company_id") or "")
-            surviving = company.get("_surviving_jobs", [])
-            if surviving and all(j.get("visa_sponsorship") is False for j in surviving):
-                visa_excluded.add(cid)
-        if visa_excluded:
-            logger.info("[%s] Visa excluded %d companies", thread_id, len(visa_excluded))
-            verified_companies = [
-                c for c in verified_companies
-                if str(c.get("id") or c.get("company_id") or "") not in visa_excluded
-            ]
+    # Visa company-level exclude — DISABLED: jobs table has no visa_sponsorship
+    # column (verified 2026-05-21 against live schema). Re-enable when the
+    # column exists and is populated.
+    # visa_required = (
+    #     bool(ctx.visa_sponsorship.value)
+    #     and str(ctx.visa_sponsorship.value).lower() in ("yes", "true", "required")
+    # ) if ctx.visa_sponsorship and ctx.visa_sponsorship.is_set else False
 
     # ================================================================
     # STEP 2: Classify — assign bucket (Match Now / Skills Match / Watchlist)
