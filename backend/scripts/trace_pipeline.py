@@ -104,6 +104,7 @@ async def run_trace():
     from graph.components.search.utils import get_supabase_client
     from services.search.normalizer import normalize as l1_normalize
     from services.search.retriever import (
+        _apply_job_query_filters,
         _batch_fetch_jobs,
         _build_industry_terms,
         _build_role_terms,
@@ -118,6 +119,7 @@ async def run_trace():
         _parse_deal_breaker_exclusions,
         _resolve_location,
     )
+    from config.search_config import TIERING_MAX_JOBS_PER_COMPANY
     from services.search.ranker import rank_and_filter
 
     thread_id = "TRACE"
@@ -165,7 +167,9 @@ async def run_trace():
     cutoff = (datetime.now(timezone.utc) - timedelta(days=settings.max_job_age_days)).isoformat()
     location_key = ctx.normalized_keys.get("target_location") or ctx.normalized_keys.get("location")
 
-    lang_filter = (ctx.working_language.value or "").strip() if ctx.working_language and ctx.working_language.value else ""
+    # Language filter — match retriever: read from profile, not ctx
+    _raw_lang = TEST_PROFILE.get("working_language_pref") or ""
+    lang_filter = _raw_lang.strip() if isinstance(_raw_lang, str) else ",".join(str(v) for v in _raw_lang if v)
     db_raw = ctx.deal_breakers.value if ctx.deal_breakers and ctx.deal_breakers.is_set else []
     excluded_industry_terms = _parse_deal_breaker_exclusions(db_raw)
     company_type_val = ctx.company_type.value if ctx.company_type and ctx.company_type.is_set else None
@@ -178,6 +182,7 @@ async def run_trace():
     print(f"  location      : {location!r}")
     print(f"  location_key  : {location_key!r}")
     print(f"  cutoff        : {cutoff[:10]}")
+    print(f"  lang_filter   : {lang_filter!r}")
 
     cap = max(TEST_LIMIT * 3, 300)
     t2 = time.monotonic()
@@ -321,6 +326,245 @@ async def run_trace():
         print(f"  ORDER BY j.company_id, j.last_seen_at DESC;")
 
     print(f"\n  Total pipeline time: {t7-t0:.3f}s")
+
+    # ────────────────────────────────────────────────────────────
+    # REVERSE VERIFICATION: Raw DB vs Pipeline
+    # ────────────────────────────────────────────────────────────
+    print("\n" + "="*80)
+    print("  REVERSE VERIFICATION: Raw DB vs Pipeline")
+    print("="*80)
+    print("  Independent queries with limit=1000 to find companies")
+    print("  the pipeline may have missed due to caps or filters.\n")
+
+    # Pipeline per-channel IDs
+    pipe_a = set(_ids(ch_a)) if not isinstance(ch_a, BaseException) else set()
+    pipe_b = set(_ids(ch_b)) if not isinstance(ch_b, BaseException) else set()
+    pipe_c = set(_ids(ch_c)) if not isinstance(ch_c, BaseException) else set()
+    pipe_d = set(_ids(ch_d)) if not isinstance(ch_d, BaseException) else set()
+    pipe_e = set(_ids(ch_e)) if not isinstance(ch_e, BaseException) else set()
+    pipe_p2 = set(_ids(capped))
+    pipe_p4 = set(_ids(ranked.companies))
+
+    def _san(t: str) -> str:
+        return t.replace("%", "").replace("(", "").replace(")", "").replace(",", "")
+
+    t_rv = time.monotonic()
+
+    # ── Raw Channel A: role terms → jobs → company_ids ──
+    raw_a: Set[str] = set()
+    if role_terms:
+        _cl = []
+        for t in role_terms:
+            s = _san(t)
+            if s:
+                _cl.append(f"title.ilike.%{s}%")
+                _cl.append(f"onet_occupation.ilike.%{s}%")
+        if _cl:
+            _jq = client.table("jobs").select("company_id").eq("status", "open").gte("last_seen_at", cutoff)
+            _jq = _jq.or_(",".join(_cl))
+            _jr = await _jq.limit(1000).execute()
+            raw_a = {str(r["company_id"]) for r in (_jr.data or []) if r.get("company_id")}
+
+    # ── Raw Channel B: industry terms → companies (no job-existence filter) ──
+    raw_b: Set[str] = set()
+    if industry_terms:
+        _il = ",".join(f"industry.ilike.%{_san(t)}%" for t in industry_terms if _san(t))
+        if _il:
+            _cr = await client.table("companies").select("id").or_(_il).limit(1000).execute()
+            raw_b = {str(r["id"]) for r in (_cr.data or []) if r.get("id")}
+
+    # ── Raw Channel C: location → companies (no job-existence filter) ──
+    raw_c: Set[str] = set()
+    if location:
+        from graph.components.search.strategies.text_search import _build_location_or_clause
+        _lc = _build_location_or_clause(location)
+        _all_loc_clauses = [_lc] if _lc else []
+        if location_key:
+            try:
+                _loc_labels = cache.get_db_label_terms(str(location_key), "location", limit=20)
+                if _loc_labels:
+                    for lb in _loc_labels:
+                        s = _san(lb)
+                        if s:
+                            _all_loc_clauses.append(f"location.ilike.%{s}%")
+            except Exception:
+                pass
+        if _all_loc_clauses:
+            _combined = ",".join(_all_loc_clauses)
+            _cr = await client.table("companies").select("id").or_(_combined).limit(1000).execute()
+            raw_c = {str(r["id"]) for r in (_cr.data or []) if r.get("id")}
+
+    # ── Raw Channel E: skills → jobs → company_ids ──
+    raw_e: Set[str] = set()
+    if user_skills:
+        _exp: List[str] = []
+        _seen_sk: Set[str] = set()
+        try:
+            for sk in user_skills[:10]:
+                for syn in cache.get_synonyms_for_term(sk.strip(), "skill"):
+                    sl = str(syn).strip().lower()
+                    if sl and sl not in _seen_sk:
+                        _seen_sk.add(sl)
+                        _exp.append(str(syn).strip())
+        except Exception:
+            pass
+        if not _exp:
+            _exp = [s.strip() for s in user_skills if s.strip()]
+        if _exp:
+            _jq = client.table("jobs").select("company_id").eq("status", "open").gte("last_seen_at", cutoff)
+            _jq = _jq.overlaps("extracted_skills", _exp[:20])
+            _jr = await _jq.limit(1000).execute()
+            raw_e = {str(r["company_id"]) for r in (_jr.data or []) if r.get("company_id")}
+
+    # ── Per-channel comparison ──
+    async def _ch_diff(label: str, raw: Set[str], pipe: Set[str], note: str = ""):
+        db_only = raw - pipe
+        pipe_only = pipe - raw
+        print(f"  {label}:")
+        print(f"    Raw: {len(raw):4d}  Pipeline: {len(pipe):4d}  "
+              f"DB-only: {len(db_only):4d}  Pipe-only: {len(pipe_only):4d}")
+        if note:
+            print(f"    ({note})")
+        if db_only:
+            sample = sorted(list(db_only))[:10]
+            _mr = await client.table("companies").select("id, name, industry, location").in_("id", sample).execute()
+            print(f"    DB-only companies (in DB but not in pipeline):")
+            for _rc in (_mr.data or []):
+                print(f"      {_rc['id']}  {_rc.get('name','?'):<35s}  "
+                      f"{_rc.get('industry','')[:25]:<25s}  {_rc.get('location','')[:20]}")
+            if len(db_only) > 10:
+                print(f"      ... +{len(db_only) - 10} more")
+        if pipe_only:
+            sample = sorted(list(pipe_only))[:10]
+            _mr = await client.table("companies").select("id, name, industry, location").in_("id", sample).execute()
+            print(f"    Pipeline-only companies (in pipeline but not in raw DB):")
+            for _rc in (_mr.data or []):
+                print(f"      {_rc['id']}  {_rc.get('name','?'):<35s}  "
+                      f"{_rc.get('industry','')[:25]:<25s}  {_rc.get('location','')[:20]}")
+
+    print("  ── Per-channel: exact company match ──\n")
+    await _ch_diff("Ch-A role", raw_a, pipe_a)
+    await _ch_diff("Ch-B industry", raw_b, pipe_b, note="raw skips job-existence post-filter")
+    await _ch_diff("Ch-C geography", raw_c, pipe_c, note="raw skips job-existence post-filter")
+    if user_skills:
+        await _ch_diff("Ch-E skills", raw_e, pipe_e)
+    if lmr_industries:
+        print(f"  Ch-D LMR: pipeline={len(pipe_d)} (raw skipped — per-industry expansion)")
+
+    # ── Ground truth: intersection of all active channels ──
+    print("\n  ── Ground truth (companies matching ALL criteria in DB) ──\n")
+
+    active_sets: List[Set[str]] = []
+    active_labels: List[str] = []
+    if raw_a:
+        active_sets.append(raw_a); active_labels.append("A")
+    if raw_b:
+        active_sets.append(raw_b); active_labels.append("B")
+    if raw_c:
+        active_sets.append(raw_c); active_labels.append("C")
+
+    if len(active_sets) >= 2:
+        ground_truth = active_sets[0]
+        for s in active_sets[1:]:
+            ground_truth = ground_truth & s
+
+        print(f"  {' ∩ '.join(active_labels)} = {len(ground_truth)} companies match ALL criteria in DB")
+
+        missing_from_p2 = ground_truth - pipe_p2
+        missing_from_p4 = ground_truth - pipe_p4
+        extra_in_p2 = pipe_p2 - ground_truth
+
+        print(f"  In ground truth but NOT in Phase 2: {len(missing_from_p2)}")
+        print(f"  In ground truth but NOT in L3 output: {len(missing_from_p4)}")
+        print(f"  In Phase 2 but NOT in ground truth: {len(extra_in_p2)}")
+        print(f"    (single-channel matches: right location but wrong industry, etc.)")
+
+        if missing_from_p2:
+            _sample = list(missing_from_p2)[:10]
+            _mr = await client.table("companies").select("id, name, industry, location").in_("id", _sample).execute()
+            print(f"\n  Companies matching ALL criteria but MISSING from pipeline:")
+            for _c in (_mr.data or []):
+                print(f"    {_c['id']}  {_c.get('name','?'):<40s}  "
+                      f"ind={_c.get('industry','')[:30]}  loc={_c.get('location','')[:25]}")
+            if len(missing_from_p2) > 10:
+                print(f"    ... +{len(missing_from_p2) - 10} more")
+            print(f"\n  Likely causes: channel cap ({min(cap,200)}), job-existence filter, blacklist, 200-cap")
+    elif len(active_sets) == 1:
+        print(f"  Only one active channel ({active_labels[0]}), skipping intersection")
+    else:
+        print(f"  No active channels to intersect")
+
+    # ── Exact job-by-job verification ──
+    print(f"\n  ── Exact job match (all {len(ranked.companies)} L3 companies) ──")
+    print(f"  TIERING_MAX_JOBS_PER_COMPANY = {TIERING_MAX_JOBS_PER_COMPANY}")
+    print(f"  lang_filter = {lang_filter!r}\n")
+
+    # Build lookup from capped list (L3 output strips _jobs, capped retains them)
+    _jobs_lookup: Dict[str, List[Dict]] = {}
+    for _cc in capped:
+        _jl_cid = str(_cc.get("id") or _cc.get("company_id") or "")
+        _jobs_lookup[_jl_cid] = _cc.get("_jobs", [])
+
+    _exact = 0
+    _mismatch_details: List[Dict] = []
+
+    for _c in ranked.companies:
+        _cid = str(_c.get("id") or "")
+        _name = _c.get("name", "?")
+        _pipe_jobs = _jobs_lookup.get(_cid, [])
+        _pipe_jids = set(str(j["id"]) for j in _pipe_jobs if j.get("id"))
+
+        # Raw query with SAME filters as pipeline
+        _jq = client.table("jobs").select("id, title").eq("company_id", _cid).eq("status", "open").gte("last_seen_at", cutoff)
+        _jq = _apply_job_query_filters(_jq, lang=lang_filter or None)
+        _jr = await _jq.limit(500).execute()
+        _raw_jobs = _jr.data or []
+        _raw_jids = set(str(j["id"]) for j in _raw_jobs if j.get("id"))
+        _raw_titles = {str(j["id"]): j.get("title", "?") for j in _raw_jobs}
+
+        _in_pipe_only = _pipe_jids - _raw_jids
+        _in_db_only = _raw_jids - _pipe_jids
+
+        if not _in_pipe_only and not _in_db_only:
+            _exact += 1
+        else:
+            _pipe_titles = {str(j["id"]): j.get("title", "?") for j in _pipe_jobs}
+            _mismatch_details.append({
+                "id": _cid, "name": _name,
+                "pipe_count": len(_pipe_jids), "db_count": len(_raw_jids),
+                "pipe_only": _in_pipe_only, "db_only": _in_db_only,
+                "pipe_titles": _pipe_titles, "raw_titles": _raw_titles,
+            })
+
+    print(f"  Exact match: {_exact}/{len(ranked.companies)} companies — every job ID identical")
+
+    if _mismatch_details:
+        print(f"  Mismatches:  {len(_mismatch_details)}/{len(ranked.companies)} companies\n")
+        for d in _mismatch_details:
+            print(f"  {d['id']}  {d['name']}")
+            print(f"    Pipeline: {d['pipe_count']} jobs | DB: {d['db_count']} jobs")
+            if d['pipe_only']:
+                print(f"    Jobs in PIPELINE but not in raw DB query:")
+                for jid in sorted(d['pipe_only'])[:5]:
+                    title = d['pipe_titles'].get(jid, "?")
+                    print(f"      {jid}  {title}")
+                if len(d['pipe_only']) > 5:
+                    print(f"      ... +{len(d['pipe_only']) - 5} more")
+            if d['db_only']:
+                print(f"    Jobs in DB but not in PIPELINE:")
+                for jid in sorted(d['db_only'])[:5]:
+                    title = d['raw_titles'].get(jid, "?")
+                    print(f"      {jid}  {title}")
+                if len(d['db_only']) > 5:
+                    print(f"      ... +{len(d['db_only']) - 5} more")
+                if len(d['db_only']) > 0 and d['pipe_count'] >= TIERING_MAX_JOBS_PER_COMPANY:
+                    print(f"    (likely cause: pipeline caps at {TIERING_MAX_JOBS_PER_COMPANY} jobs/company)")
+    else:
+        print(f"  Every job in every company matches exactly between pipeline and DB")
+
+    t_rv_end = time.monotonic()
+    print(f"\n  Verification time: {t_rv_end - t_rv:.3f}s")
+    print(f"  Total (pipeline + verification): {t_rv_end - t0:.3f}s")
     print()
 
 
