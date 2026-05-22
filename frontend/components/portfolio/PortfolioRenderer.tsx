@@ -68,22 +68,6 @@ interface InterviewProfileHint {
   tip: string;
 }
 
-interface SkillGapItem {
-  skill: string;
-  reason: string;
-  why_it_matters: string;
-  suggested_providers: string[];
-}
-
-interface SkillPlan {
-  target_role: string;
-  match_pct: number;
-  match_label: string;
-  hard_skill_gaps: SkillGapItem[];
-  external_demand_level?: string | null;
-  external_sources?: string[] | null;
-}
-
 export interface TransferableStrength {
   skill: string;
   category: string | null;
@@ -125,20 +109,6 @@ export interface CareerIntelligence {
   next_moves: NextMove[];
 }
 
-interface IndustryFit {
-  industry: string;
-  reason: string;
-  source: string;
-  demand_hint?: string | null;
-  demand_level?: string | null;
-  example_roles?: string[] | null;
-}
-
-interface TransferableIndustries {
-  primary: IndustryFit[];
-  also_fits: IndustryFit[];
-}
-
 interface MarketViewItem {
   industry_name: string;
   activity: string;
@@ -167,9 +137,7 @@ interface PersonaSummaryResponse {
   persona: PersonaBlock;
   interview_profile: InterviewProfile | null;
   interview_profile_hints?: InterviewProfileHint[] | null;
-  skill_plan: SkillPlan | null;
   career_intelligence: CareerIntelligence | null;
-  transferable_industries: TransferableIndustries | null;
   market_view?: MarketView | null;
   metadata: PersonaMetadata;
 }
@@ -548,7 +516,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
   // SUCCESS STATE — profile-style persona layout
   // ═══════════════════════════════════════════════════════════════════════
 
-  const { persona, interview_profile, career_intelligence, market_view, metadata, transferable_industries } = personaData;
+  const { persona, interview_profile, career_intelligence, market_view, metadata } = personaData;
 
   const resolvedProfessionKey = metadata?.resolved_profession_key ?? null;
   const salaryTargetRole = typeof profileData.target_role === 'string' ? profileData.target_role : '';
@@ -690,78 +658,6 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
             </div>
           )}
         </PersonaSectionRow>
-
-        {/* Audit F10: Where they could fit — surfaces the transferable_industries
-            payload the API already returns but that the renderer was ignoring.
-            Only renders when at least one of primary/also_fits has entries. */}
-        {transferable_industries && (
-          (transferable_industries.primary?.length ?? 0) +
-            (transferable_industries.also_fits?.length ?? 0) > 0
-        ) && (
-          <PersonaSectionRow
-            title="Where they could fit"
-            subtitle="Industries with strong demand for this skill stack — primary fits plus adjacent options worth exploring."
-          >
-            <div className="space-y-4">
-              {transferable_industries.primary && transferable_industries.primary.length > 0 && (
-                <div>
-                  <h3 className="mb-2 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
-                    Primary fits
-                  </h3>
-                  <ul className="space-y-2">
-                    {transferable_industries.primary.slice(0, 4).map((fit, idx) => (
-                      <li
-                        key={`tindp-${idx}-${fit.industry}`}
-                        className="rounded-sm border border-border bg-background p-3"
-                      >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="text-[14px] font-semibold text-foreground">
-                              {fit.industry}
-                            </p>
-                            {fit.reason && (
-                              <p className="mt-1 text-[12.5px] leading-relaxed text-secondary-foreground">
-                                {fit.reason}
-                              </p>
-                            )}
-                            {fit.example_roles && fit.example_roles.length > 0 && (
-                              <p className="mt-1.5 text-[12px] text-muted-foreground">
-                                Example roles: {fit.example_roles.slice(0, 3).join(', ')}
-                              </p>
-                            )}
-                          </div>
-                          {fit.demand_level && (
-                            <span className="inline-flex items-center rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary whitespace-nowrap">
-                              {fit.demand_level} demand
-                            </span>
-                          )}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              {transferable_industries.also_fits && transferable_industries.also_fits.length > 0 && (
-                <div>
-                  <h3 className="mb-2 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
-                    Also fits
-                  </h3>
-                  <div className="flex flex-wrap gap-2">
-                    {transferable_industries.also_fits.slice(0, 6).map((fit, idx) => (
-                      <span
-                        key={`tinda-${idx}-${fit.industry}`}
-                        className="inline-flex items-center rounded-md bg-secondary/40 px-2.5 py-1 text-[12px] font-medium text-secondary-foreground"
-                        title={fit.reason || undefined}
-                      >
-                        {fit.industry}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </PersonaSectionRow>
-        )}
 
         {(() => {
           const capitalize = (v: unknown) => {

@@ -23,8 +23,6 @@ from models.portfolio_schemas import (
     InterviewProfile,
     InterviewProfileHint,
     RecruiterView,
-    SkillGapItem,
-    SkillPlan,
     TransferableStrength,
     CriticalGap,
     ProofGap,
@@ -1006,9 +1004,7 @@ class PortfolioGeneratorService:
             profile_data, assessment_data
         )
 
-        # 4. Career intelligence (4-block layout replacing legacy skill_plan)
-        # skill_plan is no longer computed at runtime — career_intelligence supersedes it.
-        # The _build_skill_plan method is retained for existing unit tests.
+        # 4. Career intelligence (4-block layout)
         career_intelligence = await self._build_career_intelligence(
             profile_data, target_role, target_industry, assessment_data
         )
@@ -1032,7 +1028,7 @@ class PortfolioGeneratorService:
 
                 alt_key = normalized_role.lower().replace(" ", "_")
 
-                # Pick the key that produces more KG edges (same heuristic as _build_skill_plan)
+                # Pick the key that produces more KG edges
                 from core.knowledge_graph import get_knowledge_graph, EdgeType
                 kg = get_knowledge_graph()
                 primary_edges = kg.get_neighbors(f"profession:{primary_key}", EdgeType.PROFESSION_INDUSTRY)
@@ -1048,10 +1044,7 @@ class PortfolioGeneratorService:
                 # TD1-2: Avoid blind exception handling; profession key resolution is best-effort.
                 logger.warning("Failed to resolve profession key: %s", e)
 
-        # 5. Transferable industries — skipped; "Best Odds" (market_view) replaces this section
-        transferable_industries = None
-
-        # 5b. Market view: demand vs competition heatmap
+        # 5. Market view: demand vs competition heatmap
         # SC-13: HS-LITE enriches KG-based market view with real job data where available
         market_view: Optional[MarketView] = None
         if target_role and resolved_profession_key:
@@ -1180,9 +1173,7 @@ class PortfolioGeneratorService:
             ),
             interview_profile=interview_profile,
             interview_profile_hints=interview_profile_hints,
-            skill_plan=None,
             career_intelligence=career_intelligence,
-            transferable_industries=transferable_industries,
             market_view=market_view,
             metadata=PersonaMetadata(
                 has_assessment=has_assessment,
@@ -1192,103 +1183,6 @@ class PortfolioGeneratorService:
                 resolved_profession_key=resolved_profession_key,
             ),
         )
-
-    # ─── Skill plan builder ──────────────────────────────────────────────
-
-    async def _build_skill_plan(
-        self,
-        profile_data: Dict[str, Any],
-        target_role: Optional[str],
-        target_industry: Optional[str],
-    ) -> Optional[SkillPlan]:
-        """Build SkillPlan via GraphInsightsService.skill_gap(). No LLM."""
-        if not target_role:
-            return None
-
-        try:
-            from core.ontology_cache import get_ontology_cache
-            from services.intelligence.graph_insights_service import get_graph_insights_service
-
-            cache = get_ontology_cache()
-            normalized_role, meta = cache.normalize_term(target_role, "profession")
-            profession_key = meta.get("key", normalized_role)
-            display_role = normalized_role  # Always human-readable
-
-            resume_skills = _sanitize_skills(profile_data.get("resume_skills"))
-
-            svc = get_graph_insights_service()
-            gap_result = svc.skill_gap(
-                user_skills=resume_skills,
-                target_role_key=profession_key,
-            )
-
-            # Fallback: if match_pct is 0 and user has skills, try full name as key
-            if gap_result and gap_result.get("match_pct", 0) == 0.0 and resume_skills:
-                alt_key = normalized_role.lower().replace(" ", "_")
-                if alt_key != profession_key:
-                    alt_result = svc.skill_gap(
-                        user_skills=resume_skills,
-                        target_role_key=alt_key,
-                    )
-                    if alt_result and alt_result.get("match_pct", 0) > 0:
-                        gap_result = alt_result
-                        profession_key = alt_key
-
-            if not gap_result:
-                return None
-
-            # Deduplicate missing skills by canonical name
-            missing = gap_result.get("missing_skills", [])
-            seen_names: set = set()
-            unique_skills: List[Dict[str, Any]] = []
-            for item in missing:
-                name_lower = item.get("name", "").lower()
-                if name_lower and name_lower not in seen_names:
-                    seen_names.add(name_lower)
-                    unique_skills.append(item)
-
-            # Filter out soft skills, HR, and certifications
-            unique_skills = [s for s in unique_skills if _is_hard_skill_gap(s.get("name", ""))]
-
-            # Detect transition type once for reason text
-            current_role = profile_data.get("current_role")
-            transition_type = _detect_career_transition(current_role, target_role)
-
-            # Build skill gap items from top 5 (after dedup + filter)
-            hard_skill_gaps: List[SkillGapItem] = []
-            for item in unique_skills[:5]:
-                skill_name = item.get("name", item.get("skill_id", "Unknown"))
-                if transition_type == "pivot":
-                    reason = f"Bridges your background into {target_role} requirements"
-                elif transition_type == "lateral":
-                    reason = f"Deepens expertise for {target_role} progression"
-                else:
-                    reason = f"Key requirement for {target_role} roles"
-                if target_industry:
-                    reason += f" in {target_industry}"
-                reason += "."
-                hard_skill_gaps.append(
-                    SkillGapItem(
-                        skill=skill_name,
-                        reason=reason,
-                        why_it_matters=_why_it_matters(skill_name, target_role),
-                        suggested_providers=["Coursera", "Udemy"],
-                    )
-                )
-
-            match_pct = gap_result.get("match_pct", 0.0)
-
-            return SkillPlan(
-                target_role=display_role,
-                match_pct=match_pct,
-                match_label=_match_label(match_pct),
-                hard_skill_gaps=hard_skill_gaps,
-            )
-
-        except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
-            # TD1-2: Avoid blind exception handling; skill_plan is best-effort.
-            logger.warning("Failed to build skill_plan: %s", e)
-            return None
 
     # ─── Career intelligence builder ────────────────────────────────────
 
