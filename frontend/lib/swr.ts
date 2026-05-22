@@ -17,6 +17,7 @@ export const apiSWRFetcher = async <T>(key: ApiSWRKey): Promise<T> => {
 export const swrConfig: SWRConfiguration = {
   fetcher: apiSWRFetcher,
   dedupingInterval: 5000,
+  revalidateOnFocus: false,
   focusThrottleInterval: 30000,
   errorRetryCount: 2,
   shouldRetryOnError: (error) => {
