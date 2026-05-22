@@ -196,7 +196,7 @@ async def run_post_voice_tasks(user_id: str) -> None:
 
         try:
             from services.referral import get_referral_service
-            get_referral_service().ensure_code(user_id)
+            await get_referral_service().ensure_code(user_id)
         except Exception as e:
             logger.warning("POST_VOICE_TASKS: referral code generation failed for user=%s: %s", user_id[:8], e)
 

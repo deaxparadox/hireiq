@@ -117,8 +117,9 @@ async def _log_activity(
             "company_id": company_id,
             "metadata": metadata or {},
         }).execute()
-    except Exception:
-        pass
+    except Exception as e:
+        logger.warning("LOG_ACTIVITY_ERROR: activity_type=%s user=%s error=%s",
+                       activity_type, user_id[:8] if user_id else "", e)
 
 
 # Audit D2: which match-quality values trigger auto-prep. `explore` / None
@@ -1010,13 +1011,19 @@ async def update_company_status(
         
         if result.data:
             logger.debug("UPDATE_COMPANY_STATUS: ok %s → %s", company_id, new_status)
+            from models.tracking import ActivityType
+            activity_type = (
+                ActivityType.APPLIED.value
+                if new_status == "applied"
+                else ActivityType.COMPANY_STATUS_CHANGED.value
+            )
             safe_create_task(
                 _log_activity(
                     user_id,
-                    "company_status_changed",
+                    activity_type,
                     metadata={"saved_company_id": company_id, "new_status": new_status},
                 ),
-                name="log_activity:company_status_changed",
+                name=f"log_activity:{activity_type}",
             )
             return {
                 "success": True,
