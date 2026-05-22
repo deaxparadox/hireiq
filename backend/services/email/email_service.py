@@ -274,10 +274,13 @@ class EmailService:
             if suppression.data:
                 reason = suppression.data[0].get("reason") or "suppressed"
                 return True, reason
-        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
-            # TD1-2: Fail closed when suppression checks cannot be completed.
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError,
+                ValueError, TypeError, KeyError, OSError) as e:
+            # Fail-open for transient errors (network blip, DB timeout) — a hiccup
+            # must not block all outreach. Confirmed suppressions are already returned
+            # above; reaching here means we couldn't query, so allow the send.
             logger.warning("SUPPRESSION_CHECK_ERROR", extra={"error": str(e), "to_email": mask_email(to_email)})
-            return True, "Suppression check unavailable"
+            return False, None
         return False, None
 
     async def _get_referral_code(self, user_id: str) -> Optional[str]:
@@ -653,7 +656,8 @@ class EmailService:
                 extra={"activity_type": ActivityType.EMAIL_SENT.value, "to_email": mask_email(to_email)}
             )
 
-        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError,
+                ValueError, TypeError, KeyError, OSError) as e:
             # TD1-2: Avoid blind exception handling; activity log is best-effort.
             logger.error(
                 "LOG_EMAIL_ACTIVITY_ERROR",
