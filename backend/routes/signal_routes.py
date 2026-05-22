@@ -52,12 +52,12 @@ async def get_company_signals(company_id: str, request: Request):
 
     from services.hiring_signals_service import get_hiring_signals_service
 
-    hs_service = get_hiring_signals_service()
+    hs_service = await get_hiring_signals_service()
     if not hs_service:
         raise HTTPException(status_code=503, detail="Hiring signals service unavailable")
 
     try:
-        results = hs_service.compute_batch([company_id])
+        results = await hs_service.compute_batch([company_id])
         signals = results.get(company_id)
         if not signals:
             return {"data": HiringSignalsResponse(company_id=company_id)}
@@ -79,14 +79,14 @@ async def get_company_intent(company_id: str, request: Request):
     from services.hiring_signals_service import get_hiring_signals_service
     from services.signals.intent_scorer import score_company_intent
 
-    hs_service = get_hiring_signals_service()
+    hs_service = await get_hiring_signals_service()
     if not hs_service:
         return {"data": IntentGradeResponse(
             company_id=company_id, intent_grade="F", intent_score=0,
         )}
 
     try:
-        results = hs_service.compute_batch([company_id])
+        results = await hs_service.compute_batch([company_id])
         signals = results.get(company_id)
         signals_dict = signals.to_dict() if signals else None
 

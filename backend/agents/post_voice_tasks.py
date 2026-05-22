@@ -87,8 +87,6 @@ async def _generate_lmr(user_id: str, profile: Dict[str, Any]):
     activity, then caches the top industries in user_profiles.cached_lmr_industries
     so the search normalizer can expand industry search without a live KG call.
     """
-    import asyncio
-
     role = profile.get("target_role") or profile.get("current_role")
     skills = profile.get("resume_skills") or []
     if not role and not skills:
@@ -113,14 +111,12 @@ async def _generate_lmr(user_id: str, profile: Dict[str, Any]):
             return
 
         # Step 2: Score each candidate industry by real hiring activity
-        hs_service = get_hiring_signals_service()
+        hs_service = await get_hiring_signals_service()
         if hs_service and role:
             scored: list = []
             for ind in candidate_industries:
                 try:
-                    demand = await asyncio.to_thread(
-                        hs_service.compute_industry_demand, str(role), str(ind)
-                    )
+                    demand = await hs_service.compute_industry_demand(str(role), str(ind))
                     scored.append((ind, demand.avg_activity_score))
                 except Exception as _ie:
                     logger.debug("POST_VOICE_TASKS: LMR: demand failed for %s: %s", ind, _ie)
