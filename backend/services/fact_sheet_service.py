@@ -74,11 +74,13 @@ async def generate_fact_sheet(
         response = await llm.ainvoke(prompt)
         fact_sheet = response.content.strip()
 
-        # Persist to user_profiles
-        from database import supabase_client
-        await supabase_client.table("user_profiles").update(
-            {"fact_sheet": fact_sheet}
-        ).eq("user_id", user_id).execute()
+        # Persist to user_profiles — use async client, not the dead module-level alias
+        from agents.database import _get_supabase_client
+        db = await _get_supabase_client()
+        if db:
+            await db.table("user_profiles").update(
+                {"fact_sheet": fact_sheet}
+            ).eq("user_id", user_id).execute()
 
         logger.info("Fact sheet generated for user=%s (%d chars)", user_id[:8], len(fact_sheet))
         return fact_sheet
@@ -91,9 +93,12 @@ async def generate_fact_sheet(
 async def get_fact_sheet(user_id: str) -> str | None:
     """Retrieve existing fact sheet for a user. Returns None on failure or missing."""
     try:
-        from database import supabase_client
+        from agents.database import _get_supabase_client
+        db = await _get_supabase_client()
+        if not db:
+            return None
         result = await (
-            supabase_client.table("user_profiles")
+            db.table("user_profiles")
             .select("fact_sheet")
             .eq("user_id", user_id)
             .execute()

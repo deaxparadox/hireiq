@@ -21,6 +21,7 @@ ALLOWED_EXTENSIONS = frozenset({".pdf", ".docx"})
 
 _PLACEHOLDER_RE = re.compile(r'^\[.*\]$')
 _YEAR_RE = re.compile(r'^(19|20)\d{2}$|^[Pp]resent$|^[Cc]urrent$')
+_PLACEHOLDER_PAT = re.compile(r'\[(?:CANDIDATE|EMAIL|PHONE|LOCATION|URL)\]', re.IGNORECASE)
 
 # Detect numbers, currencies, K/M/B suffixes, or metric nouns that signal a measurable outcome.
 _METRIC_RE = re.compile(
@@ -36,6 +37,23 @@ _METRIC_RE = re.compile(
 def _has_metric(text: str) -> bool:
     """True if text contains a quantifiable metric."""
     return bool(_METRIC_RE.search(text or ""))
+
+
+def _strip_placeholders(value: Any) -> Any:
+    """Recursively remove PII placeholder strings from Gemini-parsed output.
+
+    Targets only the 5 named placeholders the pipeline uses, not all [.*] patterns,
+    to avoid stripping legitimate CV text like [Freelance] or [Contract].
+    """
+    if isinstance(value, str):
+        cleaned = _PLACEHOLDER_PAT.sub("", value).strip(" ,;:-")
+        return cleaned if cleaned else None
+    if isinstance(value, list):
+        result = [_strip_placeholders(item) for item in value]
+        return [item for item in result if item not in (None, "", [], {})]
+    if isinstance(value, dict):
+        return {k: _strip_placeholders(v) for k, v in value.items()}
+    return value
 
 
 def _normalize_achievement(item: Any) -> Dict[str, Any]:
@@ -252,6 +270,28 @@ RESUME TEXT:
     for k in ("resume_education", "resume_work_experience", "resume_skills", "quantified_achievements", "certifications"):
         if not isinstance(parsed[k], list):
             parsed[k] = []
+
+    # Strip any PII placeholder strings Gemini echoed back into the output.
+    # Covers all string/list fields — years are already guarded by _clean_year.
+    for field in ("current_role", "working_language_pref", "candidate_location",
+                  "resume_skills", "certifications"):
+        parsed[field] = _strip_placeholders(parsed[field])
+
+    for entry in parsed.get("resume_work_experience") or []:
+        entry["city"] = _strip_placeholders(entry.get("city"))
+        entry["country"] = _strip_placeholders(entry.get("country"))
+        entry["description"] = _strip_placeholders(entry.get("description")) or []
+
+    for entry in parsed.get("resume_education") or []:
+        entry["school"] = _strip_placeholders(entry.get("school"))
+        entry["degree"] = _strip_placeholders(entry.get("degree"))
+        entry["major"] = _strip_placeholders(entry.get("major"))
+
+    for ach in parsed.get("quantified_achievements") or []:
+        ach["text"] = _strip_placeholders(ach.get("text")) or ""
+        ach["impact"] = _strip_placeholders(ach.get("impact"))
+        ach["skills_used"] = _strip_placeholders(ach.get("skills_used")) or []
+        ach["relevance_tags"] = _strip_placeholders(ach.get("relevance_tags")) or []
 
     conf = _confidence_from_parsed(parsed)
     return parsed, conf

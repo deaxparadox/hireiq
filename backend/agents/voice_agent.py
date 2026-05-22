@@ -312,7 +312,7 @@ async def _run_post_session_tasks(
                 await db.table("voice_session_summaries").update({
                     "transcript_text": None,
                     "transcript_cleaned_at": datetime.now(timezone.utc).isoformat(),
-                }).eq("id", session_id).execute()
+                }).eq("session_id", session_id).execute()
                 slog.system("transcript_cleaned", session_id=session_id)
             except Exception as e:
                 slog.system("transcript_cleanup_failed", session_id=session_id, error=str(e))
@@ -320,8 +320,18 @@ async def _run_post_session_tasks(
     async def _summary() -> None:
         await _generate_session_summary(user_id, session_id, transcript_text, slog, state)
 
-    # Run both concurrently -- each with 12s timeout
-    for name, coro in [("assessment", _assessment()), ("summary", _summary())]:
+    async def _fact_sheet() -> None:
+        from services.fact_sheet_service import generate_fact_sheet
+        profile = dict(state.profile) if state and state.profile else {}
+        summaries = list(state.session_summaries) if state and state.session_summaries else []
+        result = await generate_fact_sheet(user_id, profile, summaries)
+        slog.system(
+            "fact_sheet_generated" if result else "fact_sheet_skipped",
+            chars=len(result) if result else 0,
+        )
+
+    # Run all three concurrently -- each with 12s timeout
+    for name, coro in [("assessment", _assessment()), ("summary", _summary()), ("fact_sheet", _fact_sheet())]:
         try:
             await asyncio.wait_for(coro, timeout=12)
         except asyncio.TimeoutError:

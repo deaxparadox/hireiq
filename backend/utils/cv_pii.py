@@ -39,6 +39,29 @@ _URL_RE = re.compile(r"https?://[^\s)\]>]+", re.IGNORECASE)
 
 # Words that identify job titles / education lines — a CV header line containing
 # any of these cannot be the candidate's name. Shared with tailored_resume_service.
+_TECH_TERM_BLOCKLIST: frozenset = frozenset({
+    # JS ecosystem
+    "node", "node.js", "nodejs", "react", "react.js", "reactjs",
+    "vue", "vue.js", "angular", "next", "next.js", "express", "express.js",
+    "nuxt", "nuxt.js", "svelte", "remix",
+    # Python ecosystem
+    "django", "flask", "fastapi", "celery", "sqlalchemy",
+    # AI / ML — abbreviations spaCy misreads as country codes or names
+    "ai", "ml", "nlp", "llm", "llms", "rag", "cv",
+    "langchain", "langgraph", "pytorch", "tensorflow", "keras",
+    "huggingface", "openai", "anthropic", "gemini", "mistral",
+    "pinecone", "chromadb", "weaviate", "qdrant",
+    # Cloud / infra
+    "aws", "gcp", "azure", "heroku", "vercel", "netlify", "railway",
+    "docker", "kubernetes", "terraform", "ansible",
+    # Platforms / services
+    "linkedin", "github", "gitlab", "bitbucket", "jira", "confluence",
+    "slack", "notion", "figma", "stripe",
+    # Other common false positives in tech CVs
+    "api", "apis", "rest", "sql", "nosql", "json", "xml", "css", "html",
+    "ci", "cd", "cli", "sdk", "orm", "etl",
+})
+
 _NAME_BLOCKLIST: frozenset = frozenset({
     # Job title words
     "engineer", "manager", "analyst", "designer", "developer", "scientist",
@@ -176,6 +199,11 @@ def detect_pii(text: str) -> Dict[str, List[Span]]:
     if nlp is not None:
         doc = nlp(text[:500_000])  # guard extreme inputs
         for ent in doc.ents:
+            # Skip if the full entity OR any single token is a known tech term.
+            # Handles multi-word false positives like "RAG pipelines" tagged as PERSON.
+            tokens = [t.lower().rstrip(".") for t in ent.text.split()]
+            if ent.text.lower().rstrip(".") in _TECH_TERM_BLOCKLIST or any(t in _TECH_TERM_BLOCKLIST for t in tokens):
+                continue
             if ent.label_ == "PERSON":
                 names.append((ent.text, ent.start_char, ent.end_char))
             elif ent.label_ in ("GPE", "LOC"):
