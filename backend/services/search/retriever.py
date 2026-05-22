@@ -18,6 +18,7 @@ Returns companies with _jobs, _open_job_count, _most_recent_job_seen_at attached
 
 import asyncio
 import logging
+import re
 import time
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Set
@@ -209,7 +210,7 @@ def _build_role_terms(ctx: NormalizedContext) -> List[str]:
 
     if ctx.raw_role:
         for part in ctx.raw_role.split(","):
-            _add(part)
+            _add(_clean_role_term(part))
 
     role_keys = ctx.normalized_keys.get("target_role_keys") or []
     if not role_keys:
@@ -255,6 +256,13 @@ def _build_industry_terms(ctx: NormalizedContext, cap: int = 7) -> List[str]:
 
 # ── semantic channels ────────────────────────────────────────────
 
+_PAREN_SUFFIX_RE = re.compile(r'\s*\(.*?\)\s*$')
+
+
+def _clean_role_term(term: str) -> str:
+    """Strip trailing parenthetical: 'Mobile Developer (Flutter/React Native)' → 'Mobile Developer'."""
+    return _PAREN_SUFFIX_RE.sub('', term).strip()
+
 
 async def _channel_a_role(
     client: Any,
@@ -277,8 +285,13 @@ async def _channel_a_role(
 
         clauses = []
         for t in role_terms:
-            clauses.append(f"title.ilike.%{t}%")
-            clauses.append(f"onet_occupation.ilike.%{t}%")
+            clean = _clean_role_term(t)
+            if not clean:
+                continue
+            clauses.append(f"title.ilike.%{clean}%")
+            clauses.append(f"onet_occupation.ilike.%{clean}%")
+        if not clauses:
+            return []
         jq = jq.or_(",".join(clauses))
 
         jresult = await jq.limit(cap).execute()

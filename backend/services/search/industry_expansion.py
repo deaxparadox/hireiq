@@ -158,26 +158,30 @@ def expand_for_search(key: str, taxonomy_type: str, cap: int = 15) -> Tuple[str,
                 _add(key.replace("_", " ").title())
                 return tuple(terms[:cap])
 
-            # 1. Entry canonical (highest priority)
+            # 1. LinkedIn labels (exact DB matches — highest priority)
+            for label in entry.get("linkedin_labels", []):
+                _add(label)
+
+            # 2. Entry canonical
             canonical = entry.get("canonical_name")
             if canonical:
                 _add(canonical)
 
-            # 2. Parent canonical — often matches LinkedIn industry labels in DB
+            # 3. Parent canonical — often matches LinkedIn industry labels in DB
             if parent_entry:
                 parent_canonical = parent_entry.get("canonical_name")
                 if parent_canonical:
                     _add(parent_canonical)
 
-            # 3. Synonyms from entry
+            # 4. Synonyms from entry
             for syn in entry.get("synonyms", []):
                 _add(syn)
 
-            # 4. Keywords from entry
+            # 5. Keywords from entry
             for kw in entry.get("keywords", []):
                 _add(kw)
 
-            # 5. Children canonicals (for parent-level entries)
+            # 6. Children canonicals (for parent-level entries)
             if not entry.get("parent_industry"):
                 industries = cache.industry_taxonomy.get("industries", {})
                 for child_key, child_entry in industries.items():
