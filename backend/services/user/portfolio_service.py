@@ -1057,8 +1057,8 @@ class PortfolioGeneratorService:
         if target_role and resolved_profession_key:
             try:
                 from services.hiring_signals_service import get_hiring_signals_service
-                hs_service = get_hiring_signals_service()
-                market_view = self._build_market_view(
+                hs_service = await get_hiring_signals_service()
+                market_view = await self._build_market_view(
                     target_role=target_role,
                     profession_key=resolved_profession_key,
                     display_role=target_role,
@@ -1671,7 +1671,7 @@ class PortfolioGeneratorService:
 
     # ─── Market view builder ─────────────────────────────────────────────
 
-    def _build_market_view(
+    async def _build_market_view(
         self,
         target_role: str,
         profession_key: str,
@@ -1728,7 +1728,7 @@ class PortfolioGeneratorService:
                 # Real data scores each industry via HS service
                 if hs_service is not None:
                     try:
-                        signals = hs_service.compute_market_signals(
+                        signals = await hs_service.compute_market_signals(
                             target_role=display_role,
                             target_industry=display_name,
                             industry_keys=keys,

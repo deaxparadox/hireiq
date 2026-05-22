@@ -933,9 +933,9 @@ class CompanyTieringService:
                 if not profession_key:
                     profession_key = str(target_role_for_market).lower().replace(" ", "_")
                 story2_profession_key = profession_key
-                market_view = portfolio_service._build_market_view(
+                market_view = await portfolio_service._build_market_view(
                     target_role_for_market, profession_key, target_role_for_market,
-                    hs_service=get_hiring_signals_service(),
+                    hs_service=await get_hiring_signals_service(),
                 )
                 story2_market_view = market_view
                 if market_view and market_view.industries:
