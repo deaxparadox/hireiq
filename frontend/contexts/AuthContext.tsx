@@ -1,6 +1,6 @@
 'use client'
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react'
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react'
 import { supabase } from '../lib/supabase'
 import { User, Session, AuthError } from '@supabase/supabase-js'
 import { debugLog, debugError } from '../lib/debugLog'
@@ -62,6 +62,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  // Tracks whether the first real auth event has completed. Used to distinguish
+  // the initial SIGNED_IN (needs spinner) from subsequent SIGNED_IN or
+  // TOKEN_REFRESHED events fired on tab return (should not unmount the app).
+  const initialAuthDone = useRef(false)
 
   useEffect(() => {
     const getInitialSession = async () => {
@@ -95,11 +99,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       debugLog('Auth state changed:', event)
       setSession(session)
       setUser(session?.user ?? null)
-      // Re-enter loading state whenever a new session token arrives so components
-      // don't fire API requests in the gap between consecutive auth events
-      // (e.g. INITIAL_SESSION → SIGNED_IN). Loading stays true until cookie sync
-      // completes in the finally block below.
-      if (session?.access_token) {
+      // Re-enter loading state for the initial auth sequence only
+      // (e.g. INITIAL_SESSION → SIGNED_IN gap on page load).
+      // TOKEN_REFRESHED and repeat SIGNED_IN events fire on tab return —
+      // don't unmount the app for those. Cookie sync still runs below.
+      const isSilentRefresh =
+        event === 'TOKEN_REFRESHED' ||
+        (event === 'SIGNED_IN' && initialAuthDone.current)
+
+      if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') {
+        initialAuthDone.current = true
+      }
+
+      if (session?.access_token && !isSilentRefresh) {
         setLoading(true)
       }
 
