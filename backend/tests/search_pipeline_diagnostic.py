@@ -113,7 +113,7 @@ def pick_test_profiles(sb, count=3):
     key_fields = [
         "target_role", "target_industry", "target_location", "resume_skills",
         "visa_sponsorship_required", "remote_preference", "target_company_type",
-        "career_priority", "deal_breakers", "target_salary", "min_salary_fulltime",
+        "deal_breakers", "target_salary", "min_salary_fulltime",
         "working_language_pref"
     ]
     scored = []
@@ -176,7 +176,6 @@ async def trace_pipeline(profile: Dict[str, Any], mode: str = "browse"):
         ("min_salary", ctx.min_salary),
         ("target_salary", ctx.target_salary),
         ("company_type", ctx.company_type),
-        ("career_priority", ctx.career_priority),
         ("deal_breakers", ctx.deal_breakers),
     ]
     for name, field in key_ctx_fields:

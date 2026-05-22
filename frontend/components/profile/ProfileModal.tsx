@@ -6,7 +6,6 @@ import {
   X,
   UserCircle,
   Crosshair,
-  ListFilter,
   FileUser,
   UserPen,
   LockKeyhole,
@@ -15,7 +14,6 @@ import {
 import { Button } from '@/components/ui/button';
 import ResumeTab from './ResumeTab';
 import GoalTab from './GoalTab';
-import PreferencesTab from './PreferencesTab';
 import PersonaTab from './PersonaTab';
 import PrivateNotesTab from './PrivateNotesTab';
 import ProfileTabBar from './ProfileTabBar';
@@ -29,7 +27,6 @@ import type { ProfileData } from '../../types';
 
 const PROFILE_TAB_ICONS: Record<TabKey, LucideIcon> = {
   essential: Crosshair,
-  preferences: ListFilter,
   resume: FileUser,
   persona: UserPen,
   private: LockKeyhole,
@@ -182,13 +179,6 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               )}
               {state.activeTab === 'essential' && (
                 <GoalTab
-                  profileData={state.profileData}
-                  onFieldChange={state.handleFieldChange}
-                  highlightRequired={state.effectiveHighlightRequired}
-                />
-              )}
-              {state.activeTab === 'preferences' && (
-                <PreferencesTab
                   profileData={state.profileData}
                   onFieldChange={state.handleFieldChange}
                   highlightRequired={state.effectiveHighlightRequired}

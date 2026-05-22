@@ -138,7 +138,6 @@ def _valid_profile_strings():
         "availability_to_start": s,
         "visa_sponsorship_required": "no",
         "working_language_pref": s,
-        "career_priority": "growth",
         "remote_preference": "remote",
         "professional_summary": s,
     }

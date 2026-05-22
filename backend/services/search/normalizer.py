@@ -30,7 +30,6 @@ _SOFT_PREFERENCE_MAPPINGS = {
     "target_industry": "industry",
     "target_location": "location",
     "target_company_type": "company_type",
-    "career_priority": "career_priority",
     "visa_sponsorship_required": "visa_sponsorship",
     "min_salary_fulltime": "min_salary",
     "target_salary": "target_salary",
@@ -416,19 +415,6 @@ async def normalize(
             else TaggedField()
         )
 
-    # ── Career priority ───────────────────────────────────────────
-    cp_val = nf.get("career_priority") or ef.get("career_priority")
-    if not cp_val and profile.get("career_priority"):
-        cp_val = profile["career_priority"]
-        pfb.append("career_priority")
-        career_priority = _tagged(str(cp_val), FieldSource.PROFILE)
-    else:
-        career_priority = (
-            _tagged(str(cp_val), _source_for("career_priority", expl, mode))
-            if cp_val
-            else TaggedField()
-        )
-
     # ── Industry ─────────────────────────────────────────────────
     industry = _resolve_industry(
         nf, ef, nm, profile, mode, expl,
@@ -796,7 +782,6 @@ async def normalize(
         location=location,
         role=role,
         company_type=company_type,
-        career_priority=career_priority,
         company_name=company_name,
         skills=skills,
         visa_sponsorship=visa,

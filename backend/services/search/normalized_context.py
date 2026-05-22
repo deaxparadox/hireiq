@@ -46,7 +46,6 @@ class NormalizedContext:
     location: TaggedField = field(default_factory=TaggedField)
     role: TaggedField = field(default_factory=TaggedField)
     company_type: TaggedField = field(default_factory=TaggedField)
-    career_priority: TaggedField = field(default_factory=TaggedField)
     company_name: TaggedField = field(default_factory=TaggedField)
     skills: TaggedField = field(default_factory=TaggedField)
 

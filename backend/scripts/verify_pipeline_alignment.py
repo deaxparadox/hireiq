@@ -581,7 +581,7 @@ def stage_6(schemas: Dict[str, Dict[str, str]]):
         "resume_skills", "target_role", "current_role", "target_industry",
         "target_location", "target_salary", "min_salary_fulltime",
         "remote_preference", "working_language_pref", "visa_sponsorship_required",
-        "target_company_type", "deal_breakers", "career_priority",
+        "target_company_type", "deal_breakers",
     ]
     missing_profile = [k for k in profile_reads if k not in profile_cols]
     _check(
@@ -778,7 +778,7 @@ def stage_7(client, ont_translator, user_id: str):
         "target_role", "target_industry", "target_location", "resume_skills",
         "remote_preference", "min_salary_fulltime", "target_company_type",
         "deal_breakers", "working_language_pref", "visa_sponsorship_required",
-        "career_priority", "current_role",
+        "current_role",
     ]
     for f in profile_fields_to_check:
         try:

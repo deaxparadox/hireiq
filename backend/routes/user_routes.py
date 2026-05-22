@@ -295,9 +295,6 @@ async def update_user_profile_endpoint(request: Request):
                             cleaned_profile[key] = cleaned_value
                         elif key == 'target_company_type' and cleaned_value in ['startup', 'scaleup', 'mid-size', 'enterprise', 'public', 'private']:
                             cleaned_profile[key] = cleaned_value
-                elif key == 'career_priority':
-                    if value is not None and value != "" and str(value).strip().lower() in ('growth', 'stability', 'balanced'):
-                        cleaned_profile[key] = str(value).strip().lower()
                 elif key == 'target_salary':
                     if value is not None and value != "":
                         try:

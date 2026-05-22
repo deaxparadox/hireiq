@@ -172,9 +172,6 @@ class UserProfile(BaseModel):
     visa_sponsorship_required: Optional[str] = Field(None, max_length=10, description="Visa sponsorship requirement: yes or no")
     working_language_pref: Optional[str] = Field(None, max_length=500, description="Preferred working languages (comma-separated)")
 
-    # Career preference (1) — replaced 6 priority sliders with single choice
-    career_priority: Optional[str] = Field(None, description="Career focus: growth, stability, or balanced")
-
     # New high-value fields (5)
     target_salary: Optional[int] = Field(None, ge=0, description="Target salary (min_salary_fulltime is floor)")
     deal_breakers: Optional[List[str]] = Field(default_factory=list, description="e.g. ['no fully onsite', 'no tobacco']")
@@ -229,7 +226,6 @@ class UserProfile(BaseModel):
         # Preferences (3)
         if self.visa_sponsorship_required: filled_fields += 1
         if self.working_language_pref: filled_fields += 1
-        if self.career_priority: filled_fields += 1
         # Deal breakers (1)
         if self.deal_breakers and len(self.deal_breakers) > 0: filled_fields += 1
         # Resume (5)
@@ -300,20 +296,6 @@ class CandidateProfile(BaseModel):
         return self.dict(exclude_none=True)
 
 
-def _normalize_career_priority_value(v: Any) -> Optional[str]:
-    """Map DB value to growth|stability|balanced; legacy/invalid values become None so profile load never 500s."""
-    if v is None:
-        return None
-    s = str(v).strip().lower()
-    if not s:
-        return None
-    allowed = ("growth", "stability", "balanced")
-    if s in allowed:
-        return s
-    # Legacy numeric strings (e.g. old career_growth_priority scale) — unknown codes treated as unset
-    return None
-
-
 class SearchBrief(BaseModel):
     """Agent-facing brief — drives search and matching. Never shared with employers."""
 
@@ -324,7 +306,6 @@ class SearchBrief(BaseModel):
     target_salary: Optional[int] = Field(None, ge=0, le=10_000_000)
     min_salary_fulltime: Optional[int] = Field(None, ge=0, le=10_000_000)
     remote_preference: Optional[str] = Field(None, max_length=20)
-    career_priority: Optional[str] = Field(None, max_length=20)
     deal_breakers: Optional[List[str]] = None
     visa_sponsorship_required: Optional[str] = Field(None, max_length=10)
     availability_to_start: Optional[str] = Field(None, max_length=20)
@@ -340,10 +321,6 @@ class SearchBrief(BaseModel):
         if str(v).strip().lower() not in allowed:
             raise ValueError(f"Must be one of: {allowed}")
         return str(v).strip().lower()
-
-    @validator("career_priority")
-    def validate_career_priority(cls, v):
-        return _normalize_career_priority_value(v)
 
     @validator("visa_sponsorship_required")
     def validate_visa(cls, v):
@@ -406,7 +383,7 @@ CANDIDATE_PROFILE_KEYS = frozenset({
 
 SEARCH_BRIEF_KEYS = frozenset({
     "target_role", "target_industry", "target_location", "target_company_type",
-    "target_salary", "min_salary_fulltime", "remote_preference", "career_priority",
+    "target_salary", "min_salary_fulltime", "remote_preference",
     "deal_breakers", "visa_sponsorship_required", "availability_to_start",
     "confidence_threshold_auto", "confidence_threshold_show", "confidence_threshold_watch",
 })
@@ -454,9 +431,6 @@ def _coerce_list_fields(profile: Dict[str, Any]) -> Dict[str, Any]:
         if isinstance(v, str):
             v = v.strip()
             out[k] = [s.strip() for s in v.replace("\n", ",").split(",") if s.strip()] if v else []
-    # Legacy DB values (e.g. career_priority "4" from old career_growth_priority scale)
-    if "career_priority" in out:
-        out["career_priority"] = _normalize_career_priority_value(out.get("career_priority"))
     return out
 
 
@@ -817,7 +791,6 @@ def validate_extraction_fields(fields: Dict[str, Any]) -> Dict[str, Any]:
         'remote_preference': lambda x: x in ['remote', 'hybrid', 'onsite', 'flexible'],
         'visa_sponsorship_required': lambda x: x in ['yes', 'no'],
         'working_language_pref': lambda x: isinstance(x, str) and len(x) > 0,
-        'career_priority': lambda x: isinstance(x, str) and x in ['growth', 'stability', 'balanced'],
         'deal_breakers': lambda x: isinstance(x, list),
         'confidence_threshold_auto': lambda x: isinstance(x, (int, float)) and 0 <= int(x) <= 100,
         'confidence_threshold_show': lambda x: isinstance(x, (int, float)) and 0 <= int(x) <= 100,

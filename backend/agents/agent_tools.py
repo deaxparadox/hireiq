@@ -314,7 +314,7 @@ def _validate_fields(data: dict[str, Any]) -> None:
         "resume_full_name", "resume_email", "target_role", "target_industry",
         "target_company_type", "target_location", "current_role",
         "availability_to_start", "visa_sponsorship_required",
-        "working_language_pref", "career_priority", "remote_preference",
+        "working_language_pref", "remote_preference",
         "professional_summary",
     ):
         str_fields[field] = str(data.get(field) or "")
@@ -445,7 +445,6 @@ class AkiraAgent(Agent):
         working_language_pref: str = "",
         min_salary_fulltime: int = 0,
         target_salary: int = 0,
-        career_priority: str = "",
         remote_preference: str = "",
         deal_breakers: str = "",
         resume_skills: str = "",
@@ -477,7 +476,6 @@ class AkiraAgent(Agent):
             "working_language_pref": working_language_pref,
             "min_salary_fulltime": min_salary_fulltime,
             "target_salary": target_salary,
-            "career_priority": career_priority,
             "remote_preference": remote_preference,
         }.items():
             if value not in (None, "", 0, [], {}):

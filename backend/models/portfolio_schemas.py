@@ -199,7 +199,6 @@ FIELD_DISPLAY_MAP = {
     "remote_preference": {"label": "Remote Preference", "type": "text", "icon": "map"},
     "visa_sponsorship_required": {"label": "Visa Sponsorship", "type": "text", "icon": "document"},
     "working_language_pref": {"label": "Working Languages", "type": "text", "icon": "language"},
-    "career_priority": {"label": "Career Priority", "type": "text", "icon": "chart-bar"},
     "deal_breakers": {"label": "Deal Breakers", "type": "list", "icon": "x-circle"},
 
     # ========================================================================

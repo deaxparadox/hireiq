@@ -80,8 +80,6 @@ def _build_user_profile(ctx: NormalizedContext) -> Dict[str, Any]:
         "target_salary": ctx.target_salary.value if ctx.target_salary else None,
         "target_company_type": (ctx.company_type.value if ctx.company_type
                                 else ctx.soft_preferences.get("company_type")),
-        "career_priority": (ctx.career_priority.value if ctx.career_priority
-                            else ctx.soft_preferences.get("career_priority")),
         "career_level": ctx.career_level.value if ctx.career_level else None,
         "cached_lmr_industries": ctx.cached_lmr_industries,
         "labor_market_research": ctx.labor_market_research,
@@ -282,55 +280,10 @@ def _sig_company_type(company: Dict, user_profile: Dict) -> Tuple[float, bool]:
     return (size_score * 0.7 + age_score * 0.3), False
 
 
-def _sig_career_priority(company: Dict, user_profile: Dict) -> Tuple[float, bool]:
-    """Score funding_stage + public/private against user's career_priority."""
-    pref = (user_profile.get("career_priority") or "").strip().lower()
-    if pref in ("1", "2"):
-        pref = "stability"
-    elif pref in ("4", "5"):
-        pref = "growth"
-    elif pref == "3":
-        pref = "balanced"
-
-    if not pref or pref == "balanced":
-        return 0.5, True
-
-    funding = (company.get("funding_stage") or "").lower()
-    company_type = (company.get("company_type") or "").lower()
-    is_growth = "growth" in pref
-    is_stability = "stability" in pref or "stable" in pref
-    if not is_growth and not is_stability:
-        return 0.5, True
-    if not funding and not company_type:
-        return 0.5, True
-
-    _EARLY_FUNDING = {"seed", "series a", "series b", "pre-seed", "angel"}
-    _LATE_FUNDING = {"series c", "series d", "series e", "ipo", "post-ipo", "public"}
-    is_early = any(kw in funding for kw in _EARLY_FUNDING)
-    is_late = any(kw in funding for kw in _LATE_FUNDING)
-    is_private = "private" in company_type
-    is_public = "public" in company_type
-
-    if is_growth:
-        funding_score = 1.0 if is_early else 0.4 if is_late else 0.5
-        type_score = 0.8 if is_private else 0.4 if is_public else 0.5
-        return (funding_score * 0.6 + type_score * 0.4), False
-    funding_score = 1.0 if is_late else 0.3 if is_early else 0.5
-    type_score = 1.0 if is_public else 0.4 if is_private else 0.5
-    return (funding_score * 0.6 + type_score * 0.4), False
-
-
 def _sig_attractiveness(company: Dict, user_profile: Dict) -> float:
-    """Combined company_type + career_priority signal."""
+    """Company type attractiveness signal."""
     ct, ct_null = _sig_company_type(company, user_profile)
-    cp, cp_null = _sig_career_priority(company, user_profile)
-    if ct_null and cp_null:
-        return 0.5
-    if ct_null:
-        return cp
-    if cp_null:
-        return ct
-    return ct * 0.5 + cp * 0.5
+    return 0.5 if ct_null else ct
 
 
 def _sig_hiring_activity(company: Dict) -> float:
@@ -937,8 +890,7 @@ _UNIFIED_WEIGHTS: Dict[str, float] = {
     "seniority_role":       0.15,
     "industry_alignment":   0.15,
     "location_proximity":   0.10,
-    "company_type":         0.10,
-    "career_priority":      0.10,
+    "company_type":         0.20,
 }
 
 LMR_INDUSTRY_BOOST = 0.05
@@ -1024,7 +976,6 @@ def compute_unified_score(
     ia, ia_n = _sig_industry_alignment(company, user_profile)
     lp, lp_n = _sig_location_proximity(company, user_profile)
     ct, ct_n = _sig_company_type(company, user_profile)
-    cp, cp_n = _sig_career_priority(company, user_profile)
 
     skill_score = sk if not sk_n else 0.5
     salary_score = sal if not sal_n else 0.5
@@ -1032,7 +983,6 @@ def compute_unified_score(
     industry_score = ia if not ia_n else 0.5
     location_score = lp if not lp_n else 0.5
     company_type_score = ct if not ct_n else 0.5
-    career_score = cp if not cp_n else 0.5
 
     raw = (
         skill_score * _UNIFIED_WEIGHTS["skill_overlap"]
@@ -1041,7 +991,6 @@ def compute_unified_score(
         + industry_score * _UNIFIED_WEIGHTS["industry_alignment"]
         + location_score * _UNIFIED_WEIGHTS["location_proximity"]
         + company_type_score * _UNIFIED_WEIGHTS["company_type"]
-        + career_score * _UNIFIED_WEIGHTS["career_priority"]
     )
 
     lmr_boost_applied = 0.0
@@ -1100,11 +1049,10 @@ def compute_unified_score(
         "industry_alignment":   industry_score,
         "location_proximity":   location_score,
         "company_type":         company_type_score,
-        "career_priority":      career_score,
         "lmr_boost":            lmr_boost_applied,
         "assessment_boost":     round(assessment_boost_applied, 4),
         "persona_category_boost": round(persona_category_boost_applied, 4),
-        "null_signals":         sum(1 for n in (sk_n, sal_n, sr_n, ia_n, lp_n, ct_n, cp_n) if n),
+        "null_signals":         sum(1 for n in (sk_n, sal_n, sr_n, ia_n, lp_n, ct_n) if n),
         "raw_weighted_01":      round(raw, 4),
         "deal_breaker":         False,
         "preference_penalty":   preference_penalty,

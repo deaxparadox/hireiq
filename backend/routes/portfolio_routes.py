@@ -31,7 +31,7 @@ _PROFILE_HASH_FIELDS = (
     "current_role", "target_role", "target_industry", "target_company_type",
     "target_location", "resume_education", "resume_work_experience",
     "resume_skills", "quantified_achievements", "professional_summary",
-    "career_priority", "deal_breakers", "remote_preference",
+    "deal_breakers", "remote_preference",
     "years_experience", "experience_level", "working_language_pref",
     "min_salary_fulltime", "target_salary",
 )
@@ -280,7 +280,7 @@ async def get_field_mappings():
         "categories": {
             "essential": ["current_role", "target_role", "target_industry", "target_company_type", "target_location"],
             "experience": ["resume_education", "resume_work_experience", "resume_skills", "quantified_achievements"],
-            "preferences": ["remote_preference", "target_industry", "target_company_type", "career_priority", "deal_breakers"],
+            "preferences": ["remote_preference", "target_industry", "target_company_type", "deal_breakers"],
             "additional": ["professional_summary", "min_salary_fulltime", "target_salary", "working_language_pref"],
         },
     }

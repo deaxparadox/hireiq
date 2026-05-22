@@ -77,7 +77,6 @@ def test_unified_ranker_has_expected_components():
         "salary_match",
         "seniority_role",
         "company_type",
-        "career_priority",
         "location_proximity",
         "industry_alignment",
     }

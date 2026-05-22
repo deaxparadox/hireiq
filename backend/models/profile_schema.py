@@ -89,7 +89,6 @@ OPTIONAL_FIELDS: list[str] = [
     "working_language_pref",
     "min_salary_fulltime",
     "target_salary",
-    "career_priority",
     "years_experience",
     "quantified_achievements",
 ]
@@ -121,7 +120,6 @@ FIELD_DISPLAY_NAMES: dict[str, str] = {
     "working_language_pref": "working language preference",
     "min_salary_fulltime": "minimum salary",
     "target_salary": "target salary",
-    "career_priority": "career priority",
     "years_experience": "years of experience",
     "quantified_achievements": "key achievements & metrics",
 }

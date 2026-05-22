@@ -418,7 +418,6 @@ class DatabaseAuthManager:
                 'remote_preference': profile_data.get('remote_preference'),
                 'visa_sponsorship_required': profile_data.get('visa_sponsorship_required'),
                 'working_language_pref': profile_data.get('working_language_pref'),
-                'career_priority': profile_data.get('career_priority'),
                 'deal_breakers': profile_data.get('deal_breakers'),
                 'quantified_achievements': profile_data.get('quantified_achievements'),
                 'professional_summary': profile_data.get('professional_summary'),
@@ -1126,7 +1125,7 @@ def calculate_profile_completion(profile_data: Dict[str, Any]) -> float:
     ALL_PROFILE_FIELDS = [
         'current_role', 'target_role', 'target_industry', 'target_company_type', 'target_location',
         'min_salary_fulltime', 'target_salary', 'availability_to_start', 'remote_preference',
-        'visa_sponsorship_required', 'working_language_pref', 'career_priority',
+        'visa_sponsorship_required', 'working_language_pref',
         'deal_breakers', 'resume_full_name', 'resume_email', 'resume_education',
         'resume_work_experience', 'resume_skills', 'quantified_achievements', 'professional_summary',
     ]

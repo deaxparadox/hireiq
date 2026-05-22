@@ -46,7 +46,6 @@ export const OPTIONAL_FIELDS = [
   'working_language_pref',
   'min_salary_fulltime',
   'target_salary',
-  'career_priority',
   'years_experience',
 ] as const;
 
@@ -75,7 +74,6 @@ export const FIELD_DISPLAY_NAMES: Record<string, string> = {
   working_language_pref: 'working language preference',
   min_salary_fulltime: 'minimum salary',
   target_salary: 'target salary',
-  career_priority: 'career priority',
   years_experience: 'years of experience',
 };
 

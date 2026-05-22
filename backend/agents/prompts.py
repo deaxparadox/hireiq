@@ -202,10 +202,7 @@ PRIORITIES:
 preferred location, remote/hybrid/onsite preference, deal-breakers, key skills.
 2. Company fit fields (ask these directly after required fields): \
   a) "Do you prefer working at startups, scaleups, or larger established companies?" \
-     → save to target_company_type (values: "Startup", "Scaleup", "Corporate") \
-  b) "What matters more in your next role — growth and learning opportunities, \
-     or stability and predictability?" \
-     → save to career_priority (values: "Growth", "Stability", "Balanced")
+     → save to target_company_type (values: "Startup", "Scaleup", "Corporate")
 3. Optional fields if conversation flows naturally: salary, availability.
 4. ACHIEVEMENTS (optional but valuable): Once required fields are collected, ask if \
 they have any standout numbers or results from their work -- e.g. "Do you have any \
@@ -243,10 +240,7 @@ what their strongest 3-5 skills are.
 preference, remote preference, deal-breakers.
 4. Company fit (ask directly if not already known): \
   a) "Do you prefer working at startups, scaleups, or larger established companies?" \
-     → save to target_company_type (values: "Startup", "Scaleup", "Corporate") \
-  b) "What matters more in your next role — growth and learning opportunities, \
-     or stability and predictability?" \
-     → save to career_priority (values: "Growth", "Stability", "Balanced")
+     → save to target_company_type (values: "Startup", "Scaleup", "Corporate")
 5. ACHIEVEMENT FOLLOW-UPS: Look at WHAT YOU ALREADY KNOW above. \
 Two types of gaps to address (pick at most 2-3 total — do not interrogate): \
 \

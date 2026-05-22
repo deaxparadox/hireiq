@@ -16,11 +16,10 @@ import {
 } from '@/lib/profileJourney';
 import type { ProfileData, ProfileFieldValue } from '@/types';
 
-export type TabKey = 'essential' | 'preferences' | 'resume' | 'persona' | 'private';
+export type TabKey = 'essential' | 'resume' | 'persona' | 'private';
 
 export const TABS: { key: TabKey; label: string; isPrivate?: boolean }[] = [
   { key: 'essential', label: 'Goal' },
-  { key: 'preferences', label: 'Preferences' },
   { key: 'resume', label: 'Resume' },
   { key: 'persona', label: 'Your Persona' },
   { key: 'private', label: 'Private notes', isPrivate: true },

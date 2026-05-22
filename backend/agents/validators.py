@@ -87,7 +87,6 @@ def validate_profile_string_lengths(
     availability_to_start: str,
     visa_sponsorship_required: str,
     working_language_pref: str,
-    career_priority: str = "",
     remote_preference: str = "",
     professional_summary: str = "",
 ) -> None:
@@ -106,7 +105,6 @@ def validate_profile_string_lengths(
         ("availability_to_start", availability_to_start),
         ("visa_sponsorship_required", visa_sponsorship_required),
         ("working_language_pref", working_language_pref),
-        ("career_priority", career_priority),
         ("remote_preference", remote_preference),
         ("professional_summary", professional_summary),
     ]:

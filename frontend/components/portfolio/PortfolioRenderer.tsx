@@ -187,7 +187,7 @@ const EXPERIENCE_TAG_BADGE: Record<string, string> = {
 const PROFILE_FIELDS = [
   'current_role', 'target_role', 'target_industry', 'target_company_type', 'target_location',
   'min_salary_fulltime', 'target_salary', 'availability_to_start', 'remote_preference',
-  'visa_sponsorship_required', 'working_language_pref', 'career_priority',
+  'visa_sponsorship_required', 'working_language_pref',
   'deal_breakers', 'resume_full_name', 'resume_email', 'resume_education',
   'resume_work_experience', 'resume_skills', 'quantified_achievements', 'professional_summary',
 ];
@@ -665,7 +665,6 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
             return s.charAt(0).toUpperCase() + s.slice(1);
           };
           const motivationEntries = [
-            { label: 'Career Priority', value: profileData.career_priority },
             { label: 'Preferred Company Type', value: profileData.target_company_type },
           ].filter(e => e.value != null && String(e.value).trim() !== '');
           if (motivationEntries.length === 0) return null;

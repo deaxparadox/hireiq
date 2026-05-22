@@ -21,7 +21,7 @@ _PROFILE_HASH_FIELDS = (
     "current_role", "target_role", "target_industry", "target_company_type",
     "target_location", "resume_education", "resume_work_experience",
     "resume_skills", "quantified_achievements", "professional_summary",
-    "career_priority", "deal_breakers", "remote_preference",
+    "deal_breakers", "remote_preference",
     "years_experience", "experience_level", "working_language_pref",
     "min_salary_fulltime", "target_salary",
 )

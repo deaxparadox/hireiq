@@ -6,7 +6,7 @@ import { type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '../custom-ui/ios-spinner';
 
-type TabKey = 'essential' | 'preferences' | 'resume' | 'persona' | 'private';
+type TabKey = 'essential' | 'resume' | 'persona' | 'private';
 
 interface TabDef {
   key: TabKey;

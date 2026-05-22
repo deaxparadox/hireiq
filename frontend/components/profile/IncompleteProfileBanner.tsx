@@ -5,7 +5,7 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import type { ProfileData } from '../../types';
 
-type TabKey = 'essential' | 'preferences' | 'resume' | 'persona' | 'private';
+type TabKey = 'essential' | 'resume' | 'persona' | 'private';
 
 interface IncompleteProfileBannerProps {
   profileData: ProfileData;

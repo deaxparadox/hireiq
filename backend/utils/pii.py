@@ -27,7 +27,6 @@ LLM_SAFE_FIELDS: Set[str] = {
     "quantified_achievements",
     "working_language_pref",
     "availability_to_start",
-    "career_priority",
     "remote_preference",
     "deal_breakers",
     "professional_summary",

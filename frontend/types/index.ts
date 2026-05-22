@@ -145,7 +145,6 @@ export interface ProfileData {
   remote_preference?: 'remote' | 'hybrid' | 'onsite' | 'flexible' | string;
   visa_sponsorship_required?: 'yes' | 'no' | string;
   working_language_pref?: string;
-  career_priority?: 'growth' | 'stability' | 'balanced' | string;
   deal_breakers?: string[];
   quantified_achievements?: string[];
   professional_summary?: string;

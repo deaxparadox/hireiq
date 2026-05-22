@@ -65,13 +65,13 @@ class TestSigAttractiveness:
 
     def test_startup_preference_small_company(self):
         company = {"employees_min": 30, "founded_year": 2022}
-        profile = {"target_company_type": "startup", "career_priority": ""}
+        profile = {"target_company_type": "startup"}
         score = _sig_attractiveness(company, profile)
         assert score > 0.7
 
     def test_corporate_preference_large_company(self):
         company = {"employees_min": 5000, "founded_year": 2000}
-        profile = {"target_company_type": "corporate", "career_priority": ""}
+        profile = {"target_company_type": "corporate"}
         score = _sig_attractiveness(company, profile)
         assert score > 0.7
 
@@ -213,7 +213,7 @@ class TestBackwardCompat:
             "jobs_by_class": {"A": [], "B": []},
             "has_matching_jobs": False,
         }
-        user_profile = {"resume_skills": [], "career_priority": ""}
+        user_profile = {"resume_skills": []}
 
         score_without, _ = compute_unified_score(
             company=company,

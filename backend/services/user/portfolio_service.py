@@ -1849,10 +1849,6 @@ class PortfolioGeneratorService:
         if profile_data.get("working_language_pref"):
             summary_parts.append(f"Languages: {profile_data['working_language_pref']}")
 
-        cp = (profile_data.get("career_priority") or "").strip().lower()
-        if cp in ("growth", "stability", "balanced"):
-            summary_parts.append(f"Career priority: {cp.capitalize()}")
-
         if profile_data.get("professional_summary"):
             summary_parts.append(f"Summary: {profile_data['professional_summary']}")
         if profile_data.get("remote_preference"):

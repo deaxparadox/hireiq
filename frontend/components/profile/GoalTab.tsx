@@ -40,7 +40,9 @@ const GOAL_FIELDS: ProfileFieldConfig[] = [
       { value: 'no', label: 'No' }
     ]
   },
-  { key: 'working_language_pref', label: 'Working Languages', type: 'text', required: false, placeholder: 'e.g., English, German' }
+  { key: 'working_language_pref', label: 'Working Languages', type: 'text', required: false, placeholder: 'e.g., English, German' },
+  { key: 'deal_breakers_header', label: 'Deal-breakers', type: 'header', hint: 'e.g. no fully onsite, no tobacco companies' },
+  { key: 'deal_breakers', label: 'Deal-breakers', type: 'tags', required: false, placeholder: 'Add one per line or comma-separated' },
 ];
 
 interface GoalTabProps {
@@ -67,6 +69,10 @@ export default function GoalTab({ profileData, onFieldChange, highlightRequired 
     {
       headerKey: 'requirements_header',
       fieldKeys: ['visa_sponsorship_required', 'working_language_pref'],
+    },
+    {
+      headerKey: 'deal_breakers_header',
+      fieldKeys: ['deal_breakers'],
     },
   ] as const;
 
