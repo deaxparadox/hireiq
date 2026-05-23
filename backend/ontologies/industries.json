@@ -2141,7 +2141,6 @@
         "Movies, Videos, and Sound",
         "Newspaper Publishing",
         "Online Audio and Video Media",
-        "Physical, Occupational and Speech Therapists",
         "Technical and Vocational Training",
         "Technology, Information and Internet",
         "Technology, Information and Media"
@@ -5543,9 +5542,11 @@
         "Environmental Services"
       ],
       "db_labels": [
-        "Renewable Energy Power Generation",
-        "Renewables & Environment",
-        "Services for Renewable Energy"
+        "Oil & Gas",
+        "Oil and Gas",
+        "Petroleum",
+        "Energy",
+        "Oil, Gas, and Consumable Fuels"
       ],
       "naics_codes": [
         "10"
@@ -6557,15 +6558,10 @@
             "carrier relations"
           ],
           "db_labels": [
-            "Wholesale",
-            "Wholesale Apparel and Sewing Supplies",
-            "Wholesale Computer Equipment",
-            "Wholesale Food and Beverage",
-            "Wholesale Luxury Goods and Jewelry",
-            "Wholesale Machinery",
-            "Wholesale Petroleum and Petroleum Products",
-            "Wholesale Photography Equipment and Supplies",
-            "Wholesale Recyclable Materials"
+            "Telecommunications",
+            "Wholesale Telecommunications",
+            "Carrier Services",
+            "Network Interconnection"
           ],
           "naics_codes": []
         },
@@ -6817,7 +6813,8 @@
       "description": "Stub entry for Battery Energy Storage - needs enrichment",
       "synonyms": [],
       "db_labels": [
-        "Chemicals",
+        "Battery Technology",
+        "Energy Storage",
         "Electrical/Electronic Manufacturing"
       ],
       "naics_codes": [],
@@ -9685,7 +9682,11 @@
         "civil engineering"
       ],
       "db_labels": [
-        "Robotics Engineering"
+        "Architecture & Planning",
+        "Architecture and Planning",
+        "Civil Engineering",
+        "Engineering Services",
+        "Structural Engineering"
       ],
       "naics_codes": [
         "5413"

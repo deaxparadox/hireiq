@@ -60,7 +60,6 @@
             "San Francisco Bay Area, CA",
             "San Francisco, CA, USA",
             "San Jose, CA, USA",
-            "Santa Barbara, CA",
             "Santa Clara, CA",
             "Sunnyvale, CA, USA"
           ]
@@ -132,8 +131,6 @@
             "washington state"
           ],
           "db_labels": [
-            "Beaverton, Oregon",
-            "Beaverton, Oregon, United States",
             "Bellevue, WA, USA",
             "Bellevue, Washington",
             "Kirkland, WA",
@@ -141,7 +138,8 @@
             "Redmond, WA, USA",
             "Redmond, Washington",
             "Seattle, WA, USA",
-            "Seattle, Washington"
+            "Seattle, Washington",
+            "Tacoma, WA, USA"
           ]
         },
         "boston": {
@@ -166,7 +164,6 @@
             "Cambridge, MA, USA",
             "Cambridge, Massachusetts",
             "Needham, Massachusetts",
-            "Rockville, Maryland",
             "Somerville, MA, USA",
             "Somerville, Massachusetts",
             "Waltham, MA, USA"
@@ -219,21 +216,16 @@
             "denver colorado",
             "denver co",
             "boulder",
-            "salt lake city",
-            "utah",
             "colorado",
-            "denver",
-            "salt lake"
+            "denver"
           ],
           "db_labels": [
             "Boulder, CO, USA",
             "Broomfield, CO",
             "Denver, CO, USA",
-            "Lehi, Utah",
-            "Louisville, CO",
-            "Salt Lake City",
-            "Salt Lake City, UT",
-            "Salt Lake City, Utah"
+            "Denver, Colorado",
+            "Lakewood, CO",
+            "Louisville, CO"
           ]
         },
         "atlanta": {
@@ -273,13 +265,13 @@
             "minnesota",
             "ohio",
             "iowa",
-            "las vegas"
+            "indiana"
           ],
           "db_labels": [
             "Columbus, OH, USA",
             "Eagan, MN",
             "Independence, Ohio",
-            "Las Vegas",
+            "Indianapolis, IN, USA",
             "Minneapolis, MN, USA",
             "St. Louis, MO",
             "St. Louis, Missouri",
@@ -544,7 +536,9 @@
             "ca state"
           ],
           "db_labels": [
-            "California, Netherlands, Western Europe, Europe"
+            "CA, United States",
+            "California, USA",
+            "California, United States"
           ]
         },
         "texas": {
@@ -728,7 +722,7 @@
             "ontario"
           ],
           "db_labels": [
-            "Burnaby, British Columbia, Canada",
+            "Hamilton, ON, Canada",
             "Kitchener, Ontario",
             "Ottawa, ON, Canada",
             "Waterloo, ON, Canada"
@@ -944,8 +938,8 @@
           "db_labels": [
             "Dusseldorf, Germany",
             "Düsseldorf, Germany",
-            "Düsseldorf, North Rhine-Westphalia, Germany",
-            "Köln, Deutschland"
+            "Düsseldorf, Nordrhein-Westfalen, Germany",
+            "Düsseldorf, North Rhine-Westphalia, Germany"
           ]
         },
         "stuttgart": {
@@ -1112,7 +1106,6 @@
             "Egmond-Binnen, North Holland, Netherlands",
             "Haarlem, North Holland, Netherlands",
             "Halfweg, North Holland, Netherlands",
-            "Harderwijk, North Holland, Netherlands",
             "Heemskerk, North Holland, Netherlands",
             "Heerhugowaard, North Holland, Netherlands",
             "Hilversum, North Holland, Netherlands",
@@ -5357,7 +5350,6 @@
         "wfh"
       ],
       "db_labels": [
-        "Asgard, VH",
         "Global",
         "Planet Earth",
         "Remote",
@@ -5451,7 +5443,12 @@
         "eastern europe"
       ],
       "db_labels": [
-        "St. Petersburg, Russia"
+        "Central Europe",
+        "Europe",
+        "European Region",
+        "Northern Europe",
+        "Southern Europe",
+        "Western Europe"
       ],
       "included_countries": [
         "united_kingdom",

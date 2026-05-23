@@ -1299,8 +1299,7 @@
       ],
       "db_labels": [
         "Afrikaans",
-        "af",
-        "afrikaans"
+        "af"
       ],
       "iso_639_1": "af",
       "iso_639_2": "afr",
@@ -1321,10 +1320,9 @@
         "senegalese"
       ],
       "db_labels": [
+        "Senegalese",
         "Wolof",
-        "senegalese",
-        "wo",
-        "wolof"
+        "wo"
       ],
       "iso_639_1": "wo",
       "iso_639_2": "wol",
@@ -1347,7 +1345,6 @@
       ],
       "db_labels": [
         "Burmese",
-        "burmese",
         "my",
         "မြန်မာဘာသာ"
       ],
@@ -1370,8 +1367,8 @@
         "ភាសាខ្មែរ"
       ],
       "db_labels": [
+        "Cambodian",
         "Khmer",
-        "cambodian",
         "km",
         "ភាសាខ្មែរ"
       ],
@@ -1395,7 +1392,7 @@
       ],
       "db_labels": [
         "Lao",
-        "laotian",
+        "Laotian",
         "lo",
         "ພາສາລາວ"
       ],
@@ -1419,9 +1416,9 @@
       ],
       "db_labels": [
         "Catalan",
+        "Valencian",
         "ca",
-        "català",
-        "valencian"
+        "català"
       ],
       "iso_639_1": "ca",
       "iso_639_2": "cat",
@@ -1483,7 +1480,7 @@
       ],
       "db_labels": [
         "Lithuanian",
-        "lietuvų",
+        "lietuvių",
         "lt"
       ],
       "iso_639_1": "lt",

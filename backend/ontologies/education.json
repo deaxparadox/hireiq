@@ -4635,7 +4635,10 @@
             "user experience"
           ],
           "db_labels": [
-            "HCI Studies"
+            "HCI Studies",
+            "Human-Computer Interaction",
+            "Interaction Design Program",
+            "User Experience Research"
           ],
           "related_fields": [
             "computer_science",
@@ -5768,7 +5771,7 @@
             "5-year law"
           ],
           "db_labels": [
-            "B A L L B",
+            "BA LLB",
             "Bachelor Of Arts Bachelor Of Laws",
             "Five Year Law Program",
             "Integrated Law Degree"
