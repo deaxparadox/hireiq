@@ -598,6 +598,26 @@ def _create_location_nodes(
 # CROSS-MAPPING EDGE HELPERS
 # ============================================
 
+
+def _resolve_profession_node(graph: "KnowledgeGraph", prof_key: str) -> Optional[str]:
+    """Resolve profession node ID, handling plural->singular key mismatch.
+
+    Several mapping files (skill_profession_mappings, profession_to_industries,
+    education_to_professions, industry_to_professions) use plural keys like
+    "product_managers" while professions.json defines singular keys like
+    "product_manager". This helper tries the given key first, then falls back
+    to the singular form (strip trailing 's').
+    """
+    node_id = f"profession:{prof_key}"
+    if graph.has_node(node_id):
+        return node_id
+    if prof_key.endswith("s"):
+        alt = f"profession:{prof_key[:-1]}"
+        if graph.has_node(alt):
+            return alt
+    return None
+
+
 def _create_edu_profession_edges(
     graph: KnowledgeGraph, cache: "OntologyCache"
 ) -> int:
@@ -625,8 +645,8 @@ def _create_edu_profession_edges(
                 if not isinstance(prof, dict):
                     continue
                 prof_key = prof.get("to_key", "")
-                dst = f"profession:{prof_key}"
-                if not graph.has_node(dst):
+                dst = _resolve_profession_node(graph, prof_key)
+                if dst is None:
                     skipped += 1
                     continue
 
@@ -687,8 +707,8 @@ def _create_profession_industry_edges(
     for prof_key, prof_data in mappings.items():
         if not isinstance(prof_data, dict):
             continue
-        src = f"profession:{prof_key}"
-        if not graph.has_node(src):
+        src = _resolve_profession_node(graph, prof_key)
+        if src is None:
             skipped += 1
             continue
 
@@ -760,8 +780,8 @@ def _create_industry_profession_edges(
             if not isinstance(prof, dict):
                 continue
             prof_key = prof.get("profession_key", "")
-            dst = f"profession:{prof_key}"
-            if not graph.has_node(dst):
+            dst = _resolve_profession_node(graph, prof_key)
+            if dst is None:
                 skipped += 1
                 continue
 
@@ -853,8 +873,8 @@ def _create_skill_profession_edges(
     for prof_key, prof_data in mappings.items():
         if not isinstance(prof_data, dict):
             continue
-        prof_node = f"profession:{prof_key}"
-        if not graph.has_node(prof_node):
+        prof_node = _resolve_profession_node(graph, prof_key)
+        if prof_node is None:
             skipped += 1
             continue
 
@@ -934,13 +954,13 @@ def _create_career_transition_edges(
             continue
         from_key = t.get("from_profession", "")
         to_key = t.get("to_profession", "")
-        src = f"profession:{from_key}"
-        dst = f"profession:{to_key}"
+        src = _resolve_profession_node(graph, from_key)
+        dst = _resolve_profession_node(graph, to_key)
 
-        if not graph.has_node(src):
+        if src is None:
             skipped += 1
             continue
-        if not graph.has_node(dst):
+        if dst is None:
             skipped += 1
             continue
 
