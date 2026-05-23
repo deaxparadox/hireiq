@@ -27,8 +27,12 @@ _PROFILE_HASH_FIELDS = (
 )
 
 
+_PERSONA_CACHE_VERSION = "v2"
+
+
 def _profile_hash(profile: Dict[str, Any]) -> str:
     relevant = {k: profile.get(k) for k in _PROFILE_HASH_FIELDS if profile.get(k) is not None}
+    relevant["_cache_version"] = _PERSONA_CACHE_VERSION
     blob = json.dumps(relevant, sort_keys=True, default=str).encode()
     return hashlib.sha256(blob).hexdigest()[:16]
 

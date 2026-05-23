@@ -6066,6 +6066,77 @@
                 "Resilience"
               ],
               "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK6888",
+              "name": "Memory & Order Recall",
+              "type": "soft",
+              "synonyms": [
+                "Order Memory",
+                "Recall Ability"
+              ],
+              "description": "Ability to remember and accurately recall orders, details, and sequences",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK6889",
+              "name": "Physical Stamina & Endurance",
+              "type": "soft",
+              "synonyms": [
+                "Physical Stamina",
+                "Physical Endurance",
+                "Physical Fitness"
+              ],
+              "description": "Ability to sustain physical effort over extended periods",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK6892",
+              "name": "General Software Proficiency",
+              "type": "tool",
+              "synonyms": [
+                "Computer Literacy",
+                "Software Skills",
+                "Digital Literacy"
+              ],
+              "description": "General proficiency with common software applications and digital tools",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK6893",
+              "name": "Speed & Efficiency",
+              "type": "soft",
+              "synonyms": [
+                "Work Speed",
+                "Task Efficiency",
+                "Fast-Paced Work"
+              ],
+              "description": "Ability to work quickly and efficiently under time pressure",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
             }
           ]
         },
@@ -6157,6 +6228,24 @@
                 "ei"
               ],
               "related_skills": []
+            },
+            {
+              "id": "SK6890",
+              "name": "Political Acumen & Contextual Awareness",
+              "type": "soft",
+              "synonyms": [
+                "Political Acumen",
+                "Contextual Awareness",
+                "Political Sensitivity"
+              ],
+              "description": "Understanding political dynamics and contextual factors in decision-making",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
             }
           ]
         },
@@ -17038,6 +17127,42 @@
                 "event certification"
               ],
               "related_skills": []
+            },
+            {
+              "id": "SK6887",
+              "name": "Drink Preparation & Mixology",
+              "type": "domain",
+              "synonyms": [
+                "Mixology",
+                "Bartending",
+                "Cocktail Making"
+              ],
+              "description": "Knowledge of drink preparation techniques, cocktail recipes, and bar operations",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
+            },
+            {
+              "id": "SK6891",
+              "name": "Responsible Alcohol Service",
+              "type": "domain",
+              "synonyms": [
+                "RSA",
+                "TIPS Certification",
+                "Responsible Service of Alcohol"
+              ],
+              "description": "Knowledge of responsible alcohol service regulations and practices",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "demand_trend": "stable"
             }
           ]
         }

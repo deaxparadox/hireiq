@@ -28,7 +28,7 @@
       "professions": [
         {
           "profession_key": "chefs",
-          "canonical_name": "Chefs and Head Cooks",
+          "canonical_name": "Chefs",
           "role_type": "core"
         },
         {
@@ -57,8 +57,8 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "musicians",
-          "canonical_name": "Musicians and Singers",
+          "profession_key": "musician",
+          "canonical_name": "Musician",
           "role_type": "support"
         },
         {
@@ -67,8 +67,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "digital_marketers",
-          "canonical_name": "Digital Marketing Specialists",
+          "profession_key": "digital_marketer",
+          "canonical_name": "Digital Marketer",
           "role_type": "support"
         },
         {
@@ -272,8 +272,8 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "support"
         },
         {
@@ -307,13 +307,13 @@
       "canonical_name": "Advertising, Public Relations & Related Services",
       "professions": [
         {
-          "profession_key": "marketing_managers",
-          "canonical_name": "Marketing Managers",
+          "profession_key": "marketing_manager",
+          "canonical_name": "Marketing Manager",
           "role_type": "specialist"
         },
         {
-          "profession_key": "digital_marketers",
-          "canonical_name": "Digital Marketing Specialists",
+          "profession_key": "digital_marketer",
+          "canonical_name": "Digital Marketer",
           "role_type": "core"
         },
         {
@@ -352,16 +352,6 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "army_soldiers",
-          "canonical_name": "Military Personnel",
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "security_guards",
-          "canonical_name": "Security Guards",
-          "role_type": "specialist"
-        },
-        {
           "profession_key": "security_guards",
           "canonical_name": "Security Guards",
           "role_type": "specialist"
@@ -379,11 +369,6 @@
         {
           "profession_key": "security_engineer",
           "canonical_name": "Security Engineer",
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "cybersecurity_specialists",
-          "canonical_name": "Cybersecurity Specialists",
           "role_type": "specialist"
         },
         {
@@ -461,11 +446,6 @@
     "agtech": {
       "canonical_name": "Agricultural Technology & Precision Farming",
       "professions": [
-        {
-          "profession_key": "agricultural_scientists",
-          "canonical_name": "Agricultural Scientists",
-          "role_type": "specialist"
-        },
         {
           "profession_key": "agricultural_scientists",
           "canonical_name": "Agricultural Scientists",
@@ -582,8 +562,8 @@
       "canonical_name": "Architectural, Engineering & Related Services",
       "professions": [
         {
-          "profession_key": "architects",
-          "canonical_name": "Architects",
+          "profession_key": "architect",
+          "canonical_name": "Architect",
           "role_type": "core"
         },
         {
@@ -602,18 +582,18 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "civil_engineers",
-          "canonical_name": "Civil Engineers",
+          "profession_key": "civil_engineer",
+          "canonical_name": "Civil Engineer",
           "role_type": "core"
         },
         {
           "profession_key": "engineers",
-          "canonical_name": "Science & Engineering Professionals",
+          "canonical_name": "Engineers (General)",
           "role_type": "core"
         },
         {
-          "profession_key": "mechanical_engineers",
-          "canonical_name": "Mechanical Engineers",
+          "profession_key": "mechanical_engineer",
+          "canonical_name": "Mechanical Engineer",
           "role_type": "core"
         }
       ]
@@ -627,8 +607,8 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "architects",
-          "canonical_name": "Architects",
+          "profession_key": "architect",
+          "canonical_name": "Architect",
           "role_type": "specialist"
         }
       ]
@@ -642,18 +622,18 @@
           "role_type": "core"
         },
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "core"
         },
         {
-          "profession_key": "data_scientists",
-          "canonical_name": "Data Scientists",
+          "profession_key": "data_scientist",
+          "canonical_name": "Data Scientist",
           "role_type": "core"
         },
         {
           "profession_key": "machine_learning_engineer",
-          "canonical_name": "Machine Learning Engineers",
+          "canonical_name": "Machine Learning Engineer",
           "role_type": "core"
         }
       ]
@@ -662,8 +642,8 @@
       "canonical_name": "Arts, Entertainment & Recreation",
       "professions": [
         {
-          "profession_key": "musicians",
-          "canonical_name": "Musicians and Singers",
+          "profession_key": "musician",
+          "canonical_name": "Musician",
           "role_type": "core"
         },
         {
@@ -687,8 +667,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "technical_writers",
-          "canonical_name": "Technical Writers",
+          "profession_key": "technical_writer",
+          "canonical_name": "Technical Writer",
           "role_type": "core"
         },
         {
@@ -702,8 +682,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "video_editors",
-          "canonical_name": "Video Editors",
+          "profession_key": "video_editor",
+          "canonical_name": "Video Editor",
           "role_type": "core"
         },
         {
@@ -712,8 +692,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "photographers",
-          "canonical_name": "Photographers",
+          "profession_key": "photographer",
+          "canonical_name": "Photographer",
           "role_type": "core"
         },
         {
@@ -732,8 +712,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "interaction_designers",
-          "canonical_name": "Interaction Designers",
+          "profession_key": "interaction_designer",
+          "canonical_name": "Interaction Designer",
           "role_type": "core"
         },
         {
@@ -748,17 +728,17 @@
         },
         {
           "profession_key": "chefs",
-          "canonical_name": "Chefs and Head Cooks",
+          "canonical_name": "Chefs",
           "role_type": "support"
         },
         {
-          "profession_key": "product_designers",
-          "canonical_name": "Product Designers",
+          "profession_key": "product_designer",
+          "canonical_name": "Product Designer",
           "role_type": "support"
         },
         {
-          "profession_key": "digital_marketers",
-          "canonical_name": "Digital Marketing Specialists",
+          "profession_key": "digital_marketer",
+          "canonical_name": "Digital Marketer",
           "role_type": "support"
         },
         {
@@ -917,8 +897,8 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "chemical_engineers",
-          "canonical_name": "Chemical Engineers",
+          "profession_key": "chemical_engineer",
+          "canonical_name": "Chemical Engineer",
           "role_type": "specialist"
         },
         {
@@ -967,8 +947,8 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "civil_engineers",
-          "canonical_name": "Civil Engineers",
+          "profession_key": "civil_engineer",
+          "canonical_name": "Civil Engineer",
           "role_type": "specialist"
         }
       ]
@@ -1037,8 +1017,8 @@
       "canonical_name": "Heavy & Civil Engineering Construction",
       "professions": [
         {
-          "profession_key": "civil_engineers",
-          "canonical_name": "Civil Engineers",
+          "profession_key": "civil_engineer",
+          "canonical_name": "Civil Engineer",
           "role_type": "specialist"
         }
       ]
@@ -1192,18 +1172,18 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
           "profession_key": "software_engineer",
-          "canonical_name": "Software & Applications Developers",
+          "canonical_name": "Software Engineer",
           "role_type": "core"
         },
         {
@@ -1227,8 +1207,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "civil_engineers",
-          "canonical_name": "Civil Engineers",
+          "profession_key": "civil_engineer",
+          "canonical_name": "Civil Engineer",
           "role_type": "core"
         },
         {
@@ -1267,23 +1247,23 @@
           "role_type": "core"
         },
         {
-          "profession_key": "plumbers",
-          "canonical_name": "Plumbers",
+          "profession_key": "plumber",
+          "canonical_name": "Plumber",
           "role_type": "core"
         },
         {
-          "profession_key": "hvac_technicians",
-          "canonical_name": "HVAC Technicians",
+          "profession_key": "hvac_technician",
+          "canonical_name": "Hvac Technician",
           "role_type": "core"
         },
         {
-          "profession_key": "carpenters",
-          "canonical_name": "Carpenters",
+          "profession_key": "carpenter",
+          "canonical_name": "Carpenter",
           "role_type": "core"
         },
         {
-          "profession_key": "welders",
-          "canonical_name": "Welders",
+          "profession_key": "welder",
+          "canonical_name": "Welder",
           "role_type": "core"
         },
         {
@@ -1297,8 +1277,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "electricians",
-          "canonical_name": "Electricians",
+          "profession_key": "electrician",
+          "canonical_name": "Electrician",
           "role_type": "core"
         },
         {
@@ -1307,8 +1287,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "architects",
-          "canonical_name": "Architects",
+          "profession_key": "architect",
+          "canonical_name": "Architect",
           "role_type": "core"
         },
         {
@@ -1318,11 +1298,11 @@
         },
         {
           "profession_key": "engineers",
-          "canonical_name": "Science & Engineering Professionals",
+          "canonical_name": "Engineers (General)",
           "role_type": "core"
         },
         {
-          "profession_key": "project_managers",
+          "profession_key": "project_manager",
           "canonical_name": "Project Manager",
           "role_type": "project_management"
         },
@@ -1337,13 +1317,13 @@
           "role_type": "support"
         },
         {
-          "profession_key": "chemical_engineers",
-          "canonical_name": "Chemical Engineers",
+          "profession_key": "chemical_engineer",
+          "canonical_name": "Chemical Engineer",
           "role_type": "support"
         },
         {
-          "profession_key": "environmental_engineers",
-          "canonical_name": "Environmental Engineers",
+          "profession_key": "environmental_engineer",
+          "canonical_name": "Environmental Engineer",
           "role_type": "support"
         },
         {
@@ -1357,8 +1337,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "aerospace_engineers",
-          "canonical_name": "Aerospace Engineers",
+          "profession_key": "aerospace_engineer",
+          "canonical_name": "Aerospace Engineer",
           "role_type": "support"
         },
         {
@@ -1372,8 +1352,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "manufacturing_engineers",
-          "canonical_name": "Manufacturing Engineers",
+          "profession_key": "manufacturing_engineer",
+          "canonical_name": "Manufacturing Engineer",
           "role_type": "support"
         },
         {
@@ -1387,8 +1367,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "mechanical_engineers",
-          "canonical_name": "Mechanical Engineers",
+          "profession_key": "mechanical_engineer",
+          "canonical_name": "Mechanical Engineer",
           "role_type": "support"
         },
         {
@@ -1397,8 +1377,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "electrical_engineers",
-          "canonical_name": "Electrical Engineers",
+          "profession_key": "electrical_engineer",
+          "canonical_name": "Electrical Engineer",
           "role_type": "support"
         },
         {
@@ -1475,11 +1455,6 @@
           "profession_key": "content_marketers",
           "canonical_name": "Content Marketing Specialists",
           "role_type": "specialist"
-        },
-        {
-          "profession_key": "content_marketers",
-          "canonical_name": "Content Marketing Specialists",
-          "role_type": "specialist"
         }
       ]
     },
@@ -1547,26 +1522,6 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "devsecops_engineer",
-          "canonical_name": "DevSecOps Engineer",
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "security_guards",
-          "canonical_name": "Security Guards",
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "security_guards",
-          "canonical_name": "Security Guards",
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "security_guards",
-          "canonical_name": "Security Guards",
-          "role_type": "specialist"
-        },
-        {
           "profession_key": "security_guards",
           "canonical_name": "Security Guards",
           "role_type": "specialist"
@@ -1580,26 +1535,6 @@
           "profession_key": "security_engineer",
           "canonical_name": "Security Engineer",
           "role_type": "specialist"
-        },
-        {
-          "profession_key": "security_engineer",
-          "canonical_name": "Security Engineer",
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "cybersecurity_specialists",
-          "canonical_name": "Cybersecurity Specialists",
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "cybersecurity_specialists",
-          "canonical_name": "Cybersecurity Specialists",
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "cybersecurity_specialists",
-          "canonical_name": "Cybersecurity Specialists",
-          "role_type": "specialist"
         }
       ]
     },
@@ -1612,7 +1547,7 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "cloud_architects",
+          "profession_key": "cloud_architect",
           "canonical_name": "Cloud Architect",
           "role_type": "specialist"
         }
@@ -1637,8 +1572,8 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "product_designers",
-          "canonical_name": "Product Designers",
+          "profession_key": "product_designer",
+          "canonical_name": "Product Designer",
           "role_type": "specialist"
         }
       ]
@@ -1657,8 +1592,8 @@
       "canonical_name": "Digital Design",
       "professions": [
         {
-          "profession_key": "product_designers",
-          "canonical_name": "Product Designers",
+          "profession_key": "product_designer",
+          "canonical_name": "Product Designer",
           "role_type": "specialist"
         }
       ]
@@ -1742,7 +1677,7 @@
       "canonical_name": "Educational Services",
       "professions": [
         {
-          "profession_key": "academic_advisors",
+          "profession_key": "academic_advisor",
           "canonical_name": "Academic Advisor",
           "role_type": "education"
         },
@@ -1762,7 +1697,7 @@
           "role_type": "core"
         },
         {
-          "profession_key": "instructional_designers",
+          "profession_key": "instructional_designer",
           "canonical_name": "Instructional Designer",
           "role_type": "learning_development"
         },
@@ -1862,8 +1797,8 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "musicians",
-          "canonical_name": "Musicians and Singers",
+          "profession_key": "musician",
+          "canonical_name": "Musician",
           "role_type": "support"
         },
         {
@@ -1882,8 +1817,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "physical_therapists",
-          "canonical_name": "Physical Therapists",
+          "profession_key": "physical_therapist",
+          "canonical_name": "Physical Therapist",
           "role_type": "support"
         },
         {
@@ -1922,8 +1857,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "medical_technologists",
-          "canonical_name": "Medical Laboratory Scientists",
+          "profession_key": "medical_technologist",
+          "canonical_name": "Medical Technologist",
           "role_type": "support"
         },
         {
@@ -1948,7 +1883,7 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "support"
         },
         {
@@ -1972,8 +1907,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "video_editors",
-          "canonical_name": "Video Editors",
+          "profession_key": "video_editor",
+          "canonical_name": "Video Editor",
           "role_type": "support"
         },
         {
@@ -1982,8 +1917,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "photographers",
-          "canonical_name": "Photographers",
+          "profession_key": "photographer",
+          "canonical_name": "Photographer",
           "role_type": "support"
         },
         {
@@ -2037,8 +1972,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "veterinarians",
-          "canonical_name": "Veterinarians",
+          "profession_key": "veterinarian",
+          "canonical_name": "Veterinarian",
           "role_type": "support"
         },
         {
@@ -2058,7 +1993,7 @@
         },
         {
           "profession_key": "chefs",
-          "canonical_name": "Chefs and Head Cooks",
+          "canonical_name": "Chefs",
           "role_type": "support"
         },
         {
@@ -2067,8 +2002,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "blockchain_developers",
-          "canonical_name": "Blockchain Developers",
+          "profession_key": "blockchain_developer",
+          "canonical_name": "Blockchain Developer",
           "role_type": "support"
         },
         {
@@ -2077,8 +2012,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "robotics_engineers",
-          "canonical_name": "Robotics Engineers",
+          "profession_key": "robotics_engineer",
+          "canonical_name": "Robotics Engineer",
           "role_type": "support"
         },
         {
@@ -2092,8 +2027,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "biomedical_engineers",
-          "canonical_name": "Biomedical Engineers",
+          "profession_key": "biomedical_engineer",
+          "canonical_name": "Biomedical Engineer",
           "role_type": "support"
         },
         {
@@ -2107,8 +2042,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "digital_marketers",
-          "canonical_name": "Digital Marketing Specialists",
+          "profession_key": "digital_marketer",
+          "canonical_name": "Digital Marketer",
           "role_type": "support"
         },
         {
@@ -2137,18 +2072,18 @@
           "role_type": "specialized"
         },
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "support"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "support"
         },
         {
           "profession_key": "software_engineer",
-          "canonical_name": "Software & Applications Developers",
+          "canonical_name": "Software Engineer",
           "role_type": "support"
         },
         {
@@ -2162,13 +2097,13 @@
           "role_type": "support"
         },
         {
-          "profession_key": "architects",
-          "canonical_name": "Architects",
+          "profession_key": "architect",
+          "canonical_name": "Architect",
           "role_type": "specialized"
         },
         {
-          "profession_key": "product_managers",
-          "canonical_name": "Product Managers",
+          "profession_key": "product_manager",
+          "canonical_name": "Product Manager",
           "role_type": "emerging"
         },
         {
@@ -2180,6 +2115,21 @@
           "profession_key": "ai_specialists",
           "canonical_name": "Artificial Intelligence & Machine Learning Specialists",
           "role_type": "emerging"
+        },
+        {
+          "profession_key": "doctors",
+          "canonical_name": "Doctors",
+          "role_type": "support"
+        },
+        {
+          "profession_key": "researchers",
+          "canonical_name": "Researchers",
+          "role_type": "specialist"
+        },
+        {
+          "profession_key": "teachers",
+          "canonical_name": "Teachers",
+          "role_type": "specialist"
         }
       ]
     },
@@ -2212,13 +2162,13 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "electricians",
-          "canonical_name": "Electricians",
+          "profession_key": "electrician",
+          "canonical_name": "Electrician",
           "role_type": "specialist"
         },
         {
-          "profession_key": "electrical_engineers",
-          "canonical_name": "Electrical Engineers",
+          "profession_key": "electrical_engineer",
+          "canonical_name": "Electrical Engineer",
           "role_type": "specialist"
         }
       ]
@@ -2237,8 +2187,8 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "electrical_engineers",
-          "canonical_name": "Electrical Engineers",
+          "profession_key": "electrical_engineer",
+          "canonical_name": "Electrical Engineer",
           "role_type": "specialist"
         }
       ]
@@ -2262,13 +2212,13 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "electricians",
-          "canonical_name": "Electricians",
+          "profession_key": "electrician",
+          "canonical_name": "Electrician",
           "role_type": "specialist"
         },
         {
-          "profession_key": "electrical_engineers",
-          "canonical_name": "Electrical Engineers",
+          "profession_key": "electrical_engineer",
+          "canonical_name": "Electrical Engineer",
           "role_type": "specialist"
         }
       ]
@@ -2342,8 +2292,8 @@
       "canonical_name": "Engineering Services",
       "professions": [
         {
-          "profession_key": "mechanical_engineers",
-          "canonical_name": "Mechanical Engineers",
+          "profession_key": "mechanical_engineer",
+          "canonical_name": "Mechanical Engineer",
           "role_type": "core"
         }
       ]
@@ -2372,8 +2322,8 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "electrical_engineers",
-          "canonical_name": "Electrical Engineers",
+          "profession_key": "electrical_engineer",
+          "canonical_name": "Electrical Engineer",
           "role_type": "specialist"
         },
         {
@@ -2392,13 +2342,13 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "electricians",
-          "canonical_name": "Electricians",
+          "profession_key": "electrician",
+          "canonical_name": "Electrician",
           "role_type": "specialist"
         },
         {
-          "profession_key": "electrical_engineers",
-          "canonical_name": "Electrical Engineers",
+          "profession_key": "electrical_engineer",
+          "canonical_name": "Electrical Engineer",
           "role_type": "specialist"
         }
       ]
@@ -2542,7 +2492,7 @@
           "role_type": "insurance"
         },
         {
-          "profession_key": "quantitative_analysts",
+          "profession_key": "quantitative_analyst",
           "canonical_name": "Quantitative Analyst",
           "role_type": "quantitative_finance"
         },
@@ -2577,13 +2527,13 @@
           "role_type": "core"
         },
         {
-          "profession_key": "risk_analysts",
-          "canonical_name": "Risk Analysts",
+          "profession_key": "risk_analyst",
+          "canonical_name": "Risk Analyst",
           "role_type": "core"
         },
         {
-          "profession_key": "auditors",
-          "canonical_name": "Auditors",
+          "profession_key": "auditor",
+          "canonical_name": "Auditor",
           "role_type": "core"
         },
         {
@@ -2612,8 +2562,8 @@
           "role_type": "compliance"
         },
         {
-          "profession_key": "financial_analysts",
-          "canonical_name": "Financial Analysts",
+          "profession_key": "financial_analyst",
+          "canonical_name": "Financial Analyst",
           "role_type": "core"
         },
         {
@@ -2637,12 +2587,12 @@
           "role_type": "communications"
         },
         {
-          "profession_key": "corporate_lawyers",
+          "profession_key": "corporate_lawyer",
           "canonical_name": "Corporate Lawyer",
           "role_type": "legal"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -2707,13 +2657,13 @@
           "role_type": "support"
         },
         {
-          "profession_key": "business_analysts",
-          "canonical_name": "Business Analysts",
+          "profession_key": "business_analyst",
+          "canonical_name": "Business Analyst",
           "role_type": "support"
         },
         {
-          "profession_key": "customer_success_managers",
-          "canonical_name": "Customer Success Managers",
+          "profession_key": "customer_success_manager",
+          "canonical_name": "Customer Success Manager",
           "role_type": "support"
         },
         {
@@ -2737,7 +2687,7 @@
           "role_type": "core"
         },
         {
-          "profession_key": "devops_engineers",
+          "profession_key": "devops_engineer",
           "canonical_name": "DevOps Engineer",
           "role_type": "core"
         },
@@ -2767,12 +2717,12 @@
           "role_type": "core"
         },
         {
-          "profession_key": "mlops_engineers",
-          "canonical_name": "MLOps Engineers",
+          "profession_key": "mlops_engineer",
+          "canonical_name": "MLOps Engineer",
           "role_type": "core"
         },
         {
-          "profession_key": "management_consultants",
+          "profession_key": "management_consultant",
           "canonical_name": "Management Consultant",
           "role_type": "strategy_consulting"
         },
@@ -2812,7 +2762,7 @@
           "role_type": "core"
         },
         {
-          "profession_key": "cloud_architects",
+          "profession_key": "cloud_architect",
           "canonical_name": "Cloud Architect",
           "role_type": "core"
         },
@@ -2837,8 +2787,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "blockchain_developers",
-          "canonical_name": "Blockchain Developers",
+          "profession_key": "blockchain_developer",
+          "canonical_name": "Blockchain Developer",
           "role_type": "support"
         },
         {
@@ -2847,8 +2797,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "robotics_engineers",
-          "canonical_name": "Robotics Engineers",
+          "profession_key": "robotics_engineer",
+          "canonical_name": "Robotics Engineer",
           "role_type": "support"
         },
         {
@@ -2872,13 +2822,13 @@
           "role_type": "support"
         },
         {
-          "profession_key": "paralegals",
-          "canonical_name": "Paralegals",
+          "profession_key": "paralegal",
+          "canonical_name": "Paralegal",
           "role_type": "support"
         },
         {
-          "profession_key": "compliance_officers",
-          "canonical_name": "Compliance Officers",
+          "profession_key": "compliance_officer",
+          "canonical_name": "Compliance Officer",
           "role_type": "support"
         },
         {
@@ -2887,23 +2837,23 @@
           "role_type": "support"
         },
         {
-          "profession_key": "product_managers",
-          "canonical_name": "Product Managers",
+          "profession_key": "product_manager",
+          "canonical_name": "Product Manager",
           "role_type": "emerging"
         },
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "support"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "support"
         },
         {
           "profession_key": "software_engineer",
-          "canonical_name": "Software & Applications Developers",
+          "canonical_name": "Software Engineer",
           "role_type": "support"
         },
         {
@@ -2957,8 +2907,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "digital_marketers",
-          "canonical_name": "Digital Marketing Specialists",
+          "profession_key": "digital_marketer",
+          "canonical_name": "Digital Marketer",
           "role_type": "support"
         },
         {
@@ -2992,13 +2942,23 @@
           "role_type": "support"
         },
         {
-          "profession_key": "interaction_designers",
-          "canonical_name": "Interaction Designers",
+          "profession_key": "interaction_designer",
+          "canonical_name": "Interaction Designer",
           "role_type": "support"
         },
         {
           "profession_key": "web_developers",
           "canonical_name": "Web & Multimedia Developers",
+          "role_type": "support"
+        },
+        {
+          "profession_key": "lawyers",
+          "canonical_name": "Lawyers",
+          "role_type": "support"
+        },
+        {
+          "profession_key": "scrum_masters",
+          "canonical_name": "Scrum Masters",
           "role_type": "support"
         }
       ]
@@ -3007,13 +2967,13 @@
       "canonical_name": "Financial Technology",
       "professions": [
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "core"
         },
         {
-          "profession_key": "data_scientists",
-          "canonical_name": "Data Scientists",
+          "profession_key": "data_scientist",
+          "canonical_name": "Data Scientist",
           "role_type": "core"
         },
         {
@@ -3022,13 +2982,13 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "financial_analysts",
-          "canonical_name": "Financial Analysts",
+          "profession_key": "financial_analyst",
+          "canonical_name": "Financial Analyst",
           "role_type": "specialist"
         },
         {
-          "profession_key": "product_managers",
-          "canonical_name": "Product Managers",
+          "profession_key": "product_manager",
+          "canonical_name": "Product Manager",
           "role_type": "specialist"
         },
         {
@@ -3207,8 +3167,8 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "carpenters",
-          "canonical_name": "Carpenters",
+          "profession_key": "carpenter",
+          "canonical_name": "Carpenter",
           "role_type": "specialist"
         },
         {
@@ -3312,8 +3272,8 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "digital_marketers",
-          "canonical_name": "Digital Marketing Specialists",
+          "profession_key": "digital_marketer",
+          "canonical_name": "Digital Marketer",
           "role_type": "specialist"
         },
         {
@@ -3327,8 +3287,8 @@
       "canonical_name": "Graphic Design",
       "professions": [
         {
-          "profession_key": "visual_designers",
-          "canonical_name": "Visual Designers",
+          "profession_key": "visual_designer",
+          "canonical_name": "Visual Designer",
           "role_type": "specialist"
         },
         {
@@ -3362,8 +3322,8 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "pharmacists",
-          "canonical_name": "Pharmacists",
+          "profession_key": "pharmacist",
+          "canonical_name": "Pharmacist",
           "role_type": "specialist"
         }
       ]
@@ -3447,8 +3407,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "veterinarians",
-          "canonical_name": "Veterinarians",
+          "profession_key": "veterinarian",
+          "canonical_name": "Veterinarian",
           "role_type": "core"
         },
         {
@@ -3462,8 +3422,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "physical_therapists",
-          "canonical_name": "Physical Therapists",
+          "profession_key": "physical_therapist",
+          "canonical_name": "Physical Therapist",
           "role_type": "core"
         },
         {
@@ -3502,8 +3462,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "medical_technologists",
-          "canonical_name": "Medical Laboratory Scientists",
+          "profession_key": "medical_technologist",
+          "canonical_name": "Medical Technologist",
           "role_type": "core"
         },
         {
@@ -3517,8 +3477,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "pharmacists",
-          "canonical_name": "Pharmacists",
+          "profession_key": "pharmacist",
+          "canonical_name": "Pharmacist",
           "role_type": "core"
         },
         {
@@ -3557,13 +3517,13 @@
           "role_type": "compliance"
         },
         {
-          "profession_key": "research_scientists",
+          "profession_key": "research_scientist",
           "canonical_name": "Research Scientist",
           "role_type": "research"
         },
         {
-          "profession_key": "biomedical_engineers",
-          "canonical_name": "Biomedical Engineers",
+          "profession_key": "biomedical_engineer",
+          "canonical_name": "Biomedical Engineer",
           "role_type": "core"
         },
         {
@@ -3657,11 +3617,6 @@
           "role_type": "support"
         },
         {
-          "profession_key": "biomedical_engineers",
-          "canonical_name": "Biomedical Engineers",
-          "role_type": "support"
-        },
-        {
           "profession_key": "personal_care",
           "canonical_name": "Personal Care Workers",
           "role_type": "specialist"
@@ -3733,7 +3688,7 @@
         },
         {
           "profession_key": "chefs",
-          "canonical_name": "Chefs and Head Cooks",
+          "canonical_name": "Chefs",
           "role_type": "support"
         },
         {
@@ -3782,17 +3737,17 @@
           "role_type": "support"
         },
         {
-          "profession_key": "digital_marketers",
-          "canonical_name": "Digital Marketing Specialists",
+          "profession_key": "digital_marketer",
+          "canonical_name": "Digital Marketer",
           "role_type": "support"
         },
         {
-          "profession_key": "devops_engineers",
+          "profession_key": "devops_engineer",
           "canonical_name": "DevOps Engineer",
           "role_type": "support"
         },
         {
-          "profession_key": "cloud_architects",
+          "profession_key": "cloud_architect",
           "canonical_name": "Cloud Architect",
           "role_type": "support"
         },
@@ -3812,8 +3767,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "product_managers",
-          "canonical_name": "Product Managers",
+          "profession_key": "product_manager",
+          "canonical_name": "Product Manager",
           "role_type": "emerging"
         },
         {
@@ -3822,8 +3777,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "mlops_engineers",
-          "canonical_name": "MLOps Engineers",
+          "profession_key": "mlops_engineer",
+          "canonical_name": "MLOps Engineer",
           "role_type": "support"
         },
         {
@@ -3832,18 +3787,18 @@
           "role_type": "support"
         },
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "support"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "support"
         },
         {
           "profession_key": "software_engineer",
-          "canonical_name": "Software & Applications Developers",
+          "canonical_name": "Software Engineer",
           "role_type": "support"
         },
         {
@@ -3867,8 +3822,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "blockchain_developers",
-          "canonical_name": "Blockchain Developers",
+          "profession_key": "blockchain_developer",
+          "canonical_name": "Blockchain Developer",
           "role_type": "support"
         },
         {
@@ -3877,8 +3832,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "robotics_engineers",
-          "canonical_name": "Robotics Engineers",
+          "profession_key": "robotics_engineer",
+          "canonical_name": "Robotics Engineer",
           "role_type": "support"
         },
         {
@@ -3892,8 +3847,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "financial_analysts",
-          "canonical_name": "Financial Analysts",
+          "profession_key": "financial_analyst",
+          "canonical_name": "Financial Analyst",
           "role_type": "support"
         },
         {
@@ -3903,7 +3858,7 @@
         },
         {
           "profession_key": "engineers",
-          "canonical_name": "Science & Engineering Professionals",
+          "canonical_name": "Engineers (General)",
           "role_type": "specialized"
         },
         {
@@ -3912,13 +3867,13 @@
           "role_type": "support"
         },
         {
-          "profession_key": "mechanical_engineers",
-          "canonical_name": "Mechanical Engineers",
+          "profession_key": "mechanical_engineer",
+          "canonical_name": "Mechanical Engineer",
           "role_type": "specialized"
         },
         {
-          "profession_key": "product_designers",
-          "canonical_name": "Product Designers",
+          "profession_key": "product_designer",
+          "canonical_name": "Product Designer",
           "role_type": "support"
         },
         {
@@ -3927,9 +3882,24 @@
           "role_type": "support"
         },
         {
-          "profession_key": "electrical_engineers",
-          "canonical_name": "Electrical Engineers",
+          "profession_key": "electrical_engineer",
+          "canonical_name": "Electrical Engineer",
           "role_type": "specialized"
+        },
+        {
+          "profession_key": "doctors",
+          "canonical_name": "Doctors",
+          "role_type": "specialist"
+        },
+        {
+          "profession_key": "researchers",
+          "canonical_name": "Researchers",
+          "role_type": "support"
+        },
+        {
+          "profession_key": "data_scientist",
+          "canonical_name": "Data Scientist",
+          "role_type": "data_science"
         }
       ]
     },
@@ -4018,12 +3988,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -4037,7 +4007,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -4057,18 +4027,18 @@
           "role_type": "core"
         },
         {
-          "profession_key": "ux_designers",
+          "profession_key": "ux_designer",
           "canonical_name": "UX Designer",
           "role_type": "ux_design"
         },
         {
-          "profession_key": "devops_engineers",
+          "profession_key": "devops_engineer",
           "canonical_name": "DevOps Engineer",
           "role_type": "core"
         },
         {
-          "profession_key": "mlops_engineers",
-          "canonical_name": "MLOps Engineers",
+          "profession_key": "mlops_engineer",
+          "canonical_name": "MLOps Engineer",
           "role_type": "core"
         },
         {
@@ -4102,7 +4072,7 @@
           "role_type": "core"
         },
         {
-          "profession_key": "cloud_architects",
+          "profession_key": "cloud_architect",
           "canonical_name": "Cloud Architect",
           "role_type": "core"
         },
@@ -4122,8 +4092,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "interaction_designers",
-          "canonical_name": "Interaction Designers",
+          "profession_key": "interaction_designer",
+          "canonical_name": "Interaction Designer",
           "role_type": "core"
         },
         {
@@ -4142,8 +4112,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "product_managers",
-          "canonical_name": "Product Managers",
+          "profession_key": "product_manager",
+          "canonical_name": "Product Manager",
           "role_type": "specialized"
         },
         {
@@ -4152,12 +4122,12 @@
           "role_type": "human_resources"
         },
         {
-          "profession_key": "content_strategists",
+          "profession_key": "content_strategist",
           "canonical_name": "Content Strategist",
           "role_type": "marketing"
         },
         {
-          "profession_key": "instructional_designers",
+          "profession_key": "instructional_designer",
           "canonical_name": "Instructional Designer",
           "role_type": "learning_development"
         },
@@ -4177,8 +4147,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "blockchain_developers",
-          "canonical_name": "Blockchain Developers",
+          "profession_key": "blockchain_developer",
+          "canonical_name": "Blockchain Developer",
           "role_type": "core"
         },
         {
@@ -4187,8 +4157,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "robotics_engineers",
-          "canonical_name": "Robotics Engineers",
+          "profession_key": "robotics_engineer",
+          "canonical_name": "Robotics Engineer",
           "role_type": "core"
         },
         {
@@ -4227,8 +4197,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "growth_hackers",
-          "canonical_name": "Growth Hackers & Performance Marketers",
+          "profession_key": "growth_hacker",
+          "canonical_name": "Growth Hacker",
           "role_type": "core"
         },
         {
@@ -4242,12 +4212,12 @@
           "role_type": "core"
         },
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "core"
         },
         {
-          "profession_key": "project_managers",
+          "profession_key": "project_manager",
           "canonical_name": "Project Manager",
           "role_type": "project_management"
         },
@@ -4258,7 +4228,7 @@
         },
         {
           "profession_key": "software_engineer",
-          "canonical_name": "Software & Applications Developers",
+          "canonical_name": "Software Engineer",
           "role_type": "core"
         },
         {
@@ -4297,8 +4267,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "video_editors",
-          "canonical_name": "Video Editors",
+          "profession_key": "video_editor",
+          "canonical_name": "Video Editor",
           "role_type": "core"
         },
         {
@@ -4307,8 +4277,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "photographers",
-          "canonical_name": "Photographers",
+          "profession_key": "photographer",
+          "canonical_name": "Photographer",
           "role_type": "core"
         },
         {
@@ -4342,8 +4312,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "technical_writers",
-          "canonical_name": "Technical Writers",
+          "profession_key": "technical_writer",
+          "canonical_name": "Technical Writer",
           "role_type": "core"
         },
         {
@@ -4357,8 +4327,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "digital_marketers",
-          "canonical_name": "Digital Marketing Specialists",
+          "profession_key": "digital_marketer",
+          "canonical_name": "Digital Marketer",
           "role_type": "core"
         },
         {
@@ -4367,8 +4337,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "product_designers",
-          "canonical_name": "Product Designers",
+          "profession_key": "product_designer",
+          "canonical_name": "Product Designer",
           "role_type": "core"
         },
         {
@@ -4392,13 +4362,13 @@
           "role_type": "support"
         },
         {
-          "profession_key": "business_analysts",
-          "canonical_name": "Business Analysts",
+          "profession_key": "business_analyst",
+          "canonical_name": "Business Analyst",
           "role_type": "support"
         },
         {
-          "profession_key": "customer_success_managers",
-          "canonical_name": "Customer Success Managers",
+          "profession_key": "customer_success_manager",
+          "canonical_name": "Customer Success Manager",
           "role_type": "support"
         },
         {
@@ -4418,7 +4388,7 @@
         },
         {
           "profession_key": "engineers",
-          "canonical_name": "Science & Engineering Professionals",
+          "canonical_name": "Engineers (General)",
           "role_type": "specialized"
         },
         {
@@ -4427,8 +4397,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "electrical_engineers",
-          "canonical_name": "Electrical Engineers",
+          "profession_key": "electrical_engineer",
+          "canonical_name": "Electrical Engineer",
           "role_type": "core"
         },
         {
@@ -4457,8 +4427,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "musicians",
-          "canonical_name": "Musicians and Singers",
+          "profession_key": "musician",
+          "canonical_name": "Musician",
           "role_type": "support"
         },
         {
@@ -4482,13 +4452,13 @@
           "role_type": "support"
         },
         {
-          "profession_key": "paralegals",
-          "canonical_name": "Paralegals",
+          "profession_key": "paralegal",
+          "canonical_name": "Paralegal",
           "role_type": "support"
         },
         {
-          "profession_key": "compliance_officers",
-          "canonical_name": "Compliance Officers",
+          "profession_key": "compliance_officer",
+          "canonical_name": "Compliance Officer",
           "role_type": "support"
         },
         {
@@ -4507,13 +4477,13 @@
           "role_type": "support"
         },
         {
-          "profession_key": "risk_analysts",
-          "canonical_name": "Risk Analysts",
+          "profession_key": "risk_analyst",
+          "canonical_name": "Risk Analyst",
           "role_type": "support"
         },
         {
-          "profession_key": "auditors",
-          "canonical_name": "Auditors",
+          "profession_key": "auditor",
+          "canonical_name": "Auditor",
           "role_type": "support"
         },
         {
@@ -4547,8 +4517,8 @@
           "role_type": "fintech"
         },
         {
-          "profession_key": "financial_analysts",
-          "canonical_name": "Financial Analysts",
+          "profession_key": "financial_analyst",
+          "canonical_name": "Financial Analyst",
           "role_type": "support"
         },
         {
@@ -4567,8 +4537,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "mechanical_engineers",
-          "canonical_name": "Mechanical Engineers",
+          "profession_key": "mechanical_engineer",
+          "canonical_name": "Mechanical Engineer",
           "role_type": "support"
         },
         {
@@ -4577,13 +4547,13 @@
           "role_type": "support"
         },
         {
-          "profession_key": "chemical_engineers",
-          "canonical_name": "Chemical Engineers",
+          "profession_key": "chemical_engineer",
+          "canonical_name": "Chemical Engineer",
           "role_type": "support"
         },
         {
-          "profession_key": "environmental_engineers",
-          "canonical_name": "Environmental Engineers",
+          "profession_key": "environmental_engineer",
+          "canonical_name": "Environmental Engineer",
           "role_type": "support"
         },
         {
@@ -4597,8 +4567,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "aerospace_engineers",
-          "canonical_name": "Aerospace Engineers",
+          "profession_key": "aerospace_engineer",
+          "canonical_name": "Aerospace Engineer",
           "role_type": "support"
         },
         {
@@ -4612,8 +4582,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "manufacturing_engineers",
-          "canonical_name": "Manufacturing Engineers",
+          "profession_key": "manufacturing_engineer",
+          "canonical_name": "Manufacturing Engineer",
           "role_type": "support"
         },
         {
@@ -4635,6 +4605,11 @@
           "profession_key": "veterinary_technicians",
           "canonical_name": "Veterinary Technicians",
           "role_type": "emerging"
+        },
+        {
+          "profession_key": "scrum_masters",
+          "canonical_name": "Scrum Masters",
+          "role_type": "specialist"
         }
       ]
     },
@@ -4662,7 +4637,7 @@
       "canonical_name": "Interior Design",
       "professions": [
         {
-          "profession_key": "interior_designers",
+          "profession_key": "interior_designer",
           "canonical_name": "Interior Designer",
           "role_type": "specialist"
         }
@@ -4842,8 +4817,8 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "marketing_managers",
-          "canonical_name": "Marketing Managers",
+          "profession_key": "marketing_manager",
+          "canonical_name": "Marketing Manager",
           "role_type": "specialist"
         },
         {
@@ -4902,7 +4877,7 @@
       "canonical_name": "Management, Scientific & Technical Consulting Services",
       "professions": [
         {
-          "profession_key": "management_consultants",
+          "profession_key": "management_consultant",
           "canonical_name": "Management Consultant",
           "role_type": "strategy_consulting"
         },
@@ -4977,17 +4952,17 @@
           "role_type": "supply_chain"
         },
         {
-          "profession_key": "mechanical_engineers",
-          "canonical_name": "Mechanical Engineers",
+          "profession_key": "mechanical_engineer",
+          "canonical_name": "Mechanical Engineer",
           "role_type": "core"
         },
         {
-          "profession_key": "operations_managers",
+          "profession_key": "operations_manager",
           "canonical_name": "Operations Manager",
           "role_type": "operations"
         },
         {
-          "profession_key": "supply_chain_managers",
+          "profession_key": "supply_chain_manager",
           "canonical_name": "Supply Chain Manager",
           "role_type": "supply_chain"
         },
@@ -5007,8 +4982,8 @@
           "role_type": "quality"
         },
         {
-          "profession_key": "biomedical_engineers",
-          "canonical_name": "Biomedical Engineers",
+          "profession_key": "biomedical_engineer",
+          "canonical_name": "Biomedical Engineer",
           "role_type": "core"
         },
         {
@@ -5032,13 +5007,13 @@
           "role_type": "core"
         },
         {
-          "profession_key": "chemical_engineers",
-          "canonical_name": "Chemical Engineers",
+          "profession_key": "chemical_engineer",
+          "canonical_name": "Chemical Engineer",
           "role_type": "core"
         },
         {
-          "profession_key": "environmental_engineers",
-          "canonical_name": "Environmental Engineers",
+          "profession_key": "environmental_engineer",
+          "canonical_name": "Environmental Engineer",
           "role_type": "core"
         },
         {
@@ -5052,8 +5027,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "aerospace_engineers",
-          "canonical_name": "Aerospace Engineers",
+          "profession_key": "aerospace_engineer",
+          "canonical_name": "Aerospace Engineer",
           "role_type": "core"
         },
         {
@@ -5067,8 +5042,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "manufacturing_engineers",
-          "canonical_name": "Manufacturing Engineers",
+          "profession_key": "manufacturing_engineer",
+          "canonical_name": "Manufacturing Engineer",
           "role_type": "core"
         },
         {
@@ -5082,13 +5057,13 @@
           "role_type": "core"
         },
         {
-          "profession_key": "electrical_engineers",
-          "canonical_name": "Electrical Engineers",
+          "profession_key": "electrical_engineer",
+          "canonical_name": "Electrical Engineer",
           "role_type": "core"
         },
         {
           "profession_key": "engineers",
-          "canonical_name": "Science & Engineering Professionals",
+          "canonical_name": "Engineers (General)",
           "role_type": "core"
         },
         {
@@ -5097,33 +5072,28 @@
           "role_type": "core"
         },
         {
-          "profession_key": "quality_engineer",
-          "canonical_name": "Quality Engineer",
-          "role_type": "quality"
-        },
-        {
           "profession_key": "automation_engineer",
           "canonical_name": "Automation Engineer",
           "role_type": "core"
         },
         {
-          "profession_key": "plumbers",
-          "canonical_name": "Plumbers",
+          "profession_key": "plumber",
+          "canonical_name": "Plumber",
           "role_type": "core"
         },
         {
-          "profession_key": "hvac_technicians",
-          "canonical_name": "HVAC Technicians",
+          "profession_key": "hvac_technician",
+          "canonical_name": "Hvac Technician",
           "role_type": "core"
         },
         {
-          "profession_key": "carpenters",
-          "canonical_name": "Carpenters",
+          "profession_key": "carpenter",
+          "canonical_name": "Carpenter",
           "role_type": "core"
         },
         {
-          "profession_key": "welders",
-          "canonical_name": "Welders",
+          "profession_key": "welder",
+          "canonical_name": "Welder",
           "role_type": "core"
         },
         {
@@ -5167,13 +5137,13 @@
           "role_type": "core"
         },
         {
-          "profession_key": "product_designers",
-          "canonical_name": "Product Designers",
+          "profession_key": "product_designer",
+          "canonical_name": "Product Designer",
           "role_type": "core"
         },
         {
-          "profession_key": "electricians",
-          "canonical_name": "Electricians",
+          "profession_key": "electrician",
+          "canonical_name": "Electrician",
           "role_type": "core"
         },
         {
@@ -5187,8 +5157,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "product_managers",
-          "canonical_name": "Product Managers",
+          "profession_key": "product_manager",
+          "canonical_name": "Product Manager",
           "role_type": "specialized"
         },
         {
@@ -5227,7 +5197,7 @@
           "role_type": "business_development"
         },
         {
-          "profession_key": "research_scientists",
+          "profession_key": "research_scientist",
           "canonical_name": "Research Scientist",
           "role_type": "research"
         },
@@ -5252,13 +5222,13 @@
           "role_type": "support"
         },
         {
-          "profession_key": "business_analysts",
-          "canonical_name": "Business Analysts",
+          "profession_key": "business_analyst",
+          "canonical_name": "Business Analyst",
           "role_type": "support"
         },
         {
-          "profession_key": "customer_success_managers",
-          "canonical_name": "Customer Success Managers",
+          "profession_key": "customer_success_manager",
+          "canonical_name": "Customer Success Manager",
           "role_type": "support"
         },
         {
@@ -5302,8 +5272,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "blockchain_developers",
-          "canonical_name": "Blockchain Developers",
+          "profession_key": "blockchain_developer",
+          "canonical_name": "Blockchain Developer",
           "role_type": "support"
         },
         {
@@ -5312,8 +5282,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "robotics_engineers",
-          "canonical_name": "Robotics Engineers",
+          "profession_key": "robotics_engineer",
+          "canonical_name": "Robotics Engineer",
           "role_type": "support"
         },
         {
@@ -5347,8 +5317,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "technical_writers",
-          "canonical_name": "Technical Writers",
+          "profession_key": "technical_writer",
+          "canonical_name": "Technical Writer",
           "role_type": "support"
         },
         {
@@ -5437,18 +5407,18 @@
           "role_type": "support"
         },
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "support"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "support"
         },
         {
           "profession_key": "software_engineer",
-          "canonical_name": "Software & Applications Developers",
+          "canonical_name": "Software Engineer",
           "role_type": "support"
         },
         {
@@ -5482,8 +5452,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "video_editors",
-          "canonical_name": "Video Editors",
+          "profession_key": "video_editor",
+          "canonical_name": "Video Editor",
           "role_type": "support"
         },
         {
@@ -5492,8 +5462,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "photographers",
-          "canonical_name": "Photographers",
+          "profession_key": "photographer",
+          "canonical_name": "Photographer",
           "role_type": "support"
         },
         {
@@ -5502,8 +5472,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "financial_analysts",
-          "canonical_name": "Financial Analysts",
+          "profession_key": "financial_analyst",
+          "canonical_name": "Financial Analyst",
           "role_type": "support"
         },
         {
@@ -5517,7 +5487,7 @@
           "role_type": "support"
         },
         {
-          "profession_key": "cloud_architects",
+          "profession_key": "cloud_architect",
           "canonical_name": "Cloud Architect",
           "role_type": "support"
         },
@@ -5527,13 +5497,13 @@
           "role_type": "support"
         },
         {
-          "profession_key": "civil_engineers",
-          "canonical_name": "Civil Engineers",
+          "profession_key": "civil_engineer",
+          "canonical_name": "Civil Engineer",
           "role_type": "support"
         },
         {
-          "profession_key": "pharmacists",
-          "canonical_name": "Pharmacists",
+          "profession_key": "pharmacist",
+          "canonical_name": "Pharmacist",
           "role_type": "specialized"
         },
         {
@@ -5557,13 +5527,13 @@
           "role_type": "support"
         },
         {
-          "profession_key": "paralegals",
-          "canonical_name": "Paralegals",
+          "profession_key": "paralegal",
+          "canonical_name": "Paralegal",
           "role_type": "support"
         },
         {
-          "profession_key": "compliance_officers",
-          "canonical_name": "Compliance Officers",
+          "profession_key": "compliance_officer",
+          "canonical_name": "Compliance Officer",
           "role_type": "support"
         },
         {
@@ -5587,8 +5557,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "physical_therapists",
-          "canonical_name": "Physical Therapists",
+          "profession_key": "physical_therapist",
+          "canonical_name": "Physical Therapist",
           "role_type": "support"
         },
         {
@@ -5627,8 +5597,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "medical_technologists",
-          "canonical_name": "Medical Laboratory Scientists",
+          "profession_key": "medical_technologist",
+          "canonical_name": "Medical Technologist",
           "role_type": "support"
         },
         {
@@ -5647,9 +5617,14 @@
           "role_type": "support"
         },
         {
-          "profession_key": "architects",
-          "canonical_name": "Architects",
+          "profession_key": "architect",
+          "canonical_name": "Architect",
           "role_type": "support"
+        },
+        {
+          "profession_key": "data_scientist",
+          "canonical_name": "Data Scientist",
+          "role_type": "data_science"
         }
       ]
     },
@@ -5797,13 +5772,13 @@
           "role_type": "support"
         },
         {
-          "profession_key": "chemical_engineers",
-          "canonical_name": "Chemical Engineers",
+          "profession_key": "chemical_engineer",
+          "canonical_name": "Chemical Engineer",
           "role_type": "support"
         },
         {
-          "profession_key": "environmental_engineers",
-          "canonical_name": "Environmental Engineers",
+          "profession_key": "environmental_engineer",
+          "canonical_name": "Environmental Engineer",
           "role_type": "support"
         },
         {
@@ -5817,8 +5792,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "aerospace_engineers",
-          "canonical_name": "Aerospace Engineers",
+          "profession_key": "aerospace_engineer",
+          "canonical_name": "Aerospace Engineer",
           "role_type": "support"
         },
         {
@@ -5832,8 +5807,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "manufacturing_engineers",
-          "canonical_name": "Manufacturing Engineers",
+          "profession_key": "manufacturing_engineer",
+          "canonical_name": "Manufacturing Engineer",
           "role_type": "support"
         },
         {
@@ -5997,8 +5972,8 @@
       "canonical_name": "Motion Picture & Sound Recording Industries",
       "professions": [
         {
-          "profession_key": "video_editors",
-          "canonical_name": "Video Editors",
+          "profession_key": "video_editor",
+          "canonical_name": "Video Editor",
           "role_type": "specialist"
         },
         {
@@ -6197,13 +6172,13 @@
           "role_type": "core"
         },
         {
-          "profession_key": "cloud_architects",
+          "profession_key": "cloud_architect",
           "canonical_name": "Cloud Architect",
           "role_type": "core"
         },
         {
-          "profession_key": "interaction_designers",
-          "canonical_name": "Interaction Designers",
+          "profession_key": "interaction_designer",
+          "canonical_name": "Interaction Designer",
           "role_type": "core"
         },
         {
@@ -6212,8 +6187,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "financial_analysts",
-          "canonical_name": "Financial Analysts",
+          "profession_key": "financial_analyst",
+          "canonical_name": "Financial Analyst",
           "role_type": "core"
         },
         {
@@ -6227,7 +6202,7 @@
           "role_type": "core"
         },
         {
-          "profession_key": "devops_engineers",
+          "profession_key": "devops_engineer",
           "canonical_name": "DevOps Engineer",
           "role_type": "core"
         },
@@ -6252,8 +6227,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "mlops_engineers",
-          "canonical_name": "MLOps Engineers",
+          "profession_key": "mlops_engineer",
+          "canonical_name": "MLOps Engineer",
           "role_type": "core"
         },
         {
@@ -6262,8 +6237,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "biomedical_engineers",
-          "canonical_name": "Biomedical Engineers",
+          "profession_key": "biomedical_engineer",
+          "canonical_name": "Biomedical Engineer",
           "role_type": "support"
         }
       ]
@@ -6290,6 +6265,11 @@
           "profession_key": "personal_service",
           "canonical_name": "Personal Service Workers",
           "role_type": "specialist"
+        },
+        {
+          "profession_key": "teachers",
+          "canonical_name": "Teachers",
+          "role_type": "support"
         }
       ]
     },
@@ -6372,8 +6352,8 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "chemical_engineers",
-          "canonical_name": "Chemical Engineers",
+          "profession_key": "chemical_engineer",
+          "canonical_name": "Chemical Engineer",
           "role_type": "specialist"
         },
         {
@@ -6387,8 +6367,8 @@
       "canonical_name": "Pipeline Transportation",
       "professions": [
         {
-          "profession_key": "plumbers",
-          "canonical_name": "Plumbers",
+          "profession_key": "plumber",
+          "canonical_name": "Plumber",
           "role_type": "specialist"
         },
         {
@@ -6457,23 +6437,23 @@
       "canonical_name": "Utilities",
       "professions": [
         {
-          "profession_key": "plumbers",
-          "canonical_name": "Plumbers",
+          "profession_key": "plumber",
+          "canonical_name": "Plumber",
           "role_type": "support"
         },
         {
-          "profession_key": "hvac_technicians",
-          "canonical_name": "HVAC Technicians",
+          "profession_key": "hvac_technician",
+          "canonical_name": "Hvac Technician",
           "role_type": "support"
         },
         {
-          "profession_key": "carpenters",
-          "canonical_name": "Carpenters",
+          "profession_key": "carpenter",
+          "canonical_name": "Carpenter",
           "role_type": "support"
         },
         {
-          "profession_key": "welders",
-          "canonical_name": "Welders",
+          "profession_key": "welder",
+          "canonical_name": "Welder",
           "role_type": "support"
         },
         {
@@ -6517,8 +6497,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "electricians",
-          "canonical_name": "Electricians",
+          "profession_key": "electrician",
+          "canonical_name": "Electrician",
           "role_type": "support"
         },
         {
@@ -6532,13 +6512,13 @@
           "role_type": "support"
         },
         {
-          "profession_key": "chemical_engineers",
-          "canonical_name": "Chemical Engineers",
+          "profession_key": "chemical_engineer",
+          "canonical_name": "Chemical Engineer",
           "role_type": "support"
         },
         {
-          "profession_key": "environmental_engineers",
-          "canonical_name": "Environmental Engineers",
+          "profession_key": "environmental_engineer",
+          "canonical_name": "Environmental Engineer",
           "role_type": "support"
         },
         {
@@ -6552,8 +6532,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "aerospace_engineers",
-          "canonical_name": "Aerospace Engineers",
+          "profession_key": "aerospace_engineer",
+          "canonical_name": "Aerospace Engineer",
           "role_type": "support"
         },
         {
@@ -6567,8 +6547,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "manufacturing_engineers",
-          "canonical_name": "Manufacturing Engineers",
+          "profession_key": "manufacturing_engineer",
+          "canonical_name": "Manufacturing Engineer",
           "role_type": "support"
         },
         {
@@ -6587,8 +6567,8 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "welders",
-          "canonical_name": "Welders",
+          "profession_key": "welder",
+          "canonical_name": "Welder",
           "role_type": "specialist"
         },
         {
@@ -6652,8 +6632,8 @@
       "canonical_name": "Product Design",
       "professions": [
         {
-          "profession_key": "product_designers",
-          "canonical_name": "Product Designers",
+          "profession_key": "product_designer",
+          "canonical_name": "Product Designer",
           "role_type": "specialist"
         },
         {
@@ -6872,7 +6852,7 @@
           "role_type": "psychology"
         },
         {
-          "profession_key": "interior_designers",
+          "profession_key": "interior_designer",
           "canonical_name": "Interior Designer",
           "role_type": "design"
         },
@@ -6897,7 +6877,7 @@
           "role_type": "learning_development"
         },
         {
-          "profession_key": "content_strategists",
+          "profession_key": "content_strategist",
           "canonical_name": "Content Strategist",
           "role_type": "marketing"
         },
@@ -6907,7 +6887,7 @@
           "role_type": "communications"
         },
         {
-          "profession_key": "corporate_lawyers",
+          "profession_key": "corporate_lawyer",
           "canonical_name": "Corporate Lawyer",
           "role_type": "legal"
         },
@@ -6927,13 +6907,13 @@
           "role_type": "core"
         },
         {
-          "profession_key": "paralegals",
-          "canonical_name": "Paralegals",
+          "profession_key": "paralegal",
+          "canonical_name": "Paralegal",
           "role_type": "core"
         },
         {
-          "profession_key": "compliance_officers",
-          "canonical_name": "Compliance Officers",
+          "profession_key": "compliance_officer",
+          "canonical_name": "Compliance Officer",
           "role_type": "core"
         },
         {
@@ -6947,12 +6927,12 @@
           "role_type": "sustainability"
         },
         {
-          "profession_key": "growth_hackers",
-          "canonical_name": "Growth Hackers & Performance Marketers",
+          "profession_key": "growth_hacker",
+          "canonical_name": "Growth Hacker",
           "role_type": "core"
         },
         {
-          "profession_key": "project_managers",
+          "profession_key": "project_manager",
           "canonical_name": "Project Manager",
           "role_type": "project_management"
         },
@@ -6972,7 +6952,7 @@
           "role_type": "business_development"
         },
         {
-          "profession_key": "research_scientists",
+          "profession_key": "research_scientist",
           "canonical_name": "Research Scientist",
           "role_type": "research"
         },
@@ -7042,7 +7022,7 @@
           "role_type": "core"
         },
         {
-          "profession_key": "ux_designers",
+          "profession_key": "ux_designer",
           "canonical_name": "UX Designer",
           "role_type": "ux_design"
         },
@@ -7092,13 +7072,13 @@
           "role_type": "core"
         },
         {
-          "profession_key": "business_analysts",
-          "canonical_name": "Business Analysts",
+          "profession_key": "business_analyst",
+          "canonical_name": "Business Analyst",
           "role_type": "core"
         },
         {
-          "profession_key": "customer_success_managers",
-          "canonical_name": "Customer Success Managers",
+          "profession_key": "customer_success_manager",
+          "canonical_name": "Customer Success Manager",
           "role_type": "core"
         },
         {
@@ -7147,8 +7127,8 @@
           "role_type": "policy"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -7162,13 +7142,13 @@
           "role_type": "core"
         },
         {
-          "profession_key": "chemical_engineers",
-          "canonical_name": "Chemical Engineers",
+          "profession_key": "chemical_engineer",
+          "canonical_name": "Chemical Engineer",
           "role_type": "core"
         },
         {
-          "profession_key": "environmental_engineers",
-          "canonical_name": "Environmental Engineers",
+          "profession_key": "environmental_engineer",
+          "canonical_name": "Environmental Engineer",
           "role_type": "core"
         },
         {
@@ -7182,8 +7162,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "aerospace_engineers",
-          "canonical_name": "Aerospace Engineers",
+          "profession_key": "aerospace_engineer",
+          "canonical_name": "Aerospace Engineer",
           "role_type": "core"
         },
         {
@@ -7197,12 +7177,12 @@
           "role_type": "core"
         },
         {
-          "profession_key": "manufacturing_engineers",
-          "canonical_name": "Manufacturing Engineers",
+          "profession_key": "manufacturing_engineer",
+          "canonical_name": "Manufacturing Engineer",
           "role_type": "core"
         },
         {
-          "profession_key": "management_consultants",
+          "profession_key": "management_consultant",
           "canonical_name": "Management Consultant",
           "role_type": "strategy_consulting"
         },
@@ -7227,8 +7207,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "blockchain_developers",
-          "canonical_name": "Blockchain Developers",
+          "profession_key": "blockchain_developer",
+          "canonical_name": "Blockchain Developer",
           "role_type": "core"
         },
         {
@@ -7237,8 +7217,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "robotics_engineers",
-          "canonical_name": "Robotics Engineers",
+          "profession_key": "robotics_engineer",
+          "canonical_name": "Robotics Engineer",
           "role_type": "core"
         },
         {
@@ -7272,8 +7252,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "technical_writers",
-          "canonical_name": "Technical Writers",
+          "profession_key": "technical_writer",
+          "canonical_name": "Technical Writer",
           "role_type": "support"
         },
         {
@@ -7312,8 +7292,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "video_editors",
-          "canonical_name": "Video Editors",
+          "profession_key": "video_editor",
+          "canonical_name": "Video Editor",
           "role_type": "support"
         },
         {
@@ -7322,8 +7302,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "photographers",
-          "canonical_name": "Photographers",
+          "profession_key": "photographer",
+          "canonical_name": "Photographer",
           "role_type": "support"
         },
         {
@@ -7338,7 +7318,7 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "support"
         },
         {
@@ -7347,8 +7327,8 @@
           "role_type": "sustainability"
         },
         {
-          "profession_key": "electrical_engineers",
-          "canonical_name": "Electrical Engineers",
+          "profession_key": "electrical_engineer",
+          "canonical_name": "Electrical Engineer",
           "role_type": "core"
         },
         {
@@ -7367,13 +7347,13 @@
           "role_type": "support"
         },
         {
-          "profession_key": "risk_analysts",
-          "canonical_name": "Risk Analysts",
+          "profession_key": "risk_analyst",
+          "canonical_name": "Risk Analyst",
           "role_type": "support"
         },
         {
-          "profession_key": "auditors",
-          "canonical_name": "Auditors",
+          "profession_key": "auditor",
+          "canonical_name": "Auditor",
           "role_type": "support"
         },
         {
@@ -7415,11 +7395,6 @@
           "profession_key": "credit_risk_analyst",
           "canonical_name": "Credit Risk Analyst",
           "role_type": "consulting"
-        },
-        {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
-          "role_type": "specialized"
         },
         {
           "profession_key": "investment_banking_associate",
@@ -7477,8 +7452,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "physical_therapists",
-          "canonical_name": "Physical Therapists",
+          "profession_key": "physical_therapist",
+          "canonical_name": "Physical Therapist",
           "role_type": "support"
         },
         {
@@ -7517,8 +7492,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "medical_technologists",
-          "canonical_name": "Medical Laboratory Scientists",
+          "profession_key": "medical_technologist",
+          "canonical_name": "Medical Technologist",
           "role_type": "support"
         },
         {
@@ -7532,23 +7507,23 @@
           "role_type": "support"
         },
         {
-          "profession_key": "plumbers",
-          "canonical_name": "Plumbers",
+          "profession_key": "plumber",
+          "canonical_name": "Plumber",
           "role_type": "support"
         },
         {
-          "profession_key": "hvac_technicians",
-          "canonical_name": "HVAC Technicians",
+          "profession_key": "hvac_technician",
+          "canonical_name": "Hvac Technician",
           "role_type": "support"
         },
         {
-          "profession_key": "carpenters",
-          "canonical_name": "Carpenters",
+          "profession_key": "carpenter",
+          "canonical_name": "Carpenter",
           "role_type": "support"
         },
         {
-          "profession_key": "welders",
-          "canonical_name": "Welders",
+          "profession_key": "welder",
+          "canonical_name": "Welder",
           "role_type": "support"
         },
         {
@@ -7562,8 +7537,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "electricians",
-          "canonical_name": "Electricians",
+          "profession_key": "electrician",
+          "canonical_name": "Electrician",
           "role_type": "support"
         },
         {
@@ -7617,8 +7592,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "veterinarians",
-          "canonical_name": "Veterinarians",
+          "profession_key": "veterinarian",
+          "canonical_name": "Veterinarian",
           "role_type": "support"
         },
         {
@@ -7627,13 +7602,13 @@
           "role_type": "support"
         },
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "support"
         },
         {
           "profession_key": "software_engineer",
-          "canonical_name": "Software & Applications Developers",
+          "canonical_name": "Software Engineer",
           "role_type": "support"
         },
         {
@@ -7662,8 +7637,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "pharmacists",
-          "canonical_name": "Pharmacists",
+          "profession_key": "pharmacist",
+          "canonical_name": "Pharmacist",
           "role_type": "support"
         },
         {
@@ -7675,6 +7650,21 @@
           "profession_key": "nurses",
           "canonical_name": "Professional Nurses",
           "role_type": "support"
+        },
+        {
+          "profession_key": "lawyers",
+          "canonical_name": "Lawyers",
+          "role_type": "specialist"
+        },
+        {
+          "profession_key": "researchers",
+          "canonical_name": "Researchers",
+          "role_type": "specialist"
+        },
+        {
+          "profession_key": "scrum_masters",
+          "canonical_name": "Scrum Masters",
+          "role_type": "specialist"
         }
       ]
     },
@@ -7777,8 +7767,8 @@
           "role_type": "procurement"
         },
         {
-          "profession_key": "civil_engineers",
-          "canonical_name": "Civil Engineers",
+          "profession_key": "civil_engineer",
+          "canonical_name": "Civil Engineer",
           "role_type": "core"
         },
         {
@@ -7842,13 +7832,13 @@
           "role_type": "support"
         },
         {
-          "profession_key": "paralegals",
-          "canonical_name": "Paralegals",
+          "profession_key": "paralegal",
+          "canonical_name": "Paralegal",
           "role_type": "support"
         },
         {
-          "profession_key": "compliance_officers",
-          "canonical_name": "Compliance Officers",
+          "profession_key": "compliance_officer",
+          "canonical_name": "Compliance Officer",
           "role_type": "support"
         },
         {
@@ -7912,8 +7902,8 @@
           "role_type": "specialized"
         },
         {
-          "profession_key": "architects",
-          "canonical_name": "Architects",
+          "profession_key": "architect",
+          "canonical_name": "Architect",
           "role_type": "support"
         },
         {
@@ -7933,7 +7923,7 @@
         },
         {
           "profession_key": "engineers",
-          "canonical_name": "Science & Engineering Professionals",
+          "canonical_name": "Engineers (General)",
           "role_type": "specialized"
         },
         {
@@ -7957,8 +7947,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "physical_therapists",
-          "canonical_name": "Physical Therapists",
+          "profession_key": "physical_therapist",
+          "canonical_name": "Physical Therapist",
           "role_type": "support"
         },
         {
@@ -7997,8 +7987,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "medical_technologists",
-          "canonical_name": "Medical Laboratory Scientists",
+          "profession_key": "medical_technologist",
+          "canonical_name": "Medical Technologist",
           "role_type": "support"
         },
         {
@@ -8057,13 +8047,13 @@
           "role_type": "support"
         },
         {
-          "profession_key": "veterinarians",
-          "canonical_name": "Veterinarians",
+          "profession_key": "veterinarian",
+          "canonical_name": "Veterinarian",
           "role_type": "support"
         },
         {
-          "profession_key": "biomedical_engineers",
-          "canonical_name": "Biomedical Engineers",
+          "profession_key": "biomedical_engineer",
+          "canonical_name": "Biomedical Engineer",
           "role_type": "support"
         },
         {
@@ -8082,13 +8072,13 @@
           "role_type": "support"
         },
         {
-          "profession_key": "risk_analysts",
-          "canonical_name": "Risk Analysts",
+          "profession_key": "risk_analyst",
+          "canonical_name": "Risk Analyst",
           "role_type": "support"
         },
         {
-          "profession_key": "auditors",
-          "canonical_name": "Auditors",
+          "profession_key": "auditor",
+          "canonical_name": "Auditor",
           "role_type": "support"
         },
         {
@@ -8112,14 +8102,24 @@
           "role_type": "specialized"
         },
         {
-          "profession_key": "electrical_engineers",
-          "canonical_name": "Electrical Engineers",
+          "profession_key": "electrical_engineer",
+          "canonical_name": "Electrical Engineer",
           "role_type": "support"
         },
         {
-          "profession_key": "pharmacists",
-          "canonical_name": "Pharmacists",
+          "profession_key": "pharmacist",
+          "canonical_name": "Pharmacist",
           "role_type": "support"
+        },
+        {
+          "profession_key": "lawyers",
+          "canonical_name": "Lawyers",
+          "role_type": "support"
+        },
+        {
+          "profession_key": "data_scientist",
+          "canonical_name": "Data Scientist",
+          "role_type": "data_science"
         }
       ]
     },
@@ -8162,23 +8162,23 @@
       "canonical_name": "Real Estate & Rental/Leasing",
       "professions": [
         {
-          "profession_key": "plumbers",
-          "canonical_name": "Plumbers",
+          "profession_key": "plumber",
+          "canonical_name": "Plumber",
           "role_type": "support"
         },
         {
-          "profession_key": "hvac_technicians",
-          "canonical_name": "HVAC Technicians",
+          "profession_key": "hvac_technician",
+          "canonical_name": "Hvac Technician",
           "role_type": "support"
         },
         {
-          "profession_key": "carpenters",
-          "canonical_name": "Carpenters",
+          "profession_key": "carpenter",
+          "canonical_name": "Carpenter",
           "role_type": "support"
         },
         {
-          "profession_key": "welders",
-          "canonical_name": "Welders",
+          "profession_key": "welder",
+          "canonical_name": "Welder",
           "role_type": "support"
         },
         {
@@ -8192,8 +8192,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "electricians",
-          "canonical_name": "Electricians",
+          "profession_key": "electrician",
+          "canonical_name": "Electrician",
           "role_type": "support"
         },
         {
@@ -8202,13 +8202,13 @@
           "role_type": "support"
         },
         {
-          "profession_key": "financial_analysts",
-          "canonical_name": "Financial Analysts",
+          "profession_key": "financial_analyst",
+          "canonical_name": "Financial Analyst",
           "role_type": "support"
         },
         {
-          "profession_key": "digital_marketers",
-          "canonical_name": "Digital Marketing Specialists",
+          "profession_key": "digital_marketer",
+          "canonical_name": "Digital Marketer",
           "role_type": "support"
         },
         {
@@ -8237,13 +8237,13 @@
           "role_type": "support"
         },
         {
-          "profession_key": "risk_analysts",
-          "canonical_name": "Risk Analysts",
+          "profession_key": "risk_analyst",
+          "canonical_name": "Risk Analyst",
           "role_type": "support"
         },
         {
-          "profession_key": "auditors",
-          "canonical_name": "Auditors",
+          "profession_key": "auditor",
+          "canonical_name": "Auditor",
           "role_type": "support"
         },
         {
@@ -8267,13 +8267,13 @@
           "role_type": "support"
         },
         {
-          "profession_key": "business_analysts",
-          "canonical_name": "Business Analysts",
+          "profession_key": "business_analyst",
+          "canonical_name": "Business Analyst",
           "role_type": "support"
         },
         {
-          "profession_key": "customer_success_managers",
-          "canonical_name": "Customer Success Managers",
+          "profession_key": "customer_success_manager",
+          "canonical_name": "Customer Success Manager",
           "role_type": "support"
         },
         {
@@ -8287,8 +8287,8 @@
           "role_type": "executive"
         },
         {
-          "profession_key": "architects",
-          "canonical_name": "Architects",
+          "profession_key": "architect",
+          "canonical_name": "Architect",
           "role_type": "support"
         },
         {
@@ -8487,12 +8487,12 @@
           "role_type": "core"
         },
         {
-          "profession_key": "operations_managers",
+          "profession_key": "operations_manager",
           "canonical_name": "Operations Manager",
           "role_type": "operations"
         },
         {
-          "profession_key": "supply_chain_managers",
+          "profession_key": "supply_chain_manager",
           "canonical_name": "Supply Chain Manager",
           "role_type": "supply_chain"
         },
@@ -8512,8 +8512,8 @@
           "role_type": "buying"
         },
         {
-          "profession_key": "pharmacists",
-          "canonical_name": "Pharmacists",
+          "profession_key": "pharmacist",
+          "canonical_name": "Pharmacist",
           "role_type": "core"
         },
         {
@@ -8537,8 +8537,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "digital_marketers",
-          "canonical_name": "Digital Marketing Specialists",
+          "profession_key": "digital_marketer",
+          "canonical_name": "Digital Marketer",
           "role_type": "core"
         },
         {
@@ -8552,8 +8552,8 @@
           "role_type": "marketing"
         },
         {
-          "profession_key": "growth_hackers",
-          "canonical_name": "Growth Hackers & Performance Marketers",
+          "profession_key": "growth_hacker",
+          "canonical_name": "Growth Hacker",
           "role_type": "support"
         },
         {
@@ -8592,8 +8592,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "video_editors",
-          "canonical_name": "Video Editors",
+          "profession_key": "video_editor",
+          "canonical_name": "Video Editor",
           "role_type": "support"
         },
         {
@@ -8602,8 +8602,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "photographers",
-          "canonical_name": "Photographers",
+          "profession_key": "photographer",
+          "canonical_name": "Photographer",
           "role_type": "support"
         },
         {
@@ -8632,8 +8632,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "technical_writers",
-          "canonical_name": "Technical Writers",
+          "profession_key": "technical_writer",
+          "canonical_name": "Technical Writer",
           "role_type": "support"
         },
         {
@@ -8642,13 +8642,13 @@
           "role_type": "support"
         },
         {
-          "profession_key": "business_analysts",
-          "canonical_name": "Business Analysts",
+          "profession_key": "business_analyst",
+          "canonical_name": "Business Analyst",
           "role_type": "support"
         },
         {
-          "profession_key": "customer_success_managers",
-          "canonical_name": "Customer Success Managers",
+          "profession_key": "customer_success_manager",
+          "canonical_name": "Customer Success Manager",
           "role_type": "support"
         },
         {
@@ -8682,13 +8682,13 @@
           "role_type": "support"
         },
         {
-          "profession_key": "product_managers",
-          "canonical_name": "Product Managers",
+          "profession_key": "product_manager",
+          "canonical_name": "Product Manager",
           "role_type": "emerging"
         },
         {
-          "profession_key": "interaction_designers",
-          "canonical_name": "Interaction Designers",
+          "profession_key": "interaction_designer",
+          "canonical_name": "Interaction Designer",
           "role_type": "support"
         },
         {
@@ -8702,23 +8702,23 @@
           "role_type": "support"
         },
         {
-          "profession_key": "plumbers",
-          "canonical_name": "Plumbers",
+          "profession_key": "plumber",
+          "canonical_name": "Plumber",
           "role_type": "support"
         },
         {
-          "profession_key": "hvac_technicians",
-          "canonical_name": "HVAC Technicians",
+          "profession_key": "hvac_technician",
+          "canonical_name": "Hvac Technician",
           "role_type": "support"
         },
         {
-          "profession_key": "carpenters",
-          "canonical_name": "Carpenters",
+          "profession_key": "carpenter",
+          "canonical_name": "Carpenter",
           "role_type": "support"
         },
         {
-          "profession_key": "welders",
-          "canonical_name": "Welders",
+          "profession_key": "welder",
+          "canonical_name": "Welder",
           "role_type": "support"
         },
         {
@@ -8732,8 +8732,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "electricians",
-          "canonical_name": "Electricians",
+          "profession_key": "electrician",
+          "canonical_name": "Electrician",
           "role_type": "support"
         },
         {
@@ -8757,18 +8757,18 @@
           "role_type": "support"
         },
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "support"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "support"
         },
         {
           "profession_key": "software_engineer",
-          "canonical_name": "Software & Applications Developers",
+          "canonical_name": "Software Engineer",
           "role_type": "support"
         },
         {
@@ -8785,6 +8785,11 @@
           "profession_key": "ai_specialists",
           "canonical_name": "Artificial Intelligence & Machine Learning Specialists",
           "role_type": "emerging"
+        },
+        {
+          "profession_key": "data_scientist",
+          "canonical_name": "Data Scientist",
+          "role_type": "data_science"
         }
       ]
     },
@@ -8822,7 +8827,7 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "research_scientists",
+          "profession_key": "research_scientist",
           "canonical_name": "Research Scientist",
           "role_type": "specialist"
         }
@@ -8862,7 +8867,7 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "ux_designers",
+          "profession_key": "ux_designer",
           "canonical_name": "UX Designer",
           "role_type": "specialist"
         }
@@ -8922,8 +8927,8 @@
       "canonical_name": "Space Research & Technology",
       "professions": [
         {
-          "profession_key": "aerospace_engineers",
-          "canonical_name": "Aerospace Engineers",
+          "profession_key": "aerospace_engineer",
+          "canonical_name": "Aerospace Engineer",
           "role_type": "specialist"
         },
         {
@@ -8942,8 +8947,8 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "product_designers",
-          "canonical_name": "Product Designers",
+          "profession_key": "product_designer",
+          "canonical_name": "Product Designer",
           "role_type": "core"
         },
         {
@@ -8954,16 +8959,6 @@
         {
           "profession_key": "industrial_designers",
           "canonical_name": "Industrial Designers",
-          "role_type": "core"
-        },
-        {
-          "profession_key": "industrial_designers",
-          "canonical_name": "Industrial Designers",
-          "role_type": "core"
-        },
-        {
-          "profession_key": "product_designers",
-          "canonical_name": "Product Designers",
           "role_type": "core"
         }
       ]
@@ -9137,8 +9132,8 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "marketing_managers",
-          "canonical_name": "Marketing Managers",
+          "profession_key": "marketing_manager",
+          "canonical_name": "Marketing Manager",
           "role_type": "specialist"
         }
       ]
@@ -9217,7 +9212,7 @@
           "role_type": "core"
         },
         {
-          "profession_key": "devops_engineers",
+          "profession_key": "devops_engineer",
           "canonical_name": "DevOps Engineer",
           "role_type": "support"
         },
@@ -9227,8 +9222,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "mlops_engineers",
-          "canonical_name": "MLOps Engineers",
+          "profession_key": "mlops_engineer",
+          "canonical_name": "MLOps Engineer",
           "role_type": "support"
         },
         {
@@ -9317,12 +9312,12 @@
           "role_type": "cargo"
         },
         {
-          "profession_key": "operations_managers",
+          "profession_key": "operations_manager",
           "canonical_name": "Operations Manager",
           "role_type": "operations"
         },
         {
-          "profession_key": "supply_chain_managers",
+          "profession_key": "supply_chain_manager",
           "canonical_name": "Supply Chain Manager",
           "role_type": "supply_chain"
         },
@@ -9332,8 +9327,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "mechanical_engineers",
-          "canonical_name": "Mechanical Engineers",
+          "profession_key": "mechanical_engineer",
+          "canonical_name": "Mechanical Engineer",
           "role_type": "specialized"
         },
         {
@@ -9353,7 +9348,7 @@
         },
         {
           "profession_key": "engineers",
-          "canonical_name": "Science & Engineering Professionals",
+          "canonical_name": "Engineers (General)",
           "role_type": "specialized"
         },
         {
@@ -9367,28 +9362,28 @@
           "role_type": "management"
         },
         {
-          "profession_key": "electrical_engineers",
-          "canonical_name": "Electrical Engineers",
+          "profession_key": "electrical_engineer",
+          "canonical_name": "Electrical Engineer",
           "role_type": "support"
         },
         {
-          "profession_key": "product_managers",
-          "canonical_name": "Product Managers",
+          "profession_key": "product_manager",
+          "canonical_name": "Product Manager",
           "role_type": "emerging"
         },
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "support"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "support"
         },
         {
           "profession_key": "software_engineer",
-          "canonical_name": "Software & Applications Developers",
+          "canonical_name": "Software Engineer",
           "role_type": "support"
         },
         {
@@ -9402,13 +9397,13 @@
           "role_type": "support"
         },
         {
-          "profession_key": "product_designers",
-          "canonical_name": "Product Designers",
+          "profession_key": "product_designer",
+          "canonical_name": "Product Designer",
           "role_type": "support"
         },
         {
-          "profession_key": "civil_engineers",
-          "canonical_name": "Civil Engineers",
+          "profession_key": "civil_engineer",
+          "canonical_name": "Civil Engineer",
           "role_type": "support"
         },
         {
@@ -9487,13 +9482,13 @@
       "canonical_name": "Energy & Utilities",
       "professions": [
         {
-          "profession_key": "electrical_engineers",
-          "canonical_name": "Electrical Engineers",
+          "profession_key": "electrical_engineer",
+          "canonical_name": "Electrical Engineer",
           "role_type": "core"
         },
         {
           "profession_key": "engineers",
-          "canonical_name": "Science & Engineering Professionals",
+          "canonical_name": "Engineers (General)",
           "role_type": "core"
         },
         {
@@ -9502,8 +9497,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "mechanical_engineers",
-          "canonical_name": "Mechanical Engineers",
+          "profession_key": "mechanical_engineer",
+          "canonical_name": "Mechanical Engineer",
           "role_type": "support"
         },
         {
@@ -9517,9 +9512,14 @@
           "role_type": "critical"
         },
         {
-          "profession_key": "civil_engineers",
-          "canonical_name": "Civil Engineers",
+          "profession_key": "civil_engineer",
+          "canonical_name": "Civil Engineer",
           "role_type": "support"
+        },
+        {
+          "profession_key": "data_scientist",
+          "canonical_name": "Data Scientist",
+          "role_type": "data_science"
         }
       ]
     },
@@ -9572,8 +9572,8 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "environmental_engineers",
-          "canonical_name": "Environmental Engineers",
+          "profession_key": "environmental_engineer",
+          "canonical_name": "Environmental Engineer",
           "role_type": "specialist"
         }
       ]
@@ -9582,13 +9582,13 @@
       "canonical_name": "Water, Sewage & Other Systems",
       "professions": [
         {
-          "profession_key": "plumbers",
-          "canonical_name": "Plumbers",
+          "profession_key": "plumber",
+          "canonical_name": "Plumber",
           "role_type": "specialist"
         },
         {
-          "profession_key": "environmental_engineers",
-          "canonical_name": "Environmental Engineers",
+          "profession_key": "environmental_engineer",
+          "canonical_name": "Environmental Engineer",
           "role_type": "specialist"
         }
       ]
@@ -9642,8 +9642,8 @@
           "role_type": "specialized"
         },
         {
-          "profession_key": "pharmacists",
-          "canonical_name": "Pharmacists",
+          "profession_key": "pharmacist",
+          "canonical_name": "Pharmacist",
           "role_type": "support"
         }
       ]
@@ -9662,8 +9662,8 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "carpenters",
-          "canonical_name": "Carpenters",
+          "profession_key": "carpenter",
+          "canonical_name": "Carpenter",
           "role_type": "specialist"
         }
       ]
@@ -9697,18 +9697,18 @@
           "role_type": "core"
         },
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "core"
         },
         {
-          "profession_key": "data_scientists",
-          "canonical_name": "Data Scientists",
+          "profession_key": "data_scientist",
+          "canonical_name": "Data Scientist",
           "role_type": "core"
         },
         {
           "profession_key": "machine_learning_engineer",
-          "canonical_name": "Machine Learning Engineers",
+          "canonical_name": "Machine Learning Engineer",
           "role_type": "core"
         }
       ]
@@ -9717,8 +9717,8 @@
       "canonical_name": "Amusement parks, casinos, and recreational facilities",
       "professions": [
         {
-          "profession_key": "musicians",
-          "canonical_name": "Musicians and Singers",
+          "profession_key": "musician",
+          "canonical_name": "Musician",
           "role_type": "core"
         },
         {
@@ -9742,8 +9742,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "technical_writers",
-          "canonical_name": "Technical Writers",
+          "profession_key": "technical_writer",
+          "canonical_name": "Technical Writer",
           "role_type": "core"
         },
         {
@@ -9757,8 +9757,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "video_editors",
-          "canonical_name": "Video Editors",
+          "profession_key": "video_editor",
+          "canonical_name": "Video Editor",
           "role_type": "core"
         },
         {
@@ -9832,18 +9832,18 @@
           "role_type": "core"
         },
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "core"
         },
         {
-          "profession_key": "data_scientists",
-          "canonical_name": "Data Scientists",
+          "profession_key": "data_scientist",
+          "canonical_name": "Data Scientist",
           "role_type": "core"
         },
         {
           "profession_key": "machine_learning_engineer",
-          "canonical_name": "Machine Learning Engineers",
+          "canonical_name": "Machine Learning Engineer",
           "role_type": "core"
         }
       ]
@@ -9903,12 +9903,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -9922,7 +9922,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -10013,12 +10013,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -10032,7 +10032,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -10068,12 +10068,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -10087,7 +10087,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -10123,12 +10123,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -10142,7 +10142,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -10267,17 +10267,17 @@
           "role_type": "supply_chain"
         },
         {
-          "profession_key": "mechanical_engineers",
-          "canonical_name": "Mechanical Engineers",
+          "profession_key": "mechanical_engineer",
+          "canonical_name": "Mechanical Engineer",
           "role_type": "core"
         },
         {
-          "profession_key": "operations_managers",
+          "profession_key": "operations_manager",
           "canonical_name": "Operations Manager",
           "role_type": "operations"
         },
         {
-          "profession_key": "supply_chain_managers",
+          "profession_key": "supply_chain_manager",
           "canonical_name": "Supply Chain Manager",
           "role_type": "supply_chain"
         },
@@ -10297,8 +10297,8 @@
           "role_type": "quality"
         },
         {
-          "profession_key": "biomedical_engineers",
-          "canonical_name": "Biomedical Engineers",
+          "profession_key": "biomedical_engineer",
+          "canonical_name": "Biomedical Engineer",
           "role_type": "core"
         }
       ]
@@ -10327,13 +10327,13 @@
       "canonical_name": "Technologies focused on environmental sustainability",
       "professions": [
         {
-          "profession_key": "electrical_engineers",
-          "canonical_name": "Electrical Engineers",
+          "profession_key": "electrical_engineer",
+          "canonical_name": "Electrical Engineer",
           "role_type": "core"
         },
         {
           "profession_key": "engineers",
-          "canonical_name": "Science & Engineering Professionals",
+          "canonical_name": "Engineers (General)",
           "role_type": "core"
         },
         {
@@ -10342,8 +10342,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "mechanical_engineers",
-          "canonical_name": "Mechanical Engineers",
+          "profession_key": "mechanical_engineer",
+          "canonical_name": "Mechanical Engineer",
           "role_type": "support"
         },
         {
@@ -10357,8 +10357,8 @@
           "role_type": "critical"
         },
         {
-          "profession_key": "civil_engineers",
-          "canonical_name": "Civil Engineers",
+          "profession_key": "civil_engineer",
+          "canonical_name": "Civil Engineer",
           "role_type": "support"
         }
       ]
@@ -10462,17 +10462,17 @@
           "role_type": "supply_chain"
         },
         {
-          "profession_key": "mechanical_engineers",
-          "canonical_name": "Mechanical Engineers",
+          "profession_key": "mechanical_engineer",
+          "canonical_name": "Mechanical Engineer",
           "role_type": "core"
         },
         {
-          "profession_key": "operations_managers",
+          "profession_key": "operations_manager",
           "canonical_name": "Operations Manager",
           "role_type": "operations"
         },
         {
-          "profession_key": "supply_chain_managers",
+          "profession_key": "supply_chain_manager",
           "canonical_name": "Supply Chain Manager",
           "role_type": "supply_chain"
         },
@@ -10492,8 +10492,8 @@
           "role_type": "quality"
         },
         {
-          "profession_key": "biomedical_engineers",
-          "canonical_name": "Biomedical Engineers",
+          "profession_key": "biomedical_engineer",
+          "canonical_name": "Biomedical Engineer",
           "role_type": "core"
         }
       ]
@@ -10507,18 +10507,18 @@
           "role_type": "core"
         },
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "core"
         },
         {
-          "profession_key": "data_scientists",
-          "canonical_name": "Data Scientists",
+          "profession_key": "data_scientist",
+          "canonical_name": "Data Scientist",
           "role_type": "core"
         },
         {
           "profession_key": "machine_learning_engineer",
-          "canonical_name": "Machine Learning Engineers",
+          "canonical_name": "Machine Learning Engineer",
           "role_type": "core"
         }
       ]
@@ -10542,12 +10542,12 @@
           "role_type": "core"
         },
         {
-          "profession_key": "operations_managers",
+          "profession_key": "operations_manager",
           "canonical_name": "Operations Manager",
           "role_type": "operations"
         },
         {
-          "profession_key": "supply_chain_managers",
+          "profession_key": "supply_chain_manager",
           "canonical_name": "Supply Chain Manager",
           "role_type": "supply_chain"
         },
@@ -10567,8 +10567,8 @@
           "role_type": "buying"
         },
         {
-          "profession_key": "pharmacists",
-          "canonical_name": "Pharmacists",
+          "profession_key": "pharmacist",
+          "canonical_name": "Pharmacist",
           "role_type": "core"
         },
         {
@@ -10592,13 +10592,13 @@
       "canonical_name": "Blockchain and cryptocurrency technologies",
       "professions": [
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "core"
         },
         {
-          "profession_key": "data_scientists",
-          "canonical_name": "Data Scientists",
+          "profession_key": "data_scientist",
+          "canonical_name": "Data Scientist",
           "role_type": "core"
         },
         {
@@ -10607,13 +10607,13 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "financial_analysts",
-          "canonical_name": "Financial Analysts",
+          "profession_key": "financial_analyst",
+          "canonical_name": "Financial Analyst",
           "role_type": "specialist"
         },
         {
-          "profession_key": "product_managers",
-          "canonical_name": "Product Managers",
+          "profession_key": "product_manager",
+          "canonical_name": "Product Manager",
           "role_type": "specialist"
         },
         {
@@ -10638,12 +10638,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -10657,7 +10657,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -10702,7 +10702,7 @@
           "role_type": "psychology"
         },
         {
-          "profession_key": "interior_designers",
+          "profession_key": "interior_designer",
           "canonical_name": "Interior Designer",
           "role_type": "design"
         },
@@ -10727,7 +10727,7 @@
           "role_type": "learning_development"
         },
         {
-          "profession_key": "content_strategists",
+          "profession_key": "content_strategist",
           "canonical_name": "Content Strategist",
           "role_type": "marketing"
         }
@@ -10748,12 +10748,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -10767,7 +10767,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -10818,12 +10818,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -10837,7 +10837,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -10873,12 +10873,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -10892,7 +10892,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -10928,12 +10928,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -10947,7 +10947,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -10992,7 +10992,7 @@
           "role_type": "psychology"
         },
         {
-          "profession_key": "interior_designers",
+          "profession_key": "interior_designer",
           "canonical_name": "Interior Designer",
           "role_type": "design"
         },
@@ -11017,7 +11017,7 @@
           "role_type": "learning_development"
         },
         {
-          "profession_key": "content_strategists",
+          "profession_key": "content_strategist",
           "canonical_name": "Content Strategist",
           "role_type": "marketing"
         }
@@ -11037,7 +11037,7 @@
           "role_type": "insurance"
         },
         {
-          "profession_key": "quantitative_analysts",
+          "profession_key": "quantitative_analyst",
           "canonical_name": "Quantitative Analyst",
           "role_type": "quantitative_finance"
         },
@@ -11072,8 +11072,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "risk_analysts",
-          "canonical_name": "Risk Analysts",
+          "profession_key": "risk_analyst",
+          "canonical_name": "Risk Analyst",
           "role_type": "core"
         }
       ]
@@ -11142,8 +11142,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "civil_engineers",
-          "canonical_name": "Civil Engineers",
+          "profession_key": "civil_engineer",
+          "canonical_name": "Civil Engineer",
           "role_type": "core"
         },
         {
@@ -11182,8 +11182,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "plumbers",
-          "canonical_name": "Plumbers",
+          "profession_key": "plumber",
+          "canonical_name": "Plumber",
           "role_type": "core"
         }
       ]
@@ -11212,18 +11212,18 @@
           "role_type": "core"
         },
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "core"
         },
         {
-          "profession_key": "data_scientists",
-          "canonical_name": "Data Scientists",
+          "profession_key": "data_scientist",
+          "canonical_name": "Data Scientist",
           "role_type": "core"
         },
         {
           "profession_key": "machine_learning_engineer",
-          "canonical_name": "Machine Learning Engineers",
+          "canonical_name": "Machine Learning Engineer",
           "role_type": "core"
         }
       ]
@@ -11262,8 +11262,8 @@
           "role_type": "specialized"
         },
         {
-          "profession_key": "pharmacists",
-          "canonical_name": "Pharmacists",
+          "profession_key": "pharmacist",
+          "canonical_name": "Pharmacist",
           "role_type": "support"
         }
       ]
@@ -11287,12 +11287,12 @@
           "role_type": "core"
         },
         {
-          "profession_key": "operations_managers",
+          "profession_key": "operations_manager",
           "canonical_name": "Operations Manager",
           "role_type": "operations"
         },
         {
-          "profession_key": "supply_chain_managers",
+          "profession_key": "supply_chain_manager",
           "canonical_name": "Supply Chain Manager",
           "role_type": "supply_chain"
         },
@@ -11312,8 +11312,8 @@
           "role_type": "buying"
         },
         {
-          "profession_key": "pharmacists",
-          "canonical_name": "Pharmacists",
+          "profession_key": "pharmacist",
+          "canonical_name": "Pharmacist",
           "role_type": "core"
         },
         {
@@ -11442,7 +11442,7 @@
           "role_type": "psychology"
         },
         {
-          "profession_key": "interior_designers",
+          "profession_key": "interior_designer",
           "canonical_name": "Interior Designer",
           "role_type": "design"
         },
@@ -11467,7 +11467,7 @@
           "role_type": "learning_development"
         },
         {
-          "profession_key": "content_strategists",
+          "profession_key": "content_strategist",
           "canonical_name": "Content Strategist",
           "role_type": "marketing"
         }
@@ -11517,7 +11517,7 @@
           "role_type": "psychology"
         },
         {
-          "profession_key": "interior_designers",
+          "profession_key": "interior_designer",
           "canonical_name": "Interior Designer",
           "role_type": "design"
         },
@@ -11542,7 +11542,7 @@
           "role_type": "learning_development"
         },
         {
-          "profession_key": "content_strategists",
+          "profession_key": "content_strategist",
           "canonical_name": "Content Strategist",
           "role_type": "marketing"
         }
@@ -11582,17 +11582,17 @@
           "role_type": "supply_chain"
         },
         {
-          "profession_key": "mechanical_engineers",
-          "canonical_name": "Mechanical Engineers",
+          "profession_key": "mechanical_engineer",
+          "canonical_name": "Mechanical Engineer",
           "role_type": "core"
         },
         {
-          "profession_key": "operations_managers",
+          "profession_key": "operations_manager",
           "canonical_name": "Operations Manager",
           "role_type": "operations"
         },
         {
-          "profession_key": "supply_chain_managers",
+          "profession_key": "supply_chain_manager",
           "canonical_name": "Supply Chain Manager",
           "role_type": "supply_chain"
         },
@@ -11612,8 +11612,8 @@
           "role_type": "quality"
         },
         {
-          "profession_key": "biomedical_engineers",
-          "canonical_name": "Biomedical Engineers",
+          "profession_key": "biomedical_engineer",
+          "canonical_name": "Biomedical Engineer",
           "role_type": "core"
         }
       ]
@@ -11648,12 +11648,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -11667,7 +11667,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -11707,12 +11707,12 @@
           "role_type": "core"
         },
         {
-          "profession_key": "operations_managers",
+          "profession_key": "operations_manager",
           "canonical_name": "Operations Manager",
           "role_type": "operations"
         },
         {
-          "profession_key": "supply_chain_managers",
+          "profession_key": "supply_chain_manager",
           "canonical_name": "Supply Chain Manager",
           "role_type": "supply_chain"
         },
@@ -11732,8 +11732,8 @@
           "role_type": "buying"
         },
         {
-          "profession_key": "pharmacists",
-          "canonical_name": "Pharmacists",
+          "profession_key": "pharmacist",
+          "canonical_name": "Pharmacist",
           "role_type": "core"
         },
         {
@@ -11747,13 +11747,13 @@
       "canonical_name": "Foreign exchange trading and currency markets",
       "professions": [
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "core"
         },
         {
-          "profession_key": "data_scientists",
-          "canonical_name": "Data Scientists",
+          "profession_key": "data_scientist",
+          "canonical_name": "Data Scientist",
           "role_type": "core"
         },
         {
@@ -11762,13 +11762,13 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "financial_analysts",
-          "canonical_name": "Financial Analysts",
+          "profession_key": "financial_analyst",
+          "canonical_name": "Financial Analyst",
           "role_type": "specialist"
         },
         {
-          "profession_key": "product_managers",
-          "canonical_name": "Product Managers",
+          "profession_key": "product_manager",
+          "canonical_name": "Product Manager",
           "role_type": "specialist"
         },
         {
@@ -11852,8 +11852,8 @@
           "role_type": "procurement"
         },
         {
-          "profession_key": "civil_engineers",
-          "canonical_name": "Civil Engineers",
+          "profession_key": "civil_engineer",
+          "canonical_name": "Civil Engineer",
           "role_type": "core"
         },
         {
@@ -11878,12 +11878,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -11897,7 +11897,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -11922,13 +11922,13 @@
       "canonical_name": "High-frequency trading and algorithmic trading",
       "professions": [
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "core"
         },
         {
-          "profession_key": "data_scientists",
-          "canonical_name": "Data Scientists",
+          "profession_key": "data_scientist",
+          "canonical_name": "Data Scientist",
           "role_type": "core"
         },
         {
@@ -11937,13 +11937,13 @@
           "role_type": "specialist"
         },
         {
-          "profession_key": "financial_analysts",
-          "canonical_name": "Financial Analysts",
+          "profession_key": "financial_analyst",
+          "canonical_name": "Financial Analyst",
           "role_type": "specialist"
         },
         {
-          "profession_key": "product_managers",
-          "canonical_name": "Product Managers",
+          "profession_key": "product_manager",
+          "canonical_name": "Product Manager",
           "role_type": "specialist"
         },
         {
@@ -12057,18 +12057,18 @@
           "role_type": "core"
         },
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "core"
         },
         {
-          "profession_key": "data_scientists",
-          "canonical_name": "Data Scientists",
+          "profession_key": "data_scientist",
+          "canonical_name": "Data Scientist",
           "role_type": "core"
         },
         {
           "profession_key": "machine_learning_engineer",
-          "canonical_name": "Machine Learning Engineers",
+          "canonical_name": "Machine Learning Engineer",
           "role_type": "core"
         }
       ]
@@ -12128,12 +12128,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -12147,7 +12147,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -12172,7 +12172,7 @@
       "canonical_name": "Community colleges and junior colleges",
       "professions": [
         {
-          "profession_key": "academic_advisors",
+          "profession_key": "academic_advisor",
           "canonical_name": "Academic Advisor",
           "role_type": "education"
         },
@@ -12192,7 +12192,7 @@
           "role_type": "core"
         },
         {
-          "profession_key": "instructional_designers",
+          "profession_key": "instructional_designer",
           "canonical_name": "Instructional Designer",
           "role_type": "learning_development"
         },
@@ -12352,18 +12352,18 @@
           "role_type": "core"
         },
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "core"
         },
         {
-          "profession_key": "data_scientists",
-          "canonical_name": "Data Scientists",
+          "profession_key": "data_scientist",
+          "canonical_name": "Data Scientist",
           "role_type": "core"
         },
         {
           "profession_key": "machine_learning_engineer",
-          "canonical_name": "Machine Learning Engineers",
+          "canonical_name": "Machine Learning Engineer",
           "role_type": "core"
         }
       ]
@@ -12432,18 +12432,18 @@
           "role_type": "core"
         },
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "core"
         },
         {
-          "profession_key": "data_scientists",
-          "canonical_name": "Data Scientists",
+          "profession_key": "data_scientist",
+          "canonical_name": "Data Scientist",
           "role_type": "core"
         },
         {
           "profession_key": "machine_learning_engineer",
-          "canonical_name": "Machine Learning Engineers",
+          "canonical_name": "Machine Learning Engineer",
           "role_type": "core"
         }
       ]
@@ -12492,13 +12492,13 @@
       "canonical_name": "Distribution of natural gas to consumers",
       "professions": [
         {
-          "profession_key": "electrical_engineers",
-          "canonical_name": "Electrical Engineers",
+          "profession_key": "electrical_engineer",
+          "canonical_name": "Electrical Engineer",
           "role_type": "core"
         },
         {
           "profession_key": "engineers",
-          "canonical_name": "Science & Engineering Professionals",
+          "canonical_name": "Engineers (General)",
           "role_type": "core"
         },
         {
@@ -12507,8 +12507,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "mechanical_engineers",
-          "canonical_name": "Mechanical Engineers",
+          "profession_key": "mechanical_engineer",
+          "canonical_name": "Mechanical Engineer",
           "role_type": "support"
         },
         {
@@ -12522,8 +12522,8 @@
           "role_type": "critical"
         },
         {
-          "profession_key": "civil_engineers",
-          "canonical_name": "Civil Engineers",
+          "profession_key": "civil_engineer",
+          "canonical_name": "Civil Engineer",
           "role_type": "support"
         }
       ]
@@ -12543,12 +12543,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -12562,7 +12562,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -12592,18 +12592,18 @@
           "role_type": "core"
         },
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "core"
         },
         {
-          "profession_key": "data_scientists",
-          "canonical_name": "Data Scientists",
+          "profession_key": "data_scientist",
+          "canonical_name": "Data Scientist",
           "role_type": "core"
         },
         {
           "profession_key": "machine_learning_engineer",
-          "canonical_name": "Machine Learning Engineers",
+          "canonical_name": "Machine Learning Engineer",
           "role_type": "core"
         }
       ]
@@ -12627,17 +12627,17 @@
           "role_type": "supply_chain"
         },
         {
-          "profession_key": "mechanical_engineers",
-          "canonical_name": "Mechanical Engineers",
+          "profession_key": "mechanical_engineer",
+          "canonical_name": "Mechanical Engineer",
           "role_type": "core"
         },
         {
-          "profession_key": "operations_managers",
+          "profession_key": "operations_manager",
           "canonical_name": "Operations Manager",
           "role_type": "operations"
         },
         {
-          "profession_key": "supply_chain_managers",
+          "profession_key": "supply_chain_manager",
           "canonical_name": "Supply Chain Manager",
           "role_type": "supply_chain"
         },
@@ -12657,8 +12657,8 @@
           "role_type": "quality"
         },
         {
-          "profession_key": "biomedical_engineers",
-          "canonical_name": "Biomedical Engineers",
+          "profession_key": "biomedical_engineer",
+          "canonical_name": "Biomedical Engineer",
           "role_type": "core"
         }
       ]
@@ -12677,7 +12677,7 @@
           "role_type": "insurance"
         },
         {
-          "profession_key": "quantitative_analysts",
+          "profession_key": "quantitative_analyst",
           "canonical_name": "Quantitative Analyst",
           "role_type": "quantitative_finance"
         },
@@ -12712,8 +12712,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "risk_analysts",
-          "canonical_name": "Risk Analysts",
+          "profession_key": "risk_analyst",
+          "canonical_name": "Risk Analyst",
           "role_type": "core"
         }
       ]
@@ -12732,7 +12732,7 @@
           "role_type": "insurance"
         },
         {
-          "profession_key": "quantitative_analysts",
+          "profession_key": "quantitative_analyst",
           "canonical_name": "Quantitative Analyst",
           "role_type": "quantitative_finance"
         },
@@ -12767,8 +12767,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "risk_analysts",
-          "canonical_name": "Risk Analysts",
+          "profession_key": "risk_analyst",
+          "canonical_name": "Risk Analyst",
           "role_type": "core"
         }
       ]
@@ -12787,7 +12787,7 @@
           "role_type": "insurance"
         },
         {
-          "profession_key": "quantitative_analysts",
+          "profession_key": "quantitative_analyst",
           "canonical_name": "Quantitative Analyst",
           "role_type": "quantitative_finance"
         },
@@ -12822,8 +12822,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "risk_analysts",
-          "canonical_name": "Risk Analysts",
+          "profession_key": "risk_analyst",
+          "canonical_name": "Risk Analyst",
           "role_type": "core"
         }
       ]
@@ -12842,7 +12842,7 @@
           "role_type": "insurance"
         },
         {
-          "profession_key": "quantitative_analysts",
+          "profession_key": "quantitative_analyst",
           "canonical_name": "Quantitative Analyst",
           "role_type": "quantitative_finance"
         },
@@ -12877,8 +12877,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "risk_analysts",
-          "canonical_name": "Risk Analysts",
+          "profession_key": "risk_analyst",
+          "canonical_name": "Risk Analyst",
           "role_type": "core"
         }
       ]
@@ -12897,7 +12897,7 @@
           "role_type": "insurance"
         },
         {
-          "profession_key": "quantitative_analysts",
+          "profession_key": "quantitative_analyst",
           "canonical_name": "Quantitative Analyst",
           "role_type": "quantitative_finance"
         },
@@ -12932,8 +12932,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "risk_analysts",
-          "canonical_name": "Risk Analysts",
+          "profession_key": "risk_analyst",
+          "canonical_name": "Risk Analyst",
           "role_type": "core"
         }
       ]
@@ -13032,7 +13032,7 @@
           "role_type": "core"
         },
         {
-          "profession_key": "devops_engineers",
+          "profession_key": "devops_engineer",
           "canonical_name": "DevOps Engineer",
           "role_type": "support"
         },
@@ -13042,8 +13042,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "mlops_engineers",
-          "canonical_name": "MLOps Engineers",
+          "profession_key": "mlops_engineer",
+          "canonical_name": "MLOps Engineer",
           "role_type": "support"
         },
         {
@@ -13062,18 +13062,18 @@
           "role_type": "core"
         },
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "core"
         },
         {
-          "profession_key": "data_scientists",
-          "canonical_name": "Data Scientists",
+          "profession_key": "data_scientist",
+          "canonical_name": "Data Scientist",
           "role_type": "core"
         },
         {
           "profession_key": "machine_learning_engineer",
-          "canonical_name": "Machine Learning Engineers",
+          "canonical_name": "Machine Learning Engineer",
           "role_type": "core"
         }
       ]
@@ -13087,18 +13087,18 @@
           "role_type": "core"
         },
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "core"
         },
         {
-          "profession_key": "data_scientists",
-          "canonical_name": "Data Scientists",
+          "profession_key": "data_scientist",
+          "canonical_name": "Data Scientist",
           "role_type": "core"
         },
         {
           "profession_key": "machine_learning_engineer",
-          "canonical_name": "Machine Learning Engineers",
+          "canonical_name": "Machine Learning Engineer",
           "role_type": "core"
         }
       ]
@@ -13112,18 +13112,18 @@
           "role_type": "core"
         },
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "core"
         },
         {
-          "profession_key": "data_scientists",
-          "canonical_name": "Data Scientists",
+          "profession_key": "data_scientist",
+          "canonical_name": "Data Scientist",
           "role_type": "core"
         },
         {
           "profession_key": "machine_learning_engineer",
-          "canonical_name": "Machine Learning Engineers",
+          "canonical_name": "Machine Learning Engineer",
           "role_type": "core"
         }
       ]
@@ -13137,18 +13137,18 @@
           "role_type": "core"
         },
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "core"
         },
         {
-          "profession_key": "data_scientists",
-          "canonical_name": "Data Scientists",
+          "profession_key": "data_scientist",
+          "canonical_name": "Data Scientist",
           "role_type": "core"
         },
         {
           "profession_key": "machine_learning_engineer",
-          "canonical_name": "Machine Learning Engineers",
+          "canonical_name": "Machine Learning Engineer",
           "role_type": "core"
         }
       ]
@@ -13168,12 +13168,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -13187,7 +13187,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -13222,7 +13222,7 @@
           "role_type": "insurance"
         },
         {
-          "profession_key": "quantitative_analysts",
+          "profession_key": "quantitative_analyst",
           "canonical_name": "Quantitative Analyst",
           "role_type": "quantitative_finance"
         },
@@ -13257,8 +13257,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "risk_analysts",
-          "canonical_name": "Risk Analysts",
+          "profession_key": "risk_analyst",
+          "canonical_name": "Risk Analyst",
           "role_type": "core"
         }
       ]
@@ -13342,8 +13342,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "civil_engineers",
-          "canonical_name": "Civil Engineers",
+          "profession_key": "civil_engineer",
+          "canonical_name": "Civil Engineer",
           "role_type": "core"
         },
         {
@@ -13382,8 +13382,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "plumbers",
-          "canonical_name": "Plumbers",
+          "profession_key": "plumber",
+          "canonical_name": "Plumber",
           "role_type": "core"
         }
       ]
@@ -13412,7 +13412,7 @@
           "role_type": "psychology"
         },
         {
-          "profession_key": "interior_designers",
+          "profession_key": "interior_designer",
           "canonical_name": "Interior Designer",
           "role_type": "design"
         },
@@ -13437,7 +13437,7 @@
           "role_type": "learning_development"
         },
         {
-          "profession_key": "content_strategists",
+          "profession_key": "content_strategist",
           "canonical_name": "Content Strategist",
           "role_type": "marketing"
         }
@@ -13462,17 +13462,17 @@
           "role_type": "supply_chain"
         },
         {
-          "profession_key": "mechanical_engineers",
-          "canonical_name": "Mechanical Engineers",
+          "profession_key": "mechanical_engineer",
+          "canonical_name": "Mechanical Engineer",
           "role_type": "core"
         },
         {
-          "profession_key": "operations_managers",
+          "profession_key": "operations_manager",
           "canonical_name": "Operations Manager",
           "role_type": "operations"
         },
         {
-          "profession_key": "supply_chain_managers",
+          "profession_key": "supply_chain_manager",
           "canonical_name": "Supply Chain Manager",
           "role_type": "supply_chain"
         },
@@ -13492,8 +13492,8 @@
           "role_type": "quality"
         },
         {
-          "profession_key": "biomedical_engineers",
-          "canonical_name": "Biomedical Engineers",
+          "profession_key": "biomedical_engineer",
+          "canonical_name": "Biomedical Engineer",
           "role_type": "core"
         }
       ]
@@ -13507,12 +13507,12 @@
           "role_type": "cargo"
         },
         {
-          "profession_key": "operations_managers",
+          "profession_key": "operations_manager",
           "canonical_name": "Operations Manager",
           "role_type": "operations"
         },
         {
-          "profession_key": "supply_chain_managers",
+          "profession_key": "supply_chain_manager",
           "canonical_name": "Supply Chain Manager",
           "role_type": "supply_chain"
         },
@@ -13522,8 +13522,8 @@
           "role_type": "support"
         },
         {
-          "profession_key": "mechanical_engineers",
-          "canonical_name": "Mechanical Engineers",
+          "profession_key": "mechanical_engineer",
+          "canonical_name": "Mechanical Engineer",
           "role_type": "specialized"
         },
         {
@@ -13543,7 +13543,7 @@
         },
         {
           "profession_key": "engineers",
-          "canonical_name": "Science & Engineering Professionals",
+          "canonical_name": "Engineers (General)",
           "role_type": "specialized"
         },
         {
@@ -13843,12 +13843,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -13862,7 +13862,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -13899,11 +13899,6 @@
         {
           "profession_key": "writers",
           "canonical_name": "Writers & Authors",
-          "role_type": "specialist"
-        },
-        {
-          "profession_key": "content_marketers",
-          "canonical_name": "Content Marketing Specialists",
           "role_type": "specialist"
         },
         {
@@ -13992,17 +13987,17 @@
           "role_type": "supply_chain"
         },
         {
-          "profession_key": "mechanical_engineers",
-          "canonical_name": "Mechanical Engineers",
+          "profession_key": "mechanical_engineer",
+          "canonical_name": "Mechanical Engineer",
           "role_type": "core"
         },
         {
-          "profession_key": "operations_managers",
+          "profession_key": "operations_manager",
           "canonical_name": "Operations Manager",
           "role_type": "operations"
         },
         {
-          "profession_key": "supply_chain_managers",
+          "profession_key": "supply_chain_manager",
           "canonical_name": "Supply Chain Manager",
           "role_type": "supply_chain"
         },
@@ -14022,8 +14017,8 @@
           "role_type": "quality"
         },
         {
-          "profession_key": "biomedical_engineers",
-          "canonical_name": "Biomedical Engineers",
+          "profession_key": "biomedical_engineer",
+          "canonical_name": "Biomedical Engineer",
           "role_type": "core"
         }
       ]
@@ -14047,17 +14042,17 @@
           "role_type": "supply_chain"
         },
         {
-          "profession_key": "mechanical_engineers",
-          "canonical_name": "Mechanical Engineers",
+          "profession_key": "mechanical_engineer",
+          "canonical_name": "Mechanical Engineer",
           "role_type": "core"
         },
         {
-          "profession_key": "operations_managers",
+          "profession_key": "operations_manager",
           "canonical_name": "Operations Manager",
           "role_type": "operations"
         },
         {
-          "profession_key": "supply_chain_managers",
+          "profession_key": "supply_chain_manager",
           "canonical_name": "Supply Chain Manager",
           "role_type": "supply_chain"
         },
@@ -14077,8 +14072,8 @@
           "role_type": "quality"
         },
         {
-          "profession_key": "biomedical_engineers",
-          "canonical_name": "Biomedical Engineers",
+          "profession_key": "biomedical_engineer",
+          "canonical_name": "Biomedical Engineer",
           "role_type": "core"
         }
       ]
@@ -14102,12 +14097,12 @@
           "role_type": "core"
         },
         {
-          "profession_key": "operations_managers",
+          "profession_key": "operations_manager",
           "canonical_name": "Operations Manager",
           "role_type": "operations"
         },
         {
-          "profession_key": "supply_chain_managers",
+          "profession_key": "supply_chain_manager",
           "canonical_name": "Supply Chain Manager",
           "role_type": "supply_chain"
         },
@@ -14127,8 +14122,8 @@
           "role_type": "buying"
         },
         {
-          "profession_key": "pharmacists",
-          "canonical_name": "Pharmacists",
+          "profession_key": "pharmacist",
+          "canonical_name": "Pharmacist",
           "role_type": "core"
         },
         {
@@ -14162,7 +14157,7 @@
           "role_type": "psychology"
         },
         {
-          "profession_key": "interior_designers",
+          "profession_key": "interior_designer",
           "canonical_name": "Interior Designer",
           "role_type": "design"
         },
@@ -14187,7 +14182,7 @@
           "role_type": "learning_development"
         },
         {
-          "profession_key": "content_strategists",
+          "profession_key": "content_strategist",
           "canonical_name": "Content Strategist",
           "role_type": "marketing"
         }
@@ -14208,12 +14203,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -14227,7 +14222,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -14347,17 +14342,17 @@
           "role_type": "supply_chain"
         },
         {
-          "profession_key": "mechanical_engineers",
-          "canonical_name": "Mechanical Engineers",
+          "profession_key": "mechanical_engineer",
+          "canonical_name": "Mechanical Engineer",
           "role_type": "core"
         },
         {
-          "profession_key": "operations_managers",
+          "profession_key": "operations_manager",
           "canonical_name": "Operations Manager",
           "role_type": "operations"
         },
         {
-          "profession_key": "supply_chain_managers",
+          "profession_key": "supply_chain_manager",
           "canonical_name": "Supply Chain Manager",
           "role_type": "supply_chain"
         },
@@ -14377,8 +14372,8 @@
           "role_type": "quality"
         },
         {
-          "profession_key": "biomedical_engineers",
-          "canonical_name": "Biomedical Engineers",
+          "profession_key": "biomedical_engineer",
+          "canonical_name": "Biomedical Engineer",
           "role_type": "core"
         }
       ]
@@ -14537,7 +14532,7 @@
           "role_type": "insurance"
         },
         {
-          "profession_key": "quantitative_analysts",
+          "profession_key": "quantitative_analyst",
           "canonical_name": "Quantitative Analyst",
           "role_type": "quantitative_finance"
         },
@@ -14572,8 +14567,8 @@
           "role_type": "core"
         },
         {
-          "profession_key": "risk_analysts",
-          "canonical_name": "Risk Analysts",
+          "profession_key": "risk_analyst",
+          "canonical_name": "Risk Analyst",
           "role_type": "core"
         }
       ]
@@ -14587,18 +14582,18 @@
           "role_type": "core"
         },
         {
-          "profession_key": "software_developers",
-          "canonical_name": "Software & Applications Developers",
+          "profession_key": "software_developer",
+          "canonical_name": "Software Developer",
           "role_type": "core"
         },
         {
-          "profession_key": "data_scientists",
-          "canonical_name": "Data Scientists",
+          "profession_key": "data_scientist",
+          "canonical_name": "Data Scientist",
           "role_type": "core"
         },
         {
           "profession_key": "machine_learning_engineer",
-          "canonical_name": "Machine Learning Engineers",
+          "canonical_name": "Machine Learning Engineer",
           "role_type": "core"
         }
       ]
@@ -14658,12 +14653,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -14677,7 +14672,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -14750,11 +14745,6 @@
           "profession_key": "content_marketers",
           "canonical_name": "Content Marketing Specialists",
           "role_type": "specialist"
-        },
-        {
-          "profession_key": "content_marketers",
-          "canonical_name": "Content Marketing Specialists",
-          "role_type": "specialist"
         }
       ]
     },
@@ -14773,12 +14763,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -14792,7 +14782,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -14828,12 +14818,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -14847,7 +14837,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -14883,12 +14873,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -14902,7 +14892,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -14938,12 +14928,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -14957,7 +14947,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -14993,12 +14983,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -15012,7 +15002,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -15048,12 +15038,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -15067,7 +15057,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -15103,12 +15093,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -15122,7 +15112,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -15158,12 +15148,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -15177,7 +15167,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -15213,12 +15203,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -15232,7 +15222,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -15268,12 +15258,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -15287,7 +15277,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -15323,12 +15313,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -15342,7 +15332,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -15378,12 +15368,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -15397,7 +15387,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -15433,12 +15423,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -15452,7 +15442,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -15488,12 +15478,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -15507,7 +15497,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -15543,12 +15533,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -15562,7 +15552,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -15598,12 +15588,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -15617,7 +15607,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -15653,12 +15643,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -15672,7 +15662,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -15708,12 +15698,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -15727,7 +15717,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -15763,12 +15753,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -15782,7 +15772,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -15818,12 +15808,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -15837,7 +15827,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -15873,12 +15863,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -15892,7 +15882,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },
@@ -15928,12 +15918,12 @@
         },
         {
           "profession_key": "journalists",
-          "canonical_name": "Reporters and Correspondents",
+          "canonical_name": "Journalists",
           "role_type": "core"
         },
         {
-          "profession_key": "prompt_engineers",
-          "canonical_name": "Prompt Engineers & AI Specialists",
+          "profession_key": "prompt_engineer",
+          "canonical_name": "Prompt Engineer",
           "role_type": "core"
         },
         {
@@ -15947,7 +15937,7 @@
           "role_type": "ux_design"
         },
         {
-          "profession_key": "data_scientists",
+          "profession_key": "data_scientist",
           "canonical_name": "Data Scientist",
           "role_type": "data_science"
         },

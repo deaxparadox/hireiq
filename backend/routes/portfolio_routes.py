@@ -36,9 +36,14 @@ _PROFILE_HASH_FIELDS = (
     "min_salary_fulltime", "target_salary",
 )
 
+# Bump this when KG structure or persona generation logic changes
+# to invalidate all cached personas without requiring profile edits.
+_PERSONA_CACHE_VERSION = "v2"
+
 
 def _profile_hash(profile_data: Dict[str, Any]) -> str:
     relevant = {k: profile_data.get(k) for k in _PROFILE_HASH_FIELDS if profile_data.get(k) is not None}
+    relevant["_cache_version"] = _PERSONA_CACHE_VERSION
     blob = json.dumps(relevant, sort_keys=True, default=str).encode()
     return hashlib.sha256(blob).hexdigest()[:16]
 
