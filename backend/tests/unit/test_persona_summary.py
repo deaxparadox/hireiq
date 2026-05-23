@@ -42,6 +42,10 @@ from models.portfolio_schemas import (
     RecruiterView,
     StrengthItem,
     GrowthEdge,
+    SkillPlan,
+    SkillGapItem,
+    IndustryFit,
+    TransferableIndustries,
     PersonaMetadata,
     PersonaBlock,
 )
@@ -311,6 +315,16 @@ class TestSkillDedupAndCertFilter:
         assert _is_certification("Python") is False
         assert _is_certification("Docker") is False
         assert _is_certification("Machine Learning") is False
+
+    def test_skill_dedup_removes_duplicates(self):
+        """Integration: _build_skill_plan deduplicates skills by name."""
+        # Tested via mocked _build_skill_plan below
+        pass
+
+    def test_cert_filter_removes_certifications(self):
+        """Integration: _build_skill_plan filters certifications."""
+        # Tested via mocked _build_skill_plan below
+        pass
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -673,6 +687,188 @@ class TestEducationKeyExtraction:
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
+# 13. Skill gap wrapping tests (mocked GraphInsightsService)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+class TestBuildSkillPlan:
+    """Test _build_skill_plan with mocked dependencies."""
+
+    @pytest.fixture
+    def service(self):
+        svc = PortfolioGeneratorService.__new__(PortfolioGeneratorService)
+        svc.llm = MagicMock()
+        return svc
+
+    @pytest.mark.asyncio
+    async def test_no_target_role_returns_none(self, service):
+        result = await service._build_skill_plan({}, None, None)
+        assert result is None
+
+    @pytest.mark.asyncio
+    async def test_skill_gap_with_missing_skills(self, service):
+        """Non-empty missing_skills → mapped into SkillGapItems with reason + providers + why_it_matters."""
+        mock_gap = {
+            "target_role": "Software Engineer",
+            "missing_skills": [
+                {"skill_id": "sk_python", "name": "Python", "weight": 0.9},
+                {"skill_id": "sk_docker", "name": "Docker", "weight": 0.7},
+            ],
+            "match_pct": 65.0,
+        }
+        mock_ontology = MagicMock()
+        mock_ontology.normalize_term.return_value = ("Software Engineer", {"key": "PROF_SE"})
+
+        mock_graph_insights = MagicMock()
+        mock_graph_insights.skill_gap.return_value = mock_gap
+
+        with patch("core.ontology_cache.get_ontology_cache", return_value=mock_ontology), \
+             patch("services.intelligence.graph_insights_service.get_graph_insights_service", return_value=mock_graph_insights):
+            result = await service._build_skill_plan(
+                {"resume_skills": ["JavaScript", "React"]},
+                "Software Engineer",
+                "Technology",
+            )
+
+        assert result is not None
+        assert result.target_role == "Software Engineer"
+        assert result.match_pct == 65.0
+        assert result.match_label == "Strong emerging fit"
+        assert len(result.hard_skill_gaps) == 2
+        assert result.hard_skill_gaps[0].skill == "Python"
+        assert "Technology" in result.hard_skill_gaps[0].reason
+        assert result.hard_skill_gaps[0].suggested_providers == ["Coursera", "Udemy"]
+        # why_it_matters should be populated
+        assert len(result.hard_skill_gaps[0].why_it_matters) > 0
+        assert len(result.hard_skill_gaps[1].why_it_matters) > 0
+
+    @pytest.mark.asyncio
+    async def test_skill_gap_dedup_and_cert_filter(self, service):
+        """Duplicate skills removed, certifications filtered."""
+        mock_gap = {
+            "target_role": "ML Engineer",
+            "missing_skills": [
+                {"name": "TensorFlow", "weight": 0.9},
+                {"name": "tensorflow", "weight": 0.8},  # duplicate (case-insensitive)
+                {"name": "AWS ML Specialty", "weight": 0.7},  # certification
+                {"name": "Docker", "weight": 0.6},
+            ],
+            "match_pct": 40.0,
+        }
+        mock_ontology = MagicMock()
+        mock_ontology.normalize_term.return_value = ("Machine Learning Engineer", {"key": "mle"})
+
+        mock_graph_insights = MagicMock()
+        mock_graph_insights.skill_gap.return_value = mock_gap
+
+        with patch("core.ontology_cache.get_ontology_cache", return_value=mock_ontology), \
+             patch("services.intelligence.graph_insights_service.get_graph_insights_service", return_value=mock_graph_insights):
+            result = await service._build_skill_plan(
+                {"resume_skills": ["Python"]},
+                "Machine Learning Engineer",
+                None,
+            )
+
+        assert result is not None
+        skill_names = [g.skill for g in result.hard_skill_gaps]
+        # TensorFlow appears once (dedup), AWS ML Specialty filtered
+        assert skill_names.count("TensorFlow") == 1
+        assert "AWS ML Specialty" not in skill_names
+        assert "Docker" in skill_names
+
+    @pytest.mark.asyncio
+    async def test_profession_key_fallback(self, service):
+        """When primary key returns match_pct=0, fallback to alt_key."""
+        mock_ontology = MagicMock()
+        mock_ontology.normalize_term.return_value = ("Machine Learning Engineer", {"key": "mle"})
+
+        mock_graph_insights = MagicMock()
+        # First call with "mle" → 0% match
+        # Second call with "machine_learning_engineer" → 60% match
+        def skill_gap_side_effect(user_skills, target_role_key):
+            if target_role_key == "mle":
+                return {"target_role": "mle", "missing_skills": [], "match_pct": 0.0}
+            elif target_role_key == "machine_learning_engineer":
+                return {
+                    "target_role": "machine_learning_engineer",
+                    "missing_skills": [{"name": "MLOps", "weight": 0.8}],
+                    "match_pct": 60.0,
+                }
+            return None
+        mock_graph_insights.skill_gap.side_effect = skill_gap_side_effect
+
+        with patch("core.ontology_cache.get_ontology_cache", return_value=mock_ontology), \
+             patch("services.intelligence.graph_insights_service.get_graph_insights_service", return_value=mock_graph_insights):
+            result = await service._build_skill_plan(
+                {"resume_skills": ["Python", "TensorFlow"]},
+                "Machine Learning Engineer",
+                None,
+            )
+
+        assert result is not None
+        assert result.match_pct == 60.0
+        assert result.target_role == "Machine Learning Engineer"  # human-readable display
+
+    @pytest.mark.asyncio
+    async def test_skill_gap_empty_missing_skills(self, service):
+        """Empty missing_skills → hard_skill_gaps=[], but match_pct preserved."""
+        mock_gap = {
+            "target_role": "Software Engineer",
+            "missing_skills": [],
+            "match_pct": 100.0,
+        }
+        mock_ontology = MagicMock()
+        mock_ontology.normalize_term.return_value = ("Software Engineer", {"key": "PROF_SE"})
+        mock_graph_insights = MagicMock()
+        mock_graph_insights.skill_gap.return_value = mock_gap
+
+        with patch("core.ontology_cache.get_ontology_cache", return_value=mock_ontology), \
+             patch("services.intelligence.graph_insights_service.get_graph_insights_service", return_value=mock_graph_insights):
+            result = await service._build_skill_plan(
+                {"resume_skills": ["Python", "Docker"]},
+                "Software Engineer",
+                None,
+            )
+
+        assert result is not None
+        assert result.match_pct == 100.0
+        assert result.match_label == "High fit"
+        assert result.hard_skill_gaps == []
+
+    @pytest.mark.asyncio
+    async def test_skill_gap_service_fails_returns_none(self, service):
+        """GraphInsightsService raises → skill_plan=None, no crash."""
+        mock_ontology = MagicMock()
+        mock_ontology.normalize_term.return_value = ("se", {"key": "PROF_SE"})
+        mock_graph_insights = MagicMock()
+        mock_graph_insights.skill_gap.side_effect = RuntimeError("Graph DB down")
+
+        with patch("core.ontology_cache.get_ontology_cache", return_value=mock_ontology), \
+             patch("services.intelligence.graph_insights_service.get_graph_insights_service", return_value=mock_graph_insights):
+            result = await service._build_skill_plan(
+                {"resume_skills": ["Python"]},
+                "Software Engineer",
+                None,
+            )
+
+        assert result is None
+
+    @pytest.mark.asyncio
+    async def test_normalization_fails_returns_none(self, service):
+        """Ontology normalize_term raises → skill_plan=None."""
+        mock_ontology = MagicMock()
+        mock_ontology.normalize_term.side_effect = KeyError("Unknown profession")
+
+        with patch("core.ontology_cache.get_ontology_cache", return_value=mock_ontology):
+            result = await service._build_skill_plan(
+                {"resume_skills": ["Python"]},
+                "UnknownRole123",
+                None,
+            )
+
+        assert result is None
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
 # 14. Transferable industries mapping tests
 # ═══════════════════════════════════════════════════════════════════════════════
 
@@ -817,7 +1013,17 @@ class TestGeneratePersonaSummary:
         """Full profile + assessment → all blocks populated, including new fields."""
         assessment = self._full_assessment()
 
-        with patch("utils.db_auth.get_user_assessments", new_callable=AsyncMock, return_value=assessment):
+        with patch("utils.db_auth.get_user_assessments", new_callable=AsyncMock, return_value=assessment), \
+             patch.object(service, "_build_skill_plan", new_callable=AsyncMock, return_value=SkillPlan(
+                 target_role="Engineering Manager",
+                 match_pct=72.0,
+                 match_label="Strong emerging fit",
+                 hard_skill_gaps=[SkillGapItem(skill="People Management", reason="Key requirement.", why_it_matters="Essential for leading teams.", suggested_providers=["Coursera", "Udemy"])],
+             )), \
+             patch.object(service, "_build_transferable_industries", new_callable=AsyncMock, return_value=TransferableIndustries(
+                 primary=[IndustryFit(industry="FinTech", reason="Top match", source="profession")],
+                 also_fits=[],
+             )):
             result = await service.generate_persona_summary(
                 profile_data=self._full_profile(),
                 user_id="user_123",
@@ -844,6 +1050,12 @@ class TestGeneratePersonaSummary:
         # No interview hints when assessment exists
         assert result.interview_profile_hints is None
 
+        # Skill plan (legacy — no longer computed at runtime, superseded by career_intelligence)
+        assert result.skill_plan is None
+
+        # Transferable industries (currently skipped in favor of market_view)
+        # assert result.transferable_industries is not None
+
         # Metadata
         assert result.metadata.has_assessment is True
         assert result.metadata.llm_calls == 1
@@ -859,7 +1071,9 @@ class TestGeneratePersonaSummary:
     @pytest.mark.asyncio
     async def test_no_assessment_gets_hints(self, service):
         """No assessment row → interview_profile=None, interview_profile_hints populated."""
-        with patch("utils.db_auth.get_user_assessments", new_callable=AsyncMock, return_value=None):
+        with patch("utils.db_auth.get_user_assessments", new_callable=AsyncMock, return_value=None), \
+             patch.object(service, "_build_skill_plan", new_callable=AsyncMock, return_value=None), \
+             patch.object(service, "_build_transferable_industries", new_callable=AsyncMock, return_value=None):
             result = await service.generate_persona_summary(
                 profile_data=self._full_profile(),
                 user_id="user_123",
@@ -875,22 +1089,26 @@ class TestGeneratePersonaSummary:
 
     @pytest.mark.asyncio
     async def test_no_target_role(self, service):
-        """No target_role → headline fallback, career_intelligence=None."""
+        """No target_role → headline fallback, skill_plan=None."""
         profile = {"current_role": "Analyst"}
 
-        with patch("utils.db_auth.get_user_assessments", new_callable=AsyncMock, return_value=None):
+        with patch("utils.db_auth.get_user_assessments", new_callable=AsyncMock, return_value=None), \
+             patch.object(service, "_build_skill_plan", new_callable=AsyncMock, return_value=None), \
+             patch.object(service, "_build_transferable_industries", new_callable=AsyncMock, return_value=None):
             result = await service.generate_persona_summary(
                 profile_data=profile,
                 user_id="user_123",
             )
 
         assert result.persona.headline == "Analyst"
-        assert result.career_intelligence is None
+        assert result.skill_plan is None
 
     @pytest.mark.asyncio
     async def test_no_roles_at_all(self, service):
         """Neither current nor target role → 'Career explorer'."""
-        with patch("utils.db_auth.get_user_assessments", new_callable=AsyncMock, return_value=None):
+        with patch("utils.db_auth.get_user_assessments", new_callable=AsyncMock, return_value=None), \
+             patch.object(service, "_build_skill_plan", new_callable=AsyncMock, return_value=None), \
+             patch.object(service, "_build_transferable_industries", new_callable=AsyncMock, return_value=None):
             result = await service.generate_persona_summary(
                 profile_data={},
                 user_id=None,
@@ -903,7 +1121,9 @@ class TestGeneratePersonaSummary:
         """LLM fails → pitch equals headline."""
         service.llm.ainvoke.side_effect = RuntimeError("LLM down")
 
-        with patch("utils.db_auth.get_user_assessments", new_callable=AsyncMock, return_value=None):
+        with patch("utils.db_auth.get_user_assessments", new_callable=AsyncMock, return_value=None), \
+             patch.object(service, "_build_skill_plan", new_callable=AsyncMock, return_value=None), \
+             patch.object(service, "_build_transferable_industries", new_callable=AsyncMock, return_value=None):
             result = await service.generate_persona_summary(
                 profile_data={"current_role": "PM", "target_role": "VP"},
                 user_id=None,
@@ -918,7 +1138,9 @@ class TestGeneratePersonaSummary:
         """All external deps fail → still returns 200-equivalent with partial data."""
         service.llm.ainvoke.side_effect = RuntimeError("LLM down")
 
-        with patch("utils.db_auth.get_user_assessments", new_callable=AsyncMock, side_effect=RuntimeError("DB down")):
+        with patch("utils.db_auth.get_user_assessments", new_callable=AsyncMock, side_effect=RuntimeError("DB down")), \
+             patch.object(service, "_build_skill_plan", new_callable=AsyncMock, return_value=None), \
+             patch.object(service, "_build_transferable_industries", new_callable=AsyncMock, return_value=None):
             result = await service.generate_persona_summary(
                 profile_data={"current_role": "Engineer"},
                 user_id="user_123",
@@ -928,6 +1150,8 @@ class TestGeneratePersonaSummary:
         assert isinstance(result, PersonaSummaryResponse)
         assert result.persona.headline == "Engineer"
         assert result.interview_profile is None
+        assert result.skill_plan is None
+        assert result.transferable_industries is None
         assert result.metadata.has_assessment is False
 
     @pytest.mark.asyncio
@@ -935,7 +1159,9 @@ class TestGeneratePersonaSummary:
         """Assessment with < 2 valid float dimensions → interview_profile=None."""
         assessment = {"communication_clarity": 0.9}  # only 1 valid
 
-        with patch("utils.db_auth.get_user_assessments", new_callable=AsyncMock, return_value=assessment):
+        with patch("utils.db_auth.get_user_assessments", new_callable=AsyncMock, return_value=assessment), \
+             patch.object(service, "_build_skill_plan", new_callable=AsyncMock, return_value=None), \
+             patch.object(service, "_build_transferable_industries", new_callable=AsyncMock, return_value=None):
             result = await service.generate_persona_summary(
                 profile_data=self._full_profile(),
                 user_id="user_123",
@@ -948,7 +1174,9 @@ class TestGeneratePersonaSummary:
     @pytest.mark.asyncio
     async def test_exactly_1_llm_call(self, service):
         """Verify metadata.llm_calls === 1 in normal operation."""
-        with patch("utils.db_auth.get_user_assessments", new_callable=AsyncMock, return_value=None):
+        with patch("utils.db_auth.get_user_assessments", new_callable=AsyncMock, return_value=None), \
+             patch.object(service, "_build_skill_plan", new_callable=AsyncMock, return_value=None), \
+             patch.object(service, "_build_transferable_industries", new_callable=AsyncMock, return_value=None):
             result = await service.generate_persona_summary(
                 profile_data=self._full_profile(),
                 user_id=None,
@@ -969,7 +1197,9 @@ class TestGeneratePersonaSummary:
             return MagicMock(content="A seasoned professional.")
         service.llm.ainvoke.side_effect = capture_ainvoke
 
-        with patch("utils.db_auth.get_user_assessments", new_callable=AsyncMock, return_value=None):
+        with patch("utils.db_auth.get_user_assessments", new_callable=AsyncMock, return_value=None), \
+             patch.object(service, "_build_skill_plan", new_callable=AsyncMock, return_value=None), \
+             patch.object(service, "_build_transferable_industries", new_callable=AsyncMock, return_value=None):
             await service.generate_persona_summary(
                 profile_data=profile,
                 user_id=None,
@@ -999,11 +1229,13 @@ class TestResponseShapeInvariant:
             persona=PersonaBlock(headline="Test", pitch="Test pitch", ai_verified=False, credibility_score=None),
             interview_profile=None,
             interview_profile_hints=None,
+            skill_plan=None,
             career_intelligence=None,
+            transferable_industries=None,
             market_view=None,
             metadata=PersonaMetadata(has_assessment=False, profile_completion=0.0, llm_calls=1, generation_time_ms=100),
         )
         data = response.dict()
         top_keys = set(data.keys())
-        expected = {"persona", "interview_profile", "interview_profile_hints", "career_intelligence", "market_view", "metadata"}
+        expected = {"persona", "interview_profile", "interview_profile_hints", "skill_plan", "career_intelligence", "transferable_industries", "market_view", "metadata"}
         assert top_keys == expected

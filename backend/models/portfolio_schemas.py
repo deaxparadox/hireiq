@@ -72,6 +72,22 @@ class InterviewProfileHint(BaseModel):
     """Generic interview tip when no assessment is available"""
     tip: str
 
+class SkillGapItem(BaseModel):
+    """A single missing skill from GraphInsightsService"""
+    skill: str                             # From missing_skills[].name
+    reason: str                            # Templated reason
+    why_it_matters: str = ""               # 1 sentence about why this skill matters
+    suggested_providers: List[str]         # e.g. ["Coursera", "Udemy"]
+
+class SkillPlan(BaseModel):
+    """Skill gap analysis from GraphInsightsService.skill_gap()"""
+    target_role: str                       # Human-readable, not ontology key
+    match_pct: float                       # From skill_gap().match_pct
+    match_label: str = ""                  # "Early in journey" / "Developing fit" / "Strong emerging fit" / "High fit"
+    hard_skill_gaps: List[SkillGapItem]    # Top 2-5 missing skills
+    external_demand_level: Optional[str] = None  # Stub: "high" / "medium" / "low" / null
+    external_sources: Optional[List[str]] = None  # Stub: ["ESCO", "EMSI"] / null
+
 class TransferableStrength(BaseModel):
     """A user skill that matches the target role's requirements"""
     skill: str
@@ -180,7 +196,9 @@ class PersonaSummaryResponse(BaseModel):
     persona: PersonaBlock
     interview_profile: Optional[InterviewProfile] = None   # None if no assessment
     interview_profile_hints: Optional[List[InterviewProfileHint]] = None  # When no assessment
+    skill_plan: Optional[SkillPlan] = None                 # None if no target_role (legacy)
     career_intelligence: Optional[CareerIntelligence] = None  # None if no target_role
+    transferable_industries: Optional[TransferableIndustries] = None  # None if graph fails
     market_view: Optional[MarketView] = None               # None if no target_role or KG fails
     metadata: PersonaMetadata
 
