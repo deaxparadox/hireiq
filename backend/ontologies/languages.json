@@ -73,7 +73,11 @@
         "eng",
         "en"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Eng",
+        "English",
+        "en"
+      ],
       "iso_639_1": "en",
       "iso_639_2": "eng",
       "native_regions": [
@@ -112,7 +116,12 @@
         "中文",
         "普通话"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Mandarin Chinese",
+        "Putonghua",
+        "mandarin",
+        "zh"
+      ],
       "iso_639_1": "zh",
       "iso_639_2": "cmn",
       "native_regions": [
@@ -137,7 +146,12 @@
         "castellano",
         "espanol"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Castellano",
+        "Español",
+        "Spanish",
+        "es"
+      ],
       "iso_639_1": "es",
       "iso_639_2": "spa",
       "native_regions": [
@@ -168,7 +182,12 @@
         "हिंदी",
         "hindustani"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Hindi",
+        "Hindustani",
+        "hi",
+        "हिंदी"
+      ],
       "iso_639_1": "hi",
       "iso_639_2": "hin",
       "native_regions": [
@@ -187,7 +206,12 @@
         "عربي",
         "arabi"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Arabi",
+        "Arabic",
+        "ar",
+        "عربي"
+      ],
       "iso_639_1": "ar",
       "iso_639_2": "ara",
       "native_regions": [
@@ -216,7 +240,12 @@
         "portugues",
         "brazilian portuguese"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Brazilian Portuguese",
+        "Portuguese",
+        "Português",
+        "pt"
+      ],
       "iso_639_1": "pt",
       "iso_639_2": "por",
       "native_regions": [
@@ -237,7 +266,12 @@
         "français",
         "francais"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Francais",
+        "Français",
+        "French",
+        "fr"
+      ],
       "iso_639_1": "fr",
       "iso_639_2": "fra",
       "native_regions": [
@@ -264,7 +298,11 @@
         "deutsch",
         "de"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Deutsch",
+        "German",
+        "de"
+      ],
       "iso_639_1": "de",
       "iso_639_2": "deu",
       "native_regions": [
@@ -288,7 +326,12 @@
         "日本語",
         "nihongo"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Japanese",
+        "Nihongo",
+        "ja",
+        "日本語"
+      ],
       "iso_639_1": "ja",
       "iso_639_2": "jpn",
       "native_regions": [
@@ -307,7 +350,12 @@
         "한국어",
         "hangugeo"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Hangugeo",
+        "Korean",
+        "ko",
+        "한국어"
+      ],
       "iso_639_1": "ko",
       "iso_639_2": "kor",
       "native_regions": [
@@ -326,7 +374,12 @@
         "русский",
         "russkiy"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Russian",
+        "Russkiy",
+        "ru",
+        "русский"
+      ],
       "iso_639_1": "ru",
       "iso_639_2": "rus",
       "native_regions": [
@@ -347,7 +400,11 @@
         "italian",
         "italiano"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Italian",
+        "Italiano",
+        "it"
+      ],
       "iso_639_1": "it",
       "iso_639_2": "ita",
       "native_regions": [
@@ -369,7 +426,12 @@
         "flemish",
         "vlaams"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Dutch",
+        "Flemish",
+        "Nederlands",
+        "nl"
+      ],
       "iso_639_1": "nl",
       "iso_639_2": "nld",
       "native_regions": [
@@ -390,7 +452,11 @@
         "polish",
         "polski"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Polish",
+        "Polski",
+        "pl"
+      ],
       "iso_639_1": "pl",
       "iso_639_2": "pol",
       "native_regions": [
@@ -409,7 +475,12 @@
         "türkçe",
         "turkce"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Turkce",
+        "Turkish",
+        "Türkçe",
+        "tr"
+      ],
       "iso_639_1": "tr",
       "iso_639_2": "tur",
       "native_regions": [
@@ -428,7 +499,12 @@
         "tiếng việt",
         "tieng viet"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Tieng Viet",
+        "Tiếng Việt",
+        "Vietnamese",
+        "vi"
+      ],
       "iso_639_1": "vi",
       "iso_639_2": "vie",
       "native_regions": [
@@ -446,7 +522,11 @@
         "thai",
         "ภาษาไทย"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Thai",
+        "th",
+        "ภาษาไทย"
+      ],
       "iso_639_1": "th",
       "iso_639_2": "tha",
       "native_regions": [
@@ -465,7 +545,12 @@
         "bahasa indonesia",
         "bahasa"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Bahasa",
+        "Bahasa Indonesia",
+        "Indonesian",
+        "id"
+      ],
       "iso_639_1": "id",
       "iso_639_2": "ind",
       "native_regions": [
@@ -484,7 +569,12 @@
         "bahasa melayu",
         "malaysian"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Bahasa Melayu",
+        "Malay",
+        "Malaysian",
+        "ms"
+      ],
       "iso_639_1": "ms",
       "iso_639_2": "msa",
       "native_regions": [
@@ -504,7 +594,11 @@
         "tamil",
         "தமிழ்"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Tamil",
+        "ta",
+        "தமிழ்"
+      ],
       "iso_639_1": "ta",
       "iso_639_2": "tam",
       "native_regions": [
@@ -523,7 +617,11 @@
         "telugu",
         "తెలుగు"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Telugu",
+        "te",
+        "తెలుగు"
+      ],
       "iso_639_1": "te",
       "iso_639_2": "tel",
       "native_regions": [
@@ -540,7 +638,12 @@
         "bangla",
         "বাংলা"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Bangla",
+        "Bengali",
+        "bn",
+        "বাংলা"
+      ],
       "iso_639_1": "bn",
       "iso_639_2": "ben",
       "native_regions": [
@@ -559,7 +662,11 @@
         "urdu",
         "اردو"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Urdu",
+        "ur",
+        "اردو"
+      ],
       "iso_639_1": "ur",
       "iso_639_2": "urd",
       "native_regions": [
@@ -579,7 +686,12 @@
         "farsi",
         "فارسی"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Farsi",
+        "Persian",
+        "fa",
+        "فارسی"
+      ],
       "iso_639_1": "fa",
       "iso_639_2": "fas",
       "native_regions": [
@@ -597,7 +709,11 @@
         "swedish",
         "svenska"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Svenska",
+        "Swedish",
+        "sv"
+      ],
       "iso_639_1": "sv",
       "iso_639_2": "swe",
       "native_regions": [
@@ -616,7 +732,11 @@
         "danish",
         "dansk"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Danish",
+        "Dansk",
+        "da"
+      ],
       "iso_639_1": "da",
       "iso_639_2": "dan",
       "native_regions": [
@@ -635,7 +755,11 @@
         "norwegian",
         "norsk"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Norsk",
+        "Norwegian",
+        "no"
+      ],
       "iso_639_1": "no",
       "iso_639_2": "nor",
       "native_regions": [
@@ -654,7 +778,11 @@
         "finnish",
         "suomi"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Finnish",
+        "Suomi",
+        "fi"
+      ],
       "iso_639_1": "fi",
       "iso_639_2": "fin",
       "native_regions": [
@@ -674,7 +802,12 @@
         "עברית",
         "ivrit"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Hebrew",
+        "Ivrit",
+        "he",
+        "עברית"
+      ],
       "iso_639_1": "he",
       "iso_639_2": "heb",
       "native_regions": [
@@ -694,7 +827,12 @@
         "čeština",
         "cestina"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Cestina",
+        "Czech",
+        "cs",
+        "Čeština"
+      ],
       "iso_639_1": "cs",
       "iso_639_2": "ces",
       "native_regions": [
@@ -713,7 +851,12 @@
         "română",
         "romana"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Romana",
+        "Romanian",
+        "Română",
+        "ro"
+      ],
       "iso_639_1": "ro",
       "iso_639_2": "ron",
       "native_regions": [
@@ -731,7 +874,11 @@
         "hungarian",
         "magyar"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Hungarian",
+        "Magyar",
+        "hu"
+      ],
       "iso_639_1": "hu",
       "iso_639_2": "hun",
       "native_regions": [
@@ -750,7 +897,12 @@
         "ελληνικά",
         "ellinika"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Ellinika",
+        "Greek",
+        "el",
+        "Ελληνικά"
+      ],
       "iso_639_1": "el",
       "iso_639_2": "ell",
       "native_regions": [
@@ -769,7 +921,12 @@
         "українська",
         "ukrayinska"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Ukrainian",
+        "Ukrayinska",
+        "uk",
+        "Українська"
+      ],
       "iso_639_1": "uk",
       "iso_639_2": "ukr",
       "native_regions": [
@@ -787,7 +944,11 @@
         "swahili",
         "kiswahili"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Kiswahili",
+        "Swahili",
+        "sw"
+      ],
       "iso_639_1": "sw",
       "iso_639_2": "swa",
       "native_regions": [
@@ -808,7 +969,12 @@
         "filipino",
         "pilipino"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Filipino",
+        "Pilipino",
+        "Tagalog",
+        "tl"
+      ],
       "iso_639_1": "tl",
       "iso_639_2": "tgl",
       "native_regions": [
@@ -826,7 +992,11 @@
         "nepali",
         "नेपाली"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Nepali",
+        "ne",
+        "नेपाली"
+      ],
       "iso_639_1": "ne",
       "iso_639_2": "nep",
       "native_regions": [
@@ -845,7 +1015,12 @@
         "sinhalese",
         "සිංහල"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Sinhala",
+        "Sinhalese",
+        "si",
+        "සිංහල"
+      ],
       "iso_639_1": "si",
       "iso_639_2": "sin",
       "native_regions": [
@@ -865,7 +1040,11 @@
         "廣東話",
         "yue"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Cantonese",
+        "广东话",
+        "廣東話"
+      ],
       "iso_639_1": "zh",
       "iso_639_2": "yue",
       "native_regions": [
@@ -884,7 +1063,11 @@
         "marathi",
         "मराठी"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Marathi",
+        "mr",
+        "मराठी"
+      ],
       "iso_639_1": "mr",
       "iso_639_2": "mar",
       "native_regions": [
@@ -900,7 +1083,11 @@
         "gujarati",
         "ગુજરાતી"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Gujarati",
+        "gu",
+        "ગુજરાતી"
+      ],
       "iso_639_1": "gu",
       "iso_639_2": "guj",
       "native_regions": [
@@ -916,7 +1103,11 @@
         "kannada",
         "ಕನ್ನಡ"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Kannada",
+        "kn",
+        "ಕನ್ನಡ"
+      ],
       "iso_639_1": "kn",
       "iso_639_2": "kan",
       "native_regions": [
@@ -932,7 +1123,11 @@
         "malayalam",
         "മലയാളം"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Malayalam",
+        "ml",
+        "മലയാളം"
+      ],
       "iso_639_1": "ml",
       "iso_639_2": "mal",
       "native_regions": [
@@ -949,7 +1144,12 @@
         "ਪੰਜਾਬੀ",
         "پنجابی"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Punjabi",
+        "pa",
+        "پنجابی",
+        "ਪੰਜਾਬੀ"
+      ],
       "iso_639_1": "pa",
       "iso_639_2": "pan",
       "native_regions": [
@@ -967,7 +1167,12 @@
         "oriya",
         "ଓଡ଼ିଆ"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Odia",
+        "Oriya",
+        "or",
+        "ଓଡ଼ିଆ"
+      ],
       "iso_639_1": "or",
       "iso_639_2": "ori",
       "native_regions": [
@@ -984,7 +1189,12 @@
         "አማርኛ",
         "ethiopian"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Amharic",
+        "Ethiopian",
+        "am",
+        "አማርኛ"
+      ],
       "iso_639_1": "am",
       "iso_639_2": "amh",
       "native_regions": [
@@ -1002,7 +1212,11 @@
         "hausa",
         "هَرْشَن هَوْسَ"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Hausa",
+        "ha",
+        "هَرْشَن هَوْسَ"
+      ],
       "iso_639_1": "ha",
       "iso_639_2": "hau",
       "native_regions": [
@@ -1021,7 +1235,11 @@
         "yoruba",
         "èdè yorùbá"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Yoruba",
+        "yo",
+        "Èdè Yorùbá"
+      ],
       "iso_639_1": "yo",
       "iso_639_2": "yor",
       "native_regions": [
@@ -1040,7 +1258,11 @@
         "igbo",
         "asụsụ igbo"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Asụsụ Igbo",
+        "Igbo",
+        "ig"
+      ],
       "iso_639_1": "ig",
       "iso_639_2": "ibo",
       "native_regions": [
@@ -1056,7 +1278,11 @@
         "zulu",
         "isizulu"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "IsiZulu",
+        "Zulu",
+        "zu"
+      ],
       "iso_639_1": "zu",
       "iso_639_2": "zul",
       "native_regions": [
@@ -1071,7 +1297,11 @@
       "synonyms": [
         "afrikaans"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Afrikaans",
+        "af",
+        "afrikaans"
+      ],
       "iso_639_1": "af",
       "iso_639_2": "afr",
       "native_regions": [
@@ -1090,7 +1320,12 @@
         "wolof",
         "senegalese"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Wolof",
+        "senegalese",
+        "wo",
+        "wolof"
+      ],
       "iso_639_1": "wo",
       "iso_639_2": "wol",
       "native_regions": [
@@ -1110,7 +1345,12 @@
         "myanmar",
         "မြန်မာဘာသာ"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Burmese",
+        "burmese",
+        "my",
+        "မြန်မာဘာသာ"
+      ],
       "iso_639_1": "my",
       "iso_639_2": "mya",
       "native_regions": [
@@ -1129,7 +1369,12 @@
         "cambodian",
         "ភាសាខ្មែរ"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Khmer",
+        "cambodian",
+        "km",
+        "ភាសាខ្មែរ"
+      ],
       "iso_639_1": "km",
       "iso_639_2": "khm",
       "native_regions": [
@@ -1148,7 +1393,12 @@
         "laotian",
         "ພາສາລາວ"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Lao",
+        "laotian",
+        "lo",
+        "ພາສາລາວ"
+      ],
       "iso_639_1": "lo",
       "iso_639_2": "lao",
       "native_regions": [
@@ -1167,7 +1417,12 @@
         "català",
         "valencian"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Catalan",
+        "ca",
+        "català",
+        "valencian"
+      ],
       "iso_639_1": "ca",
       "iso_639_2": "cat",
       "native_regions": [
@@ -1185,7 +1440,11 @@
         "basque",
         "euskara"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Basque",
+        "eu",
+        "euskara"
+      ],
       "iso_639_1": "eu",
       "iso_639_2": "eus",
       "native_regions": [
@@ -1202,7 +1461,11 @@
         "welsh",
         "cymraeg"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Welsh",
+        "cy",
+        "cymraeg"
+      ],
       "iso_639_1": "cy",
       "iso_639_2": "cym",
       "native_regions": [
@@ -1218,7 +1481,11 @@
         "lithuanian",
         "lietuvių"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Lithuanian",
+        "lietuvų",
+        "lt"
+      ],
       "iso_639_1": "lt",
       "iso_639_2": "lit",
       "native_regions": [
@@ -1237,7 +1504,11 @@
         "latvian",
         "latviešu"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Latvian",
+        "latviešu",
+        "lv"
+      ],
       "iso_639_1": "lv",
       "iso_639_2": "lav",
       "native_regions": [
@@ -1255,7 +1526,11 @@
         "estonian",
         "eesti"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Estonian",
+        "eesti",
+        "et"
+      ],
       "iso_639_1": "et",
       "iso_639_2": "est",
       "native_regions": [
@@ -1275,7 +1550,12 @@
         "српски",
         "srpski"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Serbian",
+        "sr",
+        "srpski",
+        "српски"
+      ],
       "iso_639_1": "sr",
       "iso_639_2": "srp",
       "native_regions": [
@@ -1293,7 +1573,11 @@
         "croatian",
         "hrvatski"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Croatian",
+        "hr",
+        "hrvatski"
+      ],
       "iso_639_1": "hr",
       "iso_639_2": "hrv",
       "native_regions": [
@@ -1311,7 +1595,11 @@
         "slovenian",
         "slovenščina"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Slovenian",
+        "sl",
+        "slovenščina"
+      ],
       "iso_639_1": "sl",
       "iso_639_2": "slv",
       "native_regions": [
@@ -1329,7 +1617,11 @@
         "slovak",
         "slovenčina"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Slovak",
+        "sk",
+        "slovenčina"
+      ],
       "iso_639_1": "sk",
       "iso_639_2": "slk",
       "native_regions": [
@@ -1347,7 +1639,11 @@
         "bulgarian",
         "български"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Bulgarian",
+        "bg",
+        "български"
+      ],
       "iso_639_1": "bg",
       "iso_639_2": "bul",
       "native_regions": [
@@ -1365,7 +1661,11 @@
         "kazakh",
         "қазақ тілі"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Kazakh",
+        "kk",
+        "қазақ тілі"
+      ],
       "iso_639_1": "kk",
       "iso_639_2": "kaz",
       "native_regions": [
@@ -1383,7 +1683,11 @@
         "uzbek",
         "oʻzbek"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Uzbek",
+        "oʻzbek",
+        "uz"
+      ],
       "iso_639_1": "uz",
       "iso_639_2": "uzb",
       "native_regions": [
@@ -1402,7 +1706,11 @@
         "american sign language",
         "ameslan"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "American Sign Language",
+        "ameslan",
+        "asl"
+      ],
       "iso_639_1": null,
       "iso_639_2": "ase",
       "native_regions": [

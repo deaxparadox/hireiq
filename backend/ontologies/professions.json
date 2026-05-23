@@ -23,7 +23,10 @@
         "app developer",
         "software engineering"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Software Engineer",
+        "Software engineer"
+      ],
       "profession_id": "PROF001",
       "isco_code": "2512"
     },
@@ -36,7 +39,11 @@
         "DS",
         "applied scientist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Data Scientist",
+        "Data Scientists",
+        "Data scientist"
+      ],
       "profession_id": "PROF002",
       "isco_code": "2120"
     },
@@ -49,7 +56,11 @@
         "data infrastructure engineer",
         "big data engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Data Engineer",
+        "Data Infrastructure Engineer",
+        "Data engineer"
+      ],
       "profession_id": "PROF003",
       "isco_code": "2521"
     },
@@ -63,7 +74,11 @@
         "product lead",
         "product owner"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Product Manager",
+        "Product Owner",
+        "Product owner"
+      ],
       "profession_id": "PROF004",
       "isco_code": "1213"
     },
@@ -77,7 +92,12 @@
         "interaction designer",
         "UX design"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "UX Designer",
+        "UX/UI Designer",
+        "UX–UI Designer",
+        "User Experience Designer"
+      ],
       "profession_id": "PROF005",
       "isco_code": "2166"
     },
@@ -92,7 +112,11 @@
         "infrastructure engineer",
         "devops engineering"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "DevOps Engineer",
+        "DevOps engineer",
+        "Devops Engineer"
+      ],
       "profession_id": "PROF006",
       "isco_code": "2519"
     },
@@ -107,7 +131,9 @@
         "deep learning engineer",
         "ML engineering"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Machine Learning Engineer"
+      ],
       "profession_id": "PROF007",
       "isco_code": "2512"
     },
@@ -122,7 +148,12 @@
         "appsec engineer",
         "security engineering"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Cybersecurity Engineer",
+        "Information Security Engineers",
+        "Security Engineer",
+        "Security engineer"
+      ],
       "profession_id": "PROF008",
       "isco_code": "2529"
     },
@@ -138,7 +169,11 @@
         "frontend engineer",
         "frontend dev"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Front-end Developer",
+        "Front-end developer",
+        "FrontEnd Developer"
+      ],
       "profession_id": "PROF009",
       "isco_code": "2513"
     },
@@ -153,7 +188,11 @@
         "backend engineer",
         "backend dev"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Back-End Developer",
+        "Back-end developer",
+        "BackEnd Developer"
+      ],
       "profession_id": "PROF010",
       "isco_code": "2512"
     },
@@ -166,7 +205,10 @@
         "reliability engineer",
         "production engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Reliability Engineer",
+        "Site Reliability Engineer"
+      ],
       "profession_id": "PROF011",
       "isco_code": "2519"
     },
@@ -180,7 +222,9 @@
         "BI analyst",
         "analytics"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Data Analyst"
+      ],
       "profession_id": "PROF012",
       "isco_code": "2511"
     },
@@ -195,7 +239,12 @@
         "Financial Controller",
         "Business Controller"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Finance Analyst",
+        "Financial Analyst",
+        "Financial Controller",
+        "Financial controller"
+      ],
       "profession_id": "PROF013",
       "isco_code": "2411"
     },
@@ -209,7 +258,13 @@
         "marketing lead",
         "marketing"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "MARKETING- MANAGER",
+        "Marketing Manager",
+        "Marketing Managers",
+        "Marketing manager",
+        "Search Marketing Strategists"
+      ],
       "profession_id": "PROF014",
       "isco_code": "1221"
     },
@@ -223,7 +278,9 @@
         "technical architect",
         "cloud architect"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Solution Architect"
+      ],
       "profession_id": "PROF015",
       "isco_code": "2511"
     },
@@ -236,7 +293,13 @@
         "investment banker",
         "investment banking"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Financial Associate",
+        "IB Associate",
+        "Investment Banker",
+        "Investment Banking Analyst",
+        "Investment Banking Associates"
+      ],
       "profession_id": "PROF_IBA",
       "isco_code": "2411"
     },
@@ -249,7 +312,13 @@
         "actuarial analyst",
         "actuarial science"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Actuarial Analyst",
+        "Actuarial Consultant",
+        "Actuaries",
+        "Associate Actuary",
+        "Senior Actuary"
+      ],
       "profession_id": "PROF_ACT",
       "isco_code": "2120"
     },
@@ -262,7 +331,10 @@
         "risk analyst",
         "credit risk"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Credit Analyst",
+        "Credit Analysts"
+      ],
       "profession_id": "PROF_CRA",
       "isco_code": "2413"
     },
@@ -279,7 +351,15 @@
         "Logistiek medewerker",
         "Planner"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Business Continuity Planners",
+        "Environmental Restoration Planners",
+        "Meeting, Convention, and Event Planners",
+        "Supply Chain",
+        "Supply Chain Planner",
+        "Supply chain",
+        "Transportation Planners"
+      ],
       "profession_id": "PROF_SCP",
       "isco_code": "1324"
     },
@@ -292,7 +372,9 @@
         "clinical researcher",
         "clinical research"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Clinical Research Coordinators"
+      ],
       "profession_id": "PROF_CRA2",
       "isco_code": "2131"
     },
@@ -305,7 +387,11 @@
         "HR partner",
         "human resources partner"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "HR Business Partner",
+        "HR Business partner",
+        "HR business partner"
+      ],
       "profession_id": "PROF_HRBP",
       "isco_code": "2423"
     },
@@ -318,7 +404,12 @@
         "compliance specialist",
         "compliance"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Compliance Manager",
+        "Compliance Managers",
+        "Compliance Specialist",
+        "Environmental Compliance Inspectors"
+      ],
       "profession_id": "PROF_COMP",
       "isco_code": "2421"
     },
@@ -330,7 +421,10 @@
         "brand marketing",
         "brand strategist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Brand Manager",
+        "Range Managers"
+      ],
       "profession_id": "PROF_BM",
       "isco_code": "1221"
     },
@@ -343,7 +437,13 @@
         "user research",
         "design researcher"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Design Researcher",
+        "Senior UX Researcher",
+        "UX Researcher",
+        "Usability Analyst",
+        "User Experience Researchers"
+      ],
       "profession_id": "PROF_UXR",
       "isco_code": "2166"
     },
@@ -355,7 +455,13 @@
         "strategy manager",
         "strategic planning"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Corporate Development Manager",
+        "Corporate Strategy Managers",
+        "Director of Strategy",
+        "Strategic Planning Lead",
+        "Strategy Manager"
+      ],
       "profession_id": "PROF_CSM",
       "isco_code": "1213"
     },
@@ -369,7 +475,10 @@
         "business consultant",
         "consultant"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Business Consultant",
+        "Consultant"
+      ],
       "profession_id": "PROF_MC",
       "isco_code": "2421"
     },
@@ -382,7 +491,11 @@
         "business development",
         "biz dev"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Business Development Manager",
+        "Business development Manager",
+        "Business development manager"
+      ],
       "profession_id": "PROF_BDM",
       "isco_code": "1221"
     },
@@ -397,7 +510,20 @@
         "operations",
         "Teamleider"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Airfield Operations Specialists",
+        "Business Operations Specialists, All Other",
+        "First-Line Supervisors of All Other Tactical Operations Specialists",
+        "General and Operations Managers",
+        "Head of Operations",
+        "Military Enlisted Tactical Operations and Air/Weapons Specialists and Crew Members, All Other",
+        "Military Officer Special and Tactical Operations Leaders, All Other",
+        "Operations Director",
+        "Operations Manager",
+        "Operations Research Analysts",
+        "Wind Energy Operations Managers",
+        "head of operations"
+      ],
       "profession_id": "PROF_OM",
       "isco_code": "1219"
     },
@@ -413,7 +539,13 @@
         "Projectleider",
         "Projectmanager"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Information Technology Project Managers",
+        "PROJECT MANAGER",
+        "Project Management Specialists",
+        "Project manager",
+        "Project manager +"
+      ],
       "profession_id": "PROF_PM",
       "isco_code": "1219"
     },
@@ -425,7 +557,13 @@
         "PE associate",
         "PE analyst"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Associate, Private Equity",
+        "Investment Professional (Private Equity)",
+        "PE Associate",
+        "Private Equity Analyst",
+        "Private Equity Associates"
+      ],
       "profession_id": "PROF_PEA",
       "isco_code": "2411"
     },
@@ -442,7 +580,9 @@
         "financial research analyst",
         "research analyst (equity)"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Financial and Investment Analysts"
+      ],
       "profession_id": "PROF_ERA",
       "isco_code": "2411"
     },
@@ -460,7 +600,11 @@
         "F P A lead",
         "budget manager"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "FP&A Manager",
+        "Financial Planning & Analysis Manager",
+        "Spa Managers"
+      ],
       "profession_id": "PROF_FPA",
       "isco_code": "2411"
     },
@@ -477,7 +621,11 @@
         "finance treasury manager",
         "risk treasury manager"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Cash Manager",
+        "Treasurer",
+        "Treasurers and Controllers"
+      ],
       "profession_id": "PROF_TM",
       "isco_code": "2411"
     },
@@ -494,7 +642,10 @@
         "underwriting specialist",
         "UW"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Insurance Underwriters",
+        "Underwriter"
+      ],
       "profession_id": "PROF_UW",
       "isco_code": "2413"
     },
@@ -512,7 +663,9 @@
         "head of tax",
         "tax supervisor"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Tax Manager"
+      ],
       "profession_id": "PROF_TAX",
       "isco_code": "2411"
     },
@@ -531,7 +684,13 @@
         "audit consultant",
         "IT auditor"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Auditor",
+        "Energy Auditors",
+        "Internal Auditor",
+        "Internal auditor",
+        "Senior Auditor"
+      ],
       "profession_id": "PROF_AUD",
       "isco_code": "2411"
     },
@@ -549,7 +708,12 @@
         "recruitment",
         "Corporate Recruiter"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "RECRUITER",
+        "Recruiter",
+        "Recruitment Consultant",
+        "Talent Acquisition Specialist"
+      ],
       "profession_id": "PROF_TAS",
       "isco_code": "2423"
     },
@@ -567,7 +731,10 @@
         "rewards manager",
         "HR compensation manager"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Compensation Benefits Manager",
+        "Compensation and Benefits Managers"
+      ],
       "profession_id": "PROF_CBM",
       "isco_code": "1212"
     },
@@ -585,7 +752,11 @@
         "employee development specialist",
         "training & development specialist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "L&D Specialist",
+        "Learning & Development Specialist",
+        "Learning & Development specialist"
+      ],
       "profession_id": "PROF_LDS",
       "isco_code": "2424"
     },
@@ -602,7 +773,13 @@
         "talent and OD consultant",
         "organizational effectiveness consultant"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Change Management Consultant",
+        "HR Organizational Development Consultant",
+        "OD Consultant",
+        "Organization Effectiveness Consultant",
+        "Organizational Development Consultants"
+      ],
       "profession_id": "PROF_ODC",
       "isco_code": "2423"
     },
@@ -615,7 +792,9 @@
         "product marketing",
         "product marketer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Product Marketing Manager"
+      ],
       "profession_id": "PROF_PMM",
       "isco_code": "1221"
     },
@@ -633,7 +812,9 @@
         "performance marketing manager",
         "e-marketing manager"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Digital Marketing Manager"
+      ],
       "profession_id": "PROF_DMM",
       "isco_code": "1221"
     },
@@ -651,7 +832,9 @@
         "content planner",
         "brand content strategist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Content Manager"
+      ],
       "profession_id": "PROF_CS",
       "isco_code": "2431"
     },
@@ -668,7 +851,9 @@
         "external communications manager",
         "press relations manager"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Public Relations Managers"
+      ],
       "profession_id": "PROF_PRM",
       "isco_code": "2432"
     },
@@ -685,7 +870,13 @@
         "global communications manager",
         "corporate comms"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Brand Communications Manager",
+        "Communications Lead",
+        "Communications Manager",
+        "Corporate Communications Managers",
+        "Internal Communications Manager"
+      ],
       "profession_id": "PROF_CCM",
       "isco_code": "2432"
     },
@@ -702,7 +893,12 @@
         "MR analyst",
         "BI analyst (marketing focus)"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Market Research Analyst",
+        "Consumer Insights Analyst",
+        "Market Intelligence Analyst",
+        "Market Analyst"
+      ],
       "profession_id": "PROF_MRA",
       "isco_code": "2422"
     },
@@ -720,7 +916,10 @@
         "corporate attorney",
         "M&A lawyer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Corporate Lawyer",
+        "In-House Counsel"
+      ],
       "profession_id": "PROF_CL",
       "isco_code": "2611"
     },
@@ -737,7 +936,13 @@
         "Contract Analyst",
         "Procurement Contracts Manager"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Commercial Contracts Manager",
+        "Contract Administrator",
+        "Contract Specialist",
+        "Contracts Managers",
+        "Legal Contracts Manager"
+      ],
       "profession_id": "PROF_CON",
       "isco_code": "2619"
     },
@@ -756,7 +961,11 @@
         "Law Firm Assistant",
         "Legal Operations Assistant"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Legal Assistant",
+        "Paralegal",
+        "Paralegals and Legal Assistants"
+      ],
       "profession_id": "PROF_PL",
       "isco_code": "3411"
     },
@@ -774,7 +983,9 @@
         "External Affairs Manager",
         "Public Policy Manager"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Public Affairs Manager"
+      ],
       "profession_id": "PROF_GRM",
       "isco_code": "2432"
     },
@@ -792,7 +1003,9 @@
         "ESG Consultant",
         "Responsible Investment Manager"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "ESG Manager"
+      ],
       "profession_id": "PROF_ESG",
       "isco_code": "1213"
     },
@@ -811,7 +1024,20 @@
         "Experimental Scientist",
         "Research Fellow"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Animal Scientists",
+        "Atmospheric and Space Scientists",
+        "Biological Scientists, All Other",
+        "Computer and Information Research Scientists",
+        "Geoscientists, Except Hydrologists and Geographers",
+        "Life Scientists, All Other",
+        "Physical Scientists, All Other",
+        "Political Scientists",
+        "R&D Scientist",
+        "Remote Sensing Scientists and Technologists",
+        "Senior Scientist",
+        "Social Scientists and Related Workers, All Other"
+      ],
       "profession_id": "PROF_RS",
       "isco_code": "2110"
     },
@@ -829,7 +1055,11 @@
         "Medical Device Regulatory Specialist",
         "Pharma Regulatory Specialist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Regulatory Affairs Specialist",
+        "Regulatory Affairs Specialists",
+        "﻿REGULATORY AFFAIRS SPECIALIST"
+      ],
       "profession_id": "PROF_RAS",
       "isco_code": "2131"
     },
@@ -847,7 +1077,10 @@
         "Economic Consultant",
         "Quantitative Economist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Economist",
+        "Economists"
+      ],
       "profession_id": "PROF_ECO",
       "isco_code": "2631"
     },
@@ -866,7 +1099,11 @@
         "Quantitative Researcher",
         "Statistical Analyst"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Financial Quantitative Analysts",
+        "Quantitative Researcher",
+        "Statistical Analyst"
+      ],
       "profession_id": "PROF_QA",
       "isco_code": "2120"
     },
@@ -884,7 +1121,9 @@
         "Health Admin",
         "Director of Health Services"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Medical and Health Services Managers"
+      ],
       "profession_id": "PROF_HA",
       "isco_code": "1342"
     },
@@ -902,7 +1141,13 @@
         "Clinical Operations Manager",
         "Scientific Liaison"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Clinical Affairs Manager",
+        "Medical Affairs Lead",
+        "Medical Affairs Managers",
+        "Medical Science Liaison Manager",
+        "Scientific Affairs Manager"
+      ],
       "profession_id": "PROF_MAM",
       "isco_code": "1342"
     },
@@ -920,7 +1165,12 @@
         "Biomedical Informatics Specialist",
         "Digital Health Specialist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Health Informatics Specialist",
+        "Medical Informatics Specialist",
+        "Clinical Informatics Specialist",
+        "Health Information Analyst"
+      ],
       "profession_id": "PROF_HIS",
       "isco_code": "2522"
     },
@@ -938,7 +1188,13 @@
         "Safety Reporting Specialist",
         "Clinical Safety Specialist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Drug Safety Specialist",
+        "PV Specialist",
+        "Patient Safety Specialist",
+        "Pharmacovigilance Scientist",
+        "Pharmacovigilance Specialists"
+      ],
       "profession_id": "PROF_PVS",
       "isco_code": "2131"
     },
@@ -956,7 +1212,11 @@
         "Director of Quality",
         "Quality Director"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "QA Manager",
+        "Quality Assurance Manager",
+        "Quality assurance manager"
+      ],
       "profession_id": "PROF_QAM",
       "isco_code": "1321"
     },
@@ -974,7 +1234,14 @@
         "Supply Chain Engineer",
         "Systems Improvement Engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Industrial Engineer",
+        "Industrial Engineering Technologists and Technicians",
+        "Industrial Engineers",
+        "Process Improvement Engineer",
+        "Production Engineer",
+        "Supply Chain Engineer"
+      ],
       "profession_id": "PROF_IE",
       "isco_code": "2141"
     },
@@ -993,7 +1260,11 @@
         "Fabrication Engineer",
         "Assembly Engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Manufacturing Engineer",
+        "Manufacturing Engineers",
+        "Manufacturing engineer"
+      ],
       "profession_id": "PROF_ME",
       "isco_code": "2144"
     },
@@ -1011,7 +1282,12 @@
         "Demand Planner",
         "Logistics Coordinator"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Logistics Manager",
+        "Supply Chain Manager",
+        "Supply Chain Managers",
+        "Supply chain manager"
+      ],
       "profession_id": "PROF_SCM",
       "isco_code": "1324"
     },
@@ -1028,7 +1304,12 @@
         "Purchasing Agent",
         "Strategic Sourcing Manager"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Head of procurement",
+        "Procurement Manager",
+        "Procurement Specialist",
+        "Strategic Sourcing Manager"
+      ],
       "profession_id": "PROF_PROC",
       "isco_code": "1324"
     },
@@ -1046,7 +1327,15 @@
         "Architectural Professional",
         "Senior Architect"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Architect",
+        "Architects, Except Landscape and Naval",
+        "Architectural and Civil Drafters",
+        "Database Architects",
+        "Project Architect",
+        "Project architect",
+        "Senior Architect"
+      ],
       "profession_id": "PROF_ARCH",
       "isco_code": "2161"
     },
@@ -1063,7 +1352,9 @@
         "Land Use Planner",
         "Spatial Planner"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Urban and Regional Planners"
+      ],
       "profession_id": "PROF_UP",
       "isco_code": "2164"
     },
@@ -1081,7 +1372,10 @@
         "Decorator",
         "Design Consultant"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Interior Designer",
+        "Interior Designers"
+      ],
       "profession_id": "PROF_ID",
       "isco_code": "2163"
     },
@@ -1098,7 +1392,10 @@
         "Professional Development Facilitator",
         "Workplace Educator"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Learning And Development Specialist",
+        "Learning and Development Specialist"
+      ],
       "profession_id": "PROF_CT",
       "isco_code": "2359"
     },
@@ -1116,7 +1413,13 @@
         "Career Advisor",
         "University Advisor"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Academic Advisors",
+        "Admissions Counselor",
+        "College Advisor",
+        "Educational Counselor",
+        "Student Advisor"
+      ],
       "profession_id": "PROF_AA",
       "isco_code": "2359"
     },
@@ -1133,7 +1436,9 @@
         "Higher Education Consultant",
         "Admissions Consultant"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Learning Consultant"
+      ],
       "profession_id": "PROF_EC",
       "isco_code": "2351"
     },
@@ -1151,7 +1456,10 @@
         "LXD",
         "Training Material Developer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "E-learning Developer",
+        "Learning Experience Designer"
+      ],
       "profession_id": "PROF_ISD",
       "isco_code": "2359"
     },
@@ -1168,7 +1476,9 @@
         "Technology Integration Specialist",
         "e-Learning Specialist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Digital Learning Specialist"
+      ],
       "profession_id": "PROF_ETS",
       "isco_code": "2359"
     },
@@ -1186,7 +1496,9 @@
         "People Analyst",
         "Organizational Development Specialist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Industrial-Organizational Psychologists"
+      ],
       "profession_id": "PROF_IOP",
       "isco_code": "2634"
     },
@@ -1203,7 +1515,11 @@
         "LPC",
         "Licensed Mental Health Counselor"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Clinical and Counseling Psychologists",
+        "Marriage and Family Therapists",
+        "Mental Health Counselors"
+      ],
       "profession_id": "PROF_CP",
       "isco_code": "2634"
     },
@@ -1221,7 +1537,14 @@
         "Medical Social Worker",
         "Psychiatric Social Worker"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Case Manager",
+        "Child, Family, and School Social Workers",
+        "Healthcare Social Workers",
+        "Mental Health and Substance Abuse Social Workers",
+        "Social Worker",
+        "Social Workers, All Other"
+      ],
       "profession_id": "PROF_SW",
       "isco_code": "2635"
     },
@@ -1239,7 +1562,12 @@
         "Business Data Analyst",
         "Analytics Specialist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "BI Developer",
+        "Business Data Analyst",
+        "Business Intelligence Analysts",
+        "Reporting Analyst"
+      ],
       "profession_id": "PROF_BIA",
       "isco_code": "2511"
     },
@@ -1257,7 +1585,11 @@
         "AI Developer",
         "Applied Machine Learning Engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Deep Learning Engineer",
+        "ML Engineer",
+        "Applied Machine Learning Engineer"
+      ],
       "profession_id": "PROF_MLE",
       "isco_code": "2521"
     },
@@ -1274,7 +1606,13 @@
         "Energy Sector Sales Manager",
         "Energy Market Development Manager"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Commercial Manager, Energy",
+        "Energy Business Development Manager",
+        "Energy Commercial Managers",
+        "Power Commercial Lead",
+        "Renewable Energy Commercial Manager"
+      ],
       "profession_id": "PROF_ECM",
       "isco_code": "1321"
     },
@@ -1291,7 +1629,9 @@
         "Energy Broker",
         "Renewable Energy Trader"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Power Trader"
+      ],
       "profession_id": "PROF_ET",
       "isco_code": "2411"
     },
@@ -1308,7 +1648,9 @@
         "Gas Regulatory Affairs Lead",
         "Energy Regulation Manager"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Regulatory Affairs Managers"
+      ],
       "profession_id": "PROF_ERAM",
       "isco_code": "2619"
     },
@@ -1326,7 +1668,13 @@
         "Sustainability Analyst (Carbon)",
         "Carbon Footprint Analyst"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Carbon Analyst",
+        "Carbon and Greenhouse Gas Analysts",
+        "GHG Analyst",
+        "Greenhouse Gas Analyst",
+        "Sustainability Reporting Analyst"
+      ],
       "profession_id": "PROF_CGA",
       "isco_code": "2133"
     },
@@ -1343,7 +1691,13 @@
         "Local Relations Manager",
         "Community Liaison Manager"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Community Engagement Manager",
+        "Community Relations Managers",
+        "Corporate Social Responsibility Manager (Community)",
+        "Public Relations Manager (Community)",
+        "Stakeholder Relations Manager"
+      ],
       "profession_id": "PROF_CRM",
       "isco_code": "2432"
     },
@@ -1360,7 +1714,13 @@
         "Aircraft Operations Manager",
         "Airline Station Manager"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Airline Operations Managers",
+        "Airline Station Manager",
+        "Airport Operations Manager (Airline)",
+        "Aviation Operations Manager",
+        "Flight Operations Manager"
+      ],
       "profession_id": "PROF_AOM",
       "isco_code": "1324"
     },
@@ -1377,7 +1737,13 @@
         "Demand Forecasting Manager (Airline)",
         "Airline Sales Strategy Manager"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Airline Commercial Analyst (Revenue)",
+        "Airline Pricing Manager",
+        "Airline Revenue Managers",
+        "Revenue Manager (Airline)",
+        "Yield Manager (Airline)"
+      ],
       "profession_id": "PROF_ARM",
       "isco_code": "2421"
     },
@@ -1394,7 +1760,13 @@
         "Terminal Manager",
         "Aviation Operations Lead"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Aerodrome Manager",
+        "Airfield Manager",
+        "Airport Director",
+        "Airport Managers",
+        "Airport Operations Director"
+      ],
       "profession_id": "PROF_APM",
       "isco_code": "1324"
     },
@@ -1411,7 +1783,13 @@
         "Safety and Compliance Manager (Aviation)",
         "HSE Manager Aviation"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Air Safety Officer",
+        "Airline Safety Manager",
+        "Aviation Safety Managers",
+        "Flight Safety Manager",
+        "Safety Manager (Aviation)"
+      ],
       "profession_id": "PROF_ASM",
       "isco_code": "1321"
     },
@@ -1428,7 +1806,13 @@
         "Freight Forwarding Manager (Air)",
         "Air Cargo Specialist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Air Cargo Managers",
+        "Air Freight Manager",
+        "Aviation Cargo Manager",
+        "Cargo Manager (Air)",
+        "Cargo Operations Manager (Air)"
+      ],
       "profession_id": "PROF_ACM",
       "isco_code": "1324"
     },
@@ -1445,7 +1829,13 @@
         "Marine Fuels Broker",
         "Bunker Supply Trader"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Bunker Traders",
+        "Fuel Trader (Bunker)",
+        "Marine Fuel Trader",
+        "Oil Trader (Bunker)",
+        "Ship Fuel Trader"
+      ],
       "profession_id": "PROF_BT",
       "isco_code": "3324"
     },
@@ -1462,7 +1852,13 @@
         "Fitness Club Manager",
         "Operations Manager (Club)"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Club General Managers",
+        "Club Manager",
+        "Country Club Manager",
+        "General Manager (Club)",
+        "Sports Club Manager"
+      ],
       "profession_id": "PROF_CGM",
       "isco_code": "1431"
     },
@@ -1479,7 +1875,13 @@
         "Content Sourcing Manager",
         "Head of Content Acquisition"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Acquisition Manager (Content)",
+        "Content Acquisition Managers",
+        "Content Licensing Manager",
+        "Content Partnerships Manager",
+        "Media Acquisition Manager"
+      ],
       "profession_id": "PROF_CAM",
       "isco_code": "2432"
     },
@@ -1496,7 +1898,13 @@
         "Merchandise Buyer (Fashion)",
         "Clothing Buyer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Apparel Buyer",
+        "Buying Manager (Fashion)",
+        "Fashion Buyers",
+        "Junior Fashion Buyer",
+        "Retail Buyer (Fashion)"
+      ],
       "profession_id": "PROF_FB",
       "isco_code": "3323"
     },
@@ -1513,7 +1921,13 @@
         "VIP Client Relations Manager",
         "Client Service Manager (Luxury)"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "CRM Manager (Luxury Retail)",
+        "Client Relationship Manager (Retail)",
+        "Clienteling Managers",
+        "Customer Experience Manager (Luxury)",
+        "Personal Shopper Manager"
+      ],
       "profession_id": "PROF_CLM",
       "isco_code": "1420"
     },
@@ -1530,7 +1944,13 @@
         "destination manager",
         "tourism promotion specialist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Destination Marketing Director",
+        "Destination Marketing Managers",
+        "Regional Tourism Manager",
+        "Tourism Marketing Manager",
+        "Travel Marketing Manager"
+      ],
       "profession_id": "PROF_DMM_TOURISM",
       "isco_code": "1221"
     },
@@ -1542,7 +1962,13 @@
         "Filiaalmanager",
         "Assistent Filiaalmanager"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Assistent Filiaalmanager",
+        "Branch Manager",
+        "Filiaalmanager",
+        "assistent filiaalmanager",
+        "filiaalmanager"
+      ],
       "profession_id": "PROF_BRM",
       "isco_code": "1346"
     },
@@ -1560,7 +1986,13 @@
         "value realization manager",
         "client success strategist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Client Value Manager",
+        "Customer Lifecycle Manager",
+        "Customer Profitability Manager",
+        "Customer Value Management Specialist",
+        "Customer Value Manager"
+      ],
       "profession_id": "PROF_CVM",
       "isco_code": "2421"
     },
@@ -1579,7 +2011,13 @@
         "crop trader",
         "commodities broker (agri)"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Agri Trader",
+        "Agricultural Commodity Trader",
+        "Commodity Trader",
+        "Farm Commodities Trader",
+        "Grain Trader"
+      ],
       "profession_id": "PROF_CTA",
       "isco_code": "3324"
     },
@@ -1596,7 +2034,13 @@
         "rural strategy manager",
         "agri strategy lead"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Agribusiness Consultant",
+        "Agribusiness Strategy Manager",
+        "Agriculture Strategy Manager",
+        "Farm Business Strategist",
+        "Food & Agri Strategy Manager"
+      ],
       "profession_id": "PROF_ASM_AGRI",
       "isco_code": "1213"
     },
@@ -1608,7 +2052,11 @@
         "Dentist",
         "Tandarts"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Dentists, All Other Specialists",
+        "Dentists, General",
+        "Tandarts"
+      ],
       "profession_id": "PROF_DENTISTS",
       "isco_code": "2261"
     },
@@ -1626,7 +2074,10 @@
         "vision health provider",
         "doctor of optometry"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Optometrist",
+        "Optometrists"
+      ],
       "profession_id": "PROF_OPTOMETR",
       "isco_code": "2267"
     },
@@ -1644,7 +2095,12 @@
         "pediatric OT",
         "adult OT"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Occupational Therapists",
+        "Occupational Therapy Aides",
+        "Occupational Therapy Assistants",
+        "Recreational Therapists"
+      ],
       "profession_id": "PROF_OCCUPATI",
       "isco_code": "2269"
     },
@@ -1657,7 +2113,10 @@
         "speech pathologists",
         "speech pathologist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Speech-Language Pathologists",
+        "Speech-Language Pathology Assistants"
+      ],
       "profession_id": "PROF_SPEECH_P",
       "isco_code": "2266"
     },
@@ -1675,7 +2134,11 @@
         "MRI specialist",
         "CT scan doctor"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Audiologists",
+        "Biologists",
+        "Radiologists"
+      ],
       "profession_id": "PROF_RADIOLOG",
       "isco_code": "2212"
     },
@@ -1693,7 +2156,10 @@
         "sedation doctor",
         "critical care anesthesiologist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Anesthesiologist Assistants",
+        "Anesthesiologists"
+      ],
       "profession_id": "PROF_ANESTHES",
       "isco_code": "2212"
     },
@@ -1711,7 +2177,9 @@
         "diagnostic pathology specialist",
         "autopsy doctor"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Physicians, Pathologists"
+      ],
       "profession_id": "PROF_PATHOLOG",
       "isco_code": "2212"
     },
@@ -1723,7 +2191,10 @@
         "Psychiatrist",
         "Psychiater"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Psychiater",
+        "Psychiatrists"
+      ],
       "profession_id": "PROF_PSYCHIAT",
       "isco_code": "2212"
     },
@@ -1741,7 +2212,12 @@
         "neurosurgeon",
         "plastic surgeon"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Orthopedic Surgeons, Except Pediatric",
+        "Pediatric Surgeons",
+        "Surgeon",
+        "Surgeons, All Other"
+      ],
       "profession_id": "PROF_SURGEONS",
       "isco_code": "2212"
     },
@@ -1754,7 +2230,9 @@
         "health informatics",
         "health informatic"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Health Informatics Specialists"
+      ],
       "profession_id": "PROF_HEALTH_I",
       "isco_code": "2529"
     },
@@ -1772,7 +2250,13 @@
         "health information technician (coding)",
         "ICD coder"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Clinical Coder",
+        "Healthcare Coder",
+        "Medical Coder",
+        "Medical Coders",
+        "Professional Medical Coder"
+      ],
       "profession_id": "PROF_MEDICAL_",
       "isco_code": "3252"
     },
@@ -1791,7 +2275,15 @@
         "mill operator",
         "precision machinist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "CNC Machinist",
+        "Machine Operator",
+        "Machine operator",
+        "Machine setter",
+        "Machinist",
+        "Machinists",
+        "Tool and Die Makers"
+      ],
       "profession_id": "PROF_MACHINIS",
       "isco_code": "7223"
     },
@@ -1805,7 +2297,11 @@
         "automotive technician",
         "Automonteur (met APK)"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Automonteur (met APK)",
+        "Automotive Service Technicians and Mechanics",
+        "Automotive Technician"
+      ],
       "profession_id": "PROF_AUTOMOTI",
       "isco_code": "7231"
     },
@@ -1822,7 +2318,13 @@
         "Medewerker Technische Dienst",
         "Field Service Engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Medewerker Technische dienst",
+        "Medewerker technische dienst",
+        "Monteur",
+        "Servicemonteur",
+        "Servicetechnicus"
+      ],
       "profession_id": "PROF_INDUSTRI",
       "isco_code": "7233"
     },
@@ -1840,7 +2342,10 @@
         "visual effects animator",
         "VFX animator"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Animator",
+        "Special Effects Artists and Animators"
+      ],
       "profession_id": "PROF_ANIMATOR",
       "isco_code": "2166"
     },
@@ -1859,7 +2364,10 @@
         "game dev",
         "game creator"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Game Designer",
+        "Video Game Designers"
+      ],
       "profession_id": "PROF_GAME_DES",
       "isco_code": "2166"
     },
@@ -1877,7 +2385,12 @@
         "recording engineer",
         "acoustician"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Sound Engineer",
+        "Audio Engineer",
+        "Mixing Engineer",
+        "Recording Engineer"
+      ],
       "profession_id": "PROF_SOUND_EN",
       "isco_code": "3521"
     },
@@ -1896,7 +2409,12 @@
         "audio production specialist",
         "sound mixer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Music Producer",
+        "Record Producer",
+        "Audio Producer",
+        "Beatmaker"
+      ],
       "profession_id": "PROF_MUSIC_PR",
       "isco_code": "2652"
     },
@@ -1915,7 +2433,10 @@
         "SEO writer",
         "brand writer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Content Writer",
+        "Copywriter"
+      ],
       "profession_id": "PROF_COPYWRIT",
       "isco_code": "2641"
     },
@@ -1934,7 +2455,13 @@
         "AI compliance manager",
         "AI ethical advisor"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "AI Ethics Officer",
+        "AI Ethics Officers",
+        "AI Governance Manager",
+        "Artificial Intelligence Ethics Specialist",
+        "Responsible AI Lead"
+      ],
       "profession_id": "PROF_AI_ETHIC",
       "isco_code": "2529"
     },
@@ -1953,7 +2480,10 @@
         "net zero manager",
         "environmental health safety manager"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Environmental Manager",
+        "Sustainability Manager"
+      ],
       "profession_id": "PROF_SUSTAINA",
       "isco_code": "1213"
     },
@@ -1966,7 +2496,13 @@
         "vr ar developers",
         "vr ar developer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Augmented Reality Developer",
+        "VR/AR Developer",
+        "VR/AR Developers",
+        "Virtual Reality Developer",
+        "XR Developer"
+      ],
       "profession_id": "PROF_VR_AR_DE",
       "isco_code": "2512"
     },
@@ -1985,7 +2521,10 @@
         "IoT developer",
         "sensor engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Internet of Things Engineer",
+        "Ship Engineers"
+      ],
       "profession_id": "PROF_IOT_ENGI",
       "isco_code": "2152"
     },
@@ -1997,7 +2536,13 @@
         "Quantum Computing Scientist",
         "quantum computing"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Quantum Computing Scientist",
+        "Quantum Computing Scientists",
+        "Quantum Engineer",
+        "Quantum Physicist",
+        "Quantum Research Scientist"
+      ],
       "profession_id": "PROF_QUANTUM_",
       "isco_code": "2111"
     },
@@ -2016,7 +2561,12 @@
         "field geologist",
         "geological surveyor"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Geologist",
+        "Earth Scientist",
+        "Geological Consultant",
+        "Environmental Geologist"
+      ],
       "profession_id": "PROF_GEOLOGIS",
       "isco_code": "2114"
     },
@@ -2035,7 +2585,13 @@
         "severe weather specialist",
         "weather expert"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Atmospheric Scientist",
+        "Climatologist",
+        "Meteorologist",
+        "Meteorologists",
+        "Weather Forecaster"
+      ],
       "profession_id": "PROF_METEOROL",
       "isco_code": "2112"
     },
@@ -2054,7 +2610,13 @@
         "marine researcher",
         "coastal biologist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Aquatic Biologist",
+        "Marine Biologist",
+        "Marine Biologists",
+        "Marine Scientist",
+        "Oceanographer"
+      ],
       "profession_id": "PROF_MARINE_B",
       "isco_code": "2131"
     },
@@ -2073,7 +2635,11 @@
         "environmental researcher",
         "sustainability scientist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Conservation Scientists",
+        "Environmental Scientists and Specialists, Including Health",
+        "Industrial Ecologists"
+      ],
       "profession_id": "PROF_ENVIRONM",
       "isco_code": "2133"
     },
@@ -2092,7 +2658,9 @@
         "health data analyst",
         "biological data scientist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Statisticians"
+      ],
       "profession_id": "PROF_BIOSTATI",
       "isco_code": "2120"
     },
@@ -2105,7 +2673,9 @@
         "bioinformatics",
         "bioinformatic"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Bioinformatics Scientists"
+      ],
       "profession_id": "PROF_BIOINFOR",
       "isco_code": "2131"
     },
@@ -2124,7 +2694,9 @@
         "cardiovascular disease specialist",
         "pediatric cardiologist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Cardiologists"
+      ],
       "profession_id": "PROF_CARDIOLO",
       "isco_code": "2212"
     },
@@ -2143,7 +2715,9 @@
         "skin care physician",
         "skin health expert"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Dermatologists"
+      ],
       "profession_id": "PROF_DERMATOL",
       "isco_code": "2212"
     },
@@ -2162,7 +2736,10 @@
         "epilepsy specialist",
         "headache specialist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Neurologists",
+        "Urologists"
+      ],
       "profession_id": "PROF_NEUROLOG",
       "isco_code": "2212"
     },
@@ -2181,7 +2758,9 @@
         "hematologist-oncologist",
         "cancer physician"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Sociologists"
+      ],
       "profession_id": "PROF_ONCOLOGI",
       "isco_code": "2212"
     },
@@ -2200,7 +2779,9 @@
         "primary care pediatrician",
         "GP for children"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Pediatricians, General"
+      ],
       "profession_id": "PROF_PEDIATRI",
       "isco_code": "2212"
     },
@@ -2213,7 +2794,9 @@
         "obstetricians",
         "obstetrician"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Obstetricians and Gynecologists"
+      ],
       "profession_id": "PROF_OBSTETRI",
       "isco_code": "2212"
     },
@@ -2232,7 +2815,9 @@
         "pediatric nurse practitioner",
         "psychiatric mental health nurse practitioner"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Nurse Practitioners"
+      ],
       "profession_id": "PROF_NURSE_PR",
       "isco_code": "2221"
     },
@@ -2250,7 +2835,11 @@
         "healthcare extender",
         "medical provider assistant"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Physician Assistant",
+        "Physician Assistants",
+        "Physician assistant"
+      ],
       "profession_id": "PROF_PHYSICIA",
       "isco_code": "2240"
     },
@@ -2269,7 +2858,10 @@
         "mental health clinician",
         "psych doctor"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Art Therapists",
+        "Clinical Neuropsychologists"
+      ],
       "profession_id": "PROF_CLINICAL",
       "isco_code": "2634"
     },
@@ -2288,7 +2880,13 @@
         "courtroom lawyer",
         "general litigator"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Civil Litigation Lawyer",
+        "Litigation Attorney",
+        "Litigation Attorneys",
+        "Litigator",
+        "Trial Lawyer"
+      ],
       "profession_id": "PROF_LITIGATI",
       "isco_code": "2611"
     },
@@ -2307,7 +2905,9 @@
         "technology lawyer",
         "patent prosecution attorney"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Patent attorney"
+      ],
       "profession_id": "PROF_PATENT_A",
       "isco_code": "2611"
     },
@@ -2326,7 +2926,12 @@
         "senior contract specialist",
         "contract negotiator"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Commercial Contract Manager",
+        "Contract Manager",
+        "Contracts Administrator",
+        "Senior Contract Specialist"
+      ],
       "profession_id": "PROF_CONTRACT",
       "isco_code": "2421"
     },
@@ -2345,7 +2950,12 @@
         "deal maker",
         "financial sponsor analyst"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Corporate Finance Analyst",
+        "Investment Bankers",
+        "M&A Advisor",
+        "Mergers & Acquisitions Specialist"
+      ],
       "profession_id": "PROF_INVESTME",
       "isco_code": "2412"
     },
@@ -2364,7 +2974,13 @@
         "investment strategist",
         "PM"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Asset Manager",
+        "Fund Manager",
+        "Investment Manager",
+        "Investment Strategist",
+        "Portfolio manager"
+      ],
       "profession_id": "PROF_PORTFOLI",
       "isco_code": "2412"
     },
@@ -2383,7 +2999,10 @@
         "senior tax associate",
         "taxation expert"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Tax Accountant",
+        "Tax Consultant"
+      ],
       "profession_id": "PROF_TAX_SPEC",
       "isco_code": "2411"
     },
@@ -2402,7 +3021,11 @@
         "CFP",
         "financial coach"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Financial Examiners",
+        "Financial Managers",
+        "Personal Financial Advisors"
+      ],
       "profession_id": "PROF_FINANCIA",
       "isco_code": "2412"
     },
@@ -2421,7 +3044,11 @@
         "cash management specialist",
         "treasury professional"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Treasury Analyst",
+        "Corporate Treasury Analyst",
+        "Financial Treasury Analyst"
+      ],
       "profession_id": "PROF_TREASURY",
       "isco_code": "2412"
     },
@@ -2440,7 +3067,11 @@
         "structural engineering consultant",
         "senior structural engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Agricultural Engineers",
+        "Senior Structural Engineer",
+        "Structural Engineer"
+      ],
       "profession_id": "PROF_STRUCTUR",
       "isco_code": "2142"
     },
@@ -2459,7 +3090,10 @@
         "offshore petroleum engineer",
         "subsea engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Petroleum Engineers",
+        "Reservoir Engineer"
+      ],
       "profession_id": "PROF_PETROLEU",
       "isco_code": "2146"
     },
@@ -2478,7 +3112,10 @@
         "product materials engineer",
         "advanced materials engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Materials Engineers",
+        "Materials Scientists"
+      ],
       "profession_id": "PROF_MATERIAL",
       "isco_code": "2146"
     },
@@ -2497,7 +3134,9 @@
         "nuclear systems engineer",
         "nuclear project engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Nuclear Engineers"
+      ],
       "profession_id": "PROF_NUCLEAR_",
       "isco_code": "2149"
     },
@@ -2516,7 +3155,16 @@
         "SE",
         "Sys Eng"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Computer Systems Engineers/Architects",
+        "Integration Engineer",
+        "Microsystems Engineers",
+        "Nanosystems Engineers",
+        "Sales Engineers",
+        "Solar Energy Systems Engineers",
+        "System Architect",
+        "Systems Engineer"
+      ],
       "profession_id": "PROF_SYSTEMS_",
       "isco_code": "2149"
     },
@@ -2535,7 +3183,13 @@
         "Controls Specialist",
         "ICS Engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Controls Engineer",
+        "Logistics Engineers",
+        "PLC Programmer",
+        "SCADA Engineer",
+        "Scada Engineer"
+      ],
       "profession_id": "PROF_CONTROLS",
       "isco_code": "2152"
     },
@@ -2554,7 +3208,9 @@
         "Animation Designer",
         "Mograph Artist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Graphic Designers"
+      ],
       "profession_id": "PROF_MOTION_G",
       "isco_code": "2166"
     },
@@ -2573,7 +3229,10 @@
         "LA",
         "Landscape Planner"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Landscape Architect",
+        "Landscape Architects"
+      ],
       "profession_id": "PROF_LANDSCAP",
       "isco_code": "2162"
     },
@@ -2592,7 +3251,9 @@
         "FD",
         "Wearables Designer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Fashion Designers"
+      ],
       "profession_id": "PROF_FASHION_",
       "isco_code": "2163"
     },
@@ -2611,7 +3272,11 @@
         "AD",
         "Creative Manager"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Art Director",
+        "Art Directors",
+        "Talent Directors"
+      ],
       "profession_id": "PROF_ART_DIRE",
       "isco_code": "2166"
     },
@@ -2630,7 +3295,9 @@
         "Commercial Artist",
         "Cartoonist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Fine Artists, Including Painters, Sculptors, and Illustrators"
+      ],
       "profession_id": "PROF_ILLUSTRA",
       "isco_code": "2651"
     },
@@ -2649,7 +3316,9 @@
         "Research Astronomer",
         "Astro Scientist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Astronomers"
+      ],
       "profession_id": "PROF_ASTRONOM",
       "isco_code": "2111"
     },
@@ -2668,7 +3337,9 @@
         "Chemical Analyst",
         "Forensic Chemist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Chemists"
+      ],
       "profession_id": "PROF_CHEMISTS",
       "isco_code": "2113"
     },
@@ -2687,7 +3358,10 @@
         "Medical Physicist",
         "Physics Scientist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Biochemists and Biophysicists",
+        "Physicists"
+      ],
       "profession_id": "PROF_PHYSICIS",
       "isco_code": "2111"
     },
@@ -2706,7 +3380,10 @@
         "Food Microbiologist",
         "Environmental Microbiologist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Allergists and Immunologists",
+        "Microbiologists"
+      ],
       "profession_id": "PROF_MICROBIO",
       "isco_code": "2131"
     },
@@ -2725,7 +3402,9 @@
         "DNA Scientist",
         "Research Geneticist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Geneticists"
+      ],
       "profession_id": "PROF_GENETICI",
       "isco_code": "2131"
     },
@@ -2744,7 +3423,10 @@
         "Disease Detective",
         "Epi"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Epidemiologists",
+        "Medical Scientists, Except Epidemiologists"
+      ],
       "profession_id": "PROF_EPIDEMIO",
       "isco_code": "2212"
     },
@@ -2763,7 +3445,10 @@
         "Food Safety Specialist",
         "Culinary Scientist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Food Safety Specialist",
+        "Food Scientists and Technologists"
+      ],
       "profession_id": "PROF_FOOD_SCI",
       "isco_code": "2131"
     },
@@ -2782,7 +3467,14 @@
         "Buying Manager",
         "Purchasing Agent"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Buyer",
+        "Buyers and Purchasing Agents, Farm Products",
+        "Fundraising Managers",
+        "Materials Manager",
+        "Purchasing Agents, Except Wholesale, Retail, and Farm Products",
+        "Purchasing Managers"
+      ],
       "profession_id": "PROF_PURCHASI",
       "isco_code": "1324"
     },
@@ -2801,7 +3493,10 @@
         "listing agent",
         "buyer's agent"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Real Estate Brokers",
+        "Real Estate Sales Agents"
+      ],
       "profession_id": "PROF_REAL_EST",
       "isco_code": "3334"
     },
@@ -2820,7 +3515,11 @@
         "education specialist",
         "workforce development"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Adapted Physical Education Specialists",
+        "Health Education Specialists",
+        "Training Specialist"
+      ],
       "profession_id": "PROF_TRAINING",
       "isco_code": "2351"
     },
@@ -2839,7 +3538,10 @@
         "head of school",
         "dean of students"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Postmasters and Mail Superintendents",
+        "Superintendent"
+      ],
       "profession_id": "PROF_SCHOOL_A",
       "isco_code": "1345"
     },
@@ -2858,7 +3560,10 @@
         "NC operator",
         "numerical control operator"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "CNC Operator",
+        "CNC Operators"
+      ],
       "profession_id": "PROF_CNC_OPER",
       "isco_code": "7223"
     },
@@ -2877,7 +3582,12 @@
         "metal artisan",
         "sheetmetal layout"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Metal Fabricator",
+        "Sheet Metal Worker",
+        "Sheet Metal Workers",
+        "Structural Metal Fabricators and Fitters"
+      ],
       "profession_id": "PROF_SHEET_ME",
       "isco_code": "7213"
     },
@@ -2889,7 +3599,13 @@
         "Construction Manager",
         "Uitvoerder"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Construction Laborers",
+        "Construction Manager",
+        "Construction Managers",
+        "Construction manager",
+        "Uitvoerder"
+      ],
       "profession_id": "PROF_CONSTRUC",
       "isco_code": "1323"
     },
@@ -2908,7 +3624,10 @@
         "backhoe operator",
         "crane operator"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Excavator operator",
+        "Operating Engineers and Other Construction Equipment Operators"
+      ],
       "profession_id": "PROF_HEAVY_EQ",
       "isco_code": "8342"
     },
@@ -2921,7 +3640,13 @@
         "solar installers",
         "solar installer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Photovoltaic Installer",
+        "Renewable Energy Technician",
+        "Solar Installer",
+        "Solar Panel Installer",
+        "Solar Panel Installers"
+      ],
       "profession_id": "PROF_SOLAR_IN",
       "isco_code": "7411"
     },
@@ -2940,7 +3665,9 @@
         "turbine service technician",
         "blade repair technician"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Wind Turbine Service Technicians"
+      ],
       "profession_id": "PROF_WIND_TUR",
       "isco_code": "7412"
     },
@@ -2952,7 +3679,13 @@
         "Chef",
         "Zelfstandig werkend kok"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Chef",
+        "Chefs",
+        "Chefs and Head Cooks",
+        "Zelfstandig Werkend Kok",
+        "Zelfstandig werkend kok"
+      ],
       "profession_id": "PROF020",
       "isco_code": "5120"
     },
@@ -2971,7 +3704,11 @@
         "broadcast journalist",
         "content reporter"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Court Reporters and Simultaneous Captioners",
+        "Journalist",
+        "News Analysts, Reporters, and Journalists"
+      ],
       "profession_id": "PROF021",
       "isco_code": "2642"
     },
@@ -2990,7 +3727,9 @@
         "event photographer",
         "studio photographer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Photographers"
+      ],
       "profession_id": "PROF_PHOTOGRA",
       "isco_code": "3431"
     },
@@ -3009,7 +3748,59 @@
         "department lead",
         "coordinator"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Advertising and Promotions Managers",
+        "Agents and Business Managers of Artists, Performers, and Athletes",
+        "Aircraft Cargo Handling Supervisors",
+        "Biofuels/Biodiesel Technology and Product Development Managers",
+        "Biomass Power Plant Managers",
+        "Brownfield Redevelopment Specialists and Site Managers",
+        "Clinical Data Managers",
+        "Computer and Information Systems Managers",
+        "Director",
+        "Emergency Management Directors",
+        "Facilities Managers",
+        "Farmers, Ranchers, and Other Agricultural Managers",
+        "First-Line Supervisors of Air Crew Members",
+        "First-Line Supervisors of Construction Trades and Extraction Workers",
+        "First-Line Supervisors of Correctional Officers",
+        "First-Line Supervisors of Firefighting and Prevention Workers",
+        "First-Line Supervisors of Gambling Services Workers",
+        "First-Line Supervisors of Helpers, Laborers, and Material Movers, Hand",
+        "First-Line Supervisors of Housekeeping and Janitorial Workers",
+        "First-Line Supervisors of Landscaping, Lawn Service, and Groundskeeping Workers",
+        "First-Line Supervisors of Mechanics, Installers, and Repairers",
+        "First-Line Supervisors of Office and Administrative Support Workers",
+        "First-Line Supervisors of Passenger Attendants",
+        "First-Line Supervisors of Police and Detectives",
+        "First-Line Supervisors of Production and Operating Workers",
+        "First-Line Supervisors of Security Workers",
+        "First-Line Supervisors of Transportation Workers, All Other",
+        "Fitness and Wellness Coordinators",
+        "Food Service Managers",
+        "Funeral Home Managers",
+        "Gambling Managers",
+        "Human Resources Managers",
+        "Investment Fund Managers",
+        "Lodging Managers",
+        "Manager",
+        "Managers, All Other",
+        "Media Programming Directors",
+        "Media Technical Directors/Managers",
+        "Natural Sciences Managers",
+        "Producers and Directors",
+        "Project Lead",
+        "Property, Real Estate, and Community Association Managers",
+        "Quality Control Systems Managers",
+        "Security Managers",
+        "Social and Community Service Managers",
+        "Solar Energy Installation Managers",
+        "Supervisor",
+        "Team Lead",
+        "Training and Development Managers",
+        "Transportation, Storage, and Distribution Managers",
+        "Wind Energy Development Managers"
+      ],
       "profession_id": "PROF022",
       "isco_code": "1211"
     },
@@ -3022,7 +3813,9 @@
         "chief executives",
         "chief executive"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Chief Executives"
+      ],
       "profession_id": "PROF023",
       "isco_code": "1120"
     },
@@ -3035,7 +3828,9 @@
         "administrative managers",
         "administrative manager"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Administrative Services Managers"
+      ],
       "profession_id": "PROF024",
       "isco_code": "1211"
     },
@@ -3048,7 +3843,13 @@
         "production managers",
         "production manager"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Biofuels Production Managers",
+        "Geothermal Production Managers",
+        "Hydroelectric Production Managers",
+        "Industrial Production Managers",
+        "Production Manager"
+      ],
       "profession_id": "PROF025",
       "isco_code": "1321"
     },
@@ -3061,7 +3862,9 @@
         "hospitality managers",
         "hospitality manager"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Hospitality Manager"
+      ],
       "profession_id": "PROF026",
       "isco_code": "1420"
     },
@@ -3080,7 +3883,43 @@
         "qualified individual",
         "skilled worker"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Bus and Truck Mechanics and Diesel Engine Specialists",
+        "Clinical Nurse Specialists",
+        "Command and Control Center Specialists",
+        "Community and Social Service Specialists, All Other",
+        "Compensation, Benefits, and Job Analysis Specialists",
+        "Computer User Support Specialists",
+        "Data Warehousing Specialists",
+        "Document Management Specialists",
+        "Executive Secretaries and Executive Administrative Assistants",
+        "Explosives Workers, Ordnance Handling Experts, and Blasters",
+        "Financial Risk Specialists",
+        "Financial Specialists, All Other",
+        "First-Line Supervisors of Weapons Specialists/Crew Members",
+        "Forest Fire Inspectors and Prevention Specialists",
+        "Healthcare Diagnosing or Treating Practitioners, All Other",
+        "Healthcare Practitioners and Technical Workers, All Other",
+        "Hearing Aid Specialists",
+        "Labor Relations Specialists",
+        "Librarians and Media Collections Specialists",
+        "Low Vision Therapists, Orientation and Mobility Specialists, and Vision Rehabilitation Therapists",
+        "Medical Records Specialists",
+        "Non-Destructive Testing Specialists",
+        "Occupational Health and Safety Specialists",
+        "Probation Officers and Correctional Treatment Specialists",
+        "Professional",
+        "Public Relations Specialists",
+        "Radio Frequency Identification Device Specialists",
+        "Retail Loss Prevention Specialists",
+        "Secretaries and Administrative Assistants, Except Legal, Medical, and Executive",
+        "Security Management Specialists",
+        "Skincare Specialists",
+        "Specialist",
+        "Sustainability Specialists",
+        "Training and Development Specialists",
+        "Water Resource Specialists"
+      ],
       "profession_id": "PROF027",
       "isco_code": "2411"
     },
@@ -3092,7 +3931,13 @@
         "Science & Engineering Professional",
         "science engineering"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Engineering Professionals",
+        "STEM Professional",
+        "Science & Engineering Professional",
+        "Science & Engineering Professionals",
+        "Scientific Professionals"
+      ],
       "profession_id": "PROF028",
       "isco_code": "2141"
     },
@@ -3111,7 +3956,13 @@
         "medical staff",
         "health care specialist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Clinician",
+        "Health Professional",
+        "Health Professionals",
+        "Healthcare Worker",
+        "Medical Professional"
+      ],
       "profession_id": "PROF029",
       "isco_code": "2211"
     },
@@ -3130,7 +3981,54 @@
         "tutor",
         "faculty member"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Adult Basic Education, Adult Secondary Education, and English as a Second Language Instructors",
+        "Agricultural Sciences Teachers, Postsecondary",
+        "Anthropology and Archeology Teachers, Postsecondary",
+        "Area, Ethnic, and Cultural Studies Teachers, Postsecondary",
+        "Art, Drama, and Music Teachers, Postsecondary",
+        "Atmospheric, Earth, Marine, and Space Sciences Teachers, Postsecondary",
+        "Biological Science Teachers, Postsecondary",
+        "Business Teachers, Postsecondary",
+        "Career/Technical Education Teachers, Middle School",
+        "Career/Technical Education Teachers, Postsecondary",
+        "Career/Technical Education Teachers, Secondary School",
+        "Chemistry Teachers, Postsecondary",
+        "Communications Teachers, Postsecondary",
+        "Computer Science Teachers, Postsecondary",
+        "Criminal Justice and Law Enforcement Teachers, Postsecondary",
+        "Economics Teachers, Postsecondary",
+        "Education Teachers, Postsecondary",
+        "Elementary School Teachers, Except Special Education",
+        "English Language and Literature Teachers, Postsecondary",
+        "Environmental Science Teachers, Postsecondary",
+        "Exercise Trainers and Group Fitness Instructors",
+        "Foreign Language and Literature Teachers, Postsecondary",
+        "Forestry and Conservation Science Teachers, Postsecondary",
+        "Geography Teachers, Postsecondary",
+        "Health Specialties Teachers, Postsecondary",
+        "History Teachers, Postsecondary",
+        "Kindergarten Teachers, Except Special Education",
+        "Law Teachers, Postsecondary",
+        "Library Science Teachers, Postsecondary",
+        "Mathematical Science Teachers, Postsecondary",
+        "Middle School Teachers, Except Special and Career/Technical Education",
+        "Nursing Instructors and Teachers, Postsecondary",
+        "Philosophy and Religion Teachers, Postsecondary",
+        "Physics Teachers, Postsecondary",
+        "Political Science Teachers, Postsecondary",
+        "Preschool Teachers, Except Special Education",
+        "Professor",
+        "Psychology Teachers, Postsecondary",
+        "Recreation and Fitness Studies Teachers, Postsecondary",
+        "Secondary School Teachers, Except Special and Career/Technical Education",
+        "Social Sciences Teachers, Postsecondary, All Other",
+        "Social Work Teachers, Postsecondary",
+        "Sociology Teachers, Postsecondary",
+        "Special Education Teachers, Preschool",
+        "Special Education Teachers, Secondary School",
+        "Teachers and Instructors, All Other"
+      ],
       "profession_id": "PROF030",
       "isco_code": "2359"
     },
@@ -3142,7 +4040,13 @@
         "Business & Administration Professional",
         "business admin"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Administrative Professional",
+        "Business & Administration Professional",
+        "Business & Administration Professionals",
+        "Business Administrator",
+        "Office Manager"
+      ],
       "profession_id": "PROF031",
       "isco_code": "2421"
     },
@@ -3155,7 +4059,9 @@
         "ict professionals",
         "ict professional"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "ICT Professional"
+      ],
       "profession_id": "PROF032",
       "isco_code": "2512"
     },
@@ -3168,7 +4074,13 @@
         "legal professionals",
         "legal professional"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Cultural Professional",
+        "Legal Professional",
+        "Legal, Social & Cultural Professional",
+        "Legal, Social & Cultural Professionals",
+        "Social Professional"
+      ],
       "profession_id": "PROF033",
       "isco_code": "2611"
     },
@@ -3181,7 +4093,10 @@
         "web developers",
         "web developer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Multimedia Developer",
+        "Front-End Developer"
+      ],
       "profession_id": "PROF034",
       "isco_code": "2514"
     },
@@ -3200,7 +4115,10 @@
         "software coder",
         "full stack developer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "App developer",
+        "Application Engineer"
+      ],
       "profession_id": "PROF035",
       "isco_code": "2512"
     },
@@ -3213,7 +4131,13 @@
         "software analysts",
         "software analyst"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "IT Systems Analyst",
+        "Software & Systems Analyst",
+        "Software & Systems Analysts",
+        "Software Analyst",
+        "Systems Analyst"
+      ],
       "profession_id": "PROF036",
       "isco_code": "2511"
     },
@@ -3226,7 +4150,11 @@
         "database designers",
         "database designer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Database Designer",
+        "Data Administrator",
+        "Database Architect"
+      ],
       "profession_id": "PROF037",
       "isco_code": "2521"
     },
@@ -3238,7 +4166,12 @@
         "Systems Administrator",
         "Functioneel Beheerder"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Functioneel Beheerder",
+        "Functioneel beheerder",
+        "Network and Computer Systems Administrators",
+        "Systems Administrator"
+      ],
       "profession_id": "PROF038",
       "isco_code": "2522"
     },
@@ -3250,7 +4183,10 @@
         "Computer Network Professional",
         "computer network"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Computer Network Architects",
+        "Computer Network Support Specialists"
+      ],
       "profession_id": "PROF039",
       "isco_code": "2523"
     },
@@ -3269,7 +4205,9 @@
         "network security engineer",
         "ethical hacker"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Network Security Engineer"
+      ],
       "profession_id": "PROF040",
       "isco_code": "2511"
     },
@@ -3282,7 +4220,9 @@
         "ai specialists",
         "ai specialist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "AI Specialist"
+      ],
       "profession_id": "PROF041",
       "isco_code": "2519"
     },
@@ -3301,7 +4241,9 @@
         "Creative Strategist",
         "CD"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Creative Director"
+      ],
       "profession_id": "PROF042",
       "isco_code": "1347"
     },
@@ -3320,7 +4262,10 @@
         "Product Design Manager",
         "Design Operations Manager"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Design manager",
+        "Product Design Manager"
+      ],
       "profession_id": "PROF043",
       "isco_code": "1349"
     },
@@ -3338,7 +4283,9 @@
         "Hard Goods Designer",
         "Consumer Product Designer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Commercial and Industrial Designers"
+      ],
       "profession_id": "PROF044",
       "isco_code": "2163"
     },
@@ -3356,7 +4303,9 @@
         "Experience Strategist",
         "Design Consultant"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Design Consultant"
+      ],
       "profession_id": "PROF045",
       "isco_code": "2431"
     },
@@ -3375,7 +4324,13 @@
         "Creative Brand Designer",
         "Brand Identity Designer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Brand Designer",
+        "Brand Designers",
+        "Branding Designer",
+        "Graphic Brand Designer",
+        "Visual Identity Designer"
+      ],
       "profession_id": "PROF046",
       "isco_code": "2166"
     },
@@ -3388,7 +4343,9 @@
         "marketing specialists",
         "marketing specialist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Marketing Specialist"
+      ],
       "profession_id": "PROF047",
       "isco_code": "2431"
     },
@@ -3402,7 +4359,12 @@
         "human resources specialist",
         "HR Adviseur"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "HR adviseur",
+        "HR- Adviseur",
+        "Human Resources Specialist",
+        "Human Resources Specialists"
+      ],
       "profession_id": "PROF048",
       "isco_code": "2423"
     },
@@ -3417,7 +4379,14 @@
         "Financieel Administratief Medewerker",
         "Calculator"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Accountant",
+        "Accountants and Auditors",
+        "Calculator",
+        "Financieel administratief Medewerker",
+        "accountant",
+        "financieel administratief medewerker"
+      ],
       "profession_id": "PROF049",
       "isco_code": "2411"
     },
@@ -3436,7 +4405,14 @@
         "Accountmanager",
         "Account Manager"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Head of Sales",
+        "SALES",
+        "Sales",
+        "Sales Manager",
+        "Sales Managers",
+        "Sales manager"
+      ],
       "profession_id": "PROF050",
       "isco_code": "1345"
     },
@@ -3449,7 +4425,13 @@
         "business executives",
         "business executive"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Business Development & Executive Manager",
+        "Business Development & Executive Managers",
+        "Business Executive",
+        "Chief Business Officer",
+        "Executive Manager"
+      ],
       "profession_id": "PROF051",
       "isco_code": "1345"
     },
@@ -3462,7 +4444,9 @@
         "market researchers",
         "market researcher"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Market Research Analysts and Marketing Specialists"
+      ],
       "profession_id": "PROF052",
       "isco_code": "2431"
     },
@@ -3480,7 +4464,11 @@
         "Dev",
         "IT Programmer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Application Developer",
+        "Computer Numerically Controlled Tool Programmers",
+        "Computer Programmers"
+      ],
       "profession_id": "PROF053",
       "isco_code": "2514"
     },
@@ -3493,7 +4481,13 @@
         "radiographers",
         "radiographer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Diagnostic Radiographer",
+        "Medical Radiographer",
+        "Medical Radiographers",
+        "Radiographer",
+        "Radiologic Technologist"
+      ],
       "profession_id": "PROF054",
       "isco_code": "2266"
     },
@@ -3512,7 +4506,15 @@
         "Mental Health Professional",
         "Behavioral Scientist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Massage Therapists",
+        "Music Therapists",
+        "Neuropsychologists",
+        "Psychologists, All Other",
+        "Radiation Therapists",
+        "School Psychologists",
+        "Therapists, All Other"
+      ],
       "profession_id": "PROF055",
       "isco_code": "2634"
     },
@@ -3526,7 +4528,14 @@
         "nurse",
         "Verpleegkundige"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Acute Care Nurses",
+        "Advanced Practice Psychiatric Nurses",
+        "Critical Care Nurses",
+        "Licensed Practical and Licensed Vocational Nurses",
+        "Registered Nurses",
+        "Verpleegkundige"
+      ],
       "profession_id": "PROF056",
       "isco_code": "2221"
     },
@@ -3545,7 +4554,10 @@
         "Vehicle Integration Engineer",
         "Auto Design Engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Automotive Engineers",
+        "Locomotive Engineers"
+      ],
       "profession_id": "PROF057",
       "isco_code": "2145"
     },
@@ -3563,7 +4575,13 @@
         "Automated Systems Engineer",
         "Robotic Systems Engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Electro-Mechanical Engineer",
+        "Mechatronics Engineer",
+        "Mechatronics Engineers",
+        "Mechatronics engineer",
+        "Photonics Engineers"
+      ],
       "profession_id": "PROF058",
       "isco_code": "2145"
     },
@@ -3582,7 +4600,9 @@
         "SCADA Engineer",
         "Systems Control Engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Automation Controls Engineer"
+      ],
       "profession_id": "PROF059",
       "isco_code": "2153"
     },
@@ -3601,7 +4621,12 @@
         "Marine Propulsion Engineer",
         "Naval Architect"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Marine Engineer",
+        "Marine Engineers and Naval Architects",
+        "Naval Architect",
+        "Naval Engineer"
+      ],
       "profession_id": "PROF060",
       "isco_code": "2143"
     },
@@ -3614,7 +4639,29 @@
         "engineer",
         "Project Engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Airline Pilots, Copilots, and Flight Engineers",
+        "Blockchain Engineers",
+        "Computer Hardware Engineers",
+        "Electrical and Electronic Engineering Technologists and Technicians",
+        "Energy Engineers, Except Wind and Solar",
+        "Engineer",
+        "Engineering Teachers, Postsecondary",
+        "Engineers, All Other",
+        "Fire-Prevention and Protection Engineers",
+        "Fuel Cell Engineers",
+        "Health and Safety Engineers, Except Mining Safety Engineers and Inspectors",
+        "Human Factors Engineers and Ergonomists",
+        "Mining and Geological Engineers, Including Mining Safety Engineers",
+        "Nanotechnology Engineering Technologists and Technicians",
+        "Project Engineer",
+        "Project engineer",
+        "Stationary Engineers and Boiler Operators",
+        "Transportation Engineers",
+        "Validation Engineers",
+        "Water/Wastewater Engineers",
+        "Wind Energy Engineers"
+      ],
       "profession_id": "PROF061",
       "isco_code": "2149"
     },
@@ -3627,7 +4674,12 @@
         "statisticians",
         "statistician"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Statistician",
+        "Mathematical Scientist",
+        "Biostatistician",
+        "Applied Statistician"
+      ],
       "profession_id": "PROF062",
       "isco_code": "2120"
     },
@@ -3640,7 +4692,11 @@
         "actors",
         "actor"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Actors",
+        "Farm Labor Contractors",
+        "Title Examiners, Abstractors, and Searchers"
+      ],
       "profession_id": "PROF063",
       "isco_code": "2651"
     },
@@ -3653,7 +4709,11 @@
         "writers",
         "writer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Gambling and Sports Book Writers and Runners",
+        "Poets, Lyricists and Creative Writers",
+        "Writers and Authors"
+      ],
       "profession_id": "PROF064",
       "isco_code": "2641"
     },
@@ -3666,7 +4726,13 @@
         "content marketers",
         "content marketer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Content Marketer",
+        "Content Marketing Specialist",
+        "Content Marketing Specialists",
+        "Content Strategist",
+        "Digital Content Specialist"
+      ],
       "profession_id": "PROF065",
       "isco_code": "2431"
     },
@@ -3685,7 +4751,9 @@
         "Antiquities Expert",
         "Archeologist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Anthropologists and Archeologists"
+      ],
       "profession_id": "PROF066",
       "isco_code": "2632"
     },
@@ -3704,7 +4772,10 @@
         "Farm Scientist",
         "Food Production Scientist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Agronomist",
+        "Soil and Plant Scientists"
+      ],
       "profession_id": "PROF067",
       "isco_code": "2131"
     },
@@ -3717,7 +4788,13 @@
         "trend forecasters",
         "trend forecaster"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Fashion Analyst",
+        "Fashion Trend Forecasters & Analyst",
+        "Fashion Trend Forecasters & Analysts",
+        "Market Trend Analyst (Fashion)",
+        "Trend Forecaster"
+      ],
       "profession_id": "PROF068",
       "isco_code": "2431"
     },
@@ -3730,7 +4807,12 @@
         "fashion merchandisers",
         "fashion merchandiser"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Fashion Buyer",
+        "Fashion Merchandiser",
+        "Fashion Merchandisers & Buyer",
+        "Fashion Merchandisers & Buyers"
+      ],
       "profession_id": "PROF069",
       "isco_code": "3323"
     },
@@ -3744,7 +4826,11 @@
         "full stack engineer",
         "fullstack engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Full Stack Developer",
+        "Full stack Developer",
+        "Full stack developer"
+      ],
       "profession_id": "PROF070",
       "isco_code": "2512"
     },
@@ -3762,7 +4848,12 @@
         "Test Automation Engineer",
         "Software Quality Engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "QA Engineer",
+        "Quality Assurance Engineer",
+        "Test Engineer",
+        "Test engineer"
+      ],
       "profession_id": "PROF071",
       "isco_code": "2512"
     },
@@ -3780,7 +4871,11 @@
         "Automation Systems Engineer",
         "RPA Engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Automation Engineer",
+        "Automation engineer",
+        "Industrial Automation Engineer"
+      ],
       "profession_id": "PROF072",
       "isco_code": "2519"
     },
@@ -3798,7 +4893,11 @@
         "NLP engineer",
         "AI researcher"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "AI Developer",
+        "AI Engineer",
+        "AI Researcher"
+      ],
       "profession_id": "PROF073",
       "isco_code": "2512"
     },
@@ -3813,7 +4912,10 @@
         "Azure engineer",
         "GCP engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Cloud Engineer",
+        "Cloud engineer"
+      ],
       "profession_id": "PROF074",
       "isco_code": "2522"
     },
@@ -3832,7 +4934,10 @@
         "cloud consultant",
         "principal cloud architect"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Cloud Architect",
+        "Cloud Consultant"
+      ],
       "profession_id": "PROF075",
       "isco_code": "2511"
     },
@@ -3850,7 +4955,11 @@
         "Principal Architect",
         "Enterprise Technology Architect"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Chief Architect",
+        "ENTERPRISE ARCHITECT",
+        "Enterprise Architect"
+      ],
       "profession_id": "PROF076",
       "isco_code": "2511"
     },
@@ -3868,7 +4977,9 @@
         "Platform Developer",
         "Cloud Platform Engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Platform Engineer"
+      ],
       "profession_id": "PROF077",
       "isco_code": "2519"
     },
@@ -3886,7 +4997,11 @@
         "database specialist",
         "data operations analyst"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Data Operations Analyst",
+        "Database Administrator",
+        "Database Administrators"
+      ],
       "profession_id": "PROF078",
       "isco_code": "2521"
     },
@@ -3899,7 +5014,9 @@
         "network admin",
         "network engineering"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Network Engineer"
+      ],
       "profession_id": "PROF079",
       "isco_code": "2523"
     },
@@ -3917,7 +5034,11 @@
         "security analyst (pentest)",
         "cyber penetration tester"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Ethical Hacker",
+        "Penetration Tester",
+        "Penetration Testers"
+      ],
       "profession_id": "PROF080",
       "isco_code": "2511"
     },
@@ -3933,7 +5054,10 @@
         "test engineer",
         "quality engineering"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Quality Engineer",
+        "Quality engineer"
+      ],
       "profession_id": "PROF081",
       "isco_code": "2141"
     },
@@ -3946,7 +5070,59 @@
         "technicians",
         "technician"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Agricultural Technicians",
+        "Aircraft Mechanics and Service Technicians",
+        "Audio and Video Technicians",
+        "Avionics Technicians",
+        "Biofuels Processing Technicians",
+        "Biological Technicians",
+        "Biomass Plant Technicians",
+        "Broadcast Technicians",
+        "Calibration Technologists and Technicians",
+        "Cardiovascular Technologists and Technicians",
+        "Chemical Technicians",
+        "Dental Laboratory Technicians",
+        "Dietetic Technicians",
+        "Electro-Mechanical and Mechatronics Technologists and Technicians",
+        "Endoscopy Technicians",
+        "Engineering Technologists and Technicians, Except Drafters, All Other",
+        "Environmental Science and Protection Technicians, Including Health",
+        "Farm Equipment Mechanics and Service Technicians",
+        "Food Science Technicians",
+        "Forensic Science Technicians",
+        "Forest and Conservation Technicians",
+        "Geographic Information Systems Technologists and Technicians",
+        "Geological Technicians, Except Hydrologic Technicians",
+        "Geothermal Technicians",
+        "Health Technologists and Technicians, All Other",
+        "Histology Technicians",
+        "Hydrologic Technicians",
+        "Library Technicians",
+        "Life, Physical, and Social Science Technicians, All Other",
+        "Lighting Technicians",
+        "Medical Appliance Technicians",
+        "Medical and Clinical Laboratory Technicians",
+        "Motorboat Mechanics and Service Technicians",
+        "Museum Technicians and Conservators",
+        "Nuclear Monitoring Technicians",
+        "Nuclear Technicians",
+        "Occupational Health and Safety Technicians",
+        "Ophthalmic Laboratory Technicians",
+        "Photonics Technicians",
+        "Precision Agriculture Technicians",
+        "Prepress Technicians and Workers",
+        "Psychiatric Technicians",
+        "Radiologic Technologists and Technicians",
+        "Recreational Vehicle Service Technicians",
+        "Remote Sensing Technicians",
+        "Robotics Technicians",
+        "Semiconductor Processing Technicians",
+        "Technician",
+        "Traffic Technicians",
+        "Veterinary Technologists and Technicians",
+        "Weatherization Installers and Technicians"
+      ],
       "profession_id": "PROF082",
       "isco_code": "3199"
     },
@@ -3959,7 +5135,13 @@
         "science engineering technicians",
         "science engineering technician"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Engineering Technician",
+        "Research Assistant (STEM)",
+        "Science & Engineering Associate Professional",
+        "Science & Engineering Associate Professionals",
+        "Science & Engineering Technician"
+      ],
       "profession_id": "PROF083",
       "isco_code": "3199"
     },
@@ -3971,7 +5153,13 @@
         "Health Associate Professional",
         "health associate"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Allied Health Professional",
+        "Health Associate Professional",
+        "Health Associate Professionals",
+        "Healthcare Associate",
+        "Medical Assistant"
+      ],
       "profession_id": "PROF084",
       "isco_code": "3259"
     },
@@ -3983,7 +5171,13 @@
         "Business & Administration Associate Professional",
         "business admin associate"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Administrative Support Specialist",
+        "Business Admin Associate",
+        "Business Administration Associate Professional",
+        "Business Support Associate",
+        "Office Operations Coordinator"
+      ],
       "profession_id": "PROF085",
       "isco_code": "3359"
     },
@@ -3995,7 +5189,11 @@
         "Legal, Social, Cultural & Related Associate Professional",
         "legal social associate"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Community Outreach Specialist",
+        "Legal, Social, Cultural Associate Professional",
+        "Social Programs Coordinator"
+      ],
       "profession_id": "PROF086",
       "isco_code": "3439"
     },
@@ -4008,7 +5206,13 @@
         "ict technicians",
         "ict technician"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Communications Technician",
+        "ICT Technician",
+        "IT Support Specialist",
+        "Information and Communications Technician",
+        "Network Technician"
+      ],
       "profession_id": "PROF087",
       "isco_code": "3529"
     },
@@ -4021,7 +5225,9 @@
         "medical technicians",
         "medical technician"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Ophthalmic Medical Technicians"
+      ],
       "profession_id": "PROF088",
       "isco_code": "3211"
     },
@@ -4034,7 +5240,9 @@
         "pharmacy technicians",
         "pharmacy technician"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Pharmacy Technicians"
+      ],
       "profession_id": "PROF089",
       "isco_code": "3215"
     },
@@ -4053,7 +5261,13 @@
         "lab dental assistant",
         "dental ceramist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Dental CAD/CAM Specialist",
+        "Dental Lab Tech",
+        "Dental Technician",
+        "Dental Technologist",
+        "Prosthetics Technician"
+      ],
       "profession_id": "PROF090",
       "isco_code": "3212"
     },
@@ -4072,7 +5286,13 @@
         "LVT",
         "CVT"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Animal Care Technician",
+        "Surgical Vet Tech",
+        "Vet Tech",
+        "Veterinary Nurse",
+        "Veterinary Technician"
+      ],
       "profession_id": "PROF091",
       "isco_code": "3249"
     },
@@ -4085,7 +5305,10 @@
         "paramedics",
         "paramedic"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Emergency Medical Technicians",
+        "Paramedics"
+      ],
       "profession_id": "PROF092",
       "isco_code": "3240"
     },
@@ -4104,7 +5327,12 @@
         "field service technician (engineering)",
         "industrial technician"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Sales Representatives, Wholesale and Manufacturing, Technical and Scientific Products",
+        "Sound Engineering Technicians",
+        "Test Technician",
+        "Τεχνικός Δοκιμών (Test Technician)"
+      ],
       "profession_id": "PROF093",
       "isco_code": "3119"
     },
@@ -4117,7 +5345,9 @@
         "surveying technicians",
         "surveying technician"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Surveying and Mapping Technicians"
+      ],
       "profession_id": "PROF094",
       "isco_code": "3122"
     },
@@ -4130,7 +5360,9 @@
         "drafting technicians",
         "drafting technician"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Architectural and Engineering Managers"
+      ],
       "profession_id": "PROF095",
       "isco_code": "3118"
     },
@@ -4149,7 +5381,13 @@
         "quality tester",
         "CMM operator"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Manufacturing Quality Control",
+        "Product Quality Inspector",
+        "QC Technician",
+        "Quality Assurance Technician",
+        "Quality Control Technician"
+      ],
       "profession_id": "PROF096",
       "isco_code": "3119"
     },
@@ -4161,7 +5399,13 @@
         "Clerical Support Worker",
         "clerical support"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Administrative Assistant",
+        "Clerical Support Worker",
+        "Data Entry Clerk",
+        "Office Clerk",
+        "Records Management Clerk"
+      ],
       "profession_id": "PROF097",
       "isco_code": "4439"
     },
@@ -4174,7 +5418,10 @@
         "general office",
         "Administratief medewerker"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Administratief Medewerker",
+        "administratief medewerker"
+      ],
       "profession_id": "PROF098",
       "isco_code": "4119"
     },
@@ -4186,7 +5433,11 @@
         "Customer Services Clerk",
         "customer service"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "CUSTOMER SERVICE",
+        "Customer Service",
+        "Customer Service Representatives"
+      ],
       "profession_id": "PROF099",
       "isco_code": "4212"
     },
@@ -4199,7 +5450,13 @@
         "numerical clerks",
         "numerical clerk"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Inventory Clerk",
+        "Material Recorder",
+        "Numerical and Material Recording Clerk",
+        "Stock Clerk",
+        "Warehouse Clerk"
+      ],
       "profession_id": "PROF100",
       "isco_code": "4390"
     },
@@ -4211,7 +5468,13 @@
         "Other Clerical Support Worker",
         "other clerical"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Clerical Services Assistant",
+        "Front Desk Clerk",
+        "General Office Clerk",
+        "Office Administrator",
+        "Other Clerical Support Worker"
+      ],
       "profession_id": "PROF101",
       "isco_code": "4490"
     },
@@ -4224,7 +5487,13 @@
         "service sales",
         "service sale"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Client Service Specialist",
+        "Customer Service Representative",
+        "Retail Sales Associate",
+        "Sales Assistant",
+        "Service and Sales Worker"
+      ],
       "profession_id": "PROF102",
       "isco_code": "5220"
     },
@@ -4236,7 +5505,9 @@
         "Personal Service Worker",
         "personal service"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "First-Line Supervisors of Personal Service Workers"
+      ],
       "profession_id": "PROF103",
       "isco_code": "5160"
     },
@@ -4250,7 +5521,15 @@
         "Verkoopadviseur",
         "Commercieel Medewerker Binnendienst"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Commercieel Medewerker Binnendienst”",
+        "Commercieel Medewerker binnendienst",
+        "Driver/Sales Workers",
+        "First-Line Supervisors of Non-Retail Sales Workers",
+        "First-Line Supervisors of Retail Sales Workers",
+        "Verkoopadviseur",
+        "Verkoper"
+      ],
       "profession_id": "PROF104",
       "isco_code": "5290"
     },
@@ -4262,7 +5541,10 @@
         "Personal Care Worker",
         "personal care"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Personal Care Aides",
+        "Personal Care and Service Workers, All Other"
+      ],
       "profession_id": "PROF105",
       "isco_code": "5330"
     },
@@ -4275,7 +5557,11 @@
         "protective services",
         "protective service"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "First-Line Supervisors of Protective Service Workers, All Other",
+        "Lifeguards, Ski Patrol, and Other Recreational Protective Service Workers",
+        "Protective Service Workers, All Other"
+      ],
       "profession_id": "PROF106",
       "isco_code": "5410"
     },
@@ -4294,7 +5580,9 @@
         "municipal police",
         "sworn officer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Police and Sheriff's Patrol Officers"
+      ],
       "profession_id": "PROF107",
       "isco_code": "5411"
     },
@@ -4313,7 +5601,9 @@
         "volunteer firefighter",
         "fire safety officer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Firefighters"
+      ],
       "profession_id": "PROF108",
       "isco_code": "5412"
     },
@@ -4332,7 +5622,12 @@
         "corporate security",
         "access control officer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Security Guard",
+        "Security Guards",
+        "Security Officer",
+        "Security officer"
+      ],
       "profession_id": "PROF109",
       "isco_code": "5413"
     },
@@ -4345,7 +5640,12 @@
         "waiter",
         "Medewerker bediening"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Medewerker Bediening",
+        "Medewerker bediening",
+        "Waiter",
+        "Waiters and Waitresses"
+      ],
       "profession_id": "PROF110",
       "isco_code": "5131"
     },
@@ -4359,7 +5659,10 @@
         "hairdresser",
         "Coiffeur / Coiffeuse"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Coiffeur / Coiffeuse",
+        "Hairdressers, Hairstylists, and Cosmetologists"
+      ],
       "profession_id": "PROF111",
       "isco_code": "5141"
     },
@@ -4372,7 +5675,13 @@
         "Pedagogisch Professional",
         "Pedagogisch medewerker"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Childcare Workers",
+        "Pedagogisch Medewerker",
+        "Pedagogisch medewerker",
+        "Peda­gogisch Professional",
+        "Peda­gogisch professional"
+      ],
       "profession_id": "PROF112",
       "isco_code": "5311"
     },
@@ -4386,7 +5695,10 @@
         "eldercare worker",
         "Verzorgende IG"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Verzorgende (IG)",
+        "verzorgende ig"
+      ],
       "profession_id": "PROF113",
       "isco_code": "5330"
     },
@@ -4399,7 +5711,13 @@
         "retail managers",
         "retail manager"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Assistant Store Manager",
+        "Retail Manager",
+        "Retail Operations Manager",
+        "Retail Store Manager",
+        "Store Manager"
+      ],
       "profession_id": "PROF114",
       "isco_code": "1420"
     },
@@ -4412,7 +5730,13 @@
         "insurance agents",
         "insurance agent"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Client Advisor (Insurance)",
+        "Insurance Agent",
+        "Insurance Broker",
+        "Insurance Representative",
+        "Licensed Insurance Producer"
+      ],
       "profession_id": "PROF115",
       "isco_code": "3321"
     },
@@ -4425,7 +5749,10 @@
         "travel agents",
         "travel agent"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Travel Agents",
+        "Travel Consultant"
+      ],
       "profession_id": "PROF116",
       "isco_code": "4221"
     },
@@ -4438,7 +5765,9 @@
         "bakers",
         "baker"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Bakers"
+      ],
       "profession_id": "PROF117",
       "isco_code": "7512"
     },
@@ -4455,7 +5784,13 @@
         "Verkoopmedewerker (bijbaan)",
         "Winkelmedewerker"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Bijbaan Verkoopmedewerker",
+        "Bijbaan verkoopmedewerker",
+        "Verkoopmedewerker",
+        "Verkoopmedewerker Bijbaan",
+        "Verkoopmedewerker bijbaan"
+      ],
       "profession_id": "PROF118",
       "isco_code": "5220"
     },
@@ -4474,7 +5809,10 @@
         "student services coordinator",
         "school program coordinator"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Instructional Coordinators",
+        "Training Coordinator"
+      ],
       "profession_id": "PROF119",
       "isco_code": "1345"
     },
@@ -4487,7 +5825,9 @@
         "coaches",
         "coache"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Coaches and Scouts"
+      ],
       "profession_id": "PROF120",
       "isco_code": "3422"
     },
@@ -4499,7 +5839,13 @@
         "army soldiers",
         "army soldier"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Armed Forces Personnel",
+        "Army Soldier",
+        "Military Personnel",
+        "Military Professional",
+        "Service Member"
+      ],
       "profession_id": "PROF183",
       "isco_code": "0310"
     },
@@ -4518,7 +5864,9 @@
         "terminal radar controller",
         "en route controller"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Air Traffic Controllers"
+      ],
       "profession_id": "PROF121",
       "isco_code": "3154"
     },
@@ -4530,7 +5878,13 @@
         "Skilled Agricultural, Forestry & Fishery Worker",
         "skilled agriculture"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Agricultural Worker",
+        "Fishery Worker",
+        "Forestry Technician",
+        "Skilled Agricultural, Forestry, and Fishery Worker",
+        "Skilled Farm Hand"
+      ],
       "profession_id": "PROF122",
       "isco_code": "6111"
     },
@@ -4543,7 +5897,13 @@
         "market gardeners",
         "market gardener"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Commercial Farmer",
+        "Crop Producer",
+        "Horticulturalist",
+        "Market Gardener",
+        "Market-Oriented Skilled Agricultural Worker"
+      ],
       "profession_id": "PROF123",
       "isco_code": "6113"
     },
@@ -4556,7 +5916,13 @@
         "animal producers",
         "animal producer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Animal Producer",
+        "Dairy Farm Manager",
+        "Livestock Farmer",
+        "Market-Oriented Skilled Animal Producer",
+        "Rancher"
+      ],
       "profession_id": "PROF124",
       "isco_code": "6121"
     },
@@ -4568,7 +5934,13 @@
         "Mixed Crop & Animal Producer",
         "mixed farming"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Crop and Livestock Manager",
+        "Diversified Agricultural Producer",
+        "Mixed Crop and Animal Producer",
+        "Mixed Farmer",
+        "Sustainable Farm Manager"
+      ],
       "profession_id": "PROF125",
       "isco_code": "6122"
     },
@@ -4581,7 +5953,9 @@
         "forestry workers",
         "forestry worker"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "First-Line Supervisors of Farming, Fishing, and Forestry Workers"
+      ],
       "profession_id": "PROF126",
       "isco_code": "6131"
     },
@@ -4594,7 +5968,12 @@
         "fishery workers",
         "fishery worker"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Commercial Fisherman",
+        "Fishery Worker, Hunter, and Trapper",
+        "Professional Hunter",
+        "Wildlife Trapper"
+      ],
       "profession_id": "PROF127",
       "isco_code": "6141"
     },
@@ -4607,7 +5986,13 @@
         "craft trades",
         "craft trade"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Artisan",
+        "Craft Worker",
+        "Craft and Related Trades Worker",
+        "Skilled Tradesperson",
+        "Trades Specialist"
+      ],
       "profession_id": "PROF128",
       "isco_code": "7115"
     },
@@ -4620,7 +6005,9 @@
         "building construction",
         "Monteur Raambekleding"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Monteur Raambekleding"
+      ],
       "profession_id": "PROF129",
       "isco_code": "7119"
     },
@@ -4632,7 +6019,10 @@
         "Metal, Machinery & Related Trades Worker",
         "metal machinery"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Metal, Machinery and Related Trades Worker",
+        "Tool and Die Maker"
+      ],
       "profession_id": "PROF130",
       "isco_code": "7212"
     },
@@ -4644,7 +6034,13 @@
         "Handicraft & Printing Worker",
         "precision handicraft"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Artisan Craftsman",
+        "Bookbinder",
+        "Graphic Artist",
+        "Handicraft and Printing Worker",
+        "Print Finisher"
+      ],
       "profession_id": "PROF131",
       "isco_code": "7331"
     },
@@ -4656,7 +6052,12 @@
         "Electrical & Electronic Trades Worker",
         "electrical electronic"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Electrical Fitter",
+        "Electrical and Electronic Trades Worker",
+        "Electronics Technician",
+        "Telecommunications Technician"
+      ],
       "profession_id": "PROF132",
       "isco_code": "7411"
     },
@@ -4668,7 +6069,13 @@
         "Food Processing, Wood Working & Garment Trades Worker",
         "food processing"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Butcher",
+        "Cabinet Maker",
+        "Food Processing, Wood Working, and Garment Trades Worker",
+        "Food Processor",
+        "Seamstress"
+      ],
       "profession_id": "PROF133",
       "isco_code": "7511"
     },
@@ -4680,7 +6087,13 @@
         "Other Craft & Related Trades Worker",
         "other craft"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Custom Fabricator",
+        "Master Craftsman",
+        "Other Craft and Related Trades Worker",
+        "Skilled Tradesperson (Other)",
+        "Specialized Trades Worker"
+      ],
       "profession_id": "PROF134",
       "isco_code": "7543"
     },
@@ -4695,7 +6108,88 @@
         "Productiemedewerker",
         "Operator"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Adhesive Bonding Machine Operators and Tenders",
+        "Agricultural Equipment Operators",
+        "Camera Operators, Television, Video, and Film",
+        "Chemical Equipment Operators and Tenders",
+        "Chemical Plant and System Operators",
+        "Cleaning, Washing, and Metal Pickling Equipment Operators and Tenders",
+        "Coating, Painting, and Spraying Machine Setters, Operators, and Tenders",
+        "Communications Equipment Operators, All Other",
+        "Computer Numerically Controlled Tool Operators",
+        "Continuous Mining Machine Operators",
+        "Conveyor Operators and Tenders",
+        "Cooling and Freezing Equipment Operators and Tenders",
+        "Crane and Tower Operators",
+        "Crematory Operators",
+        "Crushing, Grinding, and Polishing Machine Setters, Operators, and Tenders",
+        "Cutting and Slicing Machine Setters, Operators, and Tenders",
+        "Cutting, Punching, and Press Machine Setters, Operators, and Tenders, Metal and Plastic",
+        "Derrick Operators, Oil and Gas",
+        "Dredge Operators",
+        "Drilling and Boring Machine Tool Setters, Operators, and Tenders, Metal and Plastic",
+        "Excavating and Loading Machine and Dragline Operators, Surface Mining",
+        "Extruding and Drawing Machine Setters, Operators, and Tenders, Metal and Plastic",
+        "Extruding and Forming Machine Setters, Operators, and Tenders, Synthetic and Glass Fibers",
+        "Extruding, Forming, Pressing, and Compacting Machine Setters, Operators, and Tenders",
+        "First-Line Supervisors of Material-Moving Machine and Vehicle Operators",
+        "Food Cooking Machine Operators and Tenders",
+        "Food and Tobacco Roasting, Baking, and Drying Machine Operators and Tenders",
+        "Forging Machine Setters, Operators, and Tenders, Metal and Plastic",
+        "Furnace, Kiln, Oven, Drier, and Kettle Operators and Tenders",
+        "Gas Compressor and Gas Pumping Station Operators",
+        "Gas Plant Operators",
+        "Grinding, Lapping, Polishing, and Buffing Machine Tool Setters, Operators, and Tenders, Metal and Plastic",
+        "Heat Treating Equipment Setters, Operators, and Tenders, Metal and Plastic",
+        "Hoist and Winch Operators",
+        "Industrial Truck and Tractor Operators",
+        "Lathe and Turning Machine Tool Setters, Operators, and Tenders, Metal and Plastic",
+        "Loading and Moving Machine Operators, Underground Mining",
+        "Logging Equipment Operators",
+        "Mail Clerks and Mail Machine Operators, Except Postal Service",
+        "Metal-Refining Furnace Operators and Tenders",
+        "Milling and Planing Machine Setters, Operators, and Tenders, Metal and Plastic",
+        "Mixing and Blending Machine Setters, Operators, and Tenders",
+        "Molding, Coremaking, and Casting Machine Setters, Operators, and Tenders, Metal and Plastic",
+        "Motor Vehicle Operators, All Other",
+        "Motorboat Operators",
+        "Multiple Machine Tool Setters, Operators, and Tenders, Metal and Plastic",
+        "Office Machine Operators, Except Computer",
+        "Operator (作业员)",
+        "Operator.",
+        "Packaging and Filling Machine Operators and Tenders",
+        "Paper Goods Machine Setters, Operators, and Tenders",
+        "Paving, Surfacing, and Tamping Equipment Operators",
+        "Petroleum Pump System Operators, Refinery Operators, and Gaugers",
+        "Photographic Process Workers and Processing Machine Operators",
+        "Plating Machine Setters, Operators, and Tenders, Metal and Plastic",
+        "Postal Service Mail Sorters, Processors, and Processing Machine Operators",
+        "Power Plant Operators",
+        "Printing Press Operators",
+        "Productiemedewerker",
+        "Pump Operators, Except Wellhead Pumpers",
+        "Rail Yard Engineers, Dinkey Operators, and Hostlers",
+        "Rail-Track Laying and Maintenance Equipment Operators",
+        "Railroad Brake, Signal, and Switch Operators and Locomotive Firers",
+        "Rolling Machine Setters, Operators, and Tenders, Metal and Plastic",
+        "Rotary Drill Operators, Oil and Gas",
+        "Sawing Machine Setters, Operators, and Tenders, Wood",
+        "Separating, Filtering, Clarifying, Precipitating, and Still Machine Setters, Operators, and Tenders",
+        "Service Unit Operators, Oil and Gas",
+        "Sewing Machine Operators",
+        "Shoe Machine Operators and Tenders",
+        "Subway and Streetcar Operators",
+        "Switchboard Operators, Including Answering Service",
+        "Telephone Operators",
+        "Textile Bleaching and Dyeing Machine Operators and Tenders",
+        "Textile Cutting Machine Setters, Operators, and Tenders",
+        "Textile Knitting and Weaving Machine Setters, Operators, and Tenders",
+        "Textile Winding, Twisting, and Drawing Out Machine Setters, Operators, and Tenders",
+        "Water and Wastewater Treatment Plant and System Operators",
+        "Welding, Soldering, and Brazing Machine Setters, Operators, and Tenders",
+        "Woodworking Machine Setters, Operators, and Tenders, Except Sawing"
+      ],
       "profession_id": "PROF135",
       "isco_code": "8341"
     },
@@ -4708,7 +6202,12 @@
         "stationary operators",
         "stationary operator"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Boiler Operator",
+        "Industrial Equipment Operator",
+        "Plant Operator",
+        "Stationary Plant and Machine Operator"
+      ],
       "profession_id": "PROF136",
       "isco_code": "8189"
     },
@@ -4726,7 +6225,20 @@
         "line assembler",
         "manufacturing associate"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Aircraft Structure, Surfaces, Rigging, and Systems Assemblers",
+        "Assemblers and Fabricators, All Other",
+        "Assembly worker",
+        "Electrical and Electronic Equipment Assemblers",
+        "Electromechanical Equipment Assemblers",
+        "Engine and Other Machine Assemblers",
+        "Helpers--Production Workers",
+        "Manufacturing Associate",
+        "Production Workers, All Other",
+        "Production worker",
+        "Team Assemblers",
+        "Timing Device Assemblers and Adjusters"
+      ],
       "profession_id": "PROF137",
       "isco_code": "8219"
     },
@@ -4740,7 +6252,17 @@
         "driver",
         "Chauffeur"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Ambulance Drivers and Attendants, Except Emergency Medical Technicians",
+        "Bus Drivers, School",
+        "Bus Drivers, Transit and Intercity",
+        "Chauffeur",
+        "Driver",
+        "Heavy and Tractor-Trailer Truck Drivers",
+        "Light Truck Drivers",
+        "Shuttle Drivers and Chauffeurs",
+        "Taxi Drivers"
+      ],
       "profession_id": "PROF138",
       "isco_code": "8321"
     },
@@ -4752,7 +6274,9 @@
         "Elementary Occupation",
         "Magazijnmedewerker"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Magazijnmedewerker"
+      ],
       "profession_id": "PROF139",
       "isco_code": "9629"
     },
@@ -4766,7 +6290,15 @@
         "cleaner",
         "Huishoudelijke hulp"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Cleaner",
+        "Cleaners of Vehicles and Equipment",
+        "Huishoudelijke Hulp",
+        "Huishoudelijke hulp",
+        "Janitors and Cleaners, Except Maids and Housekeeping Cleaners",
+        "Maids and Housekeeping Cleaners",
+        "Septic Tank Servicers and Sewer Pipe Cleaners"
+      ],
       "profession_id": "PROF140",
       "isco_code": "9112"
     },
@@ -4779,7 +6311,12 @@
         "agricultural laborers",
         "agricultural laborer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Farm Hand",
+        "Farm Laborer",
+        "Fishery Laborer",
+        "Forestry Worker"
+      ],
       "profession_id": "PROF141",
       "isco_code": "9211"
     },
@@ -4791,7 +6328,12 @@
         "construction laborers",
         "construction laborer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Construction Laborer",
+        "General Laborer",
+        "Industrial Laborer",
+        "Mine Laborer"
+      ],
       "profession_id": "PROF142",
       "isco_code": "9329"
     },
@@ -4803,7 +6345,11 @@
         "Food Preparation Assistant",
         "food preparation"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "First-Line Supervisors of Food Preparation and Serving Workers",
+        "Food Preparation Workers",
+        "Food Preparation and Serving Related Workers, All Other"
+      ],
       "profession_id": "PROF143",
       "isco_code": "9412"
     },
@@ -4816,7 +6362,9 @@
         "street vendors",
         "street vendor"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Door-to-Door Sales Workers, News and Street Vendors, and Related Workers"
+      ],
       "profession_id": "PROF144",
       "isco_code": "9510"
     },
@@ -4829,7 +6377,11 @@
         "armed forces",
         "armed force"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Armed Forces Professional",
+        "Military Occupations",
+        "Military Specialist"
+      ],
       "profession_id": "PROF145",
       "isco_code": "0110"
     },
@@ -4841,7 +6393,12 @@
         "Armed Forces Occupations, Other Rank",
         "armed forces other"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Armed Forces Non-Commissioned Officer",
+        "Enlisted Service Member",
+        "Junior Military Personnel",
+        "Military Other Ranks"
+      ],
       "profession_id": "PROF146",
       "isco_code": "0310"
     },
@@ -4859,7 +6416,13 @@
         "AI prompt architect",
         "prompt crafting expert"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "AI Interaction Designer",
+        "AI Prompt Designer",
+        "Generative AI Specialist",
+        "Large Language Model Engineer",
+        "Prompt Engineer"
+      ],
       "profession_id": "PROF_PROMPT_E",
       "isco_code": "2512"
     },
@@ -4876,7 +6439,10 @@
         "security automation engineer",
         "DevSecOps architect"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "DevSecOps Engineer",
+        "Security Automation Engineer"
+      ],
       "profession_id": "PROF147",
       "isco_code": "2519"
     },
@@ -4893,7 +6459,9 @@
         "principal product manager (technical)",
         "lead technical product manager"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Platform Product Manager"
+      ],
       "profession_id": "PROF148",
       "isco_code": "1346"
     },
@@ -4910,7 +6478,11 @@
         "advanced software engineer",
         "senior programmer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "(Senior) Software Engineer",
+        "Lead Software Engineer",
+        "Senior Software Engineer"
+      ],
       "profession_id": "PROF149",
       "isco_code": "2512"
     },
@@ -4927,7 +6499,13 @@
         "lead IC engineer",
         "staff dev"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Distinguished Software Engineer",
+        "Lead Software Architect",
+        "Principal Engineer (IC)",
+        "Senior Staff Engineer",
+        "Staff Software Engineer"
+      ],
       "profession_id": "PROF150",
       "isco_code": "2512"
     },
@@ -4944,7 +6522,9 @@
         "head of software engineering (IC)",
         "principal engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Principal Software Engineer"
+      ],
       "profession_id": "PROF151",
       "isco_code": "2512"
     },
@@ -4962,7 +6542,9 @@
         "machine learning developer",
         "deep learning engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "AI/ML Engineer"
+      ],
       "profession_id": "PROF152",
       "isco_code": "2519"
     },
@@ -4975,7 +6557,12 @@
         "specialized professionals",
         "specialized professional"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Industry Domain Specialist",
+        "Niche Industry Expert",
+        "Sector Specific Professional",
+        "Specialized Industry Professional"
+      ],
       "profession_id": "PROF153",
       "isco_code": "2439"
     },
@@ -4988,7 +6575,13 @@
         "energy oil gas",
         "energy oil ga"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Energy Professional",
+        "Energy Sector Expert",
+        "Oil & Gas Specialist",
+        "Petroleum Industry Professional",
+        "Renewable Energy Professional"
+      ],
       "profession_id": "PROF154",
       "isco_code": "2145"
     },
@@ -5001,7 +6594,12 @@
         "mining metals",
         "mining metal"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Metallurgical Expert",
+        "Metals Professional",
+        "Mining Industry Specialist",
+        "Mining Professional"
+      ],
       "profession_id": "PROF155",
       "isco_code": "2146"
     },
@@ -5013,7 +6611,10 @@
         "Aviation Professional",
         "aviation"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Aviation Inspectors",
+        "Transportation Vehicle, Equipment and Systems Inspectors, Except Aviation"
+      ],
       "profession_id": "PROF156",
       "isco_code": "3151"
     },
@@ -5025,7 +6626,12 @@
         "Maritime & Shipping Professional",
         "maritime"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Marine Transportation Professional",
+        "Maritime Professional",
+        "Port Operations Professional",
+        "Shipping Industry Specialist"
+      ],
       "profession_id": "PROF157",
       "isco_code": "3155"
     },
@@ -5038,7 +6644,12 @@
         "sports",
         "sport"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Athletes and Sports Competitors",
+        "Entertainers and Performers, Sports and Related Workers, All Other",
+        "Sports Medicine Physicians",
+        "Umpires, Referees, and Other Sports Officials"
+      ],
       "profession_id": "PROF158",
       "isco_code": "2439"
     },
@@ -5050,7 +6661,11 @@
         "Entertainment & Media Professional",
         "entertainment"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Entertainment Attendants and Related Workers, All Other",
+        "Entertainment and Recreation Managers, Except Gambling",
+        "First-Line Supervisors of Entertainment and Recreation Workers, Except Gambling Services"
+      ],
       "profession_id": "PROF159",
       "isco_code": "2654"
     },
@@ -5062,7 +6677,13 @@
         "Fashion & Luxury Professional",
         "fashion luxury"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Apparel and Luxury Goods Expert",
+        "Fashion Industry Specialist",
+        "Fashion Professional",
+        "Luxury Brand Professional",
+        "Luxury Professional"
+      ],
       "profession_id": "PROF160",
       "isco_code": "2163"
     },
@@ -5074,7 +6695,13 @@
         "Hospitality & Tourism Professional",
         "hospitality"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Guest Relations Professional",
+        "Hospitality Professional",
+        "Hotel Industry Specialist",
+        "Tourism Professional",
+        "Travel & Tourism Expert"
+      ],
       "profession_id": "PROF161",
       "isco_code": "1439"
     },
@@ -5086,7 +6713,13 @@
         "Wealth Management Professional",
         "wealth management"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Financial Advisor",
+        "Investment Planner",
+        "Personal Finance Consultant",
+        "Private Wealth Manager",
+        "Wealth Management Professional"
+      ],
       "profession_id": "PROF162",
       "isco_code": "2413"
     },
@@ -5098,7 +6731,12 @@
         "Telecom & Connectivity Professional",
         "telecom"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Public Safety Telecommunicators",
+        "Telecommunications Engineering Specialists",
+        "Telecommunications Equipment Installers and Repairers, Except Line Installers",
+        "Telecommunications Line Installers and Repairers"
+      ],
       "profession_id": "PROF163",
       "isco_code": "2153"
     },
@@ -5110,7 +6748,13 @@
         "Agribusiness & Food Professional",
         "agribusiness"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Agribusiness Professional",
+        "Agricultural Business Specialist",
+        "Agrifood Professional",
+        "Food Industry Professional",
+        "Food Production Expert"
+      ],
       "profession_id": "PROF164",
       "isco_code": "2132"
     },
@@ -5122,7 +6766,12 @@
         "Nonprofit & Cultural Professional",
         "nonprofit"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Arts & Culture Administrator",
+        "Nonprofit Professional",
+        "Philanthropy Specialist",
+        "Social Impact Professional"
+      ],
       "profession_id": "PROF165",
       "isco_code": "2635"
     },
@@ -5140,7 +6789,12 @@
         "trades worker",
         "technical specialist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Field Service Technician",
+        "Maintenance Technician",
+        "Maintenance technician",
+        "Technical specialist"
+      ],
       "profession_id": "PROF166",
       "isco_code": "3119"
     },
@@ -5158,7 +6812,13 @@
         "general employment",
         "other career fields"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Diverse Professional Roles",
+        "General Professional Roles",
+        "Miscellaneous Occupations",
+        "Other Professions",
+        "Unspecified Professional Category"
+      ],
       "profession_id": "PROF167",
       "isco_code": "2433"
     },
@@ -5176,7 +6836,11 @@
         "rocket engineer",
         "flight systems engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Aerospace Engineering and Operations Technologists and Technicians",
+        "Aerospace Engineers",
+        "Aerospace engineer"
+      ],
       "profession_id": "PROF_AEROSPAC",
       "isco_code": "2144"
     },
@@ -5189,7 +6853,9 @@
         "biomedical engineering",
         "bioeng"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Bioengineers and Biomedical Engineers"
+      ],
       "profession_id": "PROF168",
       "isco_code": "2149"
     },
@@ -5207,7 +6873,9 @@
         "blockchain programmer",
         "distributed ledger developer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Blockchain Developer"
+      ],
       "profession_id": "PROF_BLOCKCHA",
       "isco_code": "2512"
     },
@@ -5221,7 +6889,10 @@
         "business analysis",
         "business systems analyst"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Business Analyst",
+        "Business analyst"
+      ],
       "profession_id": "PROF_BUSINESS",
       "isco_code": "2421"
     },
@@ -5233,7 +6904,11 @@
         "carpenters",
         "Timmerman"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Cabinetmakers and Bench Carpenters",
+        "Carpenters",
+        "Timmerman"
+      ],
       "profession_id": "PROF_CARPENTE",
       "isco_code": "7115"
     },
@@ -5246,7 +6921,11 @@
         "process engineer",
         "chemical engineering"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Chemical Engineers",
+        "Process Engineer",
+        "Process engineer"
+      ],
       "profession_id": "PROF_CHEMICAL",
       "isco_code": "2145"
     },
@@ -5259,7 +6938,11 @@
         "structural engineer",
         "civil engineering"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Civil Engineer",
+        "Civil Engineering Technologists and Technicians",
+        "Civil Engineers"
+      ],
       "profession_id": "PROF169",
       "isco_code": "2142"
     },
@@ -5277,7 +6960,10 @@
         "legal compliance officer",
         "ethics officer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Compliance Officer",
+        "Compliance Officers"
+      ],
       "profession_id": "PROF_COMPLIAN",
       "isco_code": "2421"
     },
@@ -5291,7 +6977,11 @@
         "customer success",
         "client success manager"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "CUSTOMER SUCCESS MANAGER",
+        "Customer Success Manager",
+        "Customer success manager"
+      ],
       "profession_id": "PROF_CUSTOMER",
       "isco_code": "2431"
     },
@@ -5309,7 +6999,13 @@
         "PPC specialist",
         "performance marketer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Digital Marketer",
+        "Online Marketing Specialist",
+        "Online marketing specialist",
+        "SEO Specialist",
+        "SEO specialist"
+      ],
       "profession_id": "PROF170",
       "isco_code": "2431"
     },
@@ -5323,7 +7019,13 @@
         "electrical engineering",
         "electronics engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Electrical Engineers",
+        "Electrical engineer",
+        "Electronics Engineers, Except Computer",
+        "electrical engineer",
+        "electrical engineer."
+      ],
       "profession_id": "PROF171",
       "isco_code": "2151"
     },
@@ -5341,7 +7043,14 @@
         "industrial electrician",
         "residential electrician"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Electrical Installer",
+        "Electrical Technician",
+        "Electrician",
+        "Electricians",
+        "Helpers--Electricians",
+        "Industrial Electrician"
+      ],
       "profession_id": "PROF_ELECTRIC",
       "isco_code": "7411"
     },
@@ -5359,7 +7068,12 @@
         "eco engineer",
         "green engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Environmental Engineer",
+        "Environmental Engineering Technologists and Technicians",
+        "Environmental Engineers",
+        "Water Resources Engineer"
+      ],
       "profession_id": "PROF_ENVIRONM",
       "isco_code": "2143"
     },
@@ -5378,7 +7092,10 @@
         "marketing hacker",
         "data-driven marketer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Growth Hacker",
+        "Growth Marketing Specialist"
+      ],
       "profession_id": "PROF_GROWTH_H",
       "isco_code": "2431"
     },
@@ -5397,7 +7114,9 @@
         "furnace tech",
         "HVAC specialist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Heating, Air Conditioning, and Refrigeration Mechanics and Installers"
+      ],
       "profession_id": "PROF_HVAC_TEC",
       "isco_code": "7127"
     },
@@ -5416,7 +7135,9 @@
         "UX architect",
         "experience designer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "UI/UX Designer"
+      ],
       "profession_id": "PROF172",
       "isco_code": "2163"
     },
@@ -5430,7 +7151,13 @@
         "mechanical engineering",
         "mechanical design engineer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "MECHANICAL ENGINEER",
+        "Mechanical Engineer",
+        "Mechanical Engineering Technologists and Technicians",
+        "Mechanical Engineers",
+        "Mechanical engineer"
+      ],
       "profession_id": "PROF173",
       "isco_code": "2145"
     },
@@ -5449,7 +7176,10 @@
         "med tech",
         "laboratory scientist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Ophthalmic Medical Technologists",
+        "Surgical Technologists"
+      ],
       "profession_id": "PROF_MEDICAL_",
       "isco_code": "3212"
     },
@@ -5468,7 +7198,10 @@
         "songwriter",
         "music performer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Music Directors and Composers",
+        "Musicians and Singers"
+      ],
       "profession_id": "PROF174",
       "isco_code": "2652"
     },
@@ -5487,7 +7220,10 @@
         "compounding pharmacist",
         "hospital pharmacist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Hospital Pharmacist",
+        "Pharmacists"
+      ],
       "profession_id": "PROF_PHARMACI",
       "isco_code": "2262"
     },
@@ -5506,7 +7242,10 @@
         "rehab therapist",
         "orthopedic PT"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Physical Therapist Aides",
+        "Physical Therapists"
+      ],
       "profession_id": "PROF_PHYSICAL",
       "isco_code": "2264"
     },
@@ -5525,7 +7264,12 @@
         "commercial plumber",
         "plumbing apprentice"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Helpers--Pipelayers, Plumbers, Pipefitters, and Steamfitters",
+        "Pipefitter",
+        "Plumber",
+        "Plumbers, Pipefitters, and Steamfitters"
+      ],
       "profession_id": "PROF_PLUMBERS",
       "isco_code": "7126"
     },
@@ -5538,7 +7282,10 @@
         "digital product designer",
         "product design"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Product Design",
+        "Product Designer"
+      ],
       "profession_id": "PROF175",
       "isco_code": "2163"
     },
@@ -5557,7 +7304,10 @@
         "quantitative risk analyst",
         "compliance risk analyst"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Operational Risk Analyst",
+        "Risk Analyst"
+      ],
       "profession_id": "PROF_RISK_ANA",
       "isco_code": "2412"
     },
@@ -5576,7 +7326,11 @@
         "industrial robot programmer",
         "automation specialist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Robotics Engineer",
+        "Robotics Engineers",
+        "robotics engineer"
+      ],
       "profession_id": "PROF_ROBOTICS",
       "isco_code": "2144"
     },
@@ -5595,7 +7349,13 @@
         "app developer",
         "backend developer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Software Developer",
+        "Software Developers",
+        "Web Developer",
+        "Web Developers",
+        "Web developer"
+      ],
       "profession_id": "PROF176",
       "isco_code": "2512"
     },
@@ -5609,7 +7369,11 @@
         "documentation engineer",
         "technical writing"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Technical Writer",
+        "Technical Writers",
+        "Technical writer"
+      ],
       "profession_id": "PROF_TECHNICA",
       "isco_code": "2641"
     },
@@ -5628,7 +7392,9 @@
         "small animal vet",
         "exotic animal vet"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Veterinarians"
+      ],
       "profession_id": "PROF_VETERINA",
       "isco_code": "2250"
     },
@@ -5647,7 +7413,12 @@
         "footage editor",
         "AVID editor"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Editors",
+        "Film and Video Editors",
+        "Video Content Creator",
+        "Video Editor"
+      ],
       "profession_id": "PROF_VIDEO_ED",
       "isco_code": "2166"
     },
@@ -5666,7 +7437,10 @@
         "brand designer (digital)",
         "creative designer (digital)"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "UI Designer",
+        "Visual Designer"
+      ],
       "profession_id": "PROF177",
       "isco_code": "2166"
     },
@@ -5685,7 +7459,13 @@
         "Tig Welder",
         "Apprentice Welder"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Fabricator",
+        "Fiberglass Laminators and Fabricators",
+        "TIG Welder",
+        "Welder",
+        "Welders, Cutters, Solderers, and Brazers"
+      ],
       "profession_id": "PROF_WELDERS",
       "isco_code": "7212"
     },
@@ -5704,7 +7484,9 @@
         "DevOps for ML",
         "MLOps Specialist"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "MLOps Engineer"
+      ],
       "profession_id": "PROF_MLOPS",
       "isco_code": "2512"
     },
@@ -5718,7 +7500,10 @@
         "agile coach",
         "agile master"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Agile Master",
+        "Scrum Master"
+      ],
       "profession_id": "PROF178",
       "isco_code": "2519"
     },
@@ -5734,7 +7519,25 @@
         "Docent Nederlands",
         "Docent Engels"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Docent Engels",
+        "Docent Nederlands",
+        "Farm and Home Management Educators",
+        "Postsecondary Teachers, All Other",
+        "Self-Enrichment Teachers",
+        "Special Education Teachers, All Other",
+        "Special Education Teachers, Elementary School",
+        "Special Education Teachers, Kindergarten",
+        "Special Education Teachers, Middle School",
+        "Substitute Teachers, Short-Term",
+        "Teacher",
+        "Teaching Assistants, All Other",
+        "Teaching Assistants, Postsecondary",
+        "Teaching Assistants, Preschool, Elementary, Middle, and Secondary School, Except Special Education",
+        "Teaching Assistants, Special Education",
+        "docent Engels",
+        "docent Nederlands"
+      ],
       "profession_id": "PROF179",
       "isco_code": "2330"
     },
@@ -5747,7 +7550,14 @@
         "medical doctor",
         "MD"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Emergency Medicine Physicians",
+        "Family Medicine Physicians",
+        "General Internal Medicine Physicians",
+        "Physical Medicine and Rehabilitation Physicians",
+        "Physicians, All Other",
+        "Preventive Medicine Physicians"
+      ],
       "profession_id": "PROF180",
       "isco_code": "2211"
     },
@@ -5762,7 +7572,11 @@
         "jurist",
         "advocate"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Jurist",
+        "Lawyers",
+        "Legal Counsel"
+      ],
       "profession_id": "PROF181",
       "isco_code": "2611"
     },
@@ -5776,7 +7590,11 @@
         "R&D",
         "research"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "RESEARCHER",
+        "Social Science Research Assistants",
+        "Survey Researchers"
+      ],
       "profession_id": "PROF182",
       "isco_code": "2310"
     },
@@ -5791,7 +7609,12 @@
         "mixologist",
         "bar staff"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Barkeeper",
+        "Bartender",
+        "Bartenders",
+        "Dining Room and Cafeteria Attendants and Bartender Helpers"
+      ],
       "profession_id": "PROF016",
       "isco_code": "5132"
     },
@@ -5805,7 +7628,9 @@
         "public policy analyst",
         "government analyst"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Climate Change Policy Analysts"
+      ],
       "profession_id": "PROF017",
       "isco_code": "2422"
     },
@@ -5819,7 +7644,13 @@
         "sanitation worker",
         "waste management worker"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Recycling Operative",
+        "Refuse Worker",
+        "Sanitation Worker",
+        "Waste Collector",
+        "Waste Management Operative"
+      ],
       "profession_id": "PROF018",
       "isco_code": "9611"
     },
@@ -5834,7 +7665,11 @@
         "social media strategist",
         "SMM"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Social Media Manager",
+        "Social Media specialist",
+        "Social media specialist"
+      ],
       "profession_id": "PROF019",
       "isco_code": "2431"
     }

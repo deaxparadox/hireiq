@@ -35,7 +35,12 @@
         "basic education",
         "foundation programmes"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Foundational Studies",
+        "General Qualifications",
+        "Generic Programmes",
+        "Non-Vocational Education"
+      ],
       "isced_broad_code": "00",
       "subcategories": {
         "basic_programmes": {
@@ -46,7 +51,12 @@
             "literacy programmes",
             "numeracy programmes"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Basic Programmes",
+            "Foundational Numeracy",
+            "Literacy Programmes",
+            "Numeracy Programmes"
+          ],
           "isced_narrow_code": "001"
         },
         "personal_development": {
@@ -57,7 +67,12 @@
             "life skills",
             "personal skills"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Life Skills Training",
+            "Personal Development",
+            "Personal Skills",
+            "Self Improvement Courses"
+          ],
           "isced_narrow_code": "009"
         },
         "postgraduate_degree": {
@@ -87,7 +102,12 @@
             "doctor of philosophy",
             "masters"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Doctoral Degree",
+            "Master's Degree",
+            "PhD Qualification",
+            "Postgraduate Degree"
+          ]
         },
         "undergraduate_degree": {
           "canonical_name": "Undergraduate Degree",
@@ -111,7 +131,12 @@
             "BA degree",
             "bachelor degree"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Baccalaureate Degree",
+            "Bachelor's Degree",
+            "Undergraduate Degree",
+            "Undergraduate Studies"
+          ]
         }
       }
     },
@@ -124,7 +149,12 @@
         "teaching",
         "educational sciences"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Education Studies",
+        "Educational Sciences",
+        "Pedagogy",
+        "Teaching Qualifications"
+      ],
       "isced_broad_code": "01",
       "subcategories": {
         "education_science": {
@@ -136,7 +166,12 @@
             "educational theory",
             "curriculum studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Curriculum Development",
+            "Ed Research",
+            "Education Science",
+            "Educational Theory"
+          ],
           "isced_narrow_code": "011"
         },
         "teacher_training": {
@@ -147,7 +182,12 @@
             "early childhood education",
             "kindergarten teacher training"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "EC Teacher Prep",
+            "Early Childhood Teacher",
+            "Kindergarten Education",
+            "Pre-school Teacher Training"
+          ],
           "isced_narrow_code": "012"
         },
         "primary_teacher_training": {
@@ -157,7 +197,12 @@
             "primary teacher training",
             "elementary teacher education"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Elementary Teacher Education",
+            "Primary Level Teacher",
+            "Primary Teacher Training",
+            "School Teacher Prep"
+          ],
           "isced_narrow_code": "013"
         },
         "subject_teacher_training": {
@@ -168,7 +213,12 @@
             "secondary teacher education",
             "specialist teacher training"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "High School Teacher Prep",
+            "Secondary Teacher Education",
+            "Specialist Teacher Training",
+            "Subject Teacher Training"
+          ],
           "isced_narrow_code": "014"
         },
         "vocational_teacher_training": {
@@ -178,7 +228,12 @@
             "vocational teacher training",
             "technical teacher education"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Technical Teacher Education",
+            "Trades Teacher Prep",
+            "VET Teacher Prep",
+            "Vocational Teacher Training"
+          ],
           "isced_narrow_code": "015"
         },
         "other_teacher_training": {
@@ -188,7 +243,12 @@
             "special education teacher training",
             "specialized teacher education"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Inclusive Educator Training",
+            "Other Teachers Training",
+            "SEN Teacher Prep",
+            "Specialized Teacher Education"
+          ],
           "isced_narrow_code": "018"
         },
         "primary_education": {
@@ -198,7 +258,12 @@
             "elementary education",
             "primary teaching"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Elementary Education Degree",
+            "Primary Ed Studies",
+            "Primary Education Program",
+            "Primary Teaching Major"
+          ],
           "isced_narrow_code": "013"
         },
         "secondary_education": {
@@ -208,7 +273,12 @@
             "high school education",
             "secondary teaching"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "High School Education Degree",
+            "Secondary Ed Studies",
+            "Secondary Education Program",
+            "Secondary Teaching Major"
+          ],
           "isced_narrow_code": "014"
         },
         "special_needs_education": {
@@ -218,7 +288,12 @@
             "special education",
             "inclusive education"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Inclusive Education Studies",
+            "SEN Programs",
+            "Special Education Degree",
+            "Special Needs Education"
+          ],
           "isced_narrow_code": "018"
         },
         "early_childhood_education": {
@@ -228,7 +303,12 @@
             "preschool education",
             "kindergarten teaching"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "ECE Programs",
+            "Early Childhood Education Degree",
+            "Kindergarten Teaching",
+            "Preschool Education"
+          ],
           "isced_narrow_code": "012"
         },
         "educational_psychology": {
@@ -238,7 +318,12 @@
             "learning psychology",
             "educational development"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Ed Psych Degree",
+            "Educational Development Studies",
+            "Educational Psychology",
+            "Learning Psychology"
+          ],
           "isced_narrow_code": "011"
         },
         "curriculum_and_instruction": {
@@ -248,7 +333,12 @@
             "instructional design",
             "curriculum development"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "C&I Degree",
+            "Curriculum And Instruction",
+            "Curriculum Development Major",
+            "Instructional Design"
+          ],
           "isced_narrow_code": "011"
         },
         "tesol": {
@@ -259,7 +349,12 @@
             "English language teaching",
             "language education"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "ESL Education",
+            "English Language Teaching",
+            "Language Pedagogy",
+            "TESOL"
+          ],
           "isced_narrow_code": "014"
         },
         "international_teacher_education": {
@@ -269,7 +364,12 @@
             "global education",
             "international teaching"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Global Education",
+            "Global Educator Prep",
+            "International Teacher Education",
+            "International Teaching"
+          ],
           "isced_narrow_code": "014"
         },
         "higher_education_management": {
@@ -279,7 +379,12 @@
             "university administration",
             "academic management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Academic Management",
+            "Higher Ed Admin",
+            "Higher Education Management",
+            "University Administration"
+          ],
           "isced_narrow_code": "011"
         }
       }
@@ -293,7 +398,12 @@
         "liberal arts",
         "fine arts"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Arts And Humanities",
+        "Fine Arts Discipline",
+        "Humanities Studies",
+        "Liberal Arts"
+      ],
       "isced_broad_code": "02",
       "subcategories": {
         "fine_arts": {
@@ -307,7 +417,12 @@
             "BFA",
             "studio art"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Fine Arts Major",
+            "Painting And Sculpture",
+            "Studio Arts",
+            "Visual Arts"
+          ],
           "isced_narrow_code": "021"
         },
         "music_performing_arts": {
@@ -320,7 +435,12 @@
             "drama",
             "theatre"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Dance And Drama",
+            "Music And Performing Arts",
+            "Music Studies",
+            "Performing Arts Degree"
+          ],
           "isced_narrow_code": "022"
         },
         "audio_visual_media": {
@@ -336,7 +456,12 @@
             "filmmaking",
             "video production"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Audio-Visual Techniques",
+            "Cinematography",
+            "Media Production",
+            "Photography Studies"
+          ],
           "isced_narrow_code": "023"
         },
         "design_applied_arts": {
@@ -349,7 +474,12 @@
             "fashion design",
             "interior design"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Applied Arts Degree",
+            "Design Arts",
+            "Fashion Design Program",
+            "Industrial Design Major"
+          ],
           "isced_narrow_code": "024"
         },
         "product_design": {
@@ -361,7 +491,12 @@
             "user-centered design",
             "design methodology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Design Innovation",
+            "Product Design Degree",
+            "Product Development Studies",
+            "User Centered Design"
+          ],
           "isced_narrow_code": "024"
         },
         "handicrafts": {
@@ -373,7 +508,12 @@
             "artisanal",
             "traditional arts"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Artisanal Skills Training",
+            "Crafts Program",
+            "Handicrafts Education",
+            "Traditional Crafts"
+          ],
           "isced_narrow_code": "025"
         },
         "religion_theology": {
@@ -385,7 +525,12 @@
             "religious studies",
             "divinity"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Divinity Studies",
+            "Religion And Theology",
+            "Religious Studies",
+            "Theological Education"
+          ],
           "isced_narrow_code": "026"
         },
         "foreign_languages": {
@@ -397,7 +542,12 @@
             "language studies",
             "modern languages"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Comparative Linguistics",
+            "Foreign Language Studies",
+            "Modern Languages Degree",
+            "Second Language Acquisition"
+          ],
           "isced_narrow_code": "027"
         },
         "native_languages": {
@@ -408,7 +558,12 @@
             "mother tongue",
             "first language"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "First Language Research",
+            "Indigenous Language Programs",
+            "Mother Tongue Education",
+            "Native Language Studies"
+          ],
           "isced_narrow_code": "028"
         },
         "literature_linguistics": {
@@ -420,7 +575,12 @@
             "literary studies",
             "philology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Linguistic Analysis Program",
+            "Literary Studies Major",
+            "Literature And Linguistics Degree",
+            "Philology Studies"
+          ],
           "isced_narrow_code": "029"
         },
         "history_archaeology": {
@@ -432,7 +592,12 @@
             "historical studies",
             "heritage studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Archaeological Research",
+            "Cultural Heritage Studies",
+            "Historical Studies Program",
+            "History And Archaeology Degree"
+          ],
           "isced_narrow_code": "0221"
         },
         "philosophy_ethics": {
@@ -447,7 +612,12 @@
             "philosophy of science and technology",
             "philosophy of technology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Ethical Inquiry",
+            "Moral Philosophy Program",
+            "Philosophical Studies Major",
+            "Philosophy And Ethics Degree"
+          ],
           "isced_narrow_code": "0223"
         },
         "history": {
@@ -457,7 +627,12 @@
             "historical studies",
             "historiography"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Historical Research",
+            "Historiography",
+            "History Degree",
+            "History Major"
+          ],
           "isced_narrow_code": "0221"
         },
         "philosophy": {
@@ -467,7 +642,12 @@
             "philosophical studies",
             "ethics"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Epistemology",
+            "Ethics Studies",
+            "Metaphysics",
+            "Philosophy Program"
+          ],
           "isced_narrow_code": "0223"
         },
         "literature": {
@@ -478,7 +658,12 @@
             "comparative literature",
             "English literature"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Comparative Literature",
+            "English Literature",
+            "Literature Degree",
+            "World Literature"
+          ],
           "isced_narrow_code": "029"
         },
         "linguistics": {
@@ -488,7 +673,12 @@
             "language studies",
             "applied linguistics"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Applied Linguistics",
+            "Linguistics Degree",
+            "Psycholinguistics",
+            "Sociolinguistics"
+          ],
           "isced_narrow_code": "027"
         },
         "cultural_studies": {
@@ -498,7 +688,12 @@
             "culture studies",
             "intercultural studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Cultural Studies Degree",
+            "Intercultural Studies",
+            "Media And Culture",
+            "Popular Culture Studies"
+          ],
           "isced_narrow_code": "0221"
         },
         "theology": {
@@ -509,7 +704,12 @@
             "divinity",
             "theological studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Biblical Studies",
+            "Religious Education Major",
+            "Systematic Theology",
+            "Theology Degree"
+          ],
           "isced_narrow_code": "026"
         },
         "classics": {
@@ -520,7 +720,12 @@
             "Greek and Roman studies",
             "Latin studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Classical Studies",
+            "Classics Degree",
+            "Greek Studies",
+            "Latin Studies"
+          ],
           "isced_narrow_code": "0221"
         },
         "asian_studies": {
@@ -530,7 +735,12 @@
             "East Asian studies",
             "South Asian studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Asian Studies Degree",
+            "East Asian Studies",
+            "Regional Studies Asia",
+            "South Asian Studies"
+          ],
           "isced_narrow_code": "0221"
         },
         "african_studies": {
@@ -539,7 +749,12 @@
           "synonyms": [
             "Africana studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "African Studies Degree",
+            "Africana Studies",
+            "Pan African Studies",
+            "Regional Studies Africa"
+          ],
           "isced_narrow_code": "0221"
         },
         "middle_eastern_studies": {
@@ -549,7 +764,12 @@
             "Near Eastern studies",
             "Arabic studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Arabic Studies",
+            "Middle Eastern Studies Degree",
+            "Near Eastern Studies",
+            "Regional Studies Middle East"
+          ],
           "isced_narrow_code": "0221"
         },
         "latin_american_studies": {
@@ -558,7 +778,12 @@
           "synonyms": [
             "Hispanic studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Hispanic Studies",
+            "Latin American Studies Degree",
+            "Latino Studies",
+            "Regional Studies Latin America"
+          ],
           "isced_narrow_code": "0221"
         },
         "art_history": {
@@ -568,7 +793,12 @@
             "history of art",
             "visual culture"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Art Criticism",
+            "Art History Degree",
+            "History Of Art",
+            "Visual Culture Studies"
+          ],
           "isced_narrow_code": "0221"
         },
         "archaeology": {
@@ -578,7 +808,12 @@
             "archaeological studies",
             "prehistory"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Ancient History And Archaeology",
+            "Archaeological Studies",
+            "Archaeology Degree",
+            "Prehistory Studies"
+          ],
           "isced_narrow_code": "0221"
         },
         "graphic_design": {
@@ -588,7 +823,12 @@
             "visual design",
             "communication design"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Communication Design",
+            "Digital Design",
+            "Graphic Design Degree",
+            "Visual Communication Design"
+          ],
           "isced_narrow_code": "024"
         },
         "photography": {
@@ -598,7 +838,12 @@
             "photographic arts",
             "visual photography"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Fine Art Photography",
+            "Photographic Arts",
+            "Photography Degree",
+            "Visual Photography"
+          ],
           "isced_narrow_code": "023"
         },
         "film_and_media_studies": {
@@ -609,7 +854,12 @@
             "media production",
             "filmmaking"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Cinema Studies",
+            "Film And Media Studies Degree",
+            "Filmmaking Program",
+            "Screen Studies"
+          ],
           "isced_narrow_code": "023"
         },
         "animation_and_visual_effects": {
@@ -620,7 +870,12 @@
             "motion graphics",
             "3D animation"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "3D Animation Program",
+            "Animation And Visual Effects",
+            "Motion Graphics Degree",
+            "VFX Studies"
+          ],
           "isced_narrow_code": "023"
         },
         "game_design": {
@@ -630,7 +885,12 @@
             "game development",
             "interactive entertainment"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Digital Game Design",
+            "Game Design Degree",
+            "Game Development Studies",
+            "Interactive Entertainment Major"
+          ],
           "isced_narrow_code": "023"
         },
         "digital_media_and_communication": {
@@ -640,7 +900,12 @@
             "new media",
             "digital communications"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Digital Communications Major",
+            "Digital Media Studies",
+            "Media Communications Degree",
+            "New Media Communications"
+          ],
           "isced_narrow_code": "032"
         },
         "interaction_and_ux_design": {
@@ -654,7 +919,12 @@
             "interaction design",
             "creative technology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "HCI Program",
+            "Interaction Design",
+            "UX Design Degree",
+            "User Experience Studies"
+          ],
           "isced_narrow_code": "024"
         },
         "fashion_design": {
@@ -664,7 +934,12 @@
             "fashion studies",
             "apparel design"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Apparel Design Studies",
+            "Creative Fashion Design",
+            "Fashion Design Degree",
+            "Fashion Studies Major"
+          ],
           "isced_narrow_code": "024"
         },
         "industrial_design": {
@@ -678,7 +953,11 @@
             "strategic product design",
             "integrated product design"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "IDE Education",
+            "Industrial Arts Studies",
+            "Industrial Design Program"
+          ],
           "isced_narrow_code": "024"
         },
         "theatre": {
@@ -689,7 +968,12 @@
             "performing arts",
             "theatrical arts"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Drama Program",
+            "Performance Art Degree",
+            "Theatre Studies",
+            "Theatrical Arts Major"
+          ],
           "isced_narrow_code": "022"
         },
         "music": {
@@ -700,7 +984,12 @@
             "music composition",
             "music production"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Music Composition Studies",
+            "Music Degree",
+            "Music Performance Major",
+            "Music Production Program"
+          ],
           "isced_narrow_code": "022"
         },
         "journalism": {
@@ -711,7 +1000,12 @@
             "broadcast journalism",
             "print journalism"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Broadcast Journalism",
+            "Journalism Degree",
+            "News Media Studies",
+            "Print Journalism Major"
+          ],
           "isced_narrow_code": "032"
         },
         "advertising_and_pr": {
@@ -722,7 +1016,12 @@
             "marketing communications",
             "creative advertising"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Advertising And PR",
+            "Creative Advertising Studies",
+            "Marketing Communications",
+            "Public Relations Degree"
+          ],
           "isced_narrow_code": "032"
         },
         "creative_business": {
@@ -732,7 +1031,12 @@
             "creative industries",
             "creative management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Arts Management Degree",
+            "Creative Arts Business",
+            "Creative Business Studies",
+            "Creative Industries Management"
+          ],
           "isced_narrow_code": "0413"
         }
       }
@@ -746,7 +1050,12 @@
         "information science",
         "media studies"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Information Studies Broad",
+        "Interdisciplinary Social Study",
+        "Journalism Information Systems",
+        "Social Sciences Major"
+      ],
       "isced_broad_code": "03",
       "subcategories": {
         "social_behavioral_sciences": {
@@ -758,7 +1067,12 @@
             "sociology",
             "anthropology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Behavioral Sciences Major",
+            "Social And Behavioral Sciences",
+            "Social Psychology Studies",
+            "Sociology And Anthropology"
+          ],
           "isced_narrow_code": "031"
         },
         "journalism_information": {
@@ -774,7 +1088,12 @@
             "journalism and communications",
             "news media"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Communications Major",
+            "Journalism And Communications",
+            "Mass Communications Degree",
+            "Media Studies Program"
+          ],
           "isced_narrow_code": "032"
         },
         "library_information": {
@@ -786,7 +1105,12 @@
             "archival science",
             "information management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Archival Studies Program",
+            "Information And Archival Science",
+            "Information Management Education",
+            "Library Science Degree"
+          ],
           "isced_narrow_code": "033"
         },
         "psychology": {
@@ -797,7 +1121,12 @@
             "behavioral psychology",
             "cognitive psychology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Behavioral Psychology Studies",
+            "Cognitive Psychology Major",
+            "Psychological Sciences",
+            "Psychology Degree"
+          ],
           "isced_narrow_code": "0311"
         },
         "sociology_cultural_studies": {
@@ -809,7 +1138,12 @@
             "social studies",
             "anthropology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Anthropological Sociology",
+            "Cultural Sociology Degree",
+            "Cultural Studies Major",
+            "Social Analysis Degree"
+          ],
           "isced_narrow_code": "0312"
         },
         "political_science": {
@@ -824,7 +1158,12 @@
             "political studies",
             "government"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Civics Education",
+            "Government Studies",
+            "Political Analysis Major",
+            "Political Science Degree"
+          ],
           "isced_narrow_code": "0312"
         },
         "economics": {
@@ -841,7 +1180,12 @@
             "BSc Economics",
             "MSc Economics"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Applied Economics",
+            "Econometrics Program",
+            "Economic Theory Studies",
+            "Economics Degree"
+          ],
           "isced_narrow_code": "0313"
         },
         "human_geography": {
@@ -854,7 +1198,12 @@
             "geography",
             "spatial planning"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Cultural Geography Major",
+            "Geography Science",
+            "Human Geography Degree",
+            "Social Geography Studies"
+          ],
           "isced_narrow_code": "0314"
         },
         "international_relations": {
@@ -865,7 +1214,12 @@
             "international affairs",
             "global politics"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Global Politics Major",
+            "IR Studies",
+            "International Affairs Program",
+            "International Relations Degree"
+          ],
           "isced_narrow_code": "0312"
         },
         "european_studies": {
@@ -875,7 +1229,12 @@
             "EU studies",
             "European affairs"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Continental European Studies",
+            "EU Studies Program",
+            "European Affairs Major",
+            "European Studies Degree"
+          ],
           "isced_narrow_code": "0312"
         },
         "development_studies": {
@@ -885,7 +1244,12 @@
             "international development",
             "global development"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Development Studies Degree",
+            "Global Development Studies",
+            "International Development Program",
+            "Sustainable Development Education"
+          ],
           "isced_narrow_code": "0312"
         },
         "public_policy": {
@@ -895,7 +1259,12 @@
             "policy studies",
             "public administration"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Governance And Policy",
+            "Policy Studies Program",
+            "Public Administration Major",
+            "Public Policy Degree"
+          ],
           "isced_narrow_code": "0312"
         },
         "sociology": {
@@ -905,7 +1274,12 @@
             "social studies",
             "sociological studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Applied Sociology",
+            "Social Structure Analysis",
+            "Sociological Studies Program",
+            "Sociology Major"
+          ],
           "isced_narrow_code": "0312"
         },
         "anthropology": {
@@ -915,7 +1289,12 @@
             "cultural anthropology",
             "social anthropology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Anthro Program",
+            "Anthropology Major",
+            "Cultural Anthropology Program",
+            "Social Anthropology"
+          ],
           "isced_narrow_code": "0312"
         },
         "urban_studies": {
@@ -926,7 +1305,12 @@
             "city planning",
             "urban design"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "City Planning Program",
+            "Urban Design Studies",
+            "Urban Planning Major",
+            "Urban Studies Degree"
+          ],
           "isced_narrow_code": "0314"
         },
         "social_work": {
@@ -936,7 +1320,12 @@
             "social welfare",
             "community work"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Community Work Program",
+            "SW Major",
+            "Social Welfare Studies",
+            "Social Work Degree"
+          ],
           "isced_narrow_code": "0921"
         },
         "criminology": {
@@ -946,7 +1335,12 @@
             "criminal justice",
             "crime studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Crime Studies Program",
+            "Criminal Justice Studies",
+            "Criminology Degree",
+            "Criminology Major"
+          ],
           "isced_narrow_code": "0312"
         },
         "global_governance": {
@@ -956,7 +1350,12 @@
             "international governance",
             "global institutions"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Global Governance Degree",
+            "Global Institutions Studies",
+            "Global Policy Program",
+            "International Governance"
+          ],
           "isced_narrow_code": "0312"
         },
         "gender_studies": {
@@ -966,7 +1365,12 @@
             "women's studies",
             "feminist studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Feminist Studies Major",
+            "Gender & Sexuality Studies",
+            "Gender Studies Degree",
+            "Women's Studies Program"
+          ],
           "isced_narrow_code": "0312"
         },
         "migration_studies": {
@@ -976,7 +1380,12 @@
             "refugee studies",
             "mobility studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Human Migration",
+            "Migration Studies Degree",
+            "Mobility Studies Major",
+            "Refugee Studies Program"
+          ],
           "isced_narrow_code": "0312"
         },
         "peace_and_conflict_studies": {
@@ -986,7 +1395,12 @@
             "conflict resolution",
             "peace studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Conflict & Peace Studies",
+            "Conflict Resolution Program",
+            "Peace And Conflict Studies",
+            "Peace Studies Major"
+          ],
           "isced_narrow_code": "0312"
         }
       }
@@ -1005,7 +1419,12 @@
         "b-school",
         "BBA"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Business Admin & Law",
+        "Business Administration And Law",
+        "Commerce And Law Degrees",
+        "Management And Legal Studies"
+      ],
       "isced_broad_code": "04",
       "subcategories": {
         "business_and_administration": {
@@ -1020,7 +1439,12 @@
             "Bachelor of Business Administration",
             "business admin"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Business & Administration Degree",
+            "Business Studies Program",
+            "Commerce Major",
+            "General Business Administration"
+          ],
           "isced_narrow_code": "041"
         },
         "law": {
@@ -1032,7 +1456,12 @@
             "jurisprudence",
             "legal science"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Jurisprudence Major",
+            "Law Degree",
+            "Legal Science",
+            "Legal Studies Program"
+          ],
           "isced_narrow_code": "042"
         },
         "management_leadership": {
@@ -1044,7 +1473,12 @@
             "business management",
             "executive management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Business Management Major",
+            "Executive Management Studies",
+            "Leadership Development Program",
+            "Management And Leadership"
+          ],
           "isced_narrow_code": "0413"
         },
         "finance_banking": {
@@ -1058,7 +1492,12 @@
             "finance and investments",
             "investment management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Banking And Finance Major",
+            "Finance Banking Insurance",
+            "Financial Studies Program",
+            "Insurance Studies"
+          ],
           "isced_narrow_code": "0411"
         },
         "fintech": {
@@ -1070,7 +1509,12 @@
             "digital finance",
             "financial innovation"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Digital Finance Studies",
+            "FinTech Program",
+            "Financial Innovation Major",
+            "Financial Technology Degree"
+          ],
           "isced_narrow_code": "0411"
         },
         "accounting_taxation": {
@@ -1082,7 +1526,12 @@
             "bookkeeping",
             "financial accounting"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Accounting And Taxation",
+            "Bookkeeping Program",
+            "Financial Accounting Major",
+            "Taxation Studies"
+          ],
           "isced_narrow_code": "0411"
         },
         "marketing_advertising": {
@@ -1097,7 +1546,12 @@
             "BSc marketing",
             "BA marketing"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Advertising Strategies",
+            "Digital Marketing Program",
+            "Marketing And Advertising",
+            "Sales And Marketing Major"
+          ],
           "isced_narrow_code": "0414"
         },
         "secretarial_office": {
@@ -1108,7 +1562,12 @@
             "office administration",
             "administrative skills"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Administrative Skills Training",
+            "Office Administration Program",
+            "Secretarial And Office Work",
+            "Secretarial Studies"
+          ],
           "isced_narrow_code": "0415"
         },
         "wholesale_retail": {
@@ -1120,7 +1579,12 @@
             "sales",
             "merchandising"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Merchandising Studies",
+            "Retail Management Program",
+            "Sales Techniques Training",
+            "Wholesale And Retail Sales"
+          ],
           "isced_narrow_code": "0416"
         },
         "work_skills": {
@@ -1132,7 +1596,12 @@
             "workplace skills",
             "soft skills"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Employability Skills Program",
+            "Soft Skills Training",
+            "Work Skills Training",
+            "Workplace Skills Development"
+          ],
           "isced_narrow_code": "0417"
         },
         "international_management": {
@@ -1142,7 +1611,12 @@
             "global management",
             "international business management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Global Business Management",
+            "Global Management Program",
+            "International Management Degree",
+            "Intl Management"
+          ],
           "isced_narrow_code": "0413"
         },
         "international_business_and_trade": {
@@ -1156,7 +1630,12 @@
             "IBA",
             "international business"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Global Business Studies",
+            "International Business And Trade",
+            "International Commerce Program",
+            "Intl Business Admin"
+          ],
           "isced_narrow_code": "0413"
         },
         "business_analytics": {
@@ -1166,7 +1645,12 @@
             "business data analytics",
             "commercial analytics"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Business Analytics Degree",
+            "Business Data Analytics",
+            "Business Intelligence Studies",
+            "Commercial Analytics Program"
+          ],
           "isced_narrow_code": "0411"
         },
         "entrepreneurship_and_innovation": {
@@ -1177,7 +1661,12 @@
             "venture creation",
             "new venture management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Entrepreneurship And Innovation",
+            "New Venture Management",
+            "Startup Management Program",
+            "Venture Creation Studies"
+          ],
           "isced_narrow_code": "0413"
         },
         "operations_and_supply_chain": {
@@ -1188,7 +1677,12 @@
             "SCM",
             "logistics management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Logistics Management Studies",
+            "Operations And Supply Chain",
+            "SCM Program",
+            "Supply Chain Management Degree"
+          ],
           "isced_narrow_code": "0413"
         },
         "strategic_management": {
@@ -1198,7 +1692,12 @@
             "corporate strategy",
             "business strategy"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Business Strategy Studies",
+            "Corporate Strategy Program",
+            "SM Major",
+            "Strategic Management Degree"
+          ],
           "isced_narrow_code": "0413"
         },
         "human_resource_management": {
@@ -1211,7 +1710,12 @@
             "human resources",
             "HR"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "HR Mgmt",
+            "HRM Program",
+            "Human Resource Management",
+            "People Management Studies"
+          ],
           "isced_narrow_code": "0413"
         },
         "organizational_behavior": {
@@ -1221,7 +1725,12 @@
             "OB",
             "organizational psychology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "OB Studies",
+            "Org Behavior",
+            "Organizational Behavior",
+            "Organizational Psychology"
+          ],
           "isced_narrow_code": "0413"
         },
         "accounting_and_finance": {
@@ -1232,7 +1741,12 @@
             "financial accounting",
             "corporate finance"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Accountancy Degree",
+            "Accounting And Finance",
+            "Corporate Finance Studies",
+            "Financial Management Studies"
+          ],
           "isced_narrow_code": "0411"
         },
         "actuarial_science": {
@@ -1243,7 +1757,12 @@
             "insurance mathematics",
             "risk mathematics"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Actuarial Science",
+            "Actuarial Studies",
+            "Insurance Mathematics",
+            "Risk Management Mathematics"
+          ],
           "isced_narrow_code": "0411"
         },
         "banking_and_financial_services": {
@@ -1253,7 +1772,12 @@
             "banking studies",
             "financial services"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Banking And Financial Services",
+            "Banking Studies Program",
+            "Financial Services Major",
+            "Retail Banking Studies"
+          ],
           "isced_narrow_code": "0411"
         },
         "marketing_management": {
@@ -1263,7 +1787,12 @@
             "marketing studies",
             "commercial marketing"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Commercial Marketing",
+            "Marketing Management",
+            "Marketing Studies Program",
+            "Strategic Marketing"
+          ],
           "isced_narrow_code": "0414"
         },
         "digital_marketing": {
@@ -1273,7 +1802,12 @@
             "online marketing",
             "internet marketing"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Digital Marketing",
+            "Digital Marketing Strategy",
+            "Internet Marketing Program",
+            "Online Marketing Studies"
+          ],
           "isced_narrow_code": "0414"
         },
         "advertising_and_pr": {
@@ -1283,7 +1817,12 @@
             "public relations",
             "marketing communications"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Advertising And Communications",
+            "Marketing Communications Studies",
+            "Promotional Strategies Program",
+            "Public Relations Major"
+          ],
           "isced_narrow_code": "0414"
         },
         "hospitality_and_tourism_management": {
@@ -1294,7 +1833,12 @@
             "tourism studies",
             "BHMCT"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "BHMCT Degree",
+            "Hospitality And Tourism Management",
+            "Hotel Management",
+            "Tourism Studies"
+          ],
           "isced_narrow_code": "1011"
         },
         "real_estate_management": {
@@ -1304,7 +1848,12 @@
             "property management",
             "real estate studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Property Management",
+            "Real Estate Development",
+            "Real Estate Management",
+            "Real Estate Studies"
+          ],
           "isced_narrow_code": "0413"
         },
         "executive_mba": {
@@ -1314,7 +1863,12 @@
             "EMBA",
             "professional MBA"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "EMBA Program",
+            "Executive MBA",
+            "Professional MBA",
+            "Senior Management MBA"
+          ],
           "isced_narrow_code": "0413"
         },
         "agribusiness_management": {
@@ -1324,7 +1878,12 @@
             "agricultural business",
             "farm management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Agri Business Degree",
+            "Agribusiness Management",
+            "Agricultural Business Studies",
+            "Farm Management Program"
+          ],
           "isced_narrow_code": "0413"
         },
         "sports_management": {
@@ -1334,7 +1893,12 @@
             "sports business",
             "athletic administration"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Athletic Administration",
+            "Sport Management Program",
+            "Sports Business",
+            "Sports Management"
+          ],
           "isced_narrow_code": "1014"
         },
         "retail_and_fashion_management": {
@@ -1344,7 +1908,11 @@
             "retail management",
             "fashion business"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Apparel Industry Management",
+            "Fashion Business Management",
+            "Retail And Fashion Management"
+          ],
           "isced_narrow_code": "0413"
         },
         "maritime_economics_and_logistics": {
@@ -1355,7 +1923,12 @@
             "port management",
             "maritime business"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Maritime Business Education",
+            "Maritime Economics And Logistics",
+            "Port Management Program",
+            "Shipping Management Studies"
+          ],
           "isced_narrow_code": "0413"
         },
         "maritime_economics": {
@@ -1366,7 +1939,12 @@
             "shipping economics",
             "ocean economics"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Marine Business Economics",
+            "Maritime Economics",
+            "Ocean Economics",
+            "Shipping Economics"
+          ],
           "isced_narrow_code": "0413"
         },
         "llb": {
@@ -1380,7 +1958,11 @@
             "juris doctor",
             "LLM"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Bachelor Of Laws",
+            "Juris Doctor Studies",
+            "LLB Degree"
+          ],
           "isced_narrow_code": "042"
         },
         "international_and_european_law": {
@@ -1390,7 +1972,12 @@
             "EU law",
             "international law"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "EU Law Studies",
+            "European Legal Studies",
+            "International And European Law",
+            "Public International Law"
+          ],
           "isced_narrow_code": "042"
         },
         "global_law": {
@@ -1400,7 +1987,12 @@
             "transnational law",
             "comparative law"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Comparative Law Studies",
+            "Global Law",
+            "Transnational Law",
+            "World Law Program"
+          ],
           "isced_narrow_code": "042"
         },
         "corporate_law": {
@@ -1411,7 +2003,12 @@
             "commercial law",
             "company law"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Business Law Studies",
+            "Commercial Law Program",
+            "Company Law Degree",
+            "Corporate Law"
+          ],
           "isced_narrow_code": "042"
         },
         "criminal_law": {
@@ -1421,7 +2018,12 @@
             "penal law",
             "criminal justice law"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Criminal Justice Law",
+            "Criminal Law",
+            "Jurisprudence Criminalis",
+            "Penal Law Studies"
+          ],
           "isced_narrow_code": "042"
         },
         "intellectual_property_law": {
@@ -1432,7 +2034,12 @@
             "patent law",
             "copyright law"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Copyright Law Degree",
+            "IP Law Studies",
+            "Intellectual Property Law",
+            "Patent Law Program"
+          ],
           "isced_narrow_code": "042"
         },
         "environmental_law": {
@@ -1442,7 +2049,12 @@
             "ecological law",
             "green law"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Conservation Law",
+            "Ecological Law Studies",
+            "Environmental Law",
+            "Green Law Program"
+          ],
           "isced_narrow_code": "042"
         },
         "human_rights_law": {
@@ -1452,7 +2064,12 @@
             "civil rights law",
             "humanitarian law"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Civil Rights Law",
+            "Human Rights Law",
+            "Humanitarian Law",
+            "International Human Rights Law"
+          ],
           "isced_narrow_code": "042"
         },
         "tax_law": {
@@ -1462,7 +2079,12 @@
             "taxation law",
             "fiscal law"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Fiscal Law Studies",
+            "Revenue Law Program",
+            "Tax Law",
+            "Taxation Law"
+          ],
           "isced_narrow_code": "042"
         },
         "regulatory_law": {
@@ -1472,7 +2094,12 @@
             "compliance law",
             "administrative law"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Administrative Law Studies",
+            "Compliance Law",
+            "Regulatory Law",
+            "Regulatory Studies"
+          ],
           "isced_narrow_code": "042"
         },
         "maritime_law": {
@@ -1483,7 +2110,12 @@
             "shipping law",
             "ocean law"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Admiralty Law",
+            "Maritime Law",
+            "Ocean Law Studies",
+            "Shipping Law"
+          ],
           "isced_narrow_code": "042"
         }
       }
@@ -1497,7 +2129,12 @@
         "mathematics",
         "statistics"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Mathematics And Statistics",
+        "Natural Sciences Program",
+        "Physical And Life Sciences",
+        "Sciences And Math"
+      ],
       "isced_broad_code": "05",
       "subcategories": {
         "life_sciences": {
@@ -1510,7 +2147,12 @@
             "biochemistry",
             "Life Science and Technology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Biological Sciences Degree",
+            "Biology And Biochemistry",
+            "Biosciences Program",
+            "Life Sciences Studies"
+          ],
           "isced_narrow_code": "051"
         },
         "environment": {
@@ -1521,7 +2163,12 @@
             "ecology",
             "environmental studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Ecology Program",
+            "Environmental Science Degree",
+            "Environmental Sciences",
+            "Environmental Studies Major"
+          ],
           "isced_narrow_code": "052"
         },
         "physical_sciences": {
@@ -1533,7 +2180,12 @@
             "physical sciences",
             "earth sciences"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Astronomy Studies",
+            "Earth Sciences Program",
+            "Physical Sciences Major",
+            "Physics And Chemistry"
+          ],
           "isced_narrow_code": "053"
         },
         "mathematics": {
@@ -1547,7 +2199,12 @@
             "math degree",
             "maths"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Applied Math",
+            "Math Major",
+            "Mathematics Degree",
+            "Pure Mathematics Studies"
+          ],
           "isced_narrow_code": "054"
         },
         "statistics": {
@@ -1561,7 +2218,12 @@
             "statistical science",
             "data statistics"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Data Analytics Studies",
+            "Data Science Major",
+            "Statistical Analysis Program",
+            "Statistics Degree"
+          ],
           "isced_narrow_code": "055"
         },
         "biology_biochemistry": {
@@ -1574,7 +2236,12 @@
             "cell biology",
             "Molecular Life Sciences"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Biological Chemistry Major",
+            "Biology And Biochemistry Degree",
+            "Cell Biology Studies",
+            "Molecular Biology Program"
+          ],
           "isced_narrow_code": "0511"
         },
         "chemistry": {
@@ -1587,7 +2254,12 @@
             "chemical sciences",
             "Molecular Science and Technology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Analytical Chemistry Major",
+            "Chemical Analysis",
+            "Chemical Sciences Program",
+            "Chemistry Degree"
+          ],
           "isced_narrow_code": "0531"
         },
         "earth_sciences": {
@@ -1599,7 +2271,12 @@
             "meteorology",
             "geoscience"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Earth Sciences Degree",
+            "Earth System Science",
+            "Geology And Meteorology",
+            "Geoscience Studies"
+          ],
           "isced_narrow_code": "0532"
         },
         "physics": {
@@ -1615,7 +2292,12 @@
             "physics degree",
             "physics and astronomy"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Applied Physics Studies",
+            "Physical Science Major",
+            "Physics Degree",
+            "Theoretical Physics"
+          ],
           "isced_narrow_code": "0533"
         },
         "biochemistry": {
@@ -1625,7 +2307,12 @@
             "biological chemistry",
             "molecular biology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Biochem Major",
+            "Biochemistry Degree",
+            "Biochemistry Studies",
+            "Biological Chemistry Program"
+          ],
           "isced_narrow_code": "0511"
         },
         "geology": {
@@ -1635,7 +2322,12 @@
             "geological science",
             "geophysics"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Geological Science",
+            "Geology Degree",
+            "Geology Program",
+            "Geophysics Studies"
+          ],
           "isced_narrow_code": "0532"
         },
         "climate_science": {
@@ -1645,7 +2337,12 @@
             "climatology",
             "atmospheric science"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Atmospheric Science",
+            "Climate Science Degree",
+            "Climate Studies",
+            "Climatology Program"
+          ],
           "isced_narrow_code": "0532"
         },
         "environmental_science": {
@@ -1655,7 +2352,12 @@
             "ecological science",
             "environmental studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Ecological Science",
+            "Environmental Management",
+            "Environmental Science Program",
+            "Environmental Studies Program"
+          ],
           "isced_narrow_code": "052"
         },
         "marine_science": {
@@ -1667,7 +2369,12 @@
             "marine technology",
             "marine engineering"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Marine Biology Studies",
+            "Marine Science Degree",
+            "Marine Technology",
+            "Oceanography Program"
+          ],
           "isced_narrow_code": "0511"
         },
         "astronomy": {
@@ -1677,7 +2384,12 @@
             "astrophysics",
             "space science"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Astronomical Sciences",
+            "Astronomy Degree",
+            "Astrophysics Program",
+            "Space Science Studies"
+          ],
           "isced_narrow_code": "0533"
         },
         "biology": {
@@ -1687,7 +2399,12 @@
             "biological sciences",
             "life sciences"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Biological Sciences Program",
+            "Biology Major",
+            "General Biology",
+            "Life Sciences Degree"
+          ],
           "isced_narrow_code": "0511"
         },
         "neuroscience": {
@@ -1697,7 +2414,12 @@
             "brain science",
             "neural science"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Brain Science Program",
+            "Neural Science Studies",
+            "Neurobiology",
+            "Neuroscience Degree"
+          ],
           "isced_narrow_code": "0511"
         },
         "cognitive_science": {
@@ -1708,7 +2430,12 @@
             "mind science",
             "cognitive neuroscience"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Cognitive Neuroscience",
+            "Cognitive Science Degree",
+            "Cognitive Studies Program",
+            "Mind Science"
+          ],
           "isced_narrow_code": "0311"
         }
       }
@@ -1726,7 +2453,12 @@
         "compsci",
         "CS"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Computer Science And IT",
+        "Computing And Software",
+        "ICT Studies",
+        "Information And Communication Technologies"
+      ],
       "isced_broad_code": "06",
       "subcategories": {
         "computer_use": {
@@ -1737,7 +2469,12 @@
             "computer skills",
             "digital literacy"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Basic Computer Skills",
+            "Computer Applications",
+            "Computer Use Training",
+            "Digital Literacy Program"
+          ],
           "isced_narrow_code": "061"
         },
         "database_design": {
@@ -1749,7 +2486,12 @@
             "database design",
             "system administration"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Database Design And Administration",
+            "Database Management",
+            "Network Administration Program",
+            "System Administration Studies"
+          ],
           "isced_narrow_code": "062"
         },
         "software_applications": {
@@ -1761,7 +2503,12 @@
             "application development",
             "coding"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Applications Development",
+            "Coding And Software",
+            "Programming Studies",
+            "Software Development"
+          ],
           "isced_narrow_code": "063"
         },
         "computer_science": {
@@ -1772,7 +2519,12 @@
             "computational science",
             "algorithms"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Algorithms And Computing",
+            "Computational Science",
+            "Computer Science Program",
+            "Theoretical Computer Science"
+          ],
           "isced_narrow_code": "0613"
         },
         "information_systems": {
@@ -1786,7 +2538,12 @@
             "BIT",
             "information sciences"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Business Information Technology",
+            "Business Systems Analysis",
+            "Information Systems Degree",
+            "Systems Analysis"
+          ],
           "isced_narrow_code": "0612"
         },
         "software_engineering": {
@@ -1797,7 +2554,12 @@
             "software architecture",
             "systems engineering"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Software Architecture Studies",
+            "Software Development Principles",
+            "Software Engineering Degree",
+            "Systems Engineering Program"
+          ],
           "isced_narrow_code": "0613"
         },
         "cybersecurity": {
@@ -1809,7 +2571,12 @@
             "network security",
             "cyber defense"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Cyber Defense",
+            "Cybersecurity Program",
+            "Information Security Studies",
+            "Network Security"
+          ],
           "isced_narrow_code": "0612"
         },
         "artificial_intelligence": {
@@ -1831,7 +2598,12 @@
             "DSAIT",
             "MSc Data Science"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "AI And Machine Learning",
+            "Artificial Intelligence Studies",
+            "Data Science Education",
+            "Machine Learning Program"
+          ],
           "isced_narrow_code": "0613"
         },
         "blockchain_technology": {
@@ -1844,7 +2616,12 @@
             "web3",
             "defi"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Blockchain Technology",
+            "Cryptocurrency Studies",
+            "Distributed Systems Degree",
+            "Web3 Technologies"
+          ],
           "isced_narrow_code": "0613"
         },
         "cloud_computing": {
@@ -1858,7 +2635,12 @@
             "azure",
             "kubernetes"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "AWS Cloud Training",
+            "Cloud Computing Program",
+            "Containerization Studies",
+            "DevOps Practices"
+          ],
           "isced_narrow_code": "0612"
         },
         "ux_ui_design": {
@@ -1871,7 +2653,12 @@
             "design thinking",
             "interaction design"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Design Thinking Methodologies",
+            "Human Computer Interaction Design",
+            "UI Design Program",
+            "User Experience Design"
+          ],
           "isced_narrow_code": "0613"
         },
         "digital_marketing_analytics": {
@@ -1884,7 +2671,12 @@
             "seo",
             "content marketing"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Digital Marketing Strategies",
+            "Marketing Analytics Degree",
+            "SEO Strategies",
+            "Social Media Marketing"
+          ],
           "isced_narrow_code": "0612"
         },
         "liberal_arts_and_sciences": {
@@ -1895,7 +2687,12 @@
             "general studies",
             "interdisciplinary studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "General Studies Degree",
+            "Interdisciplinary Studies",
+            "Liberal Arts And Sciences",
+            "Liberal Studies Program"
+          ],
           "isced_narrow_code": "009"
         },
         "cognitive_science": {
@@ -1906,7 +2703,11 @@
             "cognitive studies",
             "cognitive neuroscience"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Cognitive Research",
+            "Human Mind Studies",
+            "Science Of Cognition"
+          ],
           "isced_narrow_code": "0311"
         },
         "human-computer_interaction": {
@@ -1916,7 +2717,12 @@
             "HCI",
             "interaction design"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "HCI Degree",
+            "Human Computer Interaction",
+            "Human Computer Interface",
+            "Interaction Design Studies"
+          ],
           "isced_narrow_code": "0613"
         },
         "data_science_and_society": {
@@ -1926,7 +2732,12 @@
             "social data science",
             "computational social science"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Computational Social Science",
+            "Data Science For Society",
+            "Social Data Science",
+            "Societal Data Analysis"
+          ],
           "isced_narrow_code": "0613"
         },
         "science,_technology_and_society": {
@@ -1936,7 +2747,12 @@
             "STS",
             "technology studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "STS Program",
+            "Science Technology And Society",
+            "Sociotechnical Studies",
+            "Technology Studies Degree"
+          ],
           "isced_narrow_code": "009"
         },
         "digital_society": {
@@ -1946,7 +2762,12 @@
             "digital transformation",
             "digital culture"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Digital Culture Program",
+            "Digital Society Studies",
+            "Digital Transformation",
+            "Society In The Digital Age"
+          ],
           "isced_narrow_code": "009"
         },
         "ethical_ai": {
@@ -1957,7 +2778,12 @@
             "AI ethics",
             "responsible AI"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "AI Ethics",
+            "Ethical AI Program",
+            "Responsible AI Studies",
+            "Technology Ethics"
+          ],
           "isced_narrow_code": "0613"
         },
         "smart_cities": {
@@ -1967,7 +2793,12 @@
             "urban technology",
             "urban informatics"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Future Cities Program",
+            "Smart Cities Studies",
+            "Urban Informatics",
+            "Urban Technology"
+          ],
           "isced_narrow_code": "0613"
         },
         "global_health": {
@@ -1979,7 +2810,12 @@
             "health care management",
             "healthcare management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Global Health Program",
+            "Healthcare Management",
+            "International Health",
+            "World Health Studies"
+          ],
           "isced_narrow_code": "0919"
         },
         "robotics_and_human-robot_interaction": {
@@ -1989,7 +2825,12 @@
             "social robotics",
             "HRI"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Human Robot Interaction",
+            "Robotics And HRI",
+            "Robotics Engineering",
+            "Social Robotics Program"
+          ],
           "isced_narrow_code": "0714"
         },
         "sustainability_science": {
@@ -1999,7 +2840,12 @@
             "sustainability studies",
             "sustainable systems"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Environmental Sustainability",
+            "Sustainability Science Program",
+            "Sustainability Studies",
+            "Sustainable Systems"
+          ],
           "isced_narrow_code": "052"
         },
         "policy_analytics": {
@@ -2009,7 +2855,12 @@
             "evidence-based policy",
             "policy data science"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Evidence Based Policy",
+            "Policy Analytics Program",
+            "Policy Data Science",
+            "Public Policy Analysis"
+          ],
           "isced_narrow_code": "0312"
         },
         "migration_and_refugee_studies": {
@@ -2019,7 +2870,12 @@
             "forced migration",
             "displacement studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Displacement Studies",
+            "Forced Migration Studies",
+            "Migration And Refugee Studies",
+            "Refugee Protection"
+          ],
           "isced_narrow_code": "0312"
         },
         "forensic_studies": {
@@ -2029,7 +2885,12 @@
             "forensic science",
             "criminalistic studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Criminalistic Studies",
+            "Forensic Science",
+            "Forensic Studies Program",
+            "Investigative Forensics"
+          ],
           "isced_narrow_code": "0312"
         },
         "innovation_and_technology_management": {
@@ -2042,7 +2903,12 @@
             "MOT",
             "technology management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Innovation And Technology Management",
+            "Innovation Studies",
+            "Management Of Technology",
+            "Tech Management Degree"
+          ],
           "isced_narrow_code": "0413"
         }
       }
@@ -2056,7 +2922,12 @@
         "construction",
         "technology"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Construction Management",
+        "Engineering Studies",
+        "Industrial Engineering",
+        "Manufacturing Technologies"
+      ],
       "isced_broad_code": "07",
       "subcategories": {
         "engineering_professions": {
@@ -2069,7 +2940,12 @@
             "advanced technology",
             "systems engineering"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Advanced Technology Program",
+            "Engineering Degree",
+            "Engineering Trades Program",
+            "Technical Engineering Studies"
+          ],
           "isced_narrow_code": "071"
         },
         "manufacturing_processing": {
@@ -2080,7 +2956,12 @@
             "industrial processing",
             "production"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Industrial Processing Studies",
+            "Manufacturing Systems",
+            "Manufacturing Technology",
+            "Production Management Program"
+          ],
           "isced_narrow_code": "072"
         },
         "architecture_construction": {
@@ -2092,7 +2973,12 @@
             "building",
             "civil engineering"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Architectural Studies Program",
+            "Architecture Degree",
+            "Building Science Program",
+            "Construction Management Degree"
+          ],
           "isced_narrow_code": "073"
         },
         "mechanical_engineering": {
@@ -2107,7 +2993,12 @@
             "BSc Mechanical Engineering",
             "MSc Mechanical Engineering"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Mech Eng",
+            "Mechanical Engineering Degree",
+            "Mechanical Trades Program",
+            "Metalworking Trades"
+          ],
           "isced_narrow_code": "0714"
         },
         "electrical_engineering": {
@@ -2120,7 +3011,12 @@
             "EE",
             "electrical systems"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "EE Degree",
+            "Electrical Engineering Degree",
+            "Energy Systems Engineering",
+            "Power Engineering Program"
+          ],
           "isced_narrow_code": "0713"
         },
         "electronics_automation": {
@@ -2134,7 +3030,12 @@
             "systems and control",
             "embedded systems"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Control Systems Technology",
+            "Electronics Systems Engineering",
+            "Industrial Automation",
+            "Instrumentation Engineering"
+          ],
           "isced_narrow_code": "0713"
         },
         "chemical_engineering": {
@@ -2146,7 +3047,12 @@
             "materials engineering",
             "chem eng"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Chem Eng",
+            "Chemical Engineering Degree",
+            "Materials Engineering Program",
+            "Process Engineering Studies"
+          ],
           "isced_narrow_code": "0711"
         },
         "civil_engineering": {
@@ -2159,7 +3065,12 @@
             "infrastructure engineering",
             "humanitarian engineering"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "CE Degree",
+            "Civil Engineering Major",
+            "Infrastructure Engineering",
+            "Structural Engineering Degree"
+          ],
           "isced_narrow_code": "0732"
         },
         "environmental_engineering": {
@@ -2171,7 +3082,12 @@
             "green technology",
             "green engineering"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Environmental Engineering Degree",
+            "Green Engineering Program",
+            "Green Technology Studies",
+            "Sustainability Engineering"
+          ],
           "isced_narrow_code": "0712"
         },
         "renewable_energy_engineering": {
@@ -2183,7 +3099,12 @@
             "clean energy engineering",
             "energy systems"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Clean Energy Systems",
+            "Hydroelectric Systems",
+            "Solar And Wind Engineering",
+            "Sustainable Energy Engineering"
+          ],
           "isced_narrow_code": "0712"
         },
         "electric_vehicle_engineering": {
@@ -2195,7 +3116,12 @@
             "automotive electrification",
             "electric mobility"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Automotive Electrification",
+            "EV Engineering",
+            "Electric Mobility Studies",
+            "Electric Vehicle Engineering"
+          ],
           "isced_narrow_code": "0713"
         },
         "battery_technology": {
@@ -2207,7 +3133,12 @@
             "electrochemical engineering",
             "battery systems"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Battery Systems Engineering",
+            "Battery Technology Program",
+            "Electrochemical Engineering",
+            "Energy Storage Technology"
+          ],
           "isced_narrow_code": "0713"
         },
         "aerospace_engineering": {
@@ -2224,7 +3155,12 @@
             "BSc aerospace engineering",
             "MSc aerospace engineering"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Aeronautical Engineering",
+            "Aerospace Eng",
+            "Aerospace Engineering Degree",
+            "Aviation Engineering"
+          ],
           "isced_narrow_code": "0715"
         },
         "biomedical_engineering": {
@@ -2236,7 +3172,12 @@
             "biotechnology engineering",
             "biomed eng"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Biomed Eng",
+            "Biomedical Engineering Degree",
+            "Biotechnology Engineering",
+            "Medical Device Engineering"
+          ],
           "isced_narrow_code": "0719"
         },
         "computer_engineering": {
@@ -2251,7 +3192,12 @@
             "CE",
             "CpE"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Computer Engineering Degree",
+            "Computer Systems Engineering",
+            "Embedded Systems Engineering",
+            "Hardware Engineering"
+          ],
           "isced_narrow_code": "0713"
         },
         "electronics_engineering": {
@@ -2261,7 +3207,12 @@
             "electronics",
             "electronic systems"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Electronic Devices Degree",
+            "Electronic Systems Studies",
+            "Electronics Engineering Program",
+            "Microelectronics Engineering"
+          ],
           "isced_narrow_code": "0713"
         },
         "industrial_engineering": {
@@ -2273,7 +3224,12 @@
             "Industrial Engineering and Management",
             "IEM"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "IE Degree",
+            "Industrial Engineering And Management",
+            "Industrial Engineering Degree",
+            "Manufacturing Engineering Program"
+          ],
           "isced_narrow_code": "0714"
         },
         "mechatronics": {
@@ -2283,7 +3239,11 @@
             "robotics engineering",
             "automation engineering"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Automation Engineering Program",
+            "Mechatronics Degree",
+            "Mechatronics Systems"
+          ],
           "isced_narrow_code": "0714"
         },
         "ai_and_machine_learning": {
@@ -2294,7 +3254,12 @@
             "ML engineering",
             "deep learning"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "AI Engineering",
+            "Artificial Intelligence Engineering",
+            "Deep Learning Program",
+            "Machine Learning Engineering"
+          ],
           "isced_narrow_code": "0613"
         },
         "data_science": {
@@ -2304,7 +3269,11 @@
             "data engineering",
             "big data"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Big Data Analytics",
+            "Data Engineering Program",
+            "Data Science Degree"
+          ],
           "isced_narrow_code": "0613"
         },
         "computer_science": {
@@ -2319,7 +3288,11 @@
             "BSc Computer Science",
             "computer science degree"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "CS Program",
+            "Computer Science Major",
+            "Computing Studies"
+          ],
           "isced_narrow_code": "0613"
         },
         "software_engineering": {
@@ -2329,7 +3302,11 @@
             "software development",
             "programming"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Programming Major",
+            "Software Development Program",
+            "Software Systems Engineering"
+          ],
           "isced_narrow_code": "0613"
         },
         "information_systems": {
@@ -2343,7 +3320,11 @@
             "BIT",
             "information sciences"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Business Information Systems",
+            "IS Management",
+            "Management Information Systems"
+          ],
           "isced_narrow_code": "0612"
         },
         "bioinformatics": {
@@ -2353,7 +3334,12 @@
             "computational biology",
             "genomics"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Bioinformatics And Genomics",
+            "Bioinformatics Degree",
+            "Computational Biology Program",
+            "Genomics Studies"
+          ],
           "isced_narrow_code": "0511"
         },
         "energy_engineering": {
@@ -2363,7 +3349,12 @@
             "power engineering",
             "renewable energy"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Energy Engineering Degree",
+            "Energy Systems Management",
+            "Power Engineering Degree",
+            "Renewable Energy Program"
+          ],
           "isced_narrow_code": "0712"
         },
         "materials_science": {
@@ -2373,7 +3364,11 @@
             "materials engineering",
             "nanotechnology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Materials Eng",
+            "Materials Science",
+            "Materials Science And Engineering"
+          ],
           "isced_narrow_code": "0711"
         },
         "automotive_engineering": {
@@ -2383,7 +3378,12 @@
             "vehicle engineering",
             "EV engineering"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Automotive Engineering",
+            "Automotive Engineering Degree",
+            "EV Engineering Studies",
+            "Vehicle Engineering Program"
+          ],
           "isced_narrow_code": "0714"
         },
         "marine_engineering": {
@@ -2393,7 +3393,12 @@
             "naval engineering",
             "offshore engineering"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Marine Engineering",
+            "Marine Engineering Program",
+            "Naval Engineering",
+            "Offshore Engineering Studies"
+          ],
           "isced_narrow_code": "0715"
         },
         "nanotechnology": {
@@ -2404,7 +3409,12 @@
             "nano-engineering",
             "nanobiology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Nano Engineering Program",
+            "Nanobiology",
+            "Nanoscience Degree",
+            "Nanotechnology Program"
+          ],
           "isced_narrow_code": "0711"
         }
       }
@@ -2418,7 +3428,12 @@
         "veterinary",
         "fisheries"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Agri Forestry Fisheries Vet",
+        "Agricultural And Veterinary Studies",
+        "Agricultural Sciences And Veterinary",
+        "Agriculture Forestry Fisheries And Veterinary"
+      ],
       "isced_broad_code": "08",
       "subcategories": {
         "agriculture_sciences": {
@@ -2430,7 +3445,12 @@
             "crop production",
             "livestock"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Agricultural Science Major",
+            "Agriculture Degree",
+            "Crop Production Studies",
+            "Farming And Agriculture"
+          ],
           "isced_narrow_code": "081"
         },
         "horticulture": {
@@ -2443,7 +3463,12 @@
             "horticultural science",
             "plant science"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Gardening And Horticulture",
+            "Horticultural Science Degree",
+            "Horticulture",
+            "Landscape Design Program"
+          ],
           "isced_narrow_code": "082"
         },
         "forestry": {
@@ -2455,7 +3480,12 @@
             "wood science",
             "forest science"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Forest Management",
+            "Forest Science Program",
+            "Forestry Degree",
+            "Wood Science"
+          ],
           "isced_narrow_code": "083"
         },
         "fisheries": {
@@ -2466,7 +3496,12 @@
             "aquaculture",
             "marine biology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Aquaculture Studies",
+            "Fisheries Degree",
+            "Fisheries Management",
+            "Marine Biology Program"
+          ],
           "isced_narrow_code": "084"
         },
         "veterinary": {
@@ -2477,7 +3512,12 @@
             "veterinary medicine",
             "animal health"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Animal Health Studies",
+            "Doctor Of Veterinary Medicine",
+            "Veterinary Medicine",
+            "Veterinary Science"
+          ],
           "isced_narrow_code": "085"
         },
         "sustainable_agriculture": {
@@ -2488,7 +3528,12 @@
             "organic farming",
             "ecological agriculture"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Ecological Agriculture Studies",
+            "Organic Farming",
+            "Sustainable Agri",
+            "Sustainable Agriculture"
+          ],
           "isced_narrow_code": "0811"
         },
         "agricultural_technology": {
@@ -2499,7 +3544,12 @@
             "agtech",
             "precision agriculture"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Agricultural Tech",
+            "Agricultural Technology",
+            "Agtech Program",
+            "Precision Agriculture"
+          ],
           "isced_narrow_code": "0819"
         },
         "ecology": {
@@ -2510,7 +3560,11 @@
             "ecosystem science",
             "industrial ecology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Ecology Degree",
+            "Ecosystem Science",
+            "Industrial Ecology"
+          ],
           "isced_narrow_code": "052"
         },
         "marine_ecology": {
@@ -2520,7 +3574,12 @@
             "marine conservation",
             "ocean ecology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Marine Conservation",
+            "Marine Ecology",
+            "Marine Ecology Studies",
+            "Ocean Ecology"
+          ],
           "isced_narrow_code": "052"
         },
         "agricultural_science": {
@@ -2531,7 +3590,12 @@
             "crop science",
             "BSc Agriculture"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Agricultural Science",
+            "Agronomy",
+            "BSc Agriculture",
+            "Crop Science"
+          ],
           "isced_narrow_code": "081"
         },
         "food_technology": {
@@ -2541,7 +3605,12 @@
             "food science",
             "food engineering"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Food Engineering",
+            "Food Processing Technology",
+            "Food Science",
+            "Food Technology"
+          ],
           "isced_narrow_code": "0721"
         },
         "sustainable_development": {
@@ -2551,7 +3620,11 @@
             "sustainability studies",
             "SDG studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "SDG Studies",
+            "Sustainable Development",
+            "Sustainable Development Program"
+          ],
           "isced_narrow_code": "052"
         },
         "environmental_governance": {
@@ -2561,7 +3634,11 @@
             "environmental policy",
             "environmental management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Environmental Governance",
+            "Environmental Governance Program",
+            "Environmental Policy"
+          ],
           "isced_narrow_code": "052"
         },
         "water_management": {
@@ -2573,7 +3650,12 @@
             "aquatic management",
             "water technology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Aquatic Management",
+            "Hydrology",
+            "Water Management",
+            "Water Resources Management"
+          ],
           "isced_narrow_code": "052"
         },
         "climate_adaptation_science": {
@@ -2583,7 +3665,12 @@
             "climate resilience",
             "climate studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Climate Adaptation Program",
+            "Climate Adaptation Science",
+            "Climate Change Adaptation",
+            "Climate Resilience Studies"
+          ],
           "isced_narrow_code": "052"
         },
         "future_planet_studies": {
@@ -2593,7 +3680,12 @@
             "planetary science",
             "global change"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Future Planet Program",
+            "Future Planet Studies",
+            "Global Change Studies",
+            "Planetary Science"
+          ],
           "isced_narrow_code": "052"
         }
       }
@@ -2608,7 +3700,12 @@
         "welfare",
         "medicine"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Health And Welfare",
+        "Health And Welfare Studies",
+        "Healthcare And Social Welfare",
+        "Medical And Welfare Services"
+      ],
       "isced_broad_code": "09",
       "subcategories": {
         "health": {
@@ -2620,7 +3717,12 @@
             "healthcare",
             "health sciences"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Health Sciences",
+            "Healthcare Studies",
+            "Medical Sciences",
+            "Public Health"
+          ],
           "isced_narrow_code": "091"
         },
         "welfare": {
@@ -2631,7 +3733,12 @@
             "social work",
             "social services"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Social Services Program",
+            "Social Welfare Administration",
+            "Social Work",
+            "Welfare Studies"
+          ],
           "isced_narrow_code": "092"
         },
         "medicine": {
@@ -2651,7 +3758,12 @@
             "molecular medicine",
             "clinical research"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Clinical Medicine",
+            "MBBS Degree",
+            "Medical Practice",
+            "Medicine"
+          ],
           "isced_narrow_code": "0911"
         },
         "nursing_midwifery": {
@@ -2662,7 +3774,11 @@
             "midwifery",
             "nursing care"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Midwifery Services",
+            "Nursing & Midwifery Studies",
+            "Nursing Care"
+          ],
           "isced_narrow_code": "0913"
         },
         "dental_studies": {
@@ -2673,7 +3789,11 @@
             "dental studies",
             "dental care"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Dental Care Education",
+            "Dental Studies Program",
+            "Dentistry Studies"
+          ],
           "isced_narrow_code": "0912"
         },
         "medical_diagnostic": {
@@ -2687,7 +3807,12 @@
             "technical medicine",
             "biomedical technology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Clinical Technology",
+            "Medical Diagnostic Technology",
+            "Medical Imaging Studies",
+            "Treatment Technology"
+          ],
           "isced_narrow_code": "0914"
         },
         "therapy_rehabilitation": {
@@ -2699,7 +3824,11 @@
             "physical therapy",
             "occupational therapy"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Physical Therapy Studies",
+            "Rehabilitation Services",
+            "Therapy And Rehabilitation"
+          ],
           "isced_narrow_code": "0915"
         },
         "pharmacy": {
@@ -2711,7 +3840,12 @@
             "pharmacology",
             "PharmD"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "PharmD Degree",
+            "Pharmaceutical Sciences",
+            "Pharmacology Studies",
+            "Pharmacy Practice"
+          ],
           "isced_narrow_code": "0916"
         },
         "traditional_medicine": {
@@ -2722,7 +3856,11 @@
             "complementary medicine",
             "alternative medicine"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Alternative Medicine Practices",
+            "Complementary Medicine",
+            "Traditional Medicine"
+          ],
           "isced_narrow_code": "0917"
         },
         "social_work": {
@@ -2734,7 +3872,11 @@
             "social services",
             "community work"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Community Work Education",
+            "Counseling Studies",
+            "Social Work Practice"
+          ],
           "isced_narrow_code": "0921"
         },
         "child_care": {
@@ -2745,7 +3887,11 @@
             "youth services",
             "child development"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Child Care Services",
+            "Child Development Studies",
+            "Youth Services Program"
+          ],
           "isced_narrow_code": "0922"
         },
         "public_health": {
@@ -2759,7 +3905,11 @@
             "community health",
             "MPH"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Health Promotion Studies",
+            "Population Health Sciences",
+            "Public Health Program"
+          ],
           "isced_narrow_code": "0919"
         },
         "dentistry": {
@@ -2770,7 +3920,12 @@
             "dental science",
             "BDS"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "BDS Degree",
+            "Dental Science Major",
+            "Dental Surgery Degree",
+            "Dentistry Program"
+          ],
           "isced_narrow_code": "0912"
         },
         "veterinary_science": {
@@ -2780,7 +3935,11 @@
             "veterinary medicine",
             "animal medicine"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Animal Medicine Studies",
+            "Veterinary Medicine Program",
+            "Veterinary Science Degree"
+          ],
           "isced_narrow_code": "085"
         },
         "nursing": {
@@ -2791,7 +3950,12 @@
             "nursing science",
             "registered nursing"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "BSN Program",
+            "Nursing Degree",
+            "Nursing Science",
+            "Registered Nursing Studies"
+          ],
           "isced_narrow_code": "0913"
         },
         "midwifery": {
@@ -2801,7 +3965,11 @@
             "midwifery studies",
             "maternal care"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Maternal Care Education",
+            "Midwifery Degree",
+            "Midwifery Studies Program"
+          ],
           "isced_narrow_code": "0913"
         },
         "physiotherapy": {
@@ -2812,7 +3980,12 @@
             "kinesiology",
             "rehabilitation"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Kinesiology Studies",
+            "Physical Therapy Degree",
+            "Physiotherapy Program",
+            "Rehabilitation Science"
+          ],
           "isced_narrow_code": "0915"
         },
         "occupational_therapy": {
@@ -2822,7 +3995,11 @@
             "OT",
             "rehabilitation therapy"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "OT Degree",
+            "Occupational Therapy Program",
+            "Rehabilitation Therapy Studies"
+          ],
           "isced_narrow_code": "0915"
         },
         "speech_and_hearing_sciences": {
@@ -2833,7 +4010,12 @@
             "speech therapy",
             "communication disorders"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Audiology Program",
+            "Communication Disorders Education",
+            "Speech And Hearing Sciences",
+            "Speech Therapy Studies"
+          ],
           "isced_narrow_code": "0915"
         },
         "nutrition_and_dietetics": {
@@ -2845,7 +4027,12 @@
             "nutrition",
             "food and nutrition"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Dietetics Program",
+            "Food And Nutrition Studies",
+            "Nutrition And Dietetics",
+            "Nutritional Science Degree"
+          ],
           "isced_narrow_code": "0915"
         },
         "epidemiology": {
@@ -2855,7 +4042,11 @@
             "disease epidemiology",
             "infectious disease"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Disease Epidemiology",
+            "Epidemiology Program",
+            "Infectious Disease Studies"
+          ],
           "isced_narrow_code": "0919"
         },
         "health_informatics": {
@@ -2865,7 +4056,11 @@
             "medical informatics",
             "healthcare IT"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Health Informatics Degree",
+            "Healthcare IT Studies",
+            "Medical Informatics Program"
+          ],
           "isced_narrow_code": "0914"
         },
         "biomedical_sciences": {
@@ -2875,7 +4070,11 @@
             "biomed",
             "medical sciences"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Biomed Program",
+            "Biomedical Sciences Degree",
+            "Medical Sciences Studies"
+          ],
           "isced_narrow_code": "0511"
         },
         "medical_biotechnology": {
@@ -2885,7 +4084,11 @@
             "biomedical technology",
             "medical biotech"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Biomedical Technology Program",
+            "Medical Biotech Studies",
+            "Medical Biotechnology Degree"
+          ],
           "isced_narrow_code": "0511"
         }
       }
@@ -2898,7 +4101,11 @@
         "personal services",
         "professional services"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Professional Services Education",
+        "Services Studies",
+        "Transport And Services"
+      ],
       "isced_broad_code": "10",
       "subcategories": {
         "personal_services": {
@@ -2909,7 +4116,11 @@
             "beauty services",
             "personal care"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Beauty Services Program",
+            "Personal Care Education",
+            "Personal Services Management"
+          ],
           "isced_narrow_code": "101"
         },
         "hygiene_occupational_health": {
@@ -2921,7 +4132,11 @@
             "public health",
             "safety"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Health Services Management",
+            "Hygiene And Occupational Health",
+            "Occupational Safety Studies"
+          ],
           "isced_narrow_code": "102"
         },
         "security_services": {
@@ -2932,7 +4147,11 @@
             "law enforcement",
             "public safety"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Law Enforcement Studies",
+            "Public Safety Program",
+            "Security Services Management"
+          ],
           "isced_narrow_code": "103"
         },
         "transport_services": {
@@ -2945,7 +4164,12 @@
             "transport infrastructure and logistics",
             "transport engineering"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Logistics Management",
+            "Transport & Logistics",
+            "Transport Studies",
+            "Transportation Logistics"
+          ],
           "isced_narrow_code": "104"
         },
         "environmental_protection": {
@@ -2956,7 +4180,11 @@
             "environmental services",
             "sustainability"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Environmental Protection",
+            "Environmental Science & Protection",
+            "Environmental Services"
+          ],
           "isced_narrow_code": "105"
         },
         "hospitality_tourism": {
@@ -2968,7 +4196,11 @@
             "hotel management",
             "recreation"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Hospitality Management",
+            "Hotel & Tourism Management",
+            "Recreation Services"
+          ],
           "isced_narrow_code": "1011"
         },
         "sports": {
@@ -2980,7 +4212,11 @@
             "sports science",
             "physical education"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Kinesiology Degree",
+            "Physical Education Studies",
+            "Sports Science"
+          ],
           "isced_narrow_code": "1014"
         }
       }
@@ -2991,7 +4227,12 @@
       "canonical_name": "Professional Certifications",
       "description": "Industry-recognized professional certifications and credentials",
       "synonyms": [],
-      "db_labels": [],
+      "db_labels": [
+        "Credentialing Programs",
+        "Industry Certification",
+        "Professional Certificates",
+        "Professional Credential"
+      ],
       "subcategories": {
         "technology_certifications": {
           "canonical_name": "Technology Certifications",
@@ -3001,7 +4242,12 @@
             "it certifications",
             "cloud certifications"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Cloud Certifications",
+            "IT Certifications",
+            "Information Technology Certification",
+            "Tech Certifications"
+          ],
           "examples": [
             "AWS Certified",
             "Google Cloud Certified",
@@ -3019,7 +4265,12 @@
             "advertising certifications",
             "social media certifications"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Advertising Certifications",
+            "Digital Marketing Certifications",
+            "Marketing Certifications",
+            "Social Media Certifications"
+          ],
           "examples": [
             "Google Ads",
             "Google Analytics",
@@ -3036,7 +4287,12 @@
             "agile certifications",
             "scrum certifications"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Agile Certifications",
+            "PM Certifications",
+            "Project Management Certifications",
+            "Scrum Certifications"
+          ],
           "examples": [
             "PMP",
             "PRINCE2",
@@ -3053,7 +4309,12 @@
             "analytics certifications",
             "business intelligence certs"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Analytics Certifications",
+            "Business Intelligence Certifications",
+            "Data Analytics Certifications",
+            "Data Certifications"
+          ],
           "examples": [
             "Tableau",
             "Power BI",
@@ -3068,7 +4329,12 @@
       "canonical_name": "Micro-Credentials & Digital Badges",
       "description": "Short-term, skill-focused learning credentials",
       "synonyms": [],
-      "db_labels": [],
+      "db_labels": [
+        "Digital Badges",
+        "Micro-Credential Program",
+        "Short-Term Learning Credentials",
+        "Skill-Focused Credentials"
+      ],
       "subcategories": {
         "online_course_platforms": {
           "canonical_name": "Online Learning Platform Credentials",
@@ -3078,7 +4344,12 @@
             "mooc credentials",
             "digital certificates"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Digital Learning Certificates",
+            "MOOC Credentials",
+            "Online Certificates",
+            "Online Learning Certificates"
+          ],
           "examples": [
             "Coursera Certificates",
             "edX MicroMasters",
@@ -3097,7 +4368,12 @@
             "coding bootcamp",
             "bootcamp"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Bootcamp Credentials",
+            "Bootcamp Graduate",
+            "Intensive Program Certificates",
+            "Skill Bootcamp"
+          ],
           "examples": [
             "Coding Bootcamps",
             "Data Science Bootcamps",
@@ -3113,7 +4389,12 @@
             "skill badges",
             "industry badges"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Industry Digital Badges",
+            "Industry Skill Badges",
+            "Sector-Specific Badges",
+            "Specialized Skill Badges"
+          ],
           "examples": [
             "Salesforce Trailhead",
             "Adobe Certified Expert",
@@ -3129,7 +4410,12 @@
       "canonical_name": "Interdisciplinary Sciences",
       "description": "Programs combining multiple scientific disciplines for complex problem-solving",
       "synonyms": [],
-      "db_labels": [],
+      "db_labels": [
+        "Cross-Disciplinary Science",
+        "Integrated Science",
+        "Interdisciplinary Science",
+        "Multi-Disciplinary Science"
+      ],
       "subcategories": {
         "computational_biology": {
           "canonical_name": "Computational Biology & Bioinformatics",
@@ -3140,7 +4426,12 @@
             "computational genomics",
             "systems biology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Bioinformatics Program",
+            "Computational Biology",
+            "Computational Genomics",
+            "Systems Biology Studies"
+          ],
           "related_fields": [
             "computer_science",
             "biology",
@@ -3169,7 +4460,11 @@
             "cognitive psychology",
             "cognitive neuroscience"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Cognitive Psychology Studies",
+            "Cognitive Studies",
+            "Mind Sciences"
+          ],
           "related_fields": [
             "psychology",
             "neuroscience",
@@ -3197,7 +4492,12 @@
             "computational humanities",
             "digital scholarship"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Computational Humanities",
+            "Digital Humanities",
+            "Digital Scholarship",
+            "Humanities Computing"
+          ],
           "related_fields": [
             "humanities",
             "computer_science",
@@ -3225,7 +4525,12 @@
             "geomatics",
             "geo-information science"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Environmental Data Science",
+            "Environmental Informatics",
+            "Geoinformatics",
+            "Geomatics Studies"
+          ],
           "related_fields": [
             "environmental_science",
             "computer_science",
@@ -3252,7 +4557,12 @@
             "clinical informatics",
             "biomedical informatics"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Biomedical Informatics",
+            "Clinical Informatics",
+            "Health Informatics",
+            "Medical Informatics"
+          ],
           "related_fields": [
             "medicine",
             "computer_science",
@@ -3279,7 +4589,12 @@
             "neural engineering",
             "computational neuroscience"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Brain-Computer Interfaces",
+            "Computational Neuroscience",
+            "Neural Engineering",
+            "Neurocomputing"
+          ],
           "related_fields": [
             "neuroscience",
             "computer_science",
@@ -3303,7 +4618,12 @@
       "canonical_name": "Modern Technology Education",
       "description": "Education programs focused on emerging technology areas",
       "synonyms": [],
-      "db_labels": [],
+      "db_labels": [
+        "Advanced Tech Programs",
+        "Emerging Technology Education",
+        "Future Tech Studies",
+        "Modern Technology Studies"
+      ],
       "subcategories": {
         "human_computer_interaction": {
           "canonical_name": "Human-Computer Interaction (HCI)",
@@ -3314,7 +4634,9 @@
             "interaction design",
             "user experience"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "HCI Studies"
+          ],
           "related_fields": [
             "computer_science",
             "psychology",
@@ -3341,7 +4663,11 @@
             "interactive media",
             "game studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Game Development",
+            "Game Studies",
+            "Interactive Media Studies"
+          ],
           "related_fields": [
             "computer_science",
             "design",
@@ -3368,7 +4694,12 @@
             "quantum information science",
             "quantum technology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Quantum Computing",
+            "Quantum Information Science",
+            "Quantum Mechanics & Computation",
+            "Quantum Technology"
+          ],
           "related_fields": [
             "physics",
             "computer_science",
@@ -3393,7 +4724,11 @@
             "autonomous systems",
             "robotic engineering"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Autonomous Systems",
+            "Robotic Systems",
+            "Robotics And Automation"
+          ],
           "related_fields": [
             "mechanical_engineering",
             "computer_science",
@@ -3421,7 +4756,12 @@
             "cyber defense",
             "infosec"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Cyber Defense Studies",
+            "Digital Security Management",
+            "Information Assurance Education",
+            "Infosec Program"
+          ],
           "related_fields": [
             "computer_science",
             "information_technology"
@@ -3444,7 +4784,12 @@
       "canonical_name": "Business & Technology Intersections",
       "description": "Programs combining business with technology and specialized domains",
       "synonyms": [],
-      "db_labels": [],
+      "db_labels": [
+        "Applied Business Technology",
+        "Business Tech Integration",
+        "Digital Business Programs",
+        "Tech Business Studies"
+      ],
       "subcategories": {
         "supply_chain_management": {
           "canonical_name": "Supply Chain Management & Logistics",
@@ -3455,7 +4800,11 @@
             "logistics management",
             "operations management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Logistics Management Degree",
+            "Operations & Logistics",
+            "Supply Chain Mgmt"
+          ],
           "related_fields": [
             "business",
             "operations",
@@ -3481,7 +4830,11 @@
             "product strategy",
             "digital product management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Digital Product Management",
+            "Product Strategy Program",
+            "Tech Product Management"
+          ],
           "related_fields": [
             "business",
             "computer_science",
@@ -3508,7 +4861,12 @@
             "data analytics",
             "analytics"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Analytical Business Studies",
+            "Business Intelligence Program",
+            "Data-Driven Business",
+            "Enterprise Analytics"
+          ],
           "related_fields": [
             "business",
             "statistics",
@@ -3536,7 +4894,12 @@
             "kinesiology",
             "athletic management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Athletic Performance Science",
+            "Exercise & Sports Science",
+            "Kinesiology Program",
+            "Sports Business Degree"
+          ],
           "related_fields": [
             "business",
             "biology",
@@ -3561,7 +4924,12 @@
             "actuarial studies",
             "risk mathematics"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Actuarial Math",
+            "Financial Risk Science",
+            "Insurance Analytics",
+            "Risk Management & Actuarial"
+          ],
           "related_fields": [
             "mathematics",
             "statistics",
@@ -3585,7 +4953,12 @@
       "canonical_name": "Design & Creative Technology",
       "description": "Programs combining design thinking with technology",
       "synonyms": [],
-      "db_labels": [],
+      "db_labels": [
+        "Creative Technology Studies",
+        "Design Innovation Program",
+        "Digital Creative Arts",
+        "Tech Design Integration"
+      ],
       "subcategories": {
         "urban_planning_studies": {
           "canonical_name": "Urban Planning & Urban Studies",
@@ -3597,7 +4970,12 @@
             "urban design",
             "urban management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "City Planning Degree",
+            "Community Planning",
+            "Sustainable Urbanism",
+            "Urban Development Studies"
+          ],
           "related_fields": [
             "architecture",
             "geography",
@@ -3624,7 +5002,12 @@
             "design thinking",
             "innovation design"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Design Thinking Methods",
+            "Experience Design & Innovation",
+            "Innovation Strategy Program",
+            "Service Experience Design"
+          ],
           "related_fields": [
             "design",
             "business",
@@ -3651,7 +5034,12 @@
             "music production",
             "sound engineering"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Audio Engineering Degree",
+            "Music Technology Program",
+            "Sonic Arts & Engineering",
+            "Sound Production Studies"
+          ],
           "related_fields": [
             "music",
             "physics",
@@ -3675,7 +5063,11 @@
       "canonical_name": "Sustainability & Climate Studies",
       "description": "Environmental sustainability, climate change, and green technology education",
       "synonyms": [],
-      "db_labels": [],
+      "db_labels": [
+        "Climate Studies Program",
+        "Green Tech Education",
+        "Sustainable Futures Studies"
+      ],
       "subcategories": {
         "renewable_energy_studies": {
           "canonical_name": "Renewable Energy & Clean Technology",
@@ -3687,7 +5079,12 @@
             "sustainable energy technology",
             "SET"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Clean Energy Technology",
+            "Green Energy Engineering",
+            "Renewable Energy Systems",
+            "Sustainable Energy Solutions"
+          ],
           "skills_developed": [
             "Renewable Energy Systems",
             "Sustainability",
@@ -3702,7 +5099,12 @@
             "waste management",
             "sustainable business"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Circular Economy Studies",
+            "Resource Management Program",
+            "Sustainable Business Models",
+            "Waste Reduction Strategies"
+          ],
           "skills_developed": [
             "Sustainability",
             "Business Strategy",
@@ -3717,7 +5119,11 @@
             "environmental policy",
             "climate policy"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Climate Policy Analysis",
+            "Earth Systems & Policy",
+            "Environmental Policy Studies"
+          ],
           "skills_developed": [
             "Climate Modeling",
             "Policy Analysis",
@@ -3732,7 +5138,11 @@
             "sustainability studies",
             "sdg studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Global Sustainability",
+            "SDG Education",
+            "Sustainability Studies Degree"
+          ],
           "skills_developed": [
             "ESG",
             "Sustainability",
@@ -3746,7 +5156,12 @@
       "canonical_name": "Creator Economy & Digital Content",
       "description": "Education for digital content creation and online entrepreneurship",
       "synonyms": [],
-      "db_labels": [],
+      "db_labels": [
+        "Content Creation & Business",
+        "Creator Economy Studies",
+        "Digital Content Business",
+        "Online Entrepreneurship"
+      ],
       "subcategories": {
         "content_creation_studies": {
           "canonical_name": "Digital Content Creation",
@@ -3757,7 +5172,12 @@
             "podcasting",
             "social media"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Multiplatform Content Creation",
+            "Podcasting & Digital Audio",
+            "Social Media Content Strategy",
+            "Video Production Training"
+          ]
         },
         "influencer_marketing_studies": {
           "canonical_name": "Influencer Marketing & Personal Branding",
@@ -3767,7 +5187,12 @@
             "personal branding",
             "audience building"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Audience Development Studies",
+            "Digital Influence & Brand",
+            "Influencer Marketing Course",
+            "Personal Branding Strategies"
+          ]
         },
         "live_streaming_studies": {
           "canonical_name": "Live Streaming & Community Management",
@@ -3777,7 +5202,12 @@
             "community management",
             "online engagement"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Digital Engagement Strategies",
+            "Live Streaming Technologies",
+            "Online Community Management",
+            "Streaming Media Production"
+          ]
         }
       }
     },
@@ -3785,7 +5215,12 @@
       "canonical_name": "Immersive Technologies",
       "description": "Virtual reality, augmented reality, and metaverse technologies",
       "synonyms": [],
-      "db_labels": [],
+      "db_labels": [
+        "Extended Reality Education",
+        "Immersive Tech Program",
+        "Spatial Computing Tech",
+        "VR AR Metaverse Studies"
+      ],
       "subcategories": {
         "virtual_reality_studies": {
           "canonical_name": "Virtual Reality Development",
@@ -3795,7 +5230,12 @@
             "vr development",
             "immersive design"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Immersive Experience Design",
+            "VR App Development",
+            "VR Technology & Design",
+            "Virtual Reality Dev"
+          ]
         },
         "augmented_reality_studies": {
           "canonical_name": "Augmented Reality & Mixed Reality",
@@ -3805,7 +5245,12 @@
             "mixed reality",
             "spatial computing"
           ],
-          "db_labels": []
+          "db_labels": [
+            "AR MR Spatial Computing",
+            "Augmented Reality Dev",
+            "Extended Reality Development",
+            "Mixed Reality Applications"
+          ]
         },
         "metaverse_studies": {
           "canonical_name": "Metaverse & Virtual Worlds",
@@ -3815,7 +5260,12 @@
             "virtual worlds",
             "digital environments"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Digital Environment Design",
+            "Metaverse Platform Dev",
+            "Metaverse Technologies",
+            "Virtual Worlds Creation"
+          ]
         }
       }
     }
@@ -3825,7 +5275,12 @@
       "canonical_name": "Self-Directed & Informal Learning",
       "description": "Non-formal learning through self-study and practical experience",
       "synonyms": [],
-      "db_labels": [],
+      "db_labels": [
+        "Experiential Learning Paths",
+        "Informal Learning Studies",
+        "Non-Formal Education",
+        "Self-Directed Learning"
+      ],
       "subcategories": {
         "autodidactic_learning": {
           "canonical_name": "Autodidactic Learning",
@@ -3838,7 +5293,12 @@
             "self taught",
             "self-educated"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Autodidactic Education",
+            "Informal Learning Path",
+            "Self Directed Skill Development",
+            "Self Taught Learning"
+          ]
         },
         "mentorship_apprenticeship": {
           "canonical_name": "Mentorship & Apprenticeship",
@@ -3848,7 +5308,12 @@
             "apprenticeship",
             "practical experience"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Apprenticeship Training",
+            "Mentorship Programs",
+            "Practical Skills Mentoring",
+            "Vocational Apprenticeship"
+          ]
         },
         "project_based_learning": {
           "canonical_name": "Project-Based Learning",
@@ -3858,7 +5323,12 @@
             "portfolio building",
             "practical projects"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Experiential Project Work",
+            "Portfolio Development Studies",
+            "Project Based Education",
+            "Real World Project Learning"
+          ]
         }
       }
     },
@@ -3866,7 +5336,12 @@
       "canonical_name": "Community & Peer Learning",
       "description": "Learning through community participation and peer collaboration",
       "synonyms": [],
-      "db_labels": [],
+      "db_labels": [
+        "Collaborative Learning Practice",
+        "Community Learning Programs",
+        "Peer Collaboration Education",
+        "Social Learning Methods"
+      ],
       "subcategories": {
         "open_source_contribution": {
           "canonical_name": "Open Source Contribution",
@@ -3876,7 +5351,12 @@
             "collaborative development",
             "community projects"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Collaborative Coding Education",
+            "Community Project Contribution",
+            "Open Source Development",
+            "Open Source Learning"
+          ]
         },
         "maker_spaces": {
           "canonical_name": "Maker Spaces & Fab Labs",
@@ -3886,7 +5366,12 @@
             "fab labs",
             "community workshops"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Community Workshop Learning",
+            "Fabrication Lab Training",
+            "Hands On Maker Skills",
+            "Maker Space Education"
+          ]
         },
         "peer_learning_networks": {
           "canonical_name": "Peer Learning Networks",
@@ -3896,7 +5381,12 @@
             "study groups",
             "learning communities"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Collaborative Study Methods",
+            "Learning Community Programs",
+            "Peer Network Studies",
+            "Study Group Facilitation"
+          ]
         }
       }
     }
@@ -3910,7 +5400,12 @@
         "technology integration",
         "digital skills"
       ],
-      "db_labels": []
+      "db_labels": [
+        "Digital Literacy Training",
+        "Digital Skills Education",
+        "EdTech Integration",
+        "Technology Integration Studies"
+      ]
     },
     "sustainability": {
       "canonical_name": "Sustainability & Environmental Awareness",
@@ -3920,7 +5415,12 @@
         "environmental awareness",
         "green studies"
       ],
-      "db_labels": []
+      "db_labels": [
+        "Environmental Awareness Program",
+        "Green Studies Curriculum",
+        "Sustainability Education",
+        "Sustainable Practices Learning"
+      ]
     },
     "entrepreneurship": {
       "canonical_name": "Entrepreneurship & Innovation",
@@ -3930,7 +5430,11 @@
         "innovation",
         "startup skills"
       ],
-      "db_labels": []
+      "db_labels": [
+        "Entrepreneurship Training",
+        "Startup Skills Development",
+        "Venture Creation Education"
+      ]
     },
     "interdisciplinary": {
       "canonical_name": "Interdisciplinary Studies",
@@ -3940,7 +5444,12 @@
         "multidisciplinary",
         "cross-disciplinary"
       ],
-      "db_labels": []
+      "db_labels": [
+        "Cross Disciplinary Studies",
+        "Integrated Field Studies",
+        "Interdisciplinary Program",
+        "Multidisciplinary Education"
+      ]
     }
   },
   "regional_specializations": {
@@ -3951,21 +5460,36 @@
           "canonical_name": "Water Management & Hydraulic Engineering Education",
           "description": "World-leading education in water management",
           "synonyms": [],
-          "db_labels": [],
+          "db_labels": [
+            "Advanced Water Resource Mgmt",
+            "Hydraulic Engineering Studies",
+            "Hydro Engineering Training",
+            "Water Management Education"
+          ],
           "global_relevance": 0.95
         },
         "sustainable_agriculture_education": {
           "canonical_name": "Sustainable Agriculture & Environmental Education",
           "description": "Advanced agricultural and environmental education",
           "synonyms": [],
-          "db_labels": [],
+          "db_labels": [
+            "Agroecology Studies",
+            "Environmental Education",
+            "Green Agriculture Training",
+            "Sustainable Agriculture Program"
+          ],
           "global_relevance": 0.85
         },
         "international_business_education": {
           "canonical_name": "International Business & Trade Education",
           "description": "Global business and trade education",
           "synonyms": [],
-          "db_labels": [],
+          "db_labels": [
+            "Cross Border Commerce Ed",
+            "Global Trade Studies",
+            "International Business Education",
+            "World Business Curriculum"
+          ],
           "global_relevance": 0.9
         },
         "international_business_and_management": {
@@ -3974,7 +5498,12 @@
             "IBM",
             "global business NL"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Global Business Mgmt",
+            "IBM Program",
+            "International Business Management",
+            "International Management Studies"
+          ],
           "isced_code": "0413",
           "global_relevance": 0.85
         },
@@ -3983,7 +5512,10 @@
           "synonyms": [
             "creative industries management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Creative Entrepreneurship",
+            "Cultural Enterprise Studies"
+          ],
           "isced_code": "0413",
           "global_relevance": 0.85
         },
@@ -3993,7 +5525,12 @@
             "practical psychology",
             "HBO psychology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Applied Psychology Degree",
+            "HBO Psychology",
+            "Practical Psychology Studies",
+            "Professional Psychology Training"
+          ],
           "isced_code": "0311",
           "global_relevance": 0.85
         },
@@ -4005,7 +5542,12 @@
             "communication science",
             "communication studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "CMD Program",
+            "Communication And Multimedia Design",
+            "Digital Communication Design",
+            "Multimedia Design Studies"
+          ],
           "isced_code": "024",
           "global_relevance": 0.85
         },
@@ -4014,7 +5556,12 @@
           "synonyms": [
             "EU studies NL"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "EU Studies",
+            "European Affairs Education",
+            "European Integration Studies",
+            "European Studies Program"
+          ],
           "isced_code": "0312",
           "global_relevance": 0.85
         },
@@ -4023,7 +5570,12 @@
           "synonyms": [
             "international project management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Change Management Studies",
+            "Global Project Management",
+            "International Project Mgmt",
+            "Project And Change Leadership"
+          ],
           "isced_code": "0413",
           "global_relevance": 0.85
         },
@@ -4034,7 +5586,12 @@
             "flood control",
             "water technology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Delta Technology Studies",
+            "Flood Control Engineering",
+            "Water Management And Delta Tech",
+            "Water Technology Education"
+          ],
           "isced_code": "052",
           "global_relevance": 0.85
         },
@@ -4046,7 +5603,12 @@
             "transport infrastructure and logistics",
             "transport infrastructure"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Logistics Engineering Degree",
+            "Logistics Technology Program",
+            "Supply Chain Engineering",
+            "Transport Infrastructure Studies"
+          ],
           "isced_code": "0413",
           "global_relevance": 0.85
         },
@@ -4056,7 +5618,12 @@
             "building technology",
             "construction management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Building Technology Education",
+            "Built Environment Studies",
+            "Construction Management Program",
+            "Sustainable Built Environments"
+          ],
           "isced_code": "073",
           "global_relevance": 0.85
         },
@@ -4066,7 +5633,12 @@
             "ITEPS",
             "international primary teaching"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "ITEPS Program",
+            "International Primary Education",
+            "International Teacher Education Primary",
+            "Primary School Teacher Training"
+          ],
           "isced_code": "013",
           "global_relevance": 0.85
         },
@@ -4075,7 +5647,12 @@
           "synonyms": [
             "planetary sustainability"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Earth Systems Management",
+            "Future Planet Studies Program",
+            "Global Futures Research",
+            "Planetary Sustainability Studies"
+          ],
           "isced_code": "052",
           "global_relevance": 0.85
         },
@@ -4085,7 +5662,12 @@
             "HBO data science",
             "practical data science"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Applied Data Science",
+            "Data Science Applications",
+            "HBO Data Science",
+            "Practical Data Science"
+          ],
           "isced_code": "0613",
           "global_relevance": 0.85
         },
@@ -4094,7 +5676,12 @@
           "synonyms": [
             "tourism studies NL"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Dutch Tourism Studies",
+            "Global Tourism Management",
+            "International Tourism Management",
+            "Tourism Management Studies"
+          ],
           "isced_code": "1011",
           "global_relevance": 0.85
         }
@@ -4109,7 +5696,12 @@
             "Bachelor of Commerce",
             "commerce degree"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "B Com",
+            "Bachelor Of Commerce",
+            "Commerce Degree",
+            "Commercial Studies"
+          ],
           "isced_code": "0411",
           "global_relevance": 0.8
         },
@@ -4118,7 +5710,12 @@
           "synonyms": [
             "Master of Commerce"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Advanced Commerce Studies",
+            "M Com",
+            "Master Of Commerce",
+            "Postgraduate Commerce"
+          ],
           "isced_code": "0411",
           "global_relevance": 0.8
         },
@@ -4127,7 +5724,12 @@
           "synonyms": [
             "Bachelor of Business Administration India"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "B B A",
+            "Bachelor Of Business Administration",
+            "Business Administration Degree",
+            "Indian BBA"
+          ],
           "isced_code": "0413",
           "global_relevance": 0.8
         },
@@ -4136,7 +5738,12 @@
           "synonyms": [
             "Bachelor of Business Management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "B B M",
+            "Bachelor Of Business Management",
+            "Business Management Studies",
+            "Undergraduate Business Management"
+          ],
           "isced_code": "0413",
           "global_relevance": 0.8
         },
@@ -4145,7 +5752,12 @@
           "synonyms": [
             "Bachelor of Management Studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Applied Management Degree",
+            "B M S",
+            "Bachelor Of Management Studies",
+            "Management Studies Degree"
+          ],
           "isced_code": "0413",
           "global_relevance": 0.8
         },
@@ -4155,7 +5767,12 @@
             "integrated law degree",
             "5-year law"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "B A L L B",
+            "Bachelor Of Arts Bachelor Of Laws",
+            "Five Year Law Program",
+            "Integrated Law Degree"
+          ],
           "isced_code": "042",
           "global_relevance": 0.8
         },
@@ -4164,7 +5781,12 @@
           "synonyms": [
             "Bachelor of Computer Applications"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "B C A",
+            "Bachelor Of Computer Applications",
+            "Computer Applications Degree",
+            "Software Applications Studies"
+          ],
           "isced_code": "0613",
           "global_relevance": 0.8
         },
@@ -4173,7 +5795,12 @@
           "synonyms": [
             "Master of Computer Applications"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Computer Applications Master",
+            "M C A",
+            "Master Of Computer Applications",
+            "Postgraduate Computer Applications"
+          ],
           "isced_code": "0613",
           "global_relevance": 0.8
         },
@@ -4183,7 +5810,12 @@
             "Bachelor of Technology",
             "engineering India"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "B Tech",
+            "Bachelor Of Technology",
+            "Engineering Technology Bachelor",
+            "Indian Engineering Degree"
+          ],
           "isced_code": "071",
           "global_relevance": 0.8
         },
@@ -4192,7 +5824,12 @@
           "synonyms": [
             "forensic studies India"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "B Sc Forensic Science",
+            "Bachelor Of Science Forensic Science",
+            "Forensic Science Degree",
+            "Indian Forensic Studies"
+          ],
           "isced_code": "0312",
           "global_relevance": 0.8
         },
@@ -4201,7 +5838,12 @@
           "synonyms": [
             "Bachelor of Education India"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "B Ed",
+            "Bachelor Of Education",
+            "Indian Education Degree",
+            "Teaching Qualification India"
+          ],
           "isced_code": "011",
           "global_relevance": 0.8
         },
@@ -4210,7 +5852,12 @@
           "synonyms": [
             "Master of Education India"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Advanced Teaching Qualification",
+            "Indian Master Of Education",
+            "M Ed",
+            "Master Of Education"
+          ],
           "isced_code": "011",
           "global_relevance": 0.8
         },
@@ -4220,7 +5867,12 @@
             "hotel management India",
             "hospitality India"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Bachelor Of Hotel Management Catering Technology",
+            "Catering Technology Degree",
+            "Indian Hospitality Degree",
+            "Indian Hotel Management"
+          ],
           "isced_code": "1011",
           "global_relevance": 0.8
         },
@@ -4230,7 +5882,12 @@
             "Ayurveda medicine",
             "Ayurvedic studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Ayurveda Medicine Degree",
+            "Ayurvedic Studies Program",
+            "B A M S",
+            "Bachelor Of Ayurvedic Medicine Surgery"
+          ],
           "isced_code": "0917",
           "global_relevance": 0.8
         },
@@ -4240,7 +5897,12 @@
             "Homeopathy",
             "homeopathic medicine"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "B H M S",
+            "Bachelor Of Homeopathic Medicine Surgery",
+            "Homeopathic Medicine Program",
+            "Homeopathy Degree"
+          ],
           "isced_code": "0917",
           "global_relevance": 0.8
         },
@@ -4250,7 +5912,12 @@
             "Unani medicine",
             "Unani studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "B U M S",
+            "Bachelor Of Unani Medicine Surgery",
+            "Unani Medicine Degree",
+            "Unani Studies Program"
+          ],
           "isced_code": "0917",
           "global_relevance": 0.8
         },
@@ -4260,7 +5927,12 @@
             "Siddha medicine",
             "Siddha studies"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "B S M S",
+            "Bachelor Of Siddha Medicine Surgery",
+            "Siddha Medicine Degree",
+            "Siddha Studies Program"
+          ],
           "isced_code": "0917",
           "global_relevance": 0.8
         }
@@ -4275,7 +5947,12 @@
             "AA degree",
             "community college arts"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "A A Degree",
+            "Arts Associate Degree",
+            "Associate Of Arts Degree",
+            "Community College Arts"
+          ],
           "isced_code": "009",
           "global_relevance": 0.85
         },
@@ -4285,7 +5962,12 @@
             "AS degree",
             "community college science"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "A S Degree",
+            "Associate Of Science Degree",
+            "Community College Science",
+            "Science Associate Degree"
+          ],
           "isced_code": "009",
           "global_relevance": 0.85
         },
@@ -4295,7 +5977,12 @@
             "liberal arts concentration",
             "humanities major"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Humanities Major",
+            "Interdisciplinary Arts",
+            "Liberal Arts Concentration",
+            "Liberal Arts Major"
+          ],
           "isced_code": "009",
           "global_relevance": 0.85
         },
@@ -4305,7 +5992,12 @@
             "Bachelor of Science in Nursing",
             "nursing BSN"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Bachelor Of Science In Nursing",
+            "Nursing B S N",
+            "Nursing Science Degree",
+            "Registered Nurse Education"
+          ],
           "isced_code": "0913",
           "global_relevance": 0.85
         },
@@ -4315,7 +6007,12 @@
             "conservatory studies",
             "music performance degree"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Conservatory Studies",
+            "Music Conservatory Program",
+            "Music Performance Degree",
+            "Performing Arts Music"
+          ],
           "isced_code": "022",
           "global_relevance": 0.85
         },
@@ -4325,7 +6022,12 @@
             "pre-medical studies",
             "medical preparation"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Medical Preparation Course",
+            "Pre Med Program",
+            "Pre Medical Studies",
+            "Undergraduate Medical Track"
+          ],
           "isced_code": "0911",
           "global_relevance": 0.85
         },
@@ -4335,7 +6037,11 @@
             "pre-legal studies",
             "law preparation"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Law School Preparation",
+            "Legal Preparatory Program",
+            "Pre-Law Studies"
+          ],
           "isced_code": "042",
           "global_relevance": 0.85
         }

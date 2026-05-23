@@ -39,13 +39,13 @@
         "Dairy Product Manufacturing"
       ],
       "db_labels": [
-        "Farming",
-        "Ranching",
-        "Horticulture",
         "Animal Feed Manufacturing",
+        "Dairy",
         "Dairy Product Manufacturing",
-        "Veterinary",
-        "Fisheries"
+        "Farming",
+        "Fisheries",
+        "Horticulture",
+        "Ranching"
       ],
       "naics_codes": [
         "11"
@@ -61,7 +61,12 @@
             "crop farming",
             "plant cultivation"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Grain and Field Crop Farming",
+            "Horticultural Crop Cultivation",
+            "Specialty Crop Production",
+            "Plant and Seed Production"
+          ],
           "naics_codes": [
             "111"
           ]
@@ -74,7 +79,9 @@
             "animal husbandry",
             "aquaculture"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Animal Production"
+          ],
           "naics_codes": [
             "112"
           ]
@@ -89,7 +96,12 @@
             "smart farming",
             "precision agriculture"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Precision Agriculture Technology",
+            "Smart Farming Solutions",
+            "Agronomic Data Analytics",
+            "Agricultural Robotics and Automation"
+          ],
           "naics_codes": [
             "111998",
             "541620"
@@ -106,7 +118,12 @@
             "sustainable farming",
             "eco-friendly"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Organic Food Production",
+            "Sustainable Farming Practices",
+            "Biodynamic Agriculture",
+            "Regenerative Agriculture Systems"
+          ],
           "naics_codes": [
             "111998"
           ]
@@ -119,7 +136,12 @@
             "logging",
             "timber"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Timber Harvesting and Logging",
+            "Forest Management Services",
+            "Sustainable Forestry Practices",
+            "Wood Products Raw Material Supply"
+          ],
           "naics_codes": [
             "113"
           ]
@@ -132,7 +154,11 @@
             "hunting",
             "commercial fishing"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Fishing",
+            "Fishing, Hunting & Trapping",
+            "Hunting"
+          ],
           "naics_codes": [
             "114"
           ]
@@ -144,7 +170,11 @@
             "agricultural support",
             "farm services"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Agriculture",
+            "Forestry Services",
+            "Support Activities for Agriculture & Forestry"
+          ],
           "naics_codes": [
             "115"
           ]
@@ -168,9 +198,8 @@
         "liquefied natural gas"
       ],
       "db_labels": [
-        "Mining",
-        "Oil, Gas, and Mining",
-        "Oil and Gas"
+        "Oil and Gas",
+        "Oil, Gas, and Mining"
       ],
       "naics_codes": [
         "21"
@@ -190,7 +219,12 @@
             "exploration",
             "drilling"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Crude Petroleum Extraction",
+            "Natural Gas Exploration and Production",
+            "Upstream Oil and Gas Operations",
+            "Hydrocarbon Resource Development"
+          ],
           "naics_codes": [
             "211"
           ]
@@ -203,7 +237,9 @@
             "coal mining",
             "metal mining"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Mining"
+          ],
           "naics_codes": [
             "212"
           ]
@@ -215,7 +251,12 @@
             "mining support",
             "drilling services"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Mining Support Services",
+            "Mineral Exploration Services",
+            "Contract Mining Services",
+            "Mining Equipment Rental and Maintenance"
+          ],
           "naics_codes": [
             "213"
           ]
@@ -244,7 +285,7 @@
         "green energy"
       ],
       "db_labels": [
-        "Utilities"
+        "Water Supply and Irrigation Systems"
       ],
       "naics_codes": [
         "22"
@@ -262,7 +303,11 @@
             "electricity",
             "power generation"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Electric Power Generation",
+            "Electric Power Transmission, Control, and Distribution",
+            "Solar Electric Power Generation"
+          ],
           "naics_codes": [
             "2211"
           ]
@@ -279,7 +324,12 @@
             "clean technology",
             "sustainability"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Renewable Energy Generation",
+            "Clean Energy Solutions Providers",
+            "Sustainable Energy Development",
+            "Alternative Energy Technologies"
+          ],
           "naics_codes": [
             "221117",
             "221118"
@@ -292,7 +342,9 @@
             "natural gas",
             "gas distribution"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Natural Gas Distribution"
+          ],
           "naics_codes": [
             "2212"
           ]
@@ -305,7 +357,12 @@
             "sewage treatment",
             "water systems"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Water Treatment and Distribution",
+            "Wastewater Management Services",
+            "Public Water Utilities",
+            "Sewage System Operations"
+          ],
           "naics_codes": [
             "2213"
           ]
@@ -316,7 +373,9 @@
           "synonyms": [
             "energytech"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Energy"
+          ]
         },
         "hydroelectric_systems": {
           "canonical_name": "Hydroelectric power generation, water energy systems, and hydropower technology",
@@ -324,7 +383,12 @@
           "synonyms": [
             "hydroelectric systems"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Hydroelectric Power Generation",
+            "Hydropower Plant Operations",
+            "Water Energy Systems Engineering",
+            "Hydro Technology Development"
+          ]
         },
         "renewable_energy_systems": {
           "canonical_name": "Solar, wind, hydroelectric, and other renewable energy technology companies",
@@ -332,7 +396,12 @@
           "synonyms": [
             "renewable energy systems"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Renewable Energy Technology Solutions",
+            "Multi-Source Clean Energy Systems",
+            "Sustainable Energy Technology Development",
+            "Renewable Power Systems Integration"
+          ]
         },
         "solar_energy_systems": {
           "canonical_name": "Solar panel manufacturing, solar installation, and photovoltaic systems",
@@ -340,7 +409,12 @@
           "synonyms": [
             "solar energy systems"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Solar Panel Manufacturing",
+            "Photovoltaic System Installation",
+            "Solar Energy Project Development",
+            "Residential and Commercial Solar Solutions"
+          ]
         },
         "sustainability_climate": {
           "canonical_name": "Climate technology, renewable energy, carbon management, and environmental solutions",
@@ -348,7 +422,10 @@
           "synonyms": [
             "sustainability climate"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Climate Technology",
+            "Renewable Energy"
+          ]
         },
         "water_sustainability": {
           "canonical_name": "Water treatment, conservation technology, and sustainable water management solutions",
@@ -356,7 +433,9 @@
           "synonyms": [
             "water sustainability"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Conservation Programs"
+          ]
         },
         "wind_energy_systems": {
           "canonical_name": "Wind turbine manufacturing, wind farm development, and wind power systems",
@@ -364,7 +443,12 @@
           "synonyms": [
             "wind energy systems"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Wind Turbine Manufacturing",
+            "Wind Farm Development and Operations",
+            "Onshore and Offshore Wind Power",
+            "Wind Energy Systems Engineering"
+          ]
         }
       }
     },
@@ -385,11 +469,12 @@
         "building technology"
       ],
       "db_labels": [
-        "Construction",
-        "Building Construction",
         "Building Materials",
+        "Construction",
+        "Construction Hardware Manufacturing",
         "Highway, Street, and Bridge Construction",
-        "Civil Engineering"
+        "Residential Building Construction",
+        "Utility System Construction"
       ],
       "naics_codes": [
         "23"
@@ -406,7 +491,9 @@
             "residential construction",
             "commercial construction"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Building Construction"
+          ],
           "naics_codes": [
             "236"
           ]
@@ -422,7 +509,9 @@
             "roads",
             "water systems"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Civil Engineering"
+          ],
           "naics_codes": [
             "237"
           ]
@@ -435,7 +524,11 @@
             "contractors",
             "specialized construction"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Building Finishing Contractors",
+            "Building Structure and Exterior Contractors",
+            "Specialty Trade Contractors"
+          ],
           "naics_codes": [
             "238"
           ]
@@ -453,7 +546,12 @@
             "hydraulics",
             "water treatment"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Water Resource Management Consulting",
+            "Environmental Engineering Design",
+            "Hydraulic Infrastructure Development",
+            "Stormwater Management Solutions"
+          ],
           "naics_codes": [
             "237110",
             "541620"
@@ -465,7 +563,12 @@
           "synonyms": [
             "resilience infrastructure"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Climate Resilient Infrastructure",
+            "Sustainable Building Design and Construction",
+            "Disaster Preparedness Infrastructure",
+            "Adaptive Infrastructure Solutions"
+          ]
         },
         "smart_city_infrastructure": {
           "canonical_name": "Smart City Infrastructure",
@@ -473,7 +576,11 @@
           "synonyms": [
             "smart city infrastructure"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Infrastructure",
+            "Smart City",
+            "Smart City Infrastructure"
+          ]
         }
       }
     },
@@ -536,29 +643,44 @@
         "fabrication"
       ],
       "db_labels": [
-        "Manufacturing",
-        "Apparel Manufacturing",
+        "Abrasives and Nonmetallic Minerals Manufacturing",
+        "Animation and Post-production",
         "Appliances, Electrical, and Electronics Manufacturing",
         "Audio and Video Equipment Manufacturing",
         "Automation Machinery Manufacturing",
-        "Beverage Manufacturing",
-        "Chemical Manufacturing",
+        "Aviation and Aerospace Component Manufacturing",
+        "Baked Goods Manufacturing",
+        "Climate Technology Product Manufacturing",
+        "Commercial and Industrial Machinery Maintenance",
+        "Commercial and Service Industry Machinery Manufacturing",
+        "Computer Hardware Manufacturing",
         "Computers and Electronics Manufacturing",
         "Defense and Space Manufacturing",
+        "Electric Lighting Equipment Manufacturing",
         "Electrical Equipment Manufacturing",
         "Fabricated Metal Products",
         "Food and Beverage Manufacturing",
+        "Footwear Manufacturing",
+        "Fruit and Vegetable Preserves Manufacturing",
         "Furniture and Home Furnishings Manufacturing",
         "Glass Product Manufacturing",
         "Glass, Ceramics and Concrete Manufacturing",
+        "HVAC and Refrigeration Equipment Manufacturing",
+        "Household Appliance Manufacturing",
         "Industrial Automation",
         "Industrial Machinery Manufacturing",
-        "Machinery Manufacturing",
+        "Manufacturing",
+        "Mattress and Blinds Manufacturing",
+        "Measuring and Control Instrument Manufacturing",
+        "Meat Products Manufacturing",
         "Medical Equipment Manufacturing",
         "Metal Treatments",
         "Motor Vehicle Manufacturing",
         "Motor Vehicle Parts Manufacturing",
+        "Nanotechnology",
         "Nanotechnology Research",
+        "Office Furniture and Fixtures Manufacturing",
+        "Oil and Coal Product Manufacturing",
         "Packaging & Containers",
         "Packaging and Containers Manufacturing",
         "Paint, Coating, and Adhesive Manufacturing",
@@ -567,18 +689,16 @@
         "Personal Care Product Manufacturing",
         "Pharmaceutical Manufacturing",
         "Plastics Manufacturing",
-        "Primary Metal Manufacturing",
+        "Railroad Equipment Manufacturing",
         "Renewable Energy Equipment Manufacturing",
         "Renewable Energy Semiconductor Manufacturing",
         "Semiconductor Manufacturing",
         "Shipbuilding",
+        "Soap and Cleaning Product Manufacturing",
         "Sporting Goods Manufacturing",
-        "Textile Manufacturing",
-        "Transportation Equipment Manufacturing",
-        "Commercial and Service Industry Machinery Manufacturing",
-        "Commercial and Industrial Machinery Maintenance",
-        "Aviation & Aerospace",
-        "Nanotechnology"
+        "Spring and Wire Product Manufacturing",
+        "Sugar and Confectionery Product Manufacturing",
+        "Tobacco Manufacturing"
       ],
       "naics_codes": [
         "31",
@@ -614,7 +734,9 @@
             "drinks",
             "tobacco"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Beverage Manufacturing"
+          ],
           "naics_codes": [
             "312"
           ]
@@ -627,7 +749,9 @@
             "fabric",
             "textile manufacturing"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Textile Manufacturing"
+          ],
           "naics_codes": [
             "313",
             "314"
@@ -641,7 +765,9 @@
             "clothing manufacturing",
             "garment"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Apparel Manufacturing"
+          ],
           "naics_codes": [
             "315"
           ]
@@ -653,7 +779,12 @@
             "leather",
             "leather goods"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Leather Goods Manufacturing",
+            "Tanning and Leather Finishing",
+            "Leather Product Fabrication",
+            "Footwear and Leather Accessories Manufacturing"
+          ],
           "naics_codes": [
             "316"
           ]
@@ -666,7 +797,10 @@
             "lumber",
             "timber products"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Seafood Product Manufacturing",
+            "Wood Product Manufacturing"
+          ],
           "naics_codes": [
             "321"
           ]
@@ -679,7 +813,12 @@
             "paper products",
             "pulp"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Pulp and Paper Manufacturing",
+            "Paperboard and Container Manufacturing",
+            "Specialty Paper Production",
+            "Forest Products (Paper & Pulp)"
+          ],
           "naics_codes": [
             "322"
           ]
@@ -691,7 +830,12 @@
             "printing",
             "publishing services"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Commercial Printing Services",
+            "Digital and Offset Printing",
+            "Prepress and Finishing Services",
+            "Printing Industry Support"
+          ],
           "naics_codes": [
             "323"
           ]
@@ -704,7 +848,12 @@
             "oil refining",
             "fuel"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Petroleum Refining Operations",
+            "Coal Products Manufacturing",
+            "Fuel and Lubricant Production",
+            "Petrochemical Raw Material Manufacturing"
+          ],
           "naics_codes": [
             "324"
           ]
@@ -718,7 +867,11 @@
             "chemical",
             "chemical industry"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Chemical Manufacturing",
+            "Chemical Raw Materials Manufacturing",
+            "Wholesale Chemical and Allied Products"
+          ],
           "naics_codes": [
             "325"
           ]
@@ -731,7 +884,10 @@
             "rubber",
             "polymer"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Plastics and Rubber Product Manufacturing",
+            "Rubber Products Manufacturing"
+          ],
           "naics_codes": [
             "326"
           ]
@@ -745,7 +901,11 @@
             "ceramics",
             "concrete"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Cement and Concrete Production",
+            "Ceramic and Refractory Manufacturing",
+            "Gypsum and Plasterboard Manufacturing"
+          ],
           "naics_codes": [
             "327"
           ]
@@ -759,7 +919,9 @@
             "iron",
             "metallurgy"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Primary Metal Manufacturing"
+          ],
           "naics_codes": [
             "331"
           ]
@@ -772,7 +934,12 @@
             "fabricated metals",
             "metal fabrication"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Custom Metal Fabrication",
+            "Structural Metal Product Manufacturing",
+            "Sheet Metal Processing",
+            "Precision Metal Components Production"
+          ],
           "naics_codes": [
             "332"
           ]
@@ -785,7 +952,11 @@
             "industrial equipment",
             "mechanical equipment"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Agriculture, Construction, Mining Machinery Manufacturing",
+            "Machinery Manufacturing",
+            "Metalworking Machinery Manufacturing"
+          ],
           "naics_codes": [
             "333"
           ]
@@ -816,7 +987,10 @@
             "advanced manufacturing",
             "ASML"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Computer Hardware",
+            "Semiconductors"
+          ],
           "naics_codes": [
             "334"
           ]
@@ -829,7 +1003,10 @@
             "appliances",
             "electrical components"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Power Generation Equipment Manufacturing",
+            "Electric Component Production"
+          ],
           "naics_codes": [
             "335"
           ]
@@ -847,7 +1024,8 @@
             "electric vehicles"
           ],
           "db_labels": [
-            "Automotive"
+            "Automotive",
+            "Transportation Equipment Manufacturing"
           ],
           "naics_codes": [
             "336"
@@ -877,7 +1055,12 @@
             "tesla",
             "rivian"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Electric Car Production",
+            "EV System Manufacturing",
+            "Electric Powertrain Manufacturing",
+            "Zero-Emission Vehicle Production"
+          ],
           "naics_codes": [
             "336111",
             "336112"
@@ -897,7 +1080,10 @@
             "supercharger",
             "fast charging"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Electric Vehicle",
+            "Electric Vehicle Charging Infrastructure"
+          ],
           "naics_codes": [
             "237130",
             "221111"
@@ -916,7 +1102,12 @@
             "battery management",
             "battery cells"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "EV Battery Manufacturing",
+            "Electric Vehicle Battery Systems",
+            "Automotive Battery Management Systems",
+            "Lithium-Ion EV Battery Production"
+          ],
           "naics_codes": [
             "335911",
             "335912"
@@ -936,7 +1127,12 @@
             "vehicles",
             "manufacturing"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Internal Combustion Engine Vehicle Manufacturing",
+            "Automotive Component Production",
+            "Conventional Vehicle Assembly",
+            "Automotive Aftermarket Parts Manufacturing"
+          ],
           "naics_codes": [
             "336111",
             "336112",
@@ -967,7 +1163,12 @@
             "other manufacturing",
             "specialty manufacturing"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Specialty Products Manufacturing",
+            "Diverse Manufacturing Operations",
+            "Custom Manufacturing Solutions",
+            "Non-Classified Manufacturing"
+          ],
           "naics_codes": [
             "339"
           ]
@@ -984,7 +1185,12 @@
             "space",
             "satellites"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Defense Equipment Manufacturing",
+            "Aircraft and Spacecraft Production",
+            "Military Systems Manufacturing",
+            "Aeronautical and Defense Engineering"
+          ],
           "naics_codes": [
             "3364",
             "54171"
@@ -1027,7 +1233,10 @@
             "alternative proteins",
             "plant-based"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Food Manufacturing",
+            "Food Technology"
+          ],
           "naics_codes": [
             "311999",
             "541713"
@@ -1039,7 +1248,9 @@
           "synonyms": [
             "autotech"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Automotive Manufacturing"
+          ]
         },
         "biomanufacturing": {
           "canonical_name": "Using engineered organisms for manufacturing materials and chemicals",
@@ -1047,7 +1258,12 @@
           "synonyms": [
             "biomanufacturing"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Biomaterials Production",
+            "Biochemical Manufacturing",
+            "Engineered Organism Manufacturing",
+            "Synthetic Biology Manufacturing"
+          ]
         },
         "cpg": {
           "canonical_name": "Fast-moving consumer goods and packaged products industry",
@@ -1055,7 +1271,12 @@
           "synonyms": [
             "cpg"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Fast-Moving Consumer Goods Manufacturing",
+            "Packaged Products Manufacturing",
+            "Consumer Packaged Goods Production",
+            "Household & Personal Care Product Manufacturing"
+          ]
         },
         "evs": {
           "canonical_name": "Electric vehicle manufacturing and technology",
@@ -1063,7 +1284,12 @@
           "synonyms": [
             "evs"
           ],
-          "db_labels": []
+          "db_labels": [
+            "EV Technology Development",
+            "Electric Vehicle Innovation",
+            "Advanced EV Systems Manufacturing",
+            "Sustainable Mobility Solutions"
+          ]
         },
         "pet_products_dtp": {
           "canonical_name": "Connected pet devices, smart feeders, and pet wearables",
@@ -1071,7 +1297,9 @@
           "synonyms": [
             "pet products dtp"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Pet Products"
+          ]
         },
         "sleep_products": {
           "canonical_name": "Smart mattresses, pillows, and sleep environment optimization",
@@ -1079,7 +1307,9 @@
           "synonyms": [
             "sleep products"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Sleep Products"
+          ]
         },
         "sleep_tracking": {
           "canonical_name": "Wearables and devices for sleep monitoring and analysis",
@@ -1087,7 +1317,9 @@
           "synonyms": [
             "sleep tracking"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Wearable Technology"
+          ]
         },
         "space_aerospace": {
           "canonical_name": "Commercial space, satellites, launch services, and aerospace technology",
@@ -1095,7 +1327,12 @@
           "synonyms": [
             "space aerospace"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Commercial Satellite Manufacturing",
+            "Space Launch Services",
+            "Aerospace Technology Solutions",
+            "Space Exploration Vehicle Production"
+          ]
         },
         "space_infrastructure": {
           "canonical_name": "Space stations, in-space manufacturing, and space infrastructure",
@@ -1103,7 +1340,12 @@
           "synonyms": [
             "space infrastructure"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Space Station Development",
+            "In-Space Manufacturing Operations",
+            "Orbital Infrastructure Solutions",
+            "Extraterrestrial Construction"
+          ]
         },
         "sustainable_materials": {
           "canonical_name": "Eco-friendly building materials, sustainable packaging, and green construction solutions",
@@ -1111,7 +1353,12 @@
           "synonyms": [
             "sustainable materials"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Eco-Friendly Building Materials Manufacturing",
+            "Sustainable Packaging Solutions",
+            "Green Construction Materials Production",
+            "Environmentally Conscious Manufacturing"
+          ]
         }
       }
     },
@@ -1134,14 +1381,15 @@
         "Import & Export"
       ],
       "db_labels": [
-        "Wholesale",
+        "Consumer Goods",
+        "Import & Export",
+        "Wholesale Alcoholic Beverages",
         "Wholesale Appliances, Electrical, and Electronics",
         "Wholesale Building Materials",
         "Wholesale Import and Export",
         "Wholesale Metals and Minerals",
         "Wholesale Motor Vehicles and Parts",
-        "Consumer Goods",
-        "Import & Export"
+        "Wholesale Raw Farm Products"
       ],
       "naics_codes": [
         "42"
@@ -1158,7 +1406,12 @@
             "equipment wholesale",
             "machinery distribution"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Durable Goods Wholesale",
+            "Machinery and Equipment Distribution",
+            "Industrial Supplies Wholesale",
+            "Vehicle Wholesale Trade"
+          ],
           "naics_codes": [
             "423"
           ]
@@ -1171,7 +1424,12 @@
             "consumables",
             "food distribution"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Nondurable Goods Wholesale",
+            "Food and Beverage Distribution",
+            "Paper and Chemical Wholesale",
+            "Consumables Distribution"
+          ],
           "naics_codes": [
             "424"
           ]
@@ -1184,7 +1442,12 @@
             "trade agents",
             "brokers"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Electronic Wholesale Platforms",
+            "Wholesale Trade Agents",
+            "Brokerage for Wholesale Goods",
+            "Digital Trade Facilitation"
+          ],
           "naics_codes": [
             "425"
           ]
@@ -1195,7 +1458,10 @@
           "synonyms": [
             "global sourcing"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Global Sourcing",
+            "Procurement"
+          ]
         },
         "import_export_services": {
           "canonical_name": "Companies specializing in international import/export operations and trade facilitation",
@@ -1203,7 +1469,9 @@
           "synonyms": [
             "import export services"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Wholesale Trade"
+          ]
         },
         "international_trade": {
           "canonical_name": "Companies focused on international trade and global commerce",
@@ -1211,7 +1479,12 @@
           "synonyms": [
             "international trade"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Global Trade Services",
+            "Cross-Border Commerce",
+            "Import and Export Solutions",
+            "International Distribution Networks"
+          ]
         }
       }
     },
@@ -1243,17 +1516,23 @@
         "online shopping"
       ],
       "db_labels": [
+        "Online and Mail Order Retail",
         "Retail",
         "Retail Apparel and Fashion",
         "Retail Appliances, Electrical, and Electronic Equipment",
         "Retail Art Supplies",
+        "Retail Books and Printed News",
+        "Retail Building Materials and Garden Equipment",
+        "Retail Florists",
+        "Retail Gasoline",
         "Retail Groceries",
         "Retail Health and Personal Care Products",
         "Retail Luxury Goods and Jewelry",
         "Retail Motor Vehicles",
         "Retail Office Equipment",
+        "Retail Office Supplies and Gifts",
         "Retail Pharmacies",
-        "Consumer Electronics"
+        "Retail Recyclable Materials & Used Merchandise"
       ],
       "naics_codes": [
         "44",
@@ -1271,7 +1550,12 @@
             "car dealerships",
             "automotive retail"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Automotive Dealerships",
+            "Motor Vehicle Retail",
+            "Auto Parts Retail",
+            "Used Car Sales"
+          ],
           "naics_codes": [
             "441"
           ]
@@ -1284,7 +1568,9 @@
             "home furnishings",
             "home goods"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Retail Furniture and Home Furnishings"
+          ],
           "naics_codes": [
             "442"
           ]
@@ -1297,7 +1583,9 @@
             "appliances",
             "consumer electronics"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Consumer Electronics"
+          ],
           "naics_codes": [
             "443"
           ]
@@ -1310,7 +1598,9 @@
             "home improvement",
             "garden centers"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Home Improvement"
+          ],
           "naics_codes": [
             "444"
           ]
@@ -1323,7 +1613,12 @@
             "supermarkets",
             "food retail"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Grocery Retail",
+            "Supermarket Operations",
+            "Specialty Food Stores",
+            "Beverage Retailers"
+          ],
           "naics_codes": [
             "445"
           ]
@@ -1336,7 +1631,12 @@
             "drug stores",
             "health stores"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Pharmacy Retail",
+            "Drug Store Operations",
+            "Health Product Retailers",
+            "Personal Care Product Stores"
+          ],
           "naics_codes": [
             "446"
           ]
@@ -1349,7 +1649,9 @@
             "fuel stations",
             "service stations"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Gasoline Stations"
+          ],
           "naics_codes": [
             "447"
           ]
@@ -1362,7 +1664,12 @@
             "fashion retail",
             "apparel stores"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Clothing Retail",
+            "Fashion Accessories Stores",
+            "Footwear Retail",
+            "Apparel Boutiques"
+          ],
           "naics_codes": [
             "448"
           ]
@@ -1375,7 +1682,9 @@
             "bookstores",
             "hobby stores"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Sporting Goods"
+          ],
           "naics_codes": [
             "451"
           ]
@@ -1388,7 +1697,10 @@
             "general merchandise",
             "big box stores"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Department Stores",
+            "General Merchandise Stores"
+          ],
           "naics_codes": [
             "452"
           ]
@@ -1401,7 +1713,12 @@
             "miscellaneous retail",
             "commerce"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Specialty Retail Stores",
+            "Niche Retail Operations",
+            "General Merchandise Retailers",
+            "Independent Retail Businesses"
+          ],
           "naics_codes": [
             "453"
           ]
@@ -1423,7 +1740,12 @@
             "marketplace",
             "digital retail"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "E-commerce Platforms",
+            "Online Retail Marketplaces",
+            "Digital Commerce Solutions",
+            "Internet Retailing"
+          ],
           "naics_codes": [
             "454110",
             "518210"
@@ -1436,7 +1758,12 @@
           "synonyms": [
             "e commerce international"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Global E-commerce Solutions",
+            "International Online Marketplaces",
+            "Cross-Border Digital Retail",
+            "Worldwide E-commerce Operations"
+          ]
         },
         "fmcg": {
           "canonical_name": "Fast-moving consumer goods, retail, and consumer products",
@@ -1444,7 +1771,12 @@
           "synonyms": [
             "fmcg"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Fast-Moving Consumer Goods Retail",
+            "Consumer Packaged Goods Distribution",
+            "Everyday Consumer Products",
+            "Mass Consumer Retail"
+          ]
         }
       }
     },
@@ -1485,18 +1817,13 @@
         "Freight and Package Transportation",
         "Ground Passenger Transportation",
         "Maritime Transportation",
-        "Maritime",
-        "Rail Transportation",
-        "Truck Transportation",
-        "Urban Transit Services",
-        "Transportation, Logistics, Supply Chain and Storage",
-        "Transportation/Trucking/Railroad",
-        "Transportation Programs",
-        "Warehousing and Storage",
+        "Package/Freight Delivery",
         "Shuttles and Special Needs Transportation Services",
         "Taxi and Limousine Services",
-        "Airlines and Aviation",
-        "Package/Freight Delivery"
+        "Transportation Programs",
+        "Transportation, Logistics, Supply Chain and Storage",
+        "Transportation/Trucking/Railroad",
+        "Urban Transit Services"
       ],
       "naics_codes": [
         "48",
@@ -1514,7 +1841,9 @@
             "air transport",
             "aviation"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Airlines and Aviation"
+          ],
           "naics_codes": [
             "481"
           ]
@@ -1527,7 +1856,9 @@
             "rail transport",
             "trains"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Rail Transportation"
+          ],
           "naics_codes": [
             "482"
           ]
@@ -1540,7 +1871,9 @@
             "marine transport",
             "maritime"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Maritime"
+          ],
           "naics_codes": [
             "483"
           ]
@@ -1553,7 +1886,9 @@
             "freight",
             "delivery"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Truck Transportation"
+          ],
           "naics_codes": [
             "484"
           ]
@@ -1566,7 +1901,11 @@
             "bus services",
             "ground transport"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Public Ground Transportation",
+            "Passenger Bus Operations",
+            "Mass Transit Systems"
+          ],
           "naics_codes": [
             "485"
           ]
@@ -1578,7 +1917,10 @@
             "pipeline",
             "pipeline transport"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Pipeline Transportation",
+            "Transportation"
+          ],
           "naics_codes": [
             "486"
           ]
@@ -1591,7 +1933,9 @@
             "sightseeing",
             "recreational transport"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Sightseeing Transportation"
+          ],
           "naics_codes": [
             "487"
           ]
@@ -1603,7 +1947,10 @@
             "transportation support",
             "logistics support"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Logistics Services",
+            "Support Activities for Transportation"
+          ],
           "naics_codes": [
             "488"
           ]
@@ -1616,7 +1963,9 @@
             "couriers",
             "mail delivery"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Postal Services"
+          ],
           "naics_codes": [
             "491",
             "492"
@@ -1630,7 +1979,10 @@
             "storage",
             "distribution centers"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Warehousing",
+            "Warehousing and Storage"
+          ],
           "naics_codes": [
             "493"
           ]
@@ -1645,7 +1997,12 @@
             "food delivery",
             "logistics"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Last-Mile Logistics",
+            "Package Delivery Services",
+            "Food and Grocery Delivery",
+            "Hyperlocal Delivery Solutions"
+          ],
           "naics_codes": [
             "492110",
             "722513"
@@ -1660,7 +2017,12 @@
             "car sharing",
             "transportation services"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Ride-Sharing Services",
+            "Car-Sharing Platforms",
+            "Personal Mobility Solutions",
+            "On-Demand Transportation"
+          ],
           "naics_codes": [
             "485320",
             "532111"
@@ -1672,7 +2034,11 @@
           "synonyms": [
             "global logistics"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Freight Forwarding",
+            "Global Logistics",
+            "Supply Chain Management"
+          ]
         },
         "logtech": {
           "canonical_name": "Logtech",
@@ -1680,7 +2046,10 @@
           "synonyms": [
             "logtech"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Logistics",
+            "Logistics Technology"
+          ]
         },
         "mobilitytech": {
           "canonical_name": "Mobilitytech",
@@ -1688,7 +2057,9 @@
           "synonyms": [
             "mobilitytech"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Transportation Management"
+          ]
         }
       }
     },
@@ -1759,23 +2130,21 @@
         "robotics software"
       ],
       "db_labels": [
-        "IT Services and IT Consulting",
-        "Information Services",
-        "Information Technology & Services",
-        "Software Development",
-        "Technology, Information and Internet",
-        "Technology, Information and Media",
+        "Book and Periodical Publishing",
+        "Broadcast Media Production and Distribution",
         "Business Intelligence Platforms",
         "Computer Games",
+        "Desktop Computing Software Products",
+        "IT Services and IT Consulting",
+        "Information Technology & Services",
         "Internet Marketplace Platforms",
-        "Online Audio and Video Media",
-        "Social Networking Platforms",
-        "Telecommunications",
-        "Book and Periodical Publishing",
-        "Newspaper Publishing",
         "Movies, Videos, and Sound",
-        "Broadcast Media Production and Distribution",
-        "Computer and Network Security"
+        "Newspaper Publishing",
+        "Online Audio and Video Media",
+        "Physical, Occupational and Speech Therapists",
+        "Technical and Vocational Training",
+        "Technology, Information and Internet",
+        "Technology, Information and Media"
       ],
       "naics_codes": [
         "51"
@@ -1793,7 +2162,10 @@
             "content publishing"
           ],
           "db_labels": [
-            "Newspaper Publishing"
+            "Digital Content Publishing",
+            "Software Publishing",
+            "Online Media Publishing",
+            "Educational Content Publishing"
           ],
           "naics_codes": [
             "511"
@@ -1807,7 +2179,9 @@
             "television",
             "music"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Music"
+          ],
           "naics_codes": [
             "512"
           ]
@@ -1820,7 +2194,9 @@
             "radio",
             "television"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Radio and Television Broadcasting"
+          ],
           "naics_codes": [
             "515"
           ]
@@ -1833,7 +2209,10 @@
             "web content",
             "online media"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Internet Publishing",
+            "Online Media"
+          ],
           "naics_codes": [
             "516"
           ]
@@ -1848,7 +2227,11 @@
             "telco",
             "telcos"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Media and Telecommunications",
+            "Satellite Telecommunications",
+            "Telecommunications"
+          ],
           "naics_codes": [
             "517"
           ]
@@ -1875,7 +2258,11 @@
             "cloud provider",
             "cloud infrastructure"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Cloud Computing",
+            "Data Processing, Hosting & Related Services",
+            "Web Hosting"
+          ],
           "naics_codes": [
             "518"
           ]
@@ -1888,7 +2275,10 @@
             "news services",
             "libraries"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Information Services",
+            "Libraries"
+          ],
           "naics_codes": [
             "519"
           ]
@@ -1905,7 +2295,12 @@
             "video platforms",
             "online media"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Video Streaming Services",
+            "Digital Media Platforms",
+            "Online Content Distribution",
+            "Audio and Video Streaming"
+          ],
           "naics_codes": [
             "515210",
             "518210"
@@ -1922,7 +2317,9 @@
             "games",
             "mobile games"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Mobile Gaming Apps"
+          ],
           "naics_codes": [
             "541511",
             "334614"
@@ -1937,7 +2334,9 @@
             "digital platforms",
             "online communities"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Social Media"
+          ],
           "naics_codes": [
             "518210",
             "541511"
@@ -1959,7 +2358,8 @@
             "music platform"
           ],
           "db_labels": [
-            "Entertainment"
+            "Entertainment",
+            "Movies and Sound Recording"
           ],
           "naics_codes": [
             "515210",
@@ -1972,7 +2372,9 @@
           "synonyms": [
             "ai automation"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Automation"
+          ]
         },
         "augmented_reality": {
           "canonical_name": "AR applications, mixed reality experiences, and spatial computing",
@@ -1980,7 +2382,9 @@
           "synonyms": [
             "augmented reality"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Augmented Reality"
+          ]
         },
         "b2b_saas": {
           "canonical_name": "B2B Saas",
@@ -1988,7 +2392,12 @@
           "synonyms": [
             "b2b saas"
           ],
-          "db_labels": []
+          "db_labels": [
+            "B2B Software as a Service",
+            "Enterprise SaaS Solutions",
+            "Cloud-Based Business Software",
+            "Software for Businesses"
+          ]
         },
         "big_data_platforms": {
           "canonical_name": "Big data processing, data engineering, and data pipeline development",
@@ -1996,7 +2405,9 @@
           "synonyms": [
             "big data platforms"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Big Data"
+          ]
         },
         "blockchain_development": {
           "canonical_name": "Blockchain protocols, smart contracts, and decentralized application development",
@@ -2004,7 +2415,9 @@
           "synonyms": [
             "blockchain development"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Blockchain"
+          ]
         },
         "business_intelligence": {
           "canonical_name": "BI platforms, dashboard creation, and business reporting solutions",
@@ -2012,7 +2425,12 @@
           "synonyms": [
             "business intelligence"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Business Reporting Software",
+            "Data Dashboard Solutions",
+            "Analytics and Reporting Platforms",
+            "Enterprise Data Visualization"
+          ]
         },
         "cloud_transformation": {
           "canonical_name": "Cloud Transformation",
@@ -2020,7 +2438,9 @@
           "synonyms": [
             "cloud transformation"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Digital Transformation"
+          ]
         },
         "crypto": {
           "canonical_name": "Blockchain and cryptocurrency technologies",
@@ -2028,7 +2448,12 @@
           "synonyms": [
             "crypto"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Cryptocurrency Platforms",
+            "Digital Currency Solutions",
+            "Decentralized Ledger Technology (DLT)",
+            "Crypto Asset Management"
+          ]
         },
         "cybersec": {
           "canonical_name": "Cybersec",
@@ -2036,7 +2461,12 @@
           "synonyms": [
             "cybersec"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Cybersecurity Solutions",
+            "Information Security Services",
+            "Network Defense Technology",
+            "Digital Threat Protection"
+          ]
         },
         "defense_software": {
           "canonical_name": "Defense Software",
@@ -2044,7 +2474,10 @@
           "synonyms": [
             "defense software"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Defense & Space",
+            "Government Contracting"
+          ]
         },
         "digital_workplace": {
           "canonical_name": "Digital Workplace",
@@ -2052,7 +2485,12 @@
           "synonyms": [
             "digital workplace"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Digital Workplace Platforms",
+            "Future of Work Solutions",
+            "Remote Work Technology",
+            "Unified Communication Systems"
+          ]
         },
         "disaster_tech": {
           "canonical_name": "Early warning systems, disaster response, and emergency technology",
@@ -2060,7 +2498,9 @@
           "synonyms": [
             "disaster tech"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Emergency and Relief Services"
+          ]
         },
         "enterprise_software": {
           "canonical_name": "Enterprise Software",
@@ -2068,7 +2508,11 @@
           "synonyms": [
             "enterprise software"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Computer Software",
+            "Enterprise Software",
+            "Software as a Service"
+          ]
         },
         "iiot": {
           "canonical_name": "Iiot",
@@ -2076,7 +2520,12 @@
           "synonyms": [
             "iiot"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Industrial IoT Solutions",
+            "Smart Factory Technology",
+            "IoT for Manufacturing",
+            "Enterprise IoT Integrations"
+          ]
         },
         "immersive_technology": {
           "canonical_name": "Virtual reality, augmented reality, mixed reality, and metaverse technologies",
@@ -2084,7 +2533,9 @@
           "synonyms": [
             "immersive technology"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Immersive Technology"
+          ]
         },
         "iot_digital_integration": {
           "canonical_name": "Internet of Things integration, smart systems, and connected device management",
@@ -2092,7 +2543,9 @@
           "synonyms": [
             "iot digital integration"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Connected Devices"
+          ]
         },
         "machine_learning": {
           "canonical_name": "ML algorithms, data science, predictive analytics, and AI model development",
@@ -2100,7 +2553,9 @@
           "synonyms": [
             "machine learning"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Machine Learning"
+          ]
         },
         "metaverse": {
           "canonical_name": "Metaverse platforms, virtual worlds, and digital social spaces",
@@ -2108,7 +2563,9 @@
           "synonyms": [
             "metaverse"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Metaverse"
+          ]
         },
         "nlp_language": {
           "canonical_name": "NLP, large language models, conversational AI, and language technologies",
@@ -2116,7 +2573,11 @@
           "synonyms": [
             "nlp language"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Large Language Models",
+            "Conversational AI Solutions",
+            "Language Technology Development"
+          ]
         },
         "quantum_software": {
           "canonical_name": "Quantum programming, algorithms, and quantum simulations",
@@ -2124,7 +2585,12 @@
           "synonyms": [
             "quantum software"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Quantum Computing Software",
+            "Quantum Algorithm Development",
+            "Quantum Simulation Platforms",
+            "Quantum Programming Tools"
+          ]
         },
         "real_time_analytics": {
           "canonical_name": "Real-time data processing, streaming analytics, and live data intelligence",
@@ -2132,7 +2598,9 @@
           "synonyms": [
             "real time analytics"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Data Infrastructure and Analytics"
+          ]
         },
         "regtech": {
           "canonical_name": "Regulatory technology and compliance automation",
@@ -2140,7 +2608,10 @@
           "synonyms": [
             "regtech"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Compliance",
+            "Regulatory Technology"
+          ]
         },
         "sleep_technology": {
           "canonical_name": "Sleep tracking, sleep health solutions, and rest optimization",
@@ -2148,7 +2619,12 @@
           "synonyms": [
             "sleep technology"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Sleep Health Technology",
+            "Wearable Sleep Trackers",
+            "Rest Optimization Solutions",
+            "Digital Sleep Aids"
+          ]
         },
         "trade_technology": {
           "canonical_name": "Trade technology platforms, digital trade solutions, and commerce automation",
@@ -2156,7 +2632,9 @@
           "synonyms": [
             "trade technology"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Information Technology and Services"
+          ]
         },
         "virtual_reality": {
           "canonical_name": "VR applications, immersive experiences, and virtual reality hardware",
@@ -2164,7 +2642,9 @@
           "synonyms": [
             "virtual reality"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Virtual Reality"
+          ]
         },
         "web3_blockchain": {
           "canonical_name": "Blockchain technology, cryptocurrency, DeFi, NFTs, and decentralized applications",
@@ -2172,7 +2652,9 @@
           "synonyms": [
             "web3 blockchain"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Blockchain Technology"
+          ]
         }
       }
     },
@@ -2211,12 +2693,7 @@
         "digital payments"
       ],
       "db_labels": [
-        "Accounting",
-        "Banking",
-        "Capital Markets",
-        "Financial Services",
-        "Insurance",
-        "Investment Management"
+        "Financial Services"
       ],
       "naics_codes": [
         "52"
@@ -2233,7 +2710,9 @@
             "monetary authorities",
             "federal reserve"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Central Banking"
+          ],
           "naics_codes": [
             "521"
           ]
@@ -2246,7 +2725,9 @@
             "lending",
             "credit institutions"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Banking"
+          ],
           "naics_codes": [
             "522"
           ]
@@ -2260,7 +2741,10 @@
             "trading",
             "capital markets"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Capital Markets",
+            "Investment Banking"
+          ],
           "naics_codes": [
             "523"
           ]
@@ -2276,7 +2760,9 @@
             "insuretech",
             "insurance technology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Insurance"
+          ],
           "naics_codes": [
             "524"
           ]
@@ -2289,7 +2775,12 @@
             "trusts",
             "mutual funds"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Investment Fund Management",
+            "Trust and Estate Administration",
+            "Financial Vehicle Operations",
+            "Mutual Fund Services"
+          ],
           "naics_codes": [
             "525"
           ]
@@ -2307,7 +2798,12 @@
             "blockchain",
             "cryptocurrency"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Payment Processing Solutions",
+            "Digital Banking Services",
+            "Financial Software Development",
+            "Embedded Finance Technology"
+          ],
           "naics_codes": [
             "522320",
             "541511"
@@ -2327,7 +2823,9 @@
             "trading",
             "M&A"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Investment Management"
+          ],
           "naics_codes": [
             "523110",
             "523120",
@@ -2345,7 +2843,12 @@
             "portfolio management",
             "investment funds"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Investment Management Services",
+            "Wealth Management Advisory",
+            "Mutual Fund Management",
+            "Private Wealth Management"
+          ],
           "naics_codes": [
             "523920",
             "523930"
@@ -2357,7 +2860,9 @@
           "synonyms": [
             "fx"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Foreign Exchange"
+          ]
         },
         "hft": {
           "canonical_name": "High-frequency trading and algorithmic trading",
@@ -2365,7 +2870,9 @@
           "synonyms": [
             "hft"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Financial Trading"
+          ]
         },
         "pe": {
           "canonical_name": "Private equity investment and buyout firms",
@@ -2373,7 +2880,9 @@
           "synonyms": [
             "pe"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Private Equity"
+          ]
         },
         "startup_ecosystem": {
           "canonical_name": "Startup Ecosystem",
@@ -2381,7 +2890,9 @@
           "synonyms": [
             "startup ecosystem"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Entrepreneurship Support Services"
+          ]
         },
         "trade_finance": {
           "canonical_name": "International trade financing, letters of credit, and cross-border payment solutions",
@@ -2389,7 +2900,9 @@
           "synonyms": [
             "trade finance"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Trade Finance"
+          ]
         },
         "vc": {
           "canonical_name": "Venture capital investment and startup funding",
@@ -2397,7 +2910,9 @@
           "synonyms": [
             "vc"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Venture Capital"
+          ]
         }
       }
     },
@@ -2418,9 +2933,11 @@
         "retech"
       ],
       "db_labels": [
-        "Real Estate",
+        "Commercial Real Estate",
         "Leasing Non-residential Real Estate",
-        "Leasing Residential Real Estate"
+        "Leasing Residential Real Estate",
+        "Real Estate",
+        "Real Estate and Equipment Rental Services"
       ],
       "naics_codes": [
         "53"
@@ -2437,7 +2954,12 @@
             "property management",
             "real estate brokerage"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Real Estate Brokerage Services",
+            "Property Management Agencies",
+            "Residential Real Estate Sales",
+            "Commercial Property Management"
+          ],
           "naics_codes": [
             "531"
           ]
@@ -2450,7 +2972,9 @@
             "leasing",
             "equipment rental"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Equipment Rental Services"
+          ],
           "naics_codes": [
             "532"
           ]
@@ -2463,7 +2987,11 @@
             "licensing",
             "intangible assets"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Business Services",
+            "Intellectual Property",
+            "Licensing Services"
+          ],
           "naics_codes": [
             "533"
           ]
@@ -2480,7 +3008,12 @@
             "property management",
             "construction technology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Proptech Software Development",
+            "Real Estate Technology Solutions",
+            "Construction Technology Platforms",
+            "Smart Property Management Tech"
+          ],
           "naics_codes": [
             "531210",
             "518210"
@@ -2497,14 +3030,10 @@
         "scientific services"
       ],
       "db_labels": [
-        "Accounting",
-        "Business Consulting and Services",
-        "Engineering Services",
-        "IT Services and IT Consulting",
-        "Legal Services",
-        "Operations Consulting",
-        "Outsourcing and Offshoring Consulting",
-        "Professional Services"
+        "Professional Business Advisory",
+        "Scientific Research Services",
+        "Technical Consulting Firms",
+        "Specialized Expert Services"
       ],
       "naics_codes": [
         "54"
@@ -2520,7 +3049,12 @@
           "synonyms": [
             "b2b services"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Business-to-Business Support Services",
+            "Enterprise Client Services",
+            "Corporate Service Providers",
+            "Inter-Company Service Solutions"
+          ]
         },
         "carbon_management": {
           "canonical_name": "Carbon capture, carbon credits, offset programs, and emission reduction",
@@ -2528,7 +3062,9 @@
           "synonyms": [
             "carbon management"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Carbon Management"
+          ]
         },
         "cell_engineering": {
           "canonical_name": "Engineering cells and tissues for therapeutics and materials",
@@ -2536,7 +3072,9 @@
           "synonyms": [
             "cell engineering"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Cellular Engineering"
+          ]
         },
         "circular_economy": {
           "canonical_name": "Circular economy solutions, waste reduction, and resource optimization",
@@ -2544,7 +3082,9 @@
           "synonyms": [
             "circular economy"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Resource Management"
+          ]
         },
         "cleantech": {
           "canonical_name": "Technologies focused on environmental sustainability",
@@ -2552,7 +3092,10 @@
           "synonyms": [
             "cleantech"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Clean Technology",
+            "Environmental Technology"
+          ]
         },
         "climate_adaptation": {
           "canonical_name": "Technologies and services for adapting to climate change impacts",
@@ -2560,7 +3103,9 @@
           "synonyms": [
             "climate adaptation"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Climate Adaptation"
+          ]
         },
         "climate_risk": {
           "canonical_name": "Climate risk modeling, analytics, and disclosure services",
@@ -2568,7 +3113,12 @@
           "synonyms": [
             "climate risk"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Climate Risk Modeling Services",
+            "Environmental Risk Analytics",
+            "Climate Disclosure Consulting",
+            "ESG Risk Management Services"
+          ]
         },
         "commercial_space": {
           "canonical_name": "Private space launch, satellite services, and commercial space operations",
@@ -2576,7 +3126,11 @@
           "synonyms": [
             "commercial space"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Commercial Space",
+            "Satellite Communications",
+            "Space Technology"
+          ]
         },
         "computer_vision": {
           "canonical_name": "Computer vision, image recognition, visual AI, and autonomous systems",
@@ -2584,7 +3138,9 @@
           "synonyms": [
             "computer vision"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Computer Vision"
+          ]
         },
         "csr": {
           "canonical_name": "Corporate social responsibility and sustainability initiatives",
@@ -2592,7 +3148,9 @@
           "synonyms": [
             "csr"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Social Impact"
+          ]
         },
         "customer_analytics": {
           "canonical_name": "Customer behavior analysis, marketing analytics, and consumer insights",
@@ -2600,7 +3158,12 @@
           "synonyms": [
             "customer analytics"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Consumer Behavior Analytics",
+            "Marketing Data Insights Services",
+            "Customer Intelligence Consulting",
+            "Market Research Analytics"
+          ]
         },
         "cybersecurity_transformation": {
           "canonical_name": "Cybersecurity Transformation",
@@ -2608,7 +3171,9 @@
           "synonyms": [
             "cybersecurity transformation"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Cybersecurity Consulting"
+          ]
         },
         "data_analytics": {
           "canonical_name": "Companies providing data analysis and business intelligence solutions",
@@ -2616,7 +3181,10 @@
           "synonyms": [
             "data analytics"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Business Intelligence",
+            "Data Analytics"
+          ]
         },
         "data_science_consulting": {
           "canonical_name": "Advanced analytics, predictive modeling, and machine learning consulting services",
@@ -2624,7 +3192,12 @@
           "synonyms": [
             "data science consulting"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Data Science Consulting Services",
+            "Predictive Analytics Consulting",
+            "Machine Learning Solutions Consulting",
+            "Advanced AI Modeling Services"
+          ]
         },
         "defense_technology": {
           "canonical_name": "Defense Technology",
@@ -2632,7 +3205,12 @@
           "synonyms": [
             "defense technology"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Defense Technology Solutions",
+            "Military Technology Consulting",
+            "National Security Technology",
+            "Advanced Defense Systems"
+          ]
         },
         "dei": {
           "canonical_name": "Diversity, equity, and inclusion initiatives and consulting",
@@ -2640,7 +3218,12 @@
           "synonyms": [
             "dei"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Diversity Equity & Inclusion Consulting",
+            "DEI Strategy Development",
+            "Workplace Inclusion Consulting",
+            "Corporate DEI Program Management"
+          ]
         },
         "digital_customer_experience": {
           "canonical_name": "Customer experience transformation, digital touchpoints, and user experience optimization",
@@ -2648,7 +3231,12 @@
           "synonyms": [
             "digital customer experience"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Digital Customer Experience Consulting",
+            "User Experience Optimization Services",
+            "CX Transformation Services",
+            "Digital Touchpoint Strategy Consulting"
+          ]
         },
         "digital_transformation": {
           "canonical_name": "Digital Transformation",
@@ -2656,7 +3244,12 @@
           "synonyms": [
             "digital transformation"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Digital Transformation Consulting",
+            "Enterprise Digitalization Strategy",
+            "Business Technology Transformation",
+            "Digital Innovation Consulting"
+          ]
         },
         "dl": {
           "canonical_name": "Deep learning, neural networks, and AI research",
@@ -2664,7 +3257,12 @@
           "synonyms": [
             "dl"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Deep Learning Research & Development",
+            "Neural Network Algorithm Design",
+            "Advanced AI Research Labs",
+            "Artificial Neural Network Development"
+          ]
         },
         "engineering_services": {
           "canonical_name": "Engineering Services",
@@ -2672,7 +3270,9 @@
           "synonyms": [
             "engineering services"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Engineering Services"
+          ]
         },
         "environmental_consulting": {
           "canonical_name": "Environmental impact assessment, sustainability consulting, and eco-friendly solutions",
@@ -2680,7 +3280,9 @@
           "synonyms": [
             "environmental consulting"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Environmental Consulting"
+          ]
         },
         "esg_consulting": {
           "canonical_name": "Environmental, social, governance consulting and sustainability reporting",
@@ -2688,7 +3290,9 @@
           "synonyms": [
             "esg consulting"
           ],
-          "db_labels": []
+          "db_labels": [
+            "ESG Consulting"
+          ]
         },
         "esg_services": {
           "canonical_name": "Environmental, Social, and Governance (ESG) consulting and reporting services",
@@ -2696,7 +3300,12 @@
           "synonyms": [
             "esg services"
           ],
-          "db_labels": []
+          "db_labels": [
+            "ESG Consulting and Reporting",
+            "Sustainability Consulting Services",
+            "Corporate Governance Advisory Services",
+            "Environmental Social Governance Strategy"
+          ]
         },
         "financial_analytics": {
           "canonical_name": "Financial data analysis, risk assessment, and quantitative finance solutions",
@@ -2704,7 +3313,12 @@
           "synonyms": [
             "financial analytics"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Financial Analytics and Modeling",
+            "Quantitative Finance Solutions",
+            "Financial Risk Assessment Services",
+            "Investment Performance Analytics"
+          ]
         },
         "ot": {
           "canonical_name": "Ot",
@@ -2712,7 +3326,12 @@
           "synonyms": [
             "ot"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Operational Technology Consulting",
+            "Industrial Control Systems Management",
+            "OT Cybersecurity Services",
+            "Manufacturing Operations Technology"
+          ]
         },
         "pet_health": {
           "canonical_name": "Veterinary technology, pet health monitoring, and telemedicine",
@@ -2720,7 +3339,12 @@
           "synonyms": [
             "pet health"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Veterinary Telemedicine Providers",
+            "Pet Health Monitoring Systems",
+            "Digital Animal Healthcare",
+            "Companion Animal Telehealth"
+          ]
         },
         "pet_technology": {
           "canonical_name": "Technology solutions for pets, veterinary care, and animal wellness",
@@ -2728,7 +3352,12 @@
           "synonyms": [
             "pet technology"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Pet Technology Product Development",
+            "Animal Wellness Software",
+            "Veterinary Technology Platforms",
+            "Smart Pet Care Solutions"
+          ]
         },
         "process_automation": {
           "canonical_name": "Process Automation",
@@ -2736,7 +3365,12 @@
           "synonyms": [
             "process automation"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Business Process Automation Consulting",
+            "Robotic Process Automation Services",
+            "Workflow Automation Solutions",
+            "Hyperautomation Consulting"
+          ]
         },
         "quantum_computing": {
           "canonical_name": "Quantum computers, quantum processors, and quantum hardware",
@@ -2744,7 +3378,12 @@
           "synonyms": [
             "quantum computing"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Quantum Computing Hardware Manufacturing",
+            "Quantum Processor Development",
+            "Quantum Computer Systems Engineering",
+            "Quantum Technology Fabrication"
+          ]
         },
         "quantum_sensing": {
           "canonical_name": "Quantum sensors for precision measurement and navigation",
@@ -2752,7 +3391,12 @@
           "synonyms": [
             "quantum sensing"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Quantum Sensor Development",
+            "Precision Navigation Systems",
+            "Quantum Metrology Solutions",
+            "Advanced Sensing Technology"
+          ]
         },
         "quantum_technology": {
           "canonical_name": "Quantum computing, quantum sensing, and quantum communications",
@@ -2760,7 +3404,12 @@
           "synonyms": [
             "quantum technology"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Quantum Computing Services",
+            "Quantum Communications Technology",
+            "Quantum Information Systems",
+            "Applied Quantum Science"
+          ]
         },
         "rnd": {
           "canonical_name": "Research and development activities",
@@ -2768,7 +3417,12 @@
           "synonyms": [
             "rnd"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Applied Research Services",
+            "Product Development Research",
+            "Scientific Research and Innovation",
+            "Experimental Development"
+          ]
         },
         "scm": {
           "canonical_name": "Supply chain management and logistics optimization",
@@ -2776,7 +3430,12 @@
           "synonyms": [
             "scm"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Supply Chain Optimization Consulting",
+            "Logistics Management Services",
+            "Global Supply Chain Solutions",
+            "Operations Logistics Planning"
+          ]
         },
         "supply_chain_analytics": {
           "canonical_name": "Supply chain optimization, logistics analytics, and operations intelligence",
@@ -2784,7 +3443,12 @@
           "synonyms": [
             "supply chain analytics"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Supply Chain Analytics Platforms",
+            "Logistics Data Science",
+            "Operations Intelligence Software",
+            "Predictive Logistics Analytics"
+          ]
         },
         "sustainability": {
           "canonical_name": "Companies focused on environmental sustainability across all sectors",
@@ -2792,7 +3456,9 @@
           "synonyms": [
             "sustainability"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Sustainability"
+          ]
         },
         "synthetic_biology": {
           "canonical_name": "Engineering biology for applications in medicine, materials, and agriculture",
@@ -2800,7 +3466,12 @@
           "synonyms": [
             "synthetic biology"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Synthetic Biology Engineering",
+            "Bioengineering for Materials",
+            "Biomedical Engineering Solutions",
+            "Agricultural Bioengineering"
+          ]
         }
       }
     },
@@ -2846,33 +3517,21 @@
         "Events Services"
       ],
       "db_labels": [
-        "Business Consulting and Services",
-        "Engineering Services",
-        "Architecture and Planning",
-        "Design",
-        "Design Services",
-        "Graphic Design",
-        "Law Practice",
-        "Legal Services",
-        "Marketing Services",
         "Advertising Services",
-        "Professional Services",
+        "Business Consulting and Services",
+        "Events Services",
+        "Law Practice",
+        "Market Research",
+        "Marketing Services",
+        "Mechanical Or Industrial Engineering",
+        "Outsourcing and Offshoring Consulting",
+        "Outsourcing/Offshoring",
         "Professional Training and Coaching",
         "Public Relations and Communications Services",
-        "Research",
         "Research Services",
         "Strategic Management Services",
         "Translation and Localization",
-        "Outsourcing and Offshoring Consulting",
-        "Outsourcing/Offshoring",
-        "Mechanical Or Industrial Engineering",
-        "Veterinary Services",
-        "Events Services",
-        "Security and Investigations",
-        "International Trade and Development",
-        "Think Tanks",
-        "Human Resources",
-        "Market Research"
+        "Veterinary Services"
       ],
       "naics_codes": [
         "54"
@@ -2894,7 +3553,9 @@
             "legal technology",
             "legal tech"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Legal Services"
+          ],
           "naics_codes": [
             "5411"
           ]
@@ -2924,8 +3585,7 @@
             "design services"
           ],
           "db_labels": [
-            "Civil Engineering",
-            "Engineering Services"
+            "Design Services"
           ],
           "naics_codes": [
             "5413"
@@ -2962,7 +3622,10 @@
             "visual design",
             "digital design"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Design",
+            "IT System Design Services"
+          ],
           "naics_codes": [
             "5414"
           ]
@@ -2975,7 +3638,12 @@
             "product development design",
             "consumer product design"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Consumer Product Design Services",
+            "Industrial Product Development",
+            "Product Innovation Design",
+            "Strategic Product Design"
+          ],
           "naics_codes": [
             "541420"
           ],
@@ -2988,7 +3656,12 @@
             "industrial design",
             "product industrial design"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Industrial Product Aesthetics",
+            "Manufactured Goods Design",
+            "Ergonomic Product Design",
+            "User-Centered Industrial Design"
+          ],
           "naics_codes": [
             "541420"
           ],
@@ -3002,7 +3675,9 @@
             "visual design",
             "print design"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Graphic Design"
+          ],
           "naics_codes": [
             "541430"
           ],
@@ -3020,7 +3695,11 @@
             "user experience design",
             "user interface design"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "User Interface Design",
+            "Web and Mobile UI/UX",
+            "Interactive Digital Design"
+          ],
           "naics_codes": [
             "541430"
           ],
@@ -3034,7 +3713,9 @@
             "space design",
             "interior architecture"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Interior Design"
+          ],
           "naics_codes": [
             "541410"
           ],
@@ -3048,7 +3729,12 @@
             "clothing design",
             "apparel design"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Apparel Design and Development",
+            "Fashion Accessory Design",
+            "Clothing Line Creation",
+            "Textile and Garment Design"
+          ],
           "naics_codes": [
             "541490"
           ],
@@ -3063,7 +3749,12 @@
             "interactive design",
             "games"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Video Game Development",
+            "Gameplay Mechanics Design",
+            "Interactive Experience Design",
+            "Game Level Design"
+          ],
           "naics_codes": [
             "541490"
           ],
@@ -3077,7 +3768,12 @@
             "experience design",
             "customer experience design"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Customer Journey Mapping",
+            "Service Experience Strategy",
+            "Customer Service Design",
+            "Human-Centered Service Design"
+          ],
           "naics_codes": [
             "541490"
           ],
@@ -3092,7 +3788,12 @@
             "visual identity design",
             "advertising design"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Corporate Visual Identity",
+            "Brand Experience Strategy",
+            "Logo and Brand Mark Design",
+            "Brand Guideline Development"
+          ],
           "naics_codes": [
             "541430"
           ],
@@ -3108,7 +3809,10 @@
             "urban planning",
             "city planning"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Accessible Architecture and Design",
+            "Architecture and Planning"
+          ],
           "naics_codes": [
             "541310",
             "541320"
@@ -3124,7 +3828,12 @@
             "technical design",
             "design consulting"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Advanced Design Engineering",
+            "Technology-Enabled Design",
+            "CAD/CAM Design Services",
+            "Parametric Design Solutions"
+          ],
           "naics_codes": [
             "541490"
           ],
@@ -3139,7 +3848,7 @@
             "systems design"
           ],
           "db_labels": [
-            "IT Services and IT Consulting"
+            "Software Development"
           ],
           "naics_codes": [
             "5415"
@@ -3160,7 +3869,9 @@
             "bain",
             "bcg"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Operations Consulting"
+          ],
           "naics_codes": [
             "5416"
           ]
@@ -3176,7 +3887,11 @@
             "deep tech",
             "deeptech"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "IT System Custom Software Development",
+            "Program Development",
+            "Research"
+          ],
           "naics_codes": [
             "5417"
           ]
@@ -3196,7 +3911,12 @@
             "advertising technology",
             "marketing automation"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Advertising Agencies",
+            "Public Relations Consulting",
+            "Digital Marketing Services",
+            "Marketing Strategy and Planning"
+          ],
           "naics_codes": [
             "5418"
           ]
@@ -3209,7 +3929,11 @@
             "veterinary",
             "photography"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Photography",
+            "Professional Services",
+            "Veterinary"
+          ],
           "naics_codes": [
             "5419"
           ]
@@ -3224,7 +3948,11 @@
             "digital transformation",
             "implementation"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "IT Strategy Consulting",
+            "Systems Integration Services",
+            "Enterprise Technology Implementation"
+          ],
           "naics_codes": [
             "541512",
             "541519"
@@ -3246,7 +3974,10 @@
             "encryption",
             "threat detection"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Computer and Network Security",
+            "Data Security Software Products"
+          ],
           "naics_codes": [
             "541511",
             "541512"
@@ -3264,7 +3995,12 @@
             "neural networks",
             "deep learning"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Machine Learning Development",
+            "AI Software Solutions",
+            "Intelligent Automation Design",
+            "Deep Learning Applications"
+          ],
           "naics_codes": [
             "541511",
             "541715"
@@ -3282,7 +4018,6 @@
         "Executive Offices"
       ],
       "db_labels": [
-        "Holding Companies",
         "Executive Offices"
       ],
       "naics_codes": [
@@ -3300,7 +4035,9 @@
             "holding companies",
             "corporate management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Holding Companies"
+          ],
           "naics_codes": [
             "551"
           ]
@@ -3337,20 +4074,19 @@
         "Printing Services"
       ],
       "db_labels": [
-        "Administrative and Support Services",
+        "Commercial and Industrial Equipment Rental",
         "Consumer Services",
         "Facilities Services",
-        "Human Resources",
         "Human Resources Services",
-        "Staffing and Recruiting",
-        "Security Guards and Patrol Services",
         "Landscaping Services",
         "Laundry and Drycleaning Services",
-        "Commercial and Industrial Equipment Rental",
-        "Waste Collection",
-        "Waste Treatment and Disposal",
+        "Printing Services",
+        "Security Guards and Patrol Services",
+        "Security and Investigations",
+        "Staffing and Recruiting",
         "Vehicle Repair and Maintenance",
-        "Printing Services"
+        "Waste Collection",
+        "Waste Treatment and Disposal"
       ],
       "naics_codes": [
         "56"
@@ -3368,7 +4104,9 @@
             "office services",
             "business support"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Administrative and Support Services"
+          ],
           "naics_codes": [
             "561"
           ]
@@ -3418,11 +4156,6 @@
         "Education",
         "Education Administration Programs",
         "Education Management",
-        "E-Learning Providers",
-        "E-learning",
-        "Higher Education",
-        "Language Schools",
-        "Libraries",
         "Primary and Secondary Education"
       ],
       "naics_codes": [
@@ -3440,7 +4173,9 @@
             "secondary schools",
             "K-12"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Elementary & Secondary Schools"
+          ],
           "naics_codes": [
             "6111"
           ]
@@ -3452,7 +4187,9 @@
             "community colleges",
             "junior colleges"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Junior Colleges"
+          ],
           "naics_codes": [
             "6112"
           ]
@@ -3465,7 +4202,9 @@
             "colleges",
             "higher education"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Higher Education"
+          ],
           "naics_codes": [
             "6113"
           ]
@@ -3478,7 +4217,12 @@
             "professional training",
             "management training"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Executive Education Programs",
+            "Professional Skill Development",
+            "Management Training Services",
+            "Business Leadership Education"
+          ],
           "naics_codes": [
             "6114"
           ]
@@ -3491,7 +4235,12 @@
             "trade schools",
             "vocational education"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Vocational Training Institutions",
+            "Skilled Trades Education",
+            "Technical Certification Programs",
+            "Workforce Development Training"
+          ],
           "naics_codes": [
             "6115"
           ]
@@ -3504,7 +4253,9 @@
             "arts instruction",
             "specialized education"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Language Schools"
+          ],
           "naics_codes": [
             "6116"
           ]
@@ -3519,7 +4270,12 @@
             "education technology",
             "academia"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Student Assessment Services",
+            "Education Technology Consulting",
+            "Academic Support Programs",
+            "Curriculum Development Services"
+          ],
           "naics_codes": [
             "6117"
           ]
@@ -3535,7 +4291,10 @@
             "E-Learning Providers",
             "educational software"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "E-Learning Providers",
+            "E-learning"
+          ],
           "naics_codes": [
             "611710",
             "518210"
@@ -3550,7 +4309,12 @@
             "skill development",
             "workforce training"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Corporate Skill Development",
+            "Workforce Training Solutions",
+            "Executive Coaching Programs",
+            "Professional Certification Training"
+          ],
           "naics_codes": [
             "611430",
             "541611"
@@ -3608,25 +4372,23 @@
         "Medical Equipment Manufacturing"
       ],
       "db_labels": [
+        "Alternative Medicine",
         "Biotechnology",
-        "Biotechnology Research",
+        "Child Day Care Services",
         "Dentists",
         "Health and Human Services",
         "Health, Wellness & Fitness",
         "Home Health Care Services",
         "Hospitals and Health Care",
+        "Individual and Family Services",
         "Medical Device",
-        "Medical Equipment Manufacturing",
         "Medical Practices",
         "Medical and Diagnostic Laboratories",
         "Mental Health Care",
         "Nursing Homes and Residential Care Facilities",
-        "Alternative Medicine",
-        "Individual and Family Services",
+        "Public Health",
         "Services for the Elderly and Disabled",
-        "Child Day Care Services",
-        "Wellness and Fitness Services",
-        "Public Health"
+        "Wellness and Fitness Services"
       ],
       "naics_codes": [
         "62"
@@ -3643,7 +4405,9 @@
             "medical clinics",
             "ambulatory care"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Outpatient Care Centers"
+          ],
           "naics_codes": [
             "621"
           ]
@@ -3656,7 +4420,12 @@
             "medical centers",
             "health systems"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "General Medical Hospitals",
+            "Acute Care Facilities",
+            "Surgical Healthcare Services",
+            "Integrated Hospital Systems"
+          ],
           "naics_codes": [
             "622"
           ]
@@ -3669,7 +4438,12 @@
             "residential care",
             "long-term care"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Nursing Home Management",
+            "Residential Elder Care",
+            "Long-Term Care Facilities",
+            "Skilled Nursing Services"
+          ],
           "naics_codes": [
             "623"
           ]
@@ -3682,7 +4456,9 @@
             "community services",
             "social assistance"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Community Services"
+          ],
           "naics_codes": [
             "624"
           ]
@@ -3708,7 +4484,12 @@
             "health apps",
             "digital therapeutics"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Telehealth Platform Development",
+            "Digital Medical Solutions",
+            "Remote Patient Monitoring Technology",
+            "Health Technology Innovation"
+          ],
           "naics_codes": [
             "621111",
             "541511"
@@ -3720,7 +4501,12 @@
           "synonyms": [
             "assistive technology"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Assistive Technology Solutions",
+            "Accessibility Device Manufacturing",
+            "Elder Mobility Aids",
+            "Disability Support Software"
+          ]
         },
         "digital_therapy": {
           "canonical_name": "Mental health applications, digital therapeutics, and self-help tools",
@@ -3728,7 +4514,12 @@
           "synonyms": [
             "digital therapy"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Digital Mental Health Platforms",
+            "Behavioral Health Software",
+            "Therapeutic Mobile Applications",
+            "Self-Care Technology"
+          ]
         },
         "employee_wellness": {
           "canonical_name": "Corporate mental health programs and employee wellness platforms",
@@ -3736,7 +4527,9 @@
           "synonyms": [
             "employee wellness"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Employee Wellness"
+          ]
         },
         "healthcare_analytics": {
           "canonical_name": "Healthcare data analysis, clinical analytics, and medical research data services",
@@ -3744,7 +4537,12 @@
           "synonyms": [
             "healthcare analytics"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Clinical Data Analytics",
+            "Medical Research Data Services",
+            "Healthcare Business Intelligence",
+            "Population Health Informatics"
+          ]
         },
         "longevity_eldercare": {
           "canonical_name": "Aging technology, longevity research, and elder care solutions",
@@ -3752,7 +4550,12 @@
           "synonyms": [
             "longevity eldercare"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Geriatric Technology Solutions",
+            "Elder Care Innovation",
+            "Active Aging Platforms",
+            "Longevity Care Services"
+          ]
         },
         "longevity_science": {
           "canonical_name": "Research and therapeutics targeting biological aging",
@@ -3760,7 +4563,12 @@
           "synonyms": [
             "longevity science"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Longevity Science Research",
+            "Anti-Aging Therapeutics",
+            "Geroprotective Drug Development",
+            "Biological Aging Research"
+          ]
         },
         "mental_health_tech": {
           "canonical_name": "Digital mental health, teletherapy, and mental wellness technology",
@@ -3768,7 +4576,9 @@
           "synonyms": [
             "mental health tech"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Mental Health Technology"
+          ]
         },
         "senior_care_tech": {
           "canonical_name": "Remote monitoring, fall detection, and care coordination for seniors",
@@ -3776,7 +4586,9 @@
           "synonyms": [
             "senior care tech"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Senior Care Services"
+          ]
         },
         "sleep_health": {
           "canonical_name": "Sleep disorder treatment and sleep health services",
@@ -3784,7 +4596,10 @@
           "synonyms": [
             "sleep health"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Healthcare Services",
+            "Sleep Health Services"
+          ]
         },
         "teletherapy_platforms": {
           "canonical_name": "Online therapy platforms and virtual mental health services",
@@ -3792,7 +4607,10 @@
           "synonyms": [
             "teletherapy platforms"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Online Therapy",
+            "Telehealth Services"
+          ]
         }
       }
     },
@@ -3835,24 +4653,19 @@
         "interactive entertainment"
       ],
       "db_labels": [
+        "Amusement Parks and Arcades",
+        "Artists and Writers",
         "Arts & Crafts",
-        "Entertainment",
         "Entertainment Providers",
         "Fine Art",
-        "Museums",
-        "Museums, Historical Sites, and Zoos",
-        "Music",
-        "Musicians",
-        "Performing Arts",
-        "Performing Arts and Spectator Sports",
-        "Spectator Sports",
         "Gambling Facilities and Casinos",
-        "Amusement Parks and Arcades",
+        "Media Production",
+        "Museums, Historical Sites, and Zoos",
+        "Musicians",
+        "Performing Arts and Spectator Sports",
         "Recreational Facilities",
-        "Sporting Goods",
-        "Sports Teams and Clubs",
-        "Artists and Writers",
-        "Media Production"
+        "Spectator Sports",
+        "Sports Teams and Clubs"
       ],
       "naics_codes": [
         "71"
@@ -3886,7 +4699,10 @@
             "acting coach",
             "theater education"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Performing Arts",
+            "Theater Companies"
+          ],
           "naics_codes": [
             "711"
           ]
@@ -3900,7 +4716,8 @@
             "historical sites"
           ],
           "db_labels": [
-            "Historical Sites"
+            "Historical Sites",
+            "Museums"
           ],
           "naics_codes": [
             "712"
@@ -3915,7 +4732,9 @@
             "gambling",
             "entertainment venues"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Sports and Recreation Instruction"
+          ],
           "naics_codes": [
             "713"
           ]
@@ -3947,13 +4766,13 @@
         "meal delivery"
       ],
       "db_labels": [
-        "Hospitality",
+        "Accommodation and Food Services",
         "Caterers",
         "Food & Beverages",
-        "Food Production",
         "Food and Beverage Services",
-        "Restaurants",
+        "Hospitality",
         "Leisure, Travel & Tourism",
+        "Mobile Food Services",
         "Travel Arrangements"
       ],
       "naics_codes": [
@@ -3971,7 +4790,11 @@
             "lodging",
             "accommodation"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Lodging Services",
+            "Hospitality Accommodation",
+            "Boutique Hotel Operations"
+          ],
           "naics_codes": [
             "721"
           ]
@@ -3985,7 +4808,10 @@
             "dining",
             "bars"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Bars, Taverns, and Nightclubs",
+            "Restaurants"
+          ],
           "naics_codes": [
             "722"
           ]
@@ -4000,7 +4826,12 @@
             "hospitality tech",
             "travel technology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Online Travel Agencies",
+            "Hospitality Software Solutions",
+            "Travel Booking Platforms",
+            "Digital Travel Solutions"
+          ],
           "naics_codes": [
             "561510",
             "518210"
@@ -4037,7 +4868,10 @@
             "maintenance",
             "automotive repair"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Electronic and Precision Equipment Maintenance",
+            "Repair and Maintenance"
+          ],
           "naics_codes": [
             "811"
           ]
@@ -4050,7 +4884,12 @@
             "laundry",
             "dry cleaning"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Dry Cleaning & Laundry Services",
+            "Personal Care Service Providers",
+            "Home Cleaning & Organization",
+            "Hair & Beauty Services"
+          ],
           "naics_codes": [
             "812"
           ]
@@ -4063,7 +4902,9 @@
             "nonprofits",
             "associations"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Industry Associations"
+          ],
           "naics_codes": [
             "813"
           ]
@@ -4075,7 +4916,10 @@
             "private households",
             "domestic services"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Domestic Services",
+            "Private Households"
+          ],
           "naics_codes": [
             "814"
           ]
@@ -4086,7 +4930,9 @@
           "synonyms": [
             "b2c services"
           ],
-          "db_labels": []
+          "db_labels": [
+            "B2C Services"
+          ]
         },
         "pet_services_platform": {
           "canonical_name": "Pet sitting, walking, grooming, and care service platforms",
@@ -4094,7 +4940,9 @@
           "synonyms": [
             "pet services platform"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Animal Care Services"
+          ]
         }
       }
     },
@@ -4119,24 +4967,19 @@
         "Public Safety"
       ],
       "db_labels": [
-        "Government Administration",
-        "Government Relations",
-        "Government Relations Services",
         "Administration of Justice",
         "Air, Water, and Waste Program Management",
+        "Armed Forces",
+        "Emergency Services",
         "Fire Protection",
+        "Government Relations",
+        "Government Relations Services",
         "International Affairs",
+        "International Trade and Development",
+        "Judiciary",
         "Military and International Affairs",
         "Public Policy",
-        "Public Policy Offices",
-        "Public Safety",
-        "Political Organizations",
-        "Legislative Offices",
-        "Law Enforcement",
-        "Judiciary",
-        "Emergency Services",
-        "Armed Forces",
-        "International Trade and Development"
+        "Public Policy Offices"
       ],
       "naics_codes": [
         "92"
@@ -4153,7 +4996,10 @@
             "executive branch",
             "legislative"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Government Administration",
+            "Legislative Offices"
+          ],
           "naics_codes": [
             "921"
           ]
@@ -4167,7 +5013,10 @@
             "courts",
             "police"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Law Enforcement",
+            "Public Safety"
+          ],
           "naics_codes": [
             "922"
           ]
@@ -4184,7 +5033,9 @@
             "hr tech",
             "people tech"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Human Resources"
+          ],
           "naics_codes": [
             "923"
           ]
@@ -4197,7 +5048,11 @@
             "natural resources",
             "EPA"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Environmental Protection",
+            "Natural Resource Management",
+            "Public Administration"
+          ],
           "naics_codes": [
             "924"
           ]
@@ -4210,7 +5065,10 @@
             "urban planning",
             "community development"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Housing Programs",
+            "Housing and Community Development"
+          ],
           "naics_codes": [
             "925"
           ]
@@ -4238,7 +5096,9 @@
             "NASA",
             "space programs"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Space Research and Technology"
+          ],
           "naics_codes": [
             "927"
           ]
@@ -4252,7 +5112,12 @@
             "foreign affairs",
             "military"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "National Security Policy",
+            "International Relations Diplomacy",
+            "Defense Strategy & Policy",
+            "Foreign Affairs Consulting"
+          ],
           "naics_codes": [
             "928"
           ]
@@ -4270,7 +5135,12 @@
             "public service",
             "civil service"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Federal Public Administration",
+            "National Government Services",
+            "Government Agency Operations",
+            "Public Sector Management"
+          ],
           "naics_codes": [
             "921",
             "9211"
@@ -4288,7 +5158,9 @@
             "county",
             "regional"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "State & Local Government"
+          ],
           "naics_codes": [
             "922",
             "923",
@@ -4301,7 +5173,10 @@
           "synonyms": [
             "autonomous defense"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Autonomous Defense",
+            "Defense Technology"
+          ]
         },
         "cybersecurity_gov": {
           "canonical_name": "Cybersecurity Gov",
@@ -4309,7 +5184,12 @@
           "synonyms": [
             "cybersecurity gov"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Government Cybersecurity Solutions",
+            "Public Sector Cyber Defense",
+            "National Cyber Intelligence",
+            "Federal Information Security"
+          ]
         },
         "government_digital": {
           "canonical_name": "Digital transformation of government services and citizen engagement",
@@ -4317,7 +5197,10 @@
           "synonyms": [
             "government digital"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Government Digital Transformation",
+            "Information Technology"
+          ]
         },
         "govtech": {
           "canonical_name": "Govtech",
@@ -4325,7 +5208,9 @@
           "synonyms": [
             "govtech"
           ],
-          "db_labels": []
+          "db_labels": [
+            "GovTech"
+          ]
         },
         "netherlands": {
           "canonical_name": "Netherlands",
@@ -4333,7 +5218,12 @@
           "synonyms": [
             "netherlands"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Government of the Netherlands",
+            "Dutch Public Administration",
+            "Netherlands National Policy",
+            "Kingdom of the Netherlands Governance"
+          ]
         }
       }
     },
@@ -4368,13 +5258,13 @@
       "db_labels": [
         "Civic and Social Organizations",
         "Community Development and Urban Planning",
-        "Community Services",
         "Fundraising",
         "Non-profit Organization Management",
         "Non-profit Organizations",
         "Philanthropic Fundraising Services",
         "Philanthropy",
-        "Political Organizations"
+        "Political Organizations",
+        "Think Tanks"
       ],
       "naics_codes": [
         "813",
@@ -4394,7 +5284,11 @@
             "social impact",
             "impact investing"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Impact Investing",
+            "Non-Profit Organization Management",
+            "Social Enterprise"
+          ],
           "naics_codes": [
             "813211",
             "624190"
@@ -4418,11 +5312,6 @@
       ],
       "db_labels": [
         "Internet",
-        "Online Media",
-        "Computer Software",
-        "Digital Marketing",
-        "Entertainment",
-        "Media Production",
         "Publishing"
       ],
       "naics_codes": [
@@ -4446,7 +5335,10 @@
             "vlogging",
             "content creators"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Content Creation",
+            "Video Content Creation"
+          ],
           "naics_codes": [
             "512110",
             "541820"
@@ -4464,7 +5356,12 @@
             "sponsored content",
             "social media"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Influencer Marketing Management",
+            "Brand Partnership Strategy",
+            "Social Content Creation",
+            "Digital Influence & Engagement"
+          ],
           "naics_codes": [
             "541613",
             "541810"
@@ -4482,7 +5379,12 @@
             "podcast creators",
             "audio production"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Podcast Production Services",
+            "Digital Audio Content",
+            "Audio Storytelling & Media",
+            "Podcast Platform Development"
+          ],
           "naics_codes": [
             "515111",
             "512240"
@@ -4494,7 +5396,10 @@
           "synonyms": [
             "creator economy"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Creator Economy",
+            "Digital Content Creation"
+          ]
         },
         "influencer_marketing": {
           "canonical_name": "Influencer marketing agencies, brand partnerships, and creator monetization",
@@ -4502,7 +5407,10 @@
           "synonyms": [
             "influencer marketing"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Influencer Marketing",
+            "Marketing & Advertising"
+          ]
         },
         "live_streaming": {
           "canonical_name": "Twitch streaming, gaming content, live entertainment, and streaming platforms",
@@ -4510,7 +5418,12 @@
           "synonyms": [
             "live streaming"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Live Stream Content Creation",
+            "Gaming Entertainment Streaming",
+            "Online Video Game Broadcasting",
+            "Digital Live Entertainment"
+          ]
         },
         "nft_digital_art": {
           "canonical_name": "Non-fungible tokens, digital art marketplaces, and blockchain-based creative platforms",
@@ -4518,7 +5431,10 @@
           "synonyms": [
             "nft digital art"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Creative Platforms",
+            "NFTs"
+          ]
         },
         "social_media_content": {
           "canonical_name": "YouTube, TikTok, Instagram content creation and social media management",
@@ -4526,7 +5442,10 @@
           "synonyms": [
             "social media content"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Digital Media",
+            "Social Media Content"
+          ]
         }
       }
     },
@@ -4540,7 +5459,10 @@
         "online communities"
       ],
       "db_labels": [
-        "Social Networking Platforms"
+        "Social Networking Platform Development",
+        "Digital Community Management",
+        "Online Communication Software",
+        "Social Media Innovation"
       ],
       "naics_codes": [
         "518210",
@@ -4563,7 +5485,9 @@
             "linkedin",
             "social media"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Social Networking Platforms"
+          ],
           "naics_codes": [
             "518210"
           ]
@@ -4581,7 +5505,11 @@
             "reddit",
             "content sharing"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Content Sharing Platforms",
+            "Digital Platforms",
+            "Social Media Platforms"
+          ],
           "naics_codes": [
             "518210",
             "512110"
@@ -4617,8 +5545,7 @@
       "db_labels": [
         "Renewable Energy Power Generation",
         "Renewables & Environment",
-        "Services for Renewable Energy",
-        "Environmental Services"
+        "Services for Renewable Energy"
       ],
       "naics_codes": [
         "10"
@@ -4635,7 +5562,12 @@
             "reserves",
             "production planning"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Upstream Oil & Gas Exploration",
+            "E&P Commercial Strategy",
+            "Hydrocarbon Asset Planning",
+            "Oilfield Development Planning"
+          ],
           "naics_codes": []
         },
         "midstream_pipelines": {
@@ -4647,7 +5579,12 @@
             "gas transmission",
             "capacity booking"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Energy Transportation",
+            "Midstream",
+            "Oil & Gas",
+            "Pipelines"
+          ],
           "naics_codes": []
         },
         "downstream_retail": {
@@ -4659,7 +5596,12 @@
             "petrochemicals",
             "fuel retail"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Petroleum Refining",
+            "Petrochemical Products Marketing",
+            "Fuel Retail Operations",
+            "Oil & Gas Downstream Trading"
+          ],
           "naics_codes": []
         },
         "energy_trading": {
@@ -4671,7 +5613,10 @@
             "commodities trading",
             "power trading"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Commodities Trading",
+            "Energy Trading"
+          ],
           "naics_codes": []
         },
         "power_utilities": {
@@ -4683,7 +5628,10 @@
             "electricity",
             "grid operations"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Utilities",
+            "Utilities Administration"
+          ],
           "naics_codes": []
         },
         "hse_management": {
@@ -4695,7 +5643,11 @@
             "safety management",
             "EHS"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Environmental Health & Safety",
+            "HSE Management",
+            "Safety Management"
+          ],
           "naics_codes": []
         }
       }
@@ -4717,14 +5669,10 @@
         "coal mining"
       ],
       "db_labels": [
-        "Abrasives and Nonmetallic Minerals Manufacturing",
-        "Agriculture, Construction, Mining Machinery Manufacturing",
-        "Farming, Ranching, Forestry",
-        "Mining",
-        "Oil, Gas, and Mining",
-        "Paper & Forest Products",
-        "Paper and Forest Product Manufacturing",
-        "Wholesale Metals and Minerals"
+        "Industrial Mineral Mining",
+        "Precious Metals Extraction",
+        "Base Metal Production",
+        "Extractive Industries Operations"
       ],
       "naics_codes": [
         "15"
@@ -4739,7 +5687,11 @@
             "LOM planning",
             "resource planning"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Mine Planning",
+            "Mining & Metals",
+            "Mining Services"
+          ],
           "naics_codes": []
         },
         "mining_sustainability": {
@@ -4750,7 +5702,12 @@
             "sustainability mining",
             "environmental mining"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Mining ESG Strategy",
+            "Sustainable Mining Development",
+            "Mining Environmental Management",
+            "Social Performance in Mining"
+          ],
           "naics_codes": []
         },
         "resource_economics": {
@@ -4761,7 +5718,12 @@
             "resource economics",
             "mining investment"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Mining Commodity Market Intelligence",
+            "Resource Economic Consulting",
+            "Global Commodity Trading Strategy",
+            "Extractive Industries Investment Analysis"
+          ],
           "naics_codes": []
         },
         "mining_procurement": {
@@ -4772,7 +5734,12 @@
             "mining procurement",
             "mining services"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Mining Supply Chain Logistics",
+            "Mining Contract Management",
+            "Procurement for Mining Operations",
+            "Mining Services Vendor Management"
+          ],
           "naics_codes": []
         },
         "community_relations": {
@@ -4783,7 +5750,12 @@
             "social performance",
             "stakeholder mining"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Mining Community Relations",
+            "Social Performance in Extractive Industries",
+            "Stakeholder Engagement for Mining",
+            "Resource Project Social Development"
+          ],
           "naics_codes": []
         }
       }
@@ -4805,9 +5777,7 @@
         "aviation industry"
       ],
       "db_labels": [
-        "Airlines and Aviation",
-        "Aviation & Aerospace",
-        "Aviation and Aerospace Component Manufacturing"
+        "Aviation & Aerospace"
       ],
       "naics_codes": [
         "2030"
@@ -4823,7 +5793,10 @@
             "OCC",
             "operations control"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Airline Operations",
+            "Aviation Management"
+          ],
           "naics_codes": []
         },
         "ground_operations": {
@@ -4834,7 +5807,9 @@
             "airport ops",
             "ramp operations"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Airport Operations"
+          ],
           "naics_codes": []
         },
         "revenue_management": {
@@ -4845,7 +5820,12 @@
             "yield management",
             "network planning"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Airline Revenue Management",
+            "Aviation Network Planning",
+            "Air Transport Yield Optimization",
+            "Airline Route Development"
+          ],
           "naics_codes": []
         },
         "aviation_safety": {
@@ -4856,7 +5836,12 @@
             "SMS",
             "safety management system"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Aircraft Safety Standards",
+            "Aviation Regulatory Compliance",
+            "Airport Safety & Security",
+            "Flight Operations Safety Management"
+          ],
           "naics_codes": []
         },
         "cargo_freight": {
@@ -4867,7 +5852,9 @@
             "air freight",
             "cargo operations"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Cargo & Freight Services"
+          ],
           "naics_codes": []
         }
       }
@@ -4888,14 +5875,10 @@
         "tanker shipping"
       ],
       "db_labels": [
-        "Administrative and Support Services",
-        "Freight and Package Transportation",
-        "Ground Passenger Transportation",
-        "Import & Export",
-        "Maritime",
-        "Maritime Transportation",
-        "Rail Transportation",
-        "Shuttles and Special Needs Transportation Services"
+        "Global Maritime Logistics",
+        "Port Authority Operations",
+        "Ocean Shipping Management",
+        "Marine Transportation Services"
       ],
       "naics_codes": [
         "2030"
@@ -4910,7 +5893,9 @@
             "vessel management",
             "fleet management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Ship Management"
+          ],
           "naics_codes": []
         },
         "chartering": {
@@ -4921,7 +5906,10 @@
             "shipbroking",
             "charter party"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Maritime Shipping",
+            "Shipbroking"
+          ],
           "naics_codes": []
         },
         "port_operations": {
@@ -4932,7 +5920,9 @@
             "terminal operations",
             "berth planning"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Port Operations"
+          ],
           "naics_codes": []
         },
         "liner_trade": {
@@ -4943,7 +5933,9 @@
             "container strategy",
             "trade lane"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Container Shipping"
+          ],
           "naics_codes": []
         },
         "maritime_compliance": {
@@ -4955,7 +5947,12 @@
             "H&M insurance",
             "maritime compliance"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Maritime Law & Regulation",
+            "Marine Insurance Services",
+            "Shipping Compliance Management",
+            "P&I Club Management"
+          ],
           "naics_codes": []
         },
         "customs_compliance": {
@@ -4964,7 +5961,11 @@
           "synonyms": [
             "customs compliance"
           ],
-          "db_labels": []
+          "db_labels": [
+            "International Trade Compliance",
+            "Import Export Regulations",
+            "Global Trade Risk Management"
+          ]
         }
       }
     },
@@ -4980,14 +5981,9 @@
         "sports administration"
       ],
       "db_labels": [
-        "Health, Wellness & Fitness",
-        "Performing Arts and Spectator Sports",
-        "Spectator Sports",
-        "Sporting Goods",
-        "Sporting Goods Manufacturing",
-        "Sports Teams and Clubs",
-        "Sports and Recreation Instruction",
-        "Wellness and Fitness Services"
+        "Professional Sports Management",
+        "Sports Event Management",
+        "Sports Franchise Operations"
       ],
       "naics_codes": [
         "2540"
@@ -5002,7 +5998,11 @@
             "franchise management",
             "team management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Club Management",
+            "Franchise Management",
+            "Sports Management"
+          ],
           "naics_codes": []
         },
         "sports_marketing": {
@@ -5013,7 +6013,11 @@
             "sponsorship",
             "sports sponsorship"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Marketing and Advertising",
+            "Sponsorship Management",
+            "Sports Marketing"
+          ],
           "naics_codes": []
         },
         "event_management": {
@@ -5024,7 +6028,11 @@
             "tournament management",
             "matchday ops"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Event Management",
+            "Sports Events",
+            "Tournament Management"
+          ],
           "naics_codes": []
         },
         "athlete_representation": {
@@ -5035,7 +6043,10 @@
             "athlete management",
             "sports agent"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Sports Agency",
+            "Talent Representation"
+          ],
           "naics_codes": []
         },
         "sports_governance": {
@@ -5046,7 +6057,10 @@
             "federation management",
             "sports compliance"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Compliance Services",
+            "Sports Governance"
+          ],
           "naics_codes": []
         }
       }
@@ -5067,13 +6081,9 @@
         "entertainment industry"
       ],
       "db_labels": [
-        "Broadcast Media Production and Distribution",
-        "Entertainment",
-        "Entertainment Providers",
-        "Media Production",
-        "Movies and Sound Recording",
-        "Movies, Videos, and Sound",
-        "Radio and Television Broadcasting"
+        "Film Production & Distribution",
+        "Entertainment Industry Business",
+        "Digital Media Content Production"
       ],
       "naics_codes": [
         "2540"
@@ -5088,7 +6098,10 @@
             "TV production",
             "content production"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Film Production",
+            "Television Production"
+          ],
           "naics_codes": []
         },
         "line_production": {
@@ -5099,7 +6112,9 @@
             "production budget",
             "film budgeting"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Production Management"
+          ],
           "naics_codes": []
         },
         "talent_management": {
@@ -5110,7 +6125,11 @@
             "artist management",
             "celebrity management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Artist Management",
+            "Entertainment Services",
+            "Talent Management"
+          ],
           "naics_codes": []
         },
         "distribution_rights": {
@@ -5121,7 +6140,11 @@
             "rights management",
             "licensing"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Content Licensing",
+            "Media Distribution",
+            "Rights Management"
+          ],
           "naics_codes": []
         },
         "streaming_acquisition": {
@@ -5133,7 +6156,10 @@
             "OTT",
             "digital distribution"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Content Acquisition",
+            "Streaming Services"
+          ],
           "naics_codes": []
         }
       }
@@ -5171,7 +6197,11 @@
             "premium brand",
             "maison management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Brand Management",
+            "Fashion and Apparel",
+            "Luxury Goods"
+          ],
           "naics_codes": []
         },
         "buying_merchandising": {
@@ -5182,7 +6212,10 @@
             "merchandising",
             "assortment planning"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Fashion Merchandising",
+            "Retail Buying"
+          ],
           "naics_codes": []
         },
         "retail_operations": {
@@ -5193,7 +6226,12 @@
             "luxury retail",
             "flagship stores"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Luxury Fashion Retail",
+            "High-End Boutique Operations",
+            "Flagship Store Management",
+            "Premium Retail Management"
+          ],
           "naics_codes": []
         },
         "licensing_partnerships": {
@@ -5204,7 +6242,10 @@
             "collaborations",
             "co-branding"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Brand Licensing",
+            "Strategic Partnerships"
+          ],
           "naics_codes": []
         },
         "clienteling": {
@@ -5215,7 +6256,10 @@
             "luxury CRM",
             "VIP management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Clienteling",
+            "Luxury Retail"
+          ],
           "naics_codes": []
         }
       }
@@ -5235,10 +6279,7 @@
         "hospitality industry"
       ],
       "db_labels": [
-        "Hospitality",
-        "Hotels and Motels",
-        "Leisure, Travel & Tourism",
-        "Travel Arrangements"
+        "Hotels and Motels"
       ],
       "naics_codes": [
         "2530"
@@ -5253,7 +6294,12 @@
             "hotel chain",
             "hospitality HQ"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Hotel Chain Management",
+            "Global Hospitality Corporate Services",
+            "Hotel Brand Strategy",
+            "Multi-Property Hotel Operations"
+          ],
           "naics_codes": []
         },
         "hotel_revenue": {
@@ -5264,7 +6310,10 @@
             "REVPAR",
             "yield management hotels"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Hotel Management",
+            "Revenue Management"
+          ],
           "naics_codes": []
         },
         "travel_product": {
@@ -5276,7 +6325,12 @@
             "travel product",
             "package design"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Tour Operator Services",
+            "Online Travel Agency Operations",
+            "Travel Package Design",
+            "Destination Marketing & Management"
+          ],
           "naics_codes": []
         },
         "mice_events": {
@@ -5289,7 +6343,11 @@
             "conferences",
             "exhibitions"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Event Planning",
+            "Hospitality Services",
+            "Meeting and Conference Planning"
+          ],
           "naics_codes": []
         },
         "destination_marketing": {
@@ -5300,7 +6358,10 @@
             "tourism board",
             "DMO"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Destination Marketing",
+            "Tourism Services"
+          ],
           "naics_codes": []
         }
       }
@@ -5320,8 +6381,10 @@
         "priority banking"
       ],
       "db_labels": [
-        "Banking",
-        "Investment Banking"
+        "Retail Banking Services",
+        "Wealth Management Solutions",
+        "Private Client Banking",
+        "Consumer Financial Services"
       ],
       "naics_codes": [
         "4010"
@@ -5336,7 +6399,12 @@
             "savings accounts",
             "consumer loans"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Consumer Banking Product Development",
+            "Retail Loan Portfolio Management",
+            "Deposit Account Management",
+            "Personal Credit Product Marketing"
+          ],
           "naics_codes": []
         },
         "wealth_advisory": {
@@ -5347,7 +6415,9 @@
             "investment advisory",
             "portfolio management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Wealth Management"
+          ],
           "naics_codes": []
         },
         "private_banking": {
@@ -5359,7 +6429,12 @@
             "UHNI",
             "family office"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Ultra High Net Worth Banking",
+            "Family Office Services",
+            "HNI Wealth Management",
+            "Exclusive Private Banking"
+          ],
           "naics_codes": []
         },
         "branch_network": {
@@ -5370,7 +6445,12 @@
             "distribution strategy",
             "channel management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Retail Branch Network Strategy",
+            "Financial Services Channel Management",
+            "Banking Distribution Planning",
+            "Wealth Management Channel Strategy"
+          ],
           "naics_codes": []
         },
         "consumer_lending": {
@@ -5382,7 +6462,11 @@
             "personal loans",
             "mortgages"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Consumer Lending",
+            "Credit Services",
+            "Retail Banking"
+          ],
           "naics_codes": []
         },
         "cryptocurrency": {
@@ -5391,7 +6475,9 @@
           "synonyms": [
             "cryptocurrency"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Cryptocurrency"
+          ]
         },
         "defi": {
           "canonical_name": "Decentralized financial services, lending protocols, and automated market makers",
@@ -5399,7 +6485,12 @@
           "synonyms": [
             "defi"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Decentralized Finance Protocols",
+            "DeFi Lending Platforms",
+            "Automated Market Makers (AMM)",
+            "Blockchain Financial Services"
+          ]
         }
       }
     },
@@ -5419,9 +6510,6 @@
         "telecom industry"
       ],
       "db_labels": [
-        "Media and Telecommunications",
-        "Satellite Telecommunications",
-        "Telecommunications",
         "Wireless Services"
       ],
       "naics_codes": [
@@ -5437,7 +6525,10 @@
             "broadband products",
             "B2B connectivity"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Broadband Services",
+            "Mobile Communications"
+          ],
           "naics_codes": []
         },
         "pricing_tariff": {
@@ -5448,7 +6539,12 @@
             "pricing strategy",
             "plan design"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Telecommunications Pricing Strategy",
+            "Mobile Tariff Design",
+            "Connectivity Plan Development",
+            "Network Service Pricing"
+          ],
           "naics_codes": []
         },
         "wholesale_interconnect": {
@@ -5460,7 +6556,17 @@
             "roaming",
             "carrier relations"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Wholesale",
+            "Wholesale Apparel and Sewing Supplies",
+            "Wholesale Computer Equipment",
+            "Wholesale Food and Beverage",
+            "Wholesale Luxury Goods and Jewelry",
+            "Wholesale Machinery",
+            "Wholesale Petroleum and Petroleum Products",
+            "Wholesale Photography Equipment and Supplies",
+            "Wholesale Recyclable Materials"
+          ],
           "naics_codes": []
         },
         "regulatory_spectrum": {
@@ -5471,7 +6577,9 @@
             "regulatory affairs telecom",
             "telecom regulation"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Regulatory Affairs"
+          ],
           "naics_codes": []
         },
         "customer_lifecycle": {
@@ -5483,7 +6591,10 @@
             "retention",
             "customer value"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Customer Relationship Management",
+            "Customer Services"
+          ],
           "naics_codes": []
         },
         "satellite_services": {
@@ -5492,7 +6603,12 @@
           "synonyms": [
             "satellite services"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Satellite Systems Manufacturing",
+            "Satellite Communications Services",
+            "Earth Observation Systems",
+            "Geospatial Intelligence Services"
+          ]
         }
       }
     },
@@ -5512,8 +6628,7 @@
         "farming industry"
       ],
       "db_labels": [
-        "Agriculture, Construction, Mining Machinery Manufacturing",
-        "Food Production"
+        "Farming, Ranching, Forestry"
       ],
       "naics_codes": [
         "3010"
@@ -5528,7 +6643,11 @@
             "grain trading",
             "agri commodities"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Agribusiness",
+            "Commodity Trading",
+            "Food & Beverage Trading"
+          ],
           "naics_codes": []
         },
         "food_corporate": {
@@ -5539,7 +6658,10 @@
             "F&B strategy",
             "food M&A"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Corporate Development",
+            "Food & Beverage"
+          ],
           "naics_codes": []
         },
         "input_seed": {
@@ -5551,7 +6673,10 @@
             "fertilizers",
             "crop protection"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Agricultural Inputs",
+            "Seed Production"
+          ],
           "naics_codes": []
         },
         "farmer_services": {
@@ -5562,7 +6687,10 @@
             "rural marketing",
             "agri extension"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Agricultural Services",
+            "Rural Marketing"
+          ],
           "naics_codes": []
         },
         "food_quality": {
@@ -5574,7 +6702,11 @@
             "FSSAI",
             "FDA food"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Food & Beverage Regulation",
+            "Food Quality Control",
+            "Food Safety"
+          ],
           "naics_codes": []
         },
         "agritech": {
@@ -5583,7 +6715,10 @@
           "synonyms": [
             "agritech"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Agrifood Technology Development",
+            "Crop Science Technology"
+          ]
         },
         "precision_fermentation": {
           "canonical_name": "Fermentation-derived proteins and sustainable food ingredients",
@@ -5591,7 +6726,9 @@
           "synonyms": [
             "precision fermentation"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Sustainable Food"
+          ]
         },
         "sustainable_agriculture_tech": {
           "canonical_name": "Sustainable farming practices, alternative proteins, and food technology innovations",
@@ -5599,7 +6736,12 @@
           "synonyms": [
             "sustainable agriculture tech"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Sustainable Agriculture Solutions",
+            "Next-Gen Food Production Technology",
+            "Eco-Friendly Food Systems",
+            "Regenerative Agriculture Practices"
+          ]
         }
       }
     },
@@ -5632,7 +6774,9 @@
             "mosque admin",
             "gurdwara admin"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Non-profit Management"
+          ],
           "naics_codes": []
         },
         "cultural_center": {
@@ -5643,7 +6787,11 @@
             "museum admin",
             "cultural center"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Arts & Culture",
+            "Cultural Institutions",
+            "Museums & Heritage"
+          ],
           "naics_codes": []
         },
         "faith_ngo": {
@@ -5654,7 +6802,12 @@
             "religious charity",
             "religious fundraising"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Faith-Based Non-Profit Operations",
+            "Religious Charity Fundraising",
+            "Community Ministry Administration",
+            "Cultural Heritage Preservation"
+          ],
           "naics_codes": []
         }
       }
@@ -5664,12 +6817,8 @@
       "description": "Stub entry for Battery Energy Storage - needs enrichment",
       "synonyms": [],
       "db_labels": [
-        "Renewables & Environment",
-        "Energy",
-        "Electrical/Electronic Manufacturing",
-        "Information Technology & Services",
-        "Utilities",
-        "Chemicals"
+        "Chemicals",
+        "Electrical/Electronic Manufacturing"
       ],
       "naics_codes": [],
       "nace_codes": [],
@@ -5690,9 +6839,9 @@
         "gov"
       ],
       "db_labels": [
-        "Government Administration",
-        "Government Relations",
-        "Government Relations Services"
+        "Federal Government Administration",
+        "State Government Services",
+        "Local Government Operations"
       ],
       "naics_codes": [],
       "nace_codes": [],
@@ -5722,7 +6871,12 @@
         "renewable",
         "ESG"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Environmental Sustainability Consulting",
+        "Green Technology Solutions",
+        "Ecological Impact Management",
+        "Sustainable Practices Development"
+      ],
       "subcategories": {
         "environmental_consulting": {
           "canonical_name": "Environmental Consulting & Services",
@@ -5737,7 +6891,9 @@
             "carbon footprint",
             "environmental compliance"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Sustainability Consulting"
+          ],
           "naics_codes": [
             "541620",
             "562910"
@@ -5758,7 +6914,12 @@
             "clean power",
             "energy storage"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Solar Energy Systems",
+            "Wind Power Technology",
+            "Hydroelectric Power Solutions",
+            "Geothermal Energy Development"
+          ],
           "naics_codes": [
             "221117",
             "221118",
@@ -5777,7 +6938,10 @@
                 "grid battery",
                 "utility scale storage"
               ],
-              "db_labels": [],
+              "db_labels": [
+                "Battery Technology",
+                "Energy Storage"
+              ],
               "naics_codes": [
                 "221111",
                 "335911"
@@ -5795,7 +6959,10 @@
                 "solar installation",
                 "renewable solar"
               ],
-              "db_labels": [],
+              "db_labels": [
+                "Photovoltaic Systems",
+                "Solar Energy"
+              ],
               "naics_codes": [
                 "221117",
                 "237130"
@@ -5813,7 +6980,10 @@
                 "offshore wind",
                 "wind technology"
               ],
-              "db_labels": [],
+              "db_labels": [
+                "Wind Energy",
+                "Wind Power Generation"
+              ],
               "naics_codes": [
                 "221118",
                 "237130"
@@ -5830,7 +7000,10 @@
                 "hydro turbines",
                 "renewable water"
               ],
-              "db_labels": [],
+              "db_labels": [
+                "Hydroelectric Power",
+                "Hydropower"
+              ],
               "naics_codes": [
                 "221111",
                 "237110"
@@ -5851,7 +7024,12 @@
             "recycled materials",
             "LEED certification"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Green Building Materials",
+            "Sustainable Construction Solutions",
+            "Eco-Friendly Packaging",
+            "Zero-Energy Building Design"
+          ],
           "naics_codes": [
             "327993",
             "236220",
@@ -5871,7 +7049,12 @@
             "plant-based foods",
             "sustainable farming"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Sustainable Food Systems Management",
+            "Agroecology & Sustainable Farming",
+            "Climate-Resilient Agriculture",
+            "Circular Economy for Food"
+          ],
           "naics_codes": [
             "111998",
             "311999",
@@ -5891,7 +7074,11 @@
             "impact investing",
             "corporate responsibility"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Corporate Social Responsibility",
+            "ESG Services",
+            "Sustainability Reporting"
+          ],
           "naics_codes": [
             "541611",
             "541618"
@@ -5910,7 +7097,10 @@
             "smart water systems",
             "drought management"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Water Management",
+            "Water Treatment"
+          ],
           "naics_codes": [
             "221310",
             "237110",
@@ -5931,7 +7121,11 @@
         "digital",
         "innovation"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Enterprise Digitization Services",
+        "Business Digital Innovation",
+        "Industry 4.0 Transformation"
+      ],
       "subcategories": {
         "cloud_transformation": {
           "canonical_name": "Cloud Migration & Transformation Services",
@@ -5946,7 +7140,10 @@
             "Google Cloud",
             "cloud architecture"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Cloud Services",
+            "IT Consulting"
+          ],
           "naics_codes": [
             "541511",
             "541512"
@@ -5965,7 +7162,12 @@
             "process mining",
             "automation tools"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Robotic Process Automation Solutions",
+            "Workflow Automation Platforms",
+            "Business Process Optimization Services",
+            "Intelligent Automation Systems"
+          ],
           "naics_codes": [
             "541511",
             "541618"
@@ -5988,7 +7190,12 @@
             "enterprise integration",
             "system implementation"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "ERP System Implementation",
+            "CRM Platform Integration",
+            "Enterprise Software Solutions",
+            "Business Application Development"
+          ],
           "naics_codes": [
             "541511",
             "541512"
@@ -6008,7 +7215,10 @@
             "collaboration tools",
             "remote work"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Collaboration Software",
+            "Workplace Technology"
+          ],
           "naics_codes": [
             "541511",
             "518210"
@@ -6027,7 +7237,11 @@
             "omnichannel",
             "customer journey mapping"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Customer Experience Management",
+            "Digital Consulting",
+            "User Experience Design"
+          ],
           "naics_codes": [
             "541511",
             "541613"
@@ -6050,7 +7264,11 @@
             "IoT sensors",
             "smart infrastructure"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Internet of Things",
+            "Systems Integration",
+            "Technology Consulting"
+          ],
           "naics_codes": [
             "541511",
             "541330"
@@ -6070,7 +7288,10 @@
             "security transformation",
             "cyber resilience"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Cybersecurity",
+            "Risk Management"
+          ],
           "naics_codes": [
             "541511",
             "561621"
@@ -6090,7 +7311,10 @@
         "reporting"
       ],
       "db_labels": [
-        "Market Research"
+        "Data Analytics Solutions",
+        "Business Intelligence Consulting",
+        "Data Science Services",
+        "Advanced Analytics Platforms"
       ],
       "subcategories": {
         "business_intelligence": {
@@ -6107,7 +7331,12 @@
             "reporting tools",
             "data visualization"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "BI Dashboard Development",
+            "Corporate Performance Reporting",
+            "Data Visualization Solutions",
+            "Management Information Systems (MIS)"
+          ],
           "naics_codes": [
             "541511",
             "541611"
@@ -6126,7 +7355,10 @@
             "predictive modeling",
             "statistical analysis"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Data Science",
+            "Predictive Analytics"
+          ],
           "naics_codes": [
             "541511",
             "541712"
@@ -6148,7 +7380,9 @@
             "data pipelines",
             "ETL"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "IT System Data Services"
+          ],
           "naics_codes": [
             "541511",
             "518210"
@@ -6167,7 +7401,10 @@
             "customer journey analytics",
             "behavioral analysis"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Customer Intelligence",
+            "Marketing Analytics"
+          ],
           "naics_codes": [
             "541613",
             "541820"
@@ -6186,7 +7423,10 @@
             "credit scoring",
             "investment analytics"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Financial Analytics",
+            "Quantitative Finance"
+          ],
           "naics_codes": [
             "541611",
             "523930"
@@ -6205,7 +7445,9 @@
             "health outcomes",
             "patient analytics"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Health Informatics Solutions"
+          ],
           "naics_codes": [
             "541711",
             "621999"
@@ -6224,7 +7466,12 @@
             "demand forecasting",
             "logistics optimization"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Supply Chain Optimization Analytics",
+            "Logistics Data Analysis",
+            "Operations Performance Intelligence",
+            "Warehouse Analytics Solutions"
+          ],
           "naics_codes": [
             "541611",
             "541614"
@@ -6243,7 +7490,9 @@
             "event processing",
             "live analytics"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Streaming Analytics"
+          ],
           "naics_codes": [
             "541511",
             "518210"
@@ -6263,7 +7512,12 @@
         "import",
         "export"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Global Trade Facilitation",
+        "International Import Export",
+        "Cross-Border Commerce Solutions",
+        "Trade Logistics Management"
+      ],
       "subcategories": {
         "import_export_services": {
           "canonical_name": "Import/Export & Trade Services",
@@ -6278,7 +7532,9 @@
             "international shipping",
             "trade finance"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Import and Export"
+          ],
           "naics_codes": [
             "425120",
             "488510"
@@ -6296,7 +7552,11 @@
             "global supply chain",
             "cross-border logistics"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "International Logistics Management",
+            "Freight Forwarding Services",
+            "Cross-Border Supply Chain Optimization"
+          ],
           "naics_codes": [
             "488510",
             "493110"
@@ -6314,7 +7574,12 @@
             "export credit",
             "international payments"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "International Trade Finance",
+            "Cross-Border Payment Solutions",
+            "Export Financing Services",
+            "Letters of Credit and Guarantees"
+          ],
           "naics_codes": [
             "522110",
             "522298"
@@ -6332,7 +7597,11 @@
             "import regulations",
             "export compliance"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Customs Brokerage",
+            "International Law",
+            "Trade Compliance"
+          ],
           "naics_codes": [
             "488510",
             "541611"
@@ -6351,7 +7620,10 @@
             "procurement services",
             "supplier networks"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Logistics and Supply Chain",
+            "Procurement Services"
+          ],
           "naics_codes": [
             "425120",
             "541614"
@@ -6369,7 +7641,12 @@
             "global e-commerce",
             "international shipping"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Cross-Border E-commerce Platforms",
+            "Global Online Retail",
+            "International Marketplace Operations",
+            "E-commerce International Expansion"
+          ],
           "naics_codes": [
             "454111",
             "454112"
@@ -6386,7 +7663,10 @@
             "digital trade solutions",
             "trade automation"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Digital Commerce",
+            "Trade Technology"
+          ],
           "naics_codes": [
             "541511",
             "518210"
@@ -6404,7 +7684,12 @@
             "agricultural commodities",
             "energy trading"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "International Commodity Trading",
+            "Raw Materials Trading",
+            "Agricultural Exports and Trade",
+            "Commodity Market Analytics"
+          ],
           "naics_codes": [
             "425110",
             "425120"
@@ -6424,7 +7709,9 @@
         "nft",
         "decentralized"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Web3"
+      ],
       "naics_codes": [
         "541511",
         "522320"
@@ -6448,7 +7735,10 @@
             "digital currency",
             "blockchain"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Digital Assets",
+            "Trading Platforms"
+          ],
           "naics_codes": [
             "523920",
             "522320"
@@ -6466,7 +7756,12 @@
             "amm",
             "dex"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Decentralized Financial Protocols",
+            "DeFi Lending and Borrowing",
+            "Yield Farming and Liquidity Solutions",
+            "Web3 Financial Applications"
+          ],
           "naics_codes": [
             "522320",
             "541511"
@@ -6483,7 +7778,11 @@
             "nfts",
             "digital collectibles"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Creative Industries",
+            "Digital Art",
+            "NFT Platforms"
+          ],
           "naics_codes": [
             "541511",
             "453920"
@@ -6501,7 +7800,10 @@
             "solidity",
             "web3 development"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Blockchain Development",
+            "Distributed Ledger Technology"
+          ],
           "naics_codes": [
             "541511",
             "541512"
@@ -6519,7 +7821,9 @@
         "influencer marketing",
         "digital creators"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Digital Content"
+      ],
       "naics_codes": [
         "541613",
         "512110"
@@ -6544,7 +7848,11 @@
             "social media",
             "video creator"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Digital Marketing",
+            "Social Media Marketing",
+            "Video Production"
+          ],
           "naics_codes": [
             "541613",
             "541820"
@@ -6561,7 +7869,10 @@
             "esports",
             "streamer"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Gaming",
+            "Live Streaming"
+          ],
           "naics_codes": [
             "515210",
             "512110"
@@ -6579,7 +7890,10 @@
             "spotify",
             "audio"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Audio Content Creation",
+            "Podcast Technology Platforms"
+          ],
           "naics_codes": [
             "515111",
             "512240"
@@ -6595,7 +7909,9 @@
             "creator marketing",
             "influencer"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Public Relations"
+          ],
           "naics_codes": [
             "541613",
             "541810"
@@ -6616,7 +7932,12 @@
         "metaverse",
         "VR/AR"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Immersive Experience Design",
+        "XR Technology Development",
+        "Metaverse Infrastructure Solutions",
+        "Spatial Computing Platforms"
+      ],
       "naics_codes": [
         "541511",
         "334614"
@@ -6638,7 +7959,10 @@
             "immersive",
             "vr games"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Immersive Experiences",
+            "VR Software Development"
+          ],
           "naics_codes": [
             "541511",
             "334614"
@@ -6655,7 +7979,10 @@
             "hololens",
             "spatial"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Mixed Reality",
+            "Spatial Computing"
+          ],
           "naics_codes": [
             "541511",
             "334614"
@@ -6673,7 +8000,10 @@
             "spatial",
             "vr chat"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Online Gaming",
+            "Virtual Worlds"
+          ],
           "naics_codes": [
             "541511",
             "518210"
@@ -6693,7 +8023,11 @@
         "cleantech",
         "greentech"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Climate Impact Technology",
+        "Environmental Solutions and Services",
+        "Sustainable Innovation"
+      ],
       "naics_codes": [
         "541620",
         "221118"
@@ -6716,7 +8050,11 @@
             "wind",
             "renewable"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Solar Energy Solutions",
+            "Hydroelectric Energy Development",
+            "Clean Energy Technologies"
+          ],
           "naics_codes": [
             "221118",
             "237130"
@@ -6734,7 +8072,12 @@
             "emissions",
             "offset"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Carbon Capture and Storage",
+            "Carbon Offset Program Management",
+            "Emissions Reduction Technologies",
+            "Climate Impact Mitigation"
+          ],
           "naics_codes": [
             "541620",
             "562910"
@@ -6752,7 +8095,11 @@
             "recycling",
             "sustainable materials"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Circular Economy",
+            "Recycling Services",
+            "Waste Management"
+          ],
           "naics_codes": [
             "562910",
             "541620"
@@ -6770,7 +8117,9 @@
             "governance",
             "impact"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Sustainability Services"
+          ],
           "naics_codes": [
             "541610",
             "541620"
@@ -6798,7 +8147,12 @@
         "autonomous mobile robots",
         "AMR"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "AI and Machine Learning Engineering",
+        "Intelligent System Development",
+        "Advanced Machine Learning Research",
+        "Cognitive Computing Solutions"
+      ],
       "naics_codes": [
         "541511",
         "541512"
@@ -6821,7 +8175,9 @@
             "ml models",
             "algorithms"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Artificial Intelligence"
+          ],
           "naics_codes": [
             "541511",
             "541512"
@@ -6839,7 +8195,10 @@
             "gpt",
             "bert"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Conversational AI",
+            "Natural Language Processing"
+          ],
           "naics_codes": [
             "541511",
             "541512"
@@ -6856,7 +8215,9 @@
             "opencv",
             "autonomous"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Autonomous Systems"
+          ],
           "naics_codes": [
             "541511",
             "334614"
@@ -6874,7 +8235,11 @@
             "workflow",
             "ai processes"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Robotic Process Automation (RPA) Solutions",
+            "AI-Powered Workflow Automation",
+            "Enterprise Automation with AI"
+          ],
           "naics_codes": [
             "541511",
             "541512"
@@ -6894,7 +8259,11 @@
         "satellites",
         "launch services"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Space Systems Engineering",
+        "Aerospace Innovation",
+        "New Space Economy"
+      ],
       "naics_codes": [
         "336411",
         "541715"
@@ -6918,7 +8287,11 @@
             "orbital",
             "spaceflight"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Commercial Space Operations",
+            "Private Spaceflight Development",
+            "Rocketry and Launch Systems"
+          ],
           "naics_codes": [
             "336411",
             "541715"
@@ -6936,7 +8309,11 @@
             "starlink",
             "communications"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Satellite Manufacturing",
+            "Earth Observation Services",
+            "Remote Sensing Technology"
+          ],
           "naics_codes": [
             "336419",
             "517410"
@@ -6953,7 +8330,10 @@
             "orbital",
             "space habitat"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Aerospace Manufacturing",
+            "Space Exploration"
+          ],
           "naics_codes": [
             "541715"
           ]
@@ -6972,7 +8352,9 @@
         "qubits",
         "quantum"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Quantum Technology"
+      ],
       "naics_codes": [
         "541715",
         "541512"
@@ -6995,7 +8377,10 @@
             "quantum processor",
             "superconducting"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "High Performance Computing",
+            "Quantum Computing"
+          ],
           "naics_codes": [
             "541715",
             "334111"
@@ -7011,7 +8396,9 @@
             "qiskit",
             "quantum simulation"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Quantum Software"
+          ],
           "naics_codes": [
             "541511",
             "541512"
@@ -7028,7 +8415,11 @@
             "precision",
             "metrology"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Precision Metrology Solutions",
+            "Quantum Navigation Systems",
+            "Quantum Metrology Engineering"
+          ],
           "naics_codes": [
             "541715",
             "334519"
@@ -7046,7 +8437,10 @@
         "bioengineering",
         "genetic engineering"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Bioengineering",
+        "Life Sciences"
+      ],
       "naics_codes": [
         "541714",
         "325411"
@@ -7067,7 +8461,10 @@
             "stem cells",
             "regenerative"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Cell and Gene Therapy",
+            "Medical Research"
+          ],
           "naics_codes": [
             "541714",
             "325414"
@@ -7083,7 +8480,12 @@
             "industrial biotech",
             "bio-based materials"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Biomanufacturing Solutions",
+            "Biofoundry Operations",
+            "Synthetic Biology for Production",
+            "Bioprocess Engineering"
+          ],
           "naics_codes": [
             "541714",
             "325199"
@@ -7099,7 +8501,11 @@
             "alternative protein",
             "cultivated"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Alternative Proteins",
+            "Food & Beverage Manufacturing",
+            "Sustainable Food Systems"
+          ],
           "naics_codes": [
             "311999",
             "325199"
@@ -7119,7 +8525,12 @@
         "cleantech",
         "greentech"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Climate Adaptation Solutions",
+        "Climate Resilience Planning",
+        "Environmental Adaptation Technologies",
+        "Climate Risk Management"
+      ],
       "naics_codes": [
         "541620",
         "541330"
@@ -7140,7 +8551,9 @@
             "tcfd",
             "climate disclosure"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Climate Data and Analytics"
+          ],
           "naics_codes": [
             "541620",
             "541511"
@@ -7157,7 +8570,12 @@
             "flood defense",
             "heat resilience"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Resilient Infrastructure Development",
+            "Climate-Resilient Construction",
+            "Sustainable Infrastructure Engineering",
+            "Green Infrastructure Development"
+          ],
           "naics_codes": [
             "237990",
             "236220"
@@ -7174,7 +8592,12 @@
             "emergency",
             "alerts"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Disaster Management Technology",
+            "Early Warning Systems Development",
+            "Emergency Response Solutions",
+            "Hazard Mitigation Technologies"
+          ],
           "naics_codes": [
             "541620",
             "541511"
@@ -7193,7 +8616,11 @@
         "mental wellness",
         "Mental Health Care"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Teletherapy Software Solutions",
+        "Mental Wellness Technology Development",
+        "Integrated Mental Healthcare Technology"
+      ],
       "naics_codes": [
         "621330",
         "541511"
@@ -7215,7 +8642,10 @@
             "cbt app",
             "mindfulness"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Digital Therapeutics",
+            "Health Technology"
+          ],
           "naics_codes": [
             "541511",
             "621330"
@@ -7231,7 +8661,9 @@
             "online counseling",
             "virtual therapy"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Online Services"
+          ],
           "naics_codes": [
             "621330",
             "621999"
@@ -7247,7 +8679,11 @@
             "workplace wellness",
             "workplace mental health"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Corporate Wellness Programs",
+            "Employee Benefits",
+            "Health & Wellness Services"
+          ],
           "naics_codes": [
             "541612",
             "621330"
@@ -7266,7 +8702,11 @@
         "aging tech",
         "senior care"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Elder Care Services",
+        "Gerontology",
+        "Health Care Technology"
+      ],
       "naics_codes": [
         "623110",
         "541714"
@@ -7289,7 +8729,12 @@
             "senescence",
             "lifespan"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Longevity Biotechnology",
+            "Aging Science Research",
+            "Gerontology and Longevity Studies",
+            "Senolytic Therapies Development"
+          ],
           "naics_codes": [
             "541714",
             "325414"
@@ -7306,7 +8751,9 @@
             "fall detection",
             "remote monitoring"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Medical Device Manufacturing"
+          ],
           "naics_codes": [
             "623110",
             "541511"
@@ -7324,7 +8771,9 @@
             "adaptive",
             "disability"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Digital Accessibility Services"
+          ],
           "naics_codes": [
             "339112",
             "541511"
@@ -7342,7 +8791,9 @@
         "civic tech",
         "public sector technology"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Public Sector Consulting"
+      ],
       "naics_codes": [
         "541511",
         "541519"
@@ -7361,7 +8812,11 @@
             "civic services",
             "citizen services"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Civic Technology",
+            "Digital Services",
+            "IT Services"
+          ],
           "naics_codes": [
             "541511",
             "541519"
@@ -7378,7 +8833,10 @@
             "urban iot",
             "connected infrastructure"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Infrastructure Development",
+            "Smart City Solutions"
+          ],
           "naics_codes": [
             "541511",
             "334220"
@@ -7396,7 +8854,10 @@
             "aml",
             "kyc"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Financial Technology",
+            "Regulatory Compliance"
+          ],
           "naics_codes": [
             "541511",
             "541219"
@@ -7415,7 +8876,9 @@
         "national security",
         "dual-use technology"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "National Security"
+      ],
       "naics_codes": [
         "336411",
         "541511"
@@ -7437,7 +8900,12 @@
             "intelligence",
             "classified"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Military Software Development",
+            "Defense Intelligence Software",
+            "National Security Systems Integration",
+            "Government Defense Technology"
+          ],
           "naics_codes": [
             "541511",
             "541512"
@@ -7459,7 +8927,10 @@
             "autonomous",
             "unmanned"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Autonomous Vehicles",
+            "Robotics"
+          ],
           "naics_codes": [
             "336411",
             "334511"
@@ -7475,7 +8946,10 @@
             "critical infrastructure",
             "cyber defense"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Government Technology",
+            "IT Security Consulting"
+          ],
           "naics_codes": [
             "541512",
             "541519"
@@ -7493,7 +8967,12 @@
         "veterinary tech",
         "pet care technology"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Pet Technology Solutions",
+        "Animal Health Technology",
+        "Pet Wellness Platforms",
+        "Smart Pet Devices Manufacturing"
+      ],
       "naics_codes": [
         "453910",
         "541940"
@@ -7514,7 +8993,12 @@
             "veterinary",
             "pet monitoring"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Veterinary Telemedicine Solutions",
+            "Pet Health Monitoring Technology",
+            "Animal Clinic Management Software",
+            "Veterinary Diagnostic Systems"
+          ],
           "naics_codes": [
             "541940",
             "541511"
@@ -7531,7 +9015,10 @@
             "dog walking",
             "pet care services"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Pet Services",
+            "Technology Services"
+          ],
           "naics_codes": [
             "812910",
             "541511"
@@ -7548,7 +9035,9 @@
             "pet tracker",
             "pet wearable"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Pet Products Manufacturing"
+          ],
           "naics_codes": [
             "339999",
             "334220"
@@ -7565,7 +9054,9 @@
         "sleep wellness",
         "rest technology"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Medical Devices"
+      ],
       "naics_codes": [
         "335210",
         "541511"
@@ -7585,7 +9076,9 @@
             "sleep tracker",
             "sleep analysis"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Wearables"
+          ],
           "naics_codes": [
             "334510",
             "541511"
@@ -7600,7 +9093,10 @@
             "sleep environment",
             "sleep optimization"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Furniture Manufacturing",
+            "Smart Home Technology"
+          ],
           "naics_codes": [
             "337910",
             "335210"
@@ -7618,7 +9114,10 @@
             "sleep apnea",
             "sleep medicine"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Health, Wellness and Fitness",
+            "Medical Practice"
+          ],
           "naics_codes": [
             "621330",
             "621999"
@@ -7640,7 +9139,11 @@
         "growth stage",
         "early stage"
       ],
-      "db_labels": []
+      "db_labels": [
+        "Economic Development",
+        "Innovation Consulting",
+        "Venture Capital & Private Equity"
+      ]
     },
     "b2b_services": {
       "canonical_name": "B2B Services",
@@ -7649,7 +9152,9 @@
         "b2b",
         "business to business"
       ],
-      "db_labels": []
+      "db_labels": [
+        "Commercial Services"
+      ]
     },
     "b2c_services": {
       "canonical_name": "B2C Services",
@@ -7660,7 +9165,10 @@
         "consumer tech",
         "consumer technology"
       ],
-      "db_labels": []
+      "db_labels": [
+        "Consumer Technology",
+        "E-commerce"
+      ]
     },
     "cleantech": {
       "canonical_name": "Clean Technology",
@@ -7673,7 +9181,12 @@
         "climate tech",
         "sustainability tech"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Environmental Technology Solutions",
+        "Sustainable Technology Development",
+        "Greentech Innovation",
+        "Resource Efficiency Technology"
+      ],
       "parent_industry": "utilities"
     },
     "agritech": {
@@ -7688,7 +9201,12 @@
         "food tech",
         "agriculture technology"
       ],
-      "db_labels": []
+      "db_labels": [
+        "Smart Agriculture Solutions",
+        "Precision Farming Technology",
+        "Agtech Innovation",
+        "Crop Technology Development"
+      ]
     },
     "crypto": {
       "canonical_name": "Cryptocurrency & Blockchain",
@@ -7702,7 +9220,12 @@
         "decentralized finance",
         "nft"
       ],
-      "db_labels": []
+      "db_labels": [
+        "Cryptocurrency Exchanges",
+        "Decentralized Finance Development",
+        "Web3 Blockchain Solutions",
+        "Digital Asset Technology"
+      ]
     },
     "ecommerce": {
       "canonical_name": "E-commerce & Marketplaces",
@@ -7719,7 +9242,12 @@
         "direct to consumer",
         "direct-to-consumer"
       ],
-      "db_labels": []
+      "db_labels": [
+        "E-commerce Platform Development",
+        "Online Marketplaces Management",
+        "Digital Retail Solutions",
+        "Consumer E-commerce Technology"
+      ]
     },
     "b2b_saas": {
       "canonical_name": "B2B SaaS",
@@ -7731,7 +9259,12 @@
         "business software",
         "saas platform"
       ],
-      "db_labels": []
+      "db_labels": [
+        "Enterprise SaaS Development",
+        "Cloud Business Application Providers",
+        "Business Software as a Service Solutions",
+        "B2B Software Platforms"
+      ]
     }
   },
   "regional_specializations": {
@@ -7742,28 +9275,41 @@
           "canonical_name": "Water Management & Hydraulic Engineering",
           "description": "World-leading expertise in water management and flood control",
           "synonyms": [],
-          "db_labels": [],
+          "db_labels": [
+            "Hydraulic Engineering"
+          ],
           "global_relevance": 0.95
         },
         "international_trade": {
           "canonical_name": "International Trade & Logistics",
           "description": "Major hub for European and global trade",
           "synonyms": [],
-          "db_labels": [],
+          "db_labels": [
+            "International Trade",
+            "Transportation Services"
+          ],
           "global_relevance": 0.9
         },
         "sustainable_agriculture": {
           "canonical_name": "Sustainable Agriculture & AgTech",
           "description": "Advanced agricultural technology and sustainable farming",
           "synonyms": [],
-          "db_labels": [],
+          "db_labels": [
+            "Agricultural Technology",
+            "Sustainable Farming"
+          ],
           "global_relevance": 0.85
         },
         "maritime_technology": {
           "canonical_name": "Maritime Technology & Offshore Engineering",
           "description": "Expertise in maritime technology and offshore solutions",
           "synonyms": [],
-          "db_labels": [],
+          "db_labels": [
+            "Maritime Technology Development",
+            "Offshore Engineering Solutions",
+            "Marine Robotics and Automation",
+            "Naval Architecture and Technology"
+          ],
           "global_relevance": 0.85
         }
       }
@@ -7785,7 +9331,10 @@
         "ev",
         "electric cars"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Electric Vehicle Manufacturing",
+        "Mobility Technology"
+      ],
       "maps_to": "electric_vehicle_manufacturing"
     },
     "dl": {
@@ -7796,7 +9345,12 @@
         "deep learning",
         "neural networks"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Deep Learning Algorithm Development",
+        "Neural Network Systems",
+        "Advanced Deep Learning Research",
+        "Cognitive AI Development"
+      ],
       "maps_to": "artificial_intelligence"
     },
     "iiot": {
@@ -7807,7 +9361,11 @@
         "industrial iot",
         "industrial internet of things"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Smart Manufacturing Technology",
+        "Connected Factory Systems",
+        "Industrial Automation IoT"
+      ],
       "maps_to": "iot_smart_systems"
     },
     "logtech": {
@@ -7818,7 +9376,9 @@
         "logistics technology",
         "logistics tech"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Logistics & Supply Chain"
+      ],
       "maps_to": "last_mile_delivery"
     },
     "energytech": {
@@ -7829,7 +9389,9 @@
         "energy technology",
         "energy tech"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Energy Technology"
+      ],
       "maps_to": "renewable_energy_systems"
     },
     "mobilitytech": {
@@ -7840,7 +9402,9 @@
         "mobility technology",
         "mobility tech"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Urban Mobility"
+      ],
       "maps_to": "mobility_services"
     },
     "autotech": {
@@ -7851,7 +9415,12 @@
         "automotive technology",
         "auto tech"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Automotive Software Solutions",
+        "Electric Vehicle Technology",
+        "Autonomous Driving Systems Development",
+        "Connected Car Technology"
+      ],
       "maps_to": "automotive"
     },
     "cpg": {
@@ -7863,7 +9432,7 @@
         "consumer goods"
       ],
       "db_labels": [
-        "Consumer Goods"
+        "Consumer Goods Rental"
       ]
     },
     "fmcg": {
@@ -7874,7 +9443,12 @@
         "fast-moving consumer goods",
         "fast moving consumer goods"
       ],
-      "db_labels": []
+      "db_labels": [
+        "Consumer Packaged Goods (CPG)",
+        "FMCG Manufacturing",
+        "Retail Consumer Goods",
+        "Household Product Development"
+      ]
     },
     "scm": {
       "canonical_name": "Supply Chain Management",
@@ -7884,7 +9458,12 @@
         "supply chain management",
         "supply chain"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Supply Chain Optimization Services",
+        "Logistics Management Solutions",
+        "Global Supply Chain Technology",
+        "Warehouse Automation and Robotics"
+      ],
       "parent_industry": "transportation_warehousing",
       "maps_to": "supply_chain_analytics"
     },
@@ -7897,7 +9476,8 @@
         "infosec"
       ],
       "db_labels": [
-        "Computer and Network Security"
+        "Network Security Technology",
+        "Data Protection and Privacy"
       ],
       "maps_to": "cybersecurity"
     },
@@ -7909,7 +9489,9 @@
         "operational technology",
         "industrial control systems"
       ],
-      "db_labels": []
+      "db_labels": [
+        "Control Systems"
+      ]
     },
     "csr": {
       "canonical_name": "Corporate Social Responsibility",
@@ -7918,7 +9500,12 @@
         "csr",
         "corporate social responsibility"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Corporate Social Responsibility Consulting",
+        "Sustainability Strategy and Reporting",
+        "ESG Advisory Services",
+        "Ethical Sourcing and Governance"
+      ],
       "maps_to": "esg_consulting"
     },
     "dei": {
@@ -7929,7 +9516,9 @@
         "diversity equity inclusion",
         "diversity and inclusion"
       ],
-      "db_labels": []
+      "db_labels": [
+        "Management Consulting"
+      ]
     },
     "vc": {
       "canonical_name": "Venture Capital",
@@ -7939,7 +9528,9 @@
         "venture capital",
         "venture funding"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Venture Capital and Private Equity Principals"
+      ],
       "maps_to": "investment_management"
     },
     "pe": {
@@ -7950,7 +9541,12 @@
         "private equity",
         "private investment"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Private Equity Investments",
+        "Leveraged Buyout Funds",
+        "Growth Equity Investment",
+        "Alternative Investment Management"
+      ],
       "maps_to": "investment_management"
     },
     "hft": {
@@ -7961,7 +9557,12 @@
         "high-frequency trading",
         "algorithmic trading"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "High-Frequency Trading",
+        "Algorithmic Trading Strategies",
+        "Quantitative Trading Solutions",
+        "Low-Latency Trading Systems"
+      ],
       "maps_to": "investment_banking"
     },
     "fx": {
@@ -7973,7 +9574,12 @@
         "forex",
         "currency trading"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Currency Trading Platforms",
+        "Foreign Exchange Market Operations",
+        "FX Brokerage Services",
+        "Global Currency Exchange"
+      ],
       "maps_to": "investment_banking"
     },
     "rnd": {
@@ -7985,7 +9591,11 @@
         "research and development",
         "research & development"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Corporate Research and Development",
+        "New Product and Technology Development",
+        "Research and Innovation Management"
+      ],
       "maps_to": "scientific_rd"
     },
     "computer_systems": {
@@ -8004,7 +9614,10 @@
         "IT consulting"
       ],
       "db_labels": [
-        "IT Services and IT Consulting"
+        "IT Systems Design Consulting",
+        "Custom Software Development Services",
+        "Enterprise IT Architecture",
+        "Technology Solutions Consulting"
       ],
       "naics_codes": [
         "5415"
@@ -8024,7 +9637,10 @@
         "automotive sector"
       ],
       "db_labels": [
-        "Automotive"
+        "Motor Vehicle Assembly",
+        "Automotive Component Design and Production",
+        "Automotive Repair and Maintenance",
+        "Vehicle Sales and Leasing"
       ],
       "naics_codes": [
         "3361",
@@ -8047,7 +9663,9 @@
         "digital publishing"
       ],
       "db_labels": [
-        "Newspaper Publishing"
+        "Newspaper and Periodical Publishing",
+        "Scholarly and Academic Publishing",
+        "Trade Book Publishing"
       ],
       "naics_codes": [
         "511"
@@ -8067,8 +9685,7 @@
         "civil engineering"
       ],
       "db_labels": [
-        "Civil Engineering",
-        "Engineering Services"
+        "Robotics Engineering"
       ],
       "naics_codes": [
         "5413"
@@ -8086,7 +9703,12 @@
         "clothing stores",
         "fashion industry"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Apparel Retail Stores",
+        "Fashion Footwear Retailing",
+        "Luxury Fashion Accessories Retail",
+        "Online Clothing and Apparel Retail"
+      ],
       "naics_codes": [
         "4481",
         "4482",

@@ -22,7 +22,13 @@
         "america",
         "united states of america"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "America",
+        "US",
+        "USA",
+        "United States",
+        "United States of America"
+      ],
       "regions": {
         "silicon_valley": {
           "canonical_name": "Silicon Valley",
@@ -44,19 +50,19 @@
             "tech hub"
           ],
           "db_labels": [
+            "Cupertino, CA, USA",
+            "Menlo Park, CA, USA",
+            "Mountain View, CA, USA",
+            "Oakland, CA",
+            "Palo Alto, CA, USA",
+            "Redwood City, CA, USA",
+            "San Francisco Bay Area",
+            "San Francisco Bay Area, CA",
             "San Francisco, CA, USA",
             "San Jose, CA, USA",
-            "Palo Alto, CA, USA",
-            "Mountain View, CA, USA",
-            "Cupertino, CA, USA",
-            "Sunnyvale, CA, USA",
-            "Redwood City, CA, USA",
-            "Menlo Park, CA, USA",
-            "San Francisco Bay Area, CA",
-            "San Francisco Bay Area",
             "Santa Barbara, CA",
             "Santa Clara, CA",
-            "Oakland, CA"
+            "Sunnyvale, CA, USA"
           ]
         },
         "new_york": {
@@ -74,12 +80,12 @@
             "ny state"
           ],
           "db_labels": [
-            "New York, NY, USA",
             "Brooklyn, NY, USA",
-            "Manhattan, NY, USA",
-            "Queens, NY, USA",
             "Jersey City, NJ, USA",
-            "Monmouth Junction, NJ"
+            "Manhattan, NY, USA",
+            "Monmouth Junction, NJ",
+            "New York, NY, USA",
+            "Queens, NY, USA"
           ]
         },
         "los_angeles": {
@@ -92,11 +98,11 @@
             "socal"
           ],
           "db_labels": [
-            "Los Angeles, CA, USA",
-            "Santa Monica, CA, USA",
             "Beverly Hills, CA, USA",
+            "Irvine, CA, USA",
+            "Los Angeles, CA, USA",
             "Pasadena, CA, USA",
-            "Irvine, CA, USA"
+            "Santa Monica, CA, USA"
           ]
         },
         "austin": {
@@ -126,16 +132,16 @@
             "washington state"
           ],
           "db_labels": [
-            "Seattle, WA, USA",
-            "Seattle, Washington",
+            "Beaverton, Oregon",
+            "Beaverton, Oregon, United States",
             "Bellevue, WA, USA",
             "Bellevue, Washington",
+            "Kirkland, WA",
+            "RENTON, Washington",
             "Redmond, WA, USA",
             "Redmond, Washington",
-            "RENTON, Washington",
-            "Kirkland, WA",
-            "Beaverton, Oregon",
-            "Beaverton, Oregon, United States"
+            "Seattle, WA, USA",
+            "Seattle, Washington"
           ]
         },
         "boston": {
@@ -154,16 +160,16 @@
           "db_labels": [
             "Boston, MA, USA",
             "Boston, Massachusetts",
+            "Brookline, Massachusetts",
+            "Burlington, MA, USA",
+            "Burlington, Massachusetts",
             "Cambridge, MA, USA",
             "Cambridge, Massachusetts",
-            "Somerville, Massachusetts",
-            "Somerville, MA, USA",
-            "Burlington, Massachusetts",
-            "Burlington, MA, USA",
-            "Rockville, Maryland",
-            "Waltham, MA, USA",
             "Needham, Massachusetts",
-            "Brookline, Massachusetts"
+            "Rockville, Maryland",
+            "Somerville, MA, USA",
+            "Somerville, Massachusetts",
+            "Waltham, MA, USA"
           ]
         },
         "washington_dc": {
@@ -181,17 +187,16 @@
             "virginia"
           ],
           "db_labels": [
-            "Washington, DC, USA",
             "Arlington, VA, USA",
+            "Ashburn, Virginia",
             "Bethesda, MD, USA",
             "Bethesda, Maryland",
-            "Reston, VA, USA",
-            "Leesburg, Virginia",
-            "Rockville, Maryland",
             "Columbia, Maryland, United States",
-            "Ashburn, Virginia",
             "Frederick, Maryland",
-            "Fulton, MD"
+            "Fulton, MD",
+            "Leesburg, Virginia",
+            "Reston, VA, USA",
+            "Washington, DC, USA"
           ]
         },
         "chicago": {
@@ -221,14 +226,14 @@
             "salt lake"
           ],
           "db_labels": [
-            "Denver, CO, USA",
             "Boulder, CO, USA",
-            "Louisville, CO",
             "Broomfield, CO",
-            "Salt Lake City, Utah",
-            "Salt Lake City, UT",
+            "Denver, CO, USA",
+            "Lehi, Utah",
+            "Louisville, CO",
             "Salt Lake City",
-            "Lehi, Utah"
+            "Salt Lake City, UT",
+            "Salt Lake City, Utah"
           ]
         },
         "atlanta": {
@@ -255,8 +260,8 @@
             "pennsylvania"
           ],
           "db_labels": [
-            "Philadelphia, PA, USA",
             "Philadelphia, PA",
+            "Philadelphia, PA, USA",
             "Philadelphia, Pennsylvania"
           ]
         },
@@ -271,14 +276,14 @@
             "las vegas"
           ],
           "db_labels": [
-            "Independence, Ohio",
-            "Eagan, MN",
-            "Minneapolis, MN, USA",
             "Columbus, OH, USA",
+            "Eagan, MN",
+            "Independence, Ohio",
+            "Las Vegas",
+            "Minneapolis, MN, USA",
             "St. Louis, MO",
             "St. Louis, Missouri",
-            "West Des Moines, Iowa",
-            "Las Vegas"
+            "West Des Moines, Iowa"
           ]
         },
         "delaware": {
@@ -306,10 +311,10 @@
             "durham"
           ],
           "db_labels": [
-            "Raleigh, NC, USA",
-            "Durham, NC, USA",
+            "Cary, NC, USA",
             "Chapel Hill, NC, USA",
-            "Cary, NC, USA"
+            "Durham, NC, USA",
+            "Raleigh, NC, USA"
           ]
         },
         "miami": {
@@ -319,7 +324,13 @@
             "south florida",
             "miami area"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Miami, FL, United States",
+            "Miami, Florida, United States",
+            "Miami, USA",
+            "Miami, United States",
+            "South Florida, United States"
+          ],
           "cities": [
             "Miami"
           ]
@@ -330,7 +341,12 @@
             "san diego",
             "sd"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "San Diego, CA, United States",
+            "San Diego, California, United States",
+            "San Diego, USA",
+            "San Diego, United States"
+          ],
           "cities": [
             "San Diego"
           ]
@@ -342,7 +358,12 @@
             "portland oregon",
             "pdx"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Portland, OR, United States",
+            "Portland, Oregon, United States",
+            "Portland, USA",
+            "Portland, United States"
+          ],
           "cities": [
             "Portland"
           ]
@@ -356,8 +377,8 @@
             "arizona"
           ],
           "db_labels": [
-            "Phoenix, AZ, USA",
-            "Arizona, United States"
+            "Arizona, United States",
+            "Phoenix, AZ, USA"
           ],
           "cities": [
             "Phoenix"
@@ -383,7 +404,13 @@
             "dallas fort worth",
             "dallas texas"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "DFW, United States",
+            "Dallas, TX, United States",
+            "Dallas, Texas, United States",
+            "Dallas, United States",
+            "Dallas-Fort Worth, Texas, United States"
+          ],
           "cities": [
             "Dallas"
           ]
@@ -395,7 +422,12 @@
             "houston texas",
             "houston tx"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Houston, TX, United States",
+            "Houston, Texas, United States",
+            "Houston, USA",
+            "Houston, United States"
+          ],
           "cities": [
             "Houston"
           ]
@@ -407,7 +439,12 @@
             "nashville tennessee",
             "nashville tn"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Nashville, TN, United States",
+            "Nashville, Tennessee, United States",
+            "Nashville, USA",
+            "Nashville, United States"
+          ],
           "cities": [
             "Nashville"
           ]
@@ -419,7 +456,12 @@
             "pittsburgh pa",
             "pittsburgh pennsylvania"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Pittsburgh, PA, United States",
+            "Pittsburgh, Pennsylvania, United States",
+            "Pittsburgh, USA",
+            "Pittsburgh, United States"
+          ],
           "cities": [
             "Pittsburgh"
           ]
@@ -433,7 +475,13 @@
             "rtp",
             "durham"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Raleigh, NC, United States",
+            "Raleigh, North Carolina, United States",
+            "Raleigh, United States",
+            "Raleigh-Durham, NC, United States",
+            "Research Triangle Park, NC, United States"
+          ],
           "cities": [
             "Raleigh"
           ]
@@ -444,7 +492,12 @@
             "charlotte",
             "charlotte nc"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Charlotte, NC, United States",
+            "Charlotte, North Carolina, United States",
+            "Charlotte, USA",
+            "Charlotte, United States"
+          ],
           "cities": [
             "Charlotte"
           ]
@@ -456,7 +509,13 @@
             "twin cities",
             "minneapolis st paul"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Minneapolis, MN, United States",
+            "Minneapolis, Minnesota, United States",
+            "Minneapolis, United States",
+            "Minneapolis-St. Paul, MN, United States",
+            "Twin Cities, MN, United States"
+          ],
           "cities": [
             "Minneapolis"
           ]
@@ -468,7 +527,12 @@
             "motor city",
             "detroit michigan"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Detroit, MI, United States",
+            "Detroit, Michigan, United States",
+            "Detroit, USA",
+            "Detroit, United States"
+          ],
           "cities": [
             "Detroit"
           ]
@@ -479,7 +543,9 @@
             "california",
             "ca state"
           ],
-          "db_labels": []
+          "db_labels": [
+            "California, Netherlands, Western Europe, Europe"
+          ]
         },
         "texas": {
           "canonical_name": "Texas",
@@ -487,7 +553,11 @@
             "texas",
             "tx"
           ],
-          "db_labels": []
+          "db_labels": [
+            "TX, United States",
+            "Texas, USA",
+            "Texas, United States"
+          ]
         },
         "florida": {
           "canonical_name": "Florida",
@@ -495,7 +565,11 @@
             "florida",
             "fl"
           ],
-          "db_labels": []
+          "db_labels": [
+            "FL, United States",
+            "Florida, USA",
+            "Florida, United States"
+          ]
         },
         "east_coast": {
           "canonical_name": "East Coast",
@@ -504,7 +578,12 @@
             "eastern us",
             "eastern united states"
           ],
-          "db_labels": []
+          "db_labels": [
+            "East Coast, USA",
+            "East Coast, United States",
+            "Eastern US",
+            "Eastern United States"
+          ]
         },
         "west_coast": {
           "canonical_name": "West Coast",
@@ -513,7 +592,12 @@
             "western us",
             "pacific coast"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Pacific Coast, United States",
+            "West Coast, USA",
+            "West Coast, United States",
+            "Western United States"
+          ]
         },
         "midwest": {
           "canonical_name": "Midwest",
@@ -522,7 +606,12 @@
             "midwestern us",
             "middle america"
           ],
-          "db_labels": []
+          "db_labels": [
+            "Middle America, United States",
+            "Midwest, USA",
+            "Midwest, United States",
+            "Midwestern United States"
+          ]
         },
         "south": {
           "canonical_name": "South",
@@ -532,22 +621,22 @@
             "southeast",
             "southwest"
           ],
-          "db_labels": []
+          "db_labels": [
+            "South, United States",
+            "Southeast, United States",
+            "Southern US",
+            "Southern United States",
+            "Southwest, United States"
+          ]
         }
       },
       "country_mapping": {
         "description": "When user searches 'United States' or 'USA', include major tech hubs",
         "includes_all_regions": true,
         "db_labels": [
-          "San Francisco, CA, USA",
-          "New York, NY, USA",
-          "Los Angeles, CA, USA",
-          "Austin, TX, USA",
-          "Seattle, WA, USA",
-          "Boston, MA, USA",
-          "Washington, DC, USA",
-          "Chicago, IL, USA",
-          "Denver, CO, USA"
+          "Los Angeles, United States",
+          "New York City, United States",
+          "San Francisco, United States"
         ]
       }
     },
@@ -557,7 +646,12 @@
         "ca",
         "canadian"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "CA",
+        "Canada",
+        "Canadian Federation",
+        "Kanata"
+      ],
       "regions": {
         "toronto": {
           "canonical_name": "Toronto",
@@ -570,9 +664,9 @@
             "toronto"
           ],
           "db_labels": [
-            "Toronto, ON, Canada",
+            "Markham, ON, Canada",
             "Mississauga, ON, Canada",
-            "Markham, ON, Canada"
+            "Toronto, ON, Canada"
           ]
         },
         "vancouver": {
@@ -586,8 +680,8 @@
             "vancouver"
           ],
           "db_labels": [
-            "Vancouver, BC, Canada",
             "Burnaby, BC, Canada",
+            "Vancouver, BC, Canada",
             "Victoria, British Columbia"
           ]
         },
@@ -604,8 +698,8 @@
           ],
           "db_labels": [
             "Montreal, QC, Canada",
-            "Montréal, Quebec",
-            "Montreal, Quebec"
+            "Montreal, Quebec",
+            "Montréal, Quebec"
           ]
         },
         "calgary_edmonton": {
@@ -617,10 +711,10 @@
             "alberta"
           ],
           "db_labels": [
-            "Calgary, Alberta",
             "Calgary, AB, Canada",
-            "Edmonton, Alberta",
-            "Edmonton, AB, Canada"
+            "Calgary, Alberta",
+            "Edmonton, AB, Canada",
+            "Edmonton, Alberta"
           ]
         },
         "ontario_other": {
@@ -634,10 +728,10 @@
             "ontario"
           ],
           "db_labels": [
+            "Burnaby, British Columbia, Canada",
             "Kitchener, Ontario",
-            "Waterloo, ON, Canada",
             "Ottawa, ON, Canada",
-            "Burnaby, British Columbia, Canada"
+            "Waterloo, ON, Canada"
           ]
         }
       },
@@ -645,9 +739,11 @@
         "description": "When user searches 'Canada', include all major Canadian cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Toronto, ON, Canada",
-          "Vancouver, BC, Canada",
-          "Montreal, QC, Canada"
+          "Edmonton, Canada",
+          "Montreal, Canada",
+          "Ottawa, Canada",
+          "Toronto, Canada",
+          "Vancouver, Canada"
         ]
       }
     },
@@ -660,7 +756,12 @@
         "england",
         "united kingdom"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Britain",
+        "England",
+        "Great Britain",
+        "UK"
+      ],
       "regions": {
         "london": {
           "canonical_name": "London",
@@ -671,12 +772,12 @@
             "greater london"
           ],
           "db_labels": [
-            "London, UK",
-            "London, England",
-            "London, United Kingdom",
-            "London, England, United Kingdom",
+            "City of London, England, United Kingdom",
             "Greater London, England, United Kingdom",
-            "City of London, England, United Kingdom"
+            "London, England",
+            "London, England, United Kingdom",
+            "London, UK",
+            "London, United Kingdom"
           ]
         },
         "edinburgh": {
@@ -688,9 +789,9 @@
             "edinburgh"
           ],
           "db_labels": [
-            "Edinburgh, UK",
             "Edinburgh, Scotland",
-            "Edinburgh, Scotland, United Kingdom"
+            "Edinburgh, Scotland, United Kingdom",
+            "Edinburgh, UK"
           ]
         },
         "manchester": {
@@ -702,10 +803,10 @@
             "manchester"
           ],
           "db_labels": [
-            "Manchester, UK",
+            "Greater Manchester, England, United Kingdom",
             "Manchester, England",
             "Manchester, England, United Kingdom",
-            "Greater Manchester, England, United Kingdom"
+            "Manchester, UK"
           ]
         },
         "bristol": {
@@ -717,8 +818,8 @@
             "bristol uk"
           ],
           "db_labels": [
-            "Bristol, UK",
-            "Bristol, England"
+            "Bristol, England",
+            "Bristol, UK"
           ]
         },
         "cambridge_uk": {
@@ -730,8 +831,8 @@
             "cambridgeshire"
           ],
           "db_labels": [
-            "Cambridge, UK",
-            "Cambridge, Cambridgeshire"
+            "Cambridge, Cambridgeshire",
+            "Cambridge, UK"
           ]
         },
         "birmingham": {
@@ -740,9 +841,9 @@
             "birmingham"
           ],
           "db_labels": [
-            "Birmingham, UK",
             "Birmingham, England",
-            "Birmingham, England, United Kingdom"
+            "Birmingham, England, United Kingdom",
+            "Birmingham, UK"
           ]
         },
         "leeds": {
@@ -751,9 +852,9 @@
             "leeds"
           ],
           "db_labels": [
-            "Leeds, UK",
             "Leeds, England",
-            "Leeds, England, United Kingdom"
+            "Leeds, England, United Kingdom",
+            "Leeds, UK"
           ]
         }
       },
@@ -761,13 +862,6 @@
         "description": "When user searches 'UK' or 'United Kingdom', include all UK cities",
         "includes_all_regions": true,
         "db_labels": [
-          "London, UK",
-          "Edinburgh, UK",
-          "Manchester, UK",
-          "Birmingham, UK",
-          "Leeds, UK",
-          "Bristol, UK",
-          "Cambridge, UK",
           "United Kingdom"
         ]
       }
@@ -778,7 +872,11 @@
         "deutschland",
         "de"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "DE",
+        "Deutschland",
+        "Federal Republic of Germany"
+      ],
       "regions": {
         "berlin": {
           "canonical_name": "Berlin",
@@ -787,9 +885,9 @@
             "berlin"
           ],
           "db_labels": [
-            "Berlin, Germany",
+            "Berlin, Berlin, Germany",
             "Berlin, Deutschland",
-            "Berlin, Berlin, Germany"
+            "Berlin, Germany"
           ]
         },
         "munich": {
@@ -803,11 +901,11 @@
             "stuttgart"
           ],
           "db_labels": [
+            "Bruchsal, Baden-Württemberg",
+            "Heidelberg, Baden-Württemberg",
             "Munich, Germany",
             "München, Deutschland",
-            "Ottobrunn, Bavaria",
-            "Heidelberg, Baden-Württemberg",
-            "Bruchsal, Baden-Württemberg"
+            "Ottobrunn, Bavaria"
           ]
         },
         "frankfurt": {
@@ -818,10 +916,10 @@
             "frankfurt am main"
           ],
           "db_labels": [
-            "Frankfurt, Germany",
             "Frankfurt am Main, Germany",
-            "Frankfurt, Hesse, Germany",
-            "Frankfurt am Main, Hessen, Germany"
+            "Frankfurt am Main, Hessen, Germany",
+            "Frankfurt, Germany",
+            "Frankfurt, Hesse, Germany"
           ]
         },
         "hamburg": {
@@ -831,9 +929,9 @@
             "hamburg"
           ],
           "db_labels": [
+            "Hamburg, Deutschland",
             "Hamburg, Germany",
-            "Hamburg, Hamburg, Germany",
-            "Hamburg, Deutschland"
+            "Hamburg, Hamburg, Germany"
           ]
         },
         "dusseldorf": {
@@ -844,10 +942,9 @@
             "duesseldorf"
           ],
           "db_labels": [
-            "Düsseldorf, Germany",
             "Dusseldorf, Germany",
+            "Düsseldorf, Germany",
             "Düsseldorf, North Rhine-Westphalia, Germany",
-            "Cologne, Germany",
             "Köln, Deutschland"
           ]
         },
@@ -857,8 +954,8 @@
             "stuttgart"
           ],
           "db_labels": [
-            "Stuttgart, Germany",
-            "Stuttgart, Baden-Württemberg, Germany"
+            "Stuttgart, Baden-Württemberg, Germany",
+            "Stuttgart, Germany"
           ]
         }
       },
@@ -866,13 +963,7 @@
         "description": "When user searches 'Germany', include all German cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Berlin, Germany",
-          "Munich, Germany",
-          "Frankfurt, Germany",
-          "Hamburg, Germany",
-          "Düsseldorf, Germany",
           "Cologne, Germany",
-          "Stuttgart, Germany",
           "Germany"
         ]
       }
@@ -883,7 +974,11 @@
         "fr",
         "french"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "FR",
+        "France (FR)",
+        "French Republic"
+      ],
       "regions": {
         "paris": {
           "canonical_name": "Paris",
@@ -893,8 +988,8 @@
           ],
           "db_labels": [
             "Paris, France",
-            "Paris, Île-de-France, France",
-            "Paris, Ile-de-France, France"
+            "Paris, Ile-de-France, France",
+            "Paris, Île-de-France, France"
           ]
         },
         "lyon": {
@@ -904,8 +999,8 @@
             "lyon"
           ],
           "db_labels": [
-            "Lyon, France",
-            "Lyon, Auvergne-Rhône-Alpes, France"
+            "Lyon, Auvergne-Rhône-Alpes, France",
+            "Lyon, France"
           ]
         },
         "nantes": {
@@ -956,11 +1051,6 @@
         "description": "When user searches 'France', include French cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Paris, France",
-          "Lyon, France",
-          "Nantes, France",
-          "Toulouse, France",
-          "Marseille, France",
           "France"
         ]
       }
@@ -974,7 +1064,20 @@
         "Dutch",
         "Nederland"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Arnhem, Netherlands, Western Europe, Europe",
+        "Assen, Netherlands, Western Europe, Europe",
+        "Haarlem, Netherlands, Western Europe, Europe",
+        "Hoofddorp, Netherlands, Western Europe, Europe",
+        "Leeuwarden, Netherlands, Western Europe, Europe",
+        "Leiden, Netherlands, Western Europe, Europe",
+        "Maastricht, Netherlands, Western Europe, Europe",
+        "Middelburg, Netherlands, Western Europe, Europe",
+        "Netherlands, Western Europe, Europe",
+        "Veldhoven, Netherlands, Western Europe, Europe",
+        "Willemstad, Netherlands, Western Europe, Europe",
+        "Zwolle, Netherlands, Western Europe, Europe"
+      ],
       "regions": {
         "amsterdam_region": {
           "canonical_name": "Amsterdam Region",
@@ -986,15 +1089,13 @@
             "noord-holland"
           ],
           "db_labels": [
-            "Amsterdam, Netherlands",
-            "Amsterdam, North Holland",
-            "Amsterdam, Noord-Holland",
-            "Haarlem, Netherlands",
-            "Almere, Netherlands",
             "Aalsmeer, North Holland, Netherlands",
             "Alkmaar, North Holland, Netherlands",
             "Amstelveen, North Holland, Netherlands",
+            "Amsterdam, Netherlands",
             "Amsterdam, Netherlands, Western Europe, Europe",
+            "Amsterdam, Noord-Holland",
+            "Amsterdam, North Holland",
             "Amsterdam, North Holland, Netherlands",
             "Amsterdam-Centrum, North Holland, Netherlands",
             "Amsterdam-Zuid, North Holland, Netherlands",
@@ -1009,7 +1110,6 @@
             "Diemen, North Holland, Netherlands",
             "Driehuis, North Holland, Netherlands",
             "Egmond-Binnen, North Holland, Netherlands",
-            "Haarlem, Netherlands, Western Europe, Europe",
             "Haarlem, North Holland, Netherlands",
             "Halfweg, North Holland, Netherlands",
             "Harderwijk, North Holland, Netherlands",
@@ -1051,11 +1151,6 @@
             "hague"
           ],
           "db_labels": [
-            "Rotterdam, Netherlands",
-            "Rotterdam, Zuid-Holland",
-            "The Hague, Netherlands",
-            "Delft, Netherlands",
-            "RIJSWIJK ZH",
             "'s-Gravenzande, South Holland, Netherlands",
             "Alblasserdam, South Holland, Netherlands",
             "Alphen aan den Rijn, South Holland, Netherlands",
@@ -1067,6 +1162,7 @@
             "Brielle, South Holland, Netherlands",
             "Capelle aan den IJssel, South Holland, Netherlands",
             "Delfgauw, South Holland, Netherlands",
+            "Delft, Netherlands",
             "Delft, South Holland, Netherlands",
             "Dordrecht, South Holland, Netherlands",
             "Gorinchem, South Holland, Netherlands",
@@ -1095,16 +1191,20 @@
             "Oudenhoorn, South Holland, Netherlands",
             "Papendrecht, South Holland, Netherlands",
             "Pijnacker, South Holland, Netherlands",
+            "RIJSWIJK ZH",
             "Reeuwijk, South Holland, Netherlands",
             "Ridderkerk, South Holland, Netherlands",
             "Rijswijk, South Holland, Netherlands",
+            "Rotterdam, Netherlands",
             "Rotterdam, Netherlands, Western Europe, Europe",
             "Rotterdam, South Holland, Netherlands",
+            "Rotterdam, Zuid-Holland",
             "Rozenburg, South Holland, Netherlands",
             "Schelluinen, South Holland, Netherlands",
             "Schiedam, South Holland, Netherlands",
             "South Holland, Netherlands",
             "Spijkenisse, South Holland, Netherlands",
+            "The Hague, Netherlands",
             "The Hague, Netherlands, Western Europe, Europe",
             "The Hague, South Holland, Netherlands",
             "Vlaardingen, South Holland, Netherlands",
@@ -1123,13 +1223,13 @@
             "utrecht"
           ],
           "db_labels": [
-            "Utrecht, Netherlands",
-            "Utrecht, Utrecht",
             "Amersfoort, Utrecht, Netherlands",
             "Bilthoven, Utrecht, Netherlands",
             "Leusden, Utrecht, Netherlands",
             "Lopik, Utrecht, Netherlands",
+            "Utrecht, Netherlands",
             "Utrecht, Netherlands, Western Europe, Europe",
+            "Utrecht, Utrecht",
             "Utrecht, Utrecht, Netherlands",
             "Veenendaal, Utrecht, Netherlands",
             "Vleuten, Utrecht, Netherlands",
@@ -1147,15 +1247,15 @@
             "tilburg"
           ],
           "db_labels": [
-            "Eindhoven, Netherlands",
-            "Eindhoven, North Brabant",
             "'s-Hertogenbosch, North Brabant, Netherlands",
             "Bergen op Zoom, North Brabant, Netherlands",
             "Bladel, North Brabant, Netherlands",
             "Boxmeer, North Brabant, Netherlands",
             "Breda, North Brabant, Netherlands",
             "Den Bosch, North Brabant, Netherlands",
+            "Eindhoven, Netherlands",
             "Eindhoven, Netherlands, Western Europe, Europe",
+            "Eindhoven, North Brabant",
             "Eindhoven, North Brabant, Netherlands",
             "Giessen, North Brabant, Netherlands",
             "North Brabant, Netherlands",
@@ -1182,20 +1282,19 @@
             "twente"
           ],
           "db_labels": [
-            "Enschede, Netherlands",
-            "Nijmegen, Netherlands",
-            "Arnhem, Netherlands",
-            "Apeldoorn, Netherlands",
             "Almelo, Overijssel, Netherlands",
             "Almere, Flevoland, Netherlands",
             "Apeldoorn, Gelderland, Netherlands",
+            "Apeldoorn, Netherlands",
             "Arnhem, Gelderland, Netherlands",
+            "Arnhem, Netherlands",
             "Barneveld, Gelderland, Netherlands",
             "Bemmel, Gelderland, Netherlands",
             "Deventer, Overijssel, Netherlands",
             "Doetinchem, Gelderland, Netherlands",
             "Ede, Gelderland, Netherlands",
             "Emmeloord, Flevoland, Netherlands",
+            "Enschede, Netherlands",
             "Enschede, Overijssel, Netherlands",
             "Gelderland, Netherlands",
             "Geldermalsen, Gelderland, Netherlands",
@@ -1206,6 +1305,7 @@
             "Hengelo, Overijssel, Netherlands",
             "Lelystad, Flevoland, Netherlands",
             "Nijmegen, Gelderland, Netherlands",
+            "Nijmegen, Netherlands",
             "Rijssen, Overijssel, Netherlands",
             "Tiel, Gelderland, Netherlands",
             "Zaltbommel, Gelderland, Netherlands",
@@ -1221,18 +1321,18 @@
             "drenthe"
           ],
           "db_labels": [
-            "Groningen, Netherlands",
-            "Leeuwarden, Netherlands",
             "Assen, Drenthe, Netherlands",
             "Delfzijl, Groningen, Netherlands",
             "Drachten, Friesland, Netherlands",
             "Drenthe, Netherlands",
             "Groningen, Groningen, Netherlands",
+            "Groningen, Netherlands",
             "Groningen, Netherlands, Western Europe, Europe",
             "Heerenveen, Friesland, Netherlands",
             "Hoogeveen, Drenthe, Netherlands",
             "Leek, Groningen, Netherlands",
             "Leeuwarden, Friesland, Netherlands",
+            "Leeuwarden, Netherlands",
             "Noordwijk, Groningen, Netherlands",
             "Sneek, Friesland, Netherlands",
             "Súdwest-Fryslân, Friesland, Netherlands"
@@ -1246,13 +1346,13 @@
             "limburg"
           ],
           "db_labels": [
-            "Maastricht, Netherlands",
-            "Heerlen, Netherlands",
             "Goes, Zeeland, Netherlands",
+            "Heerlen, Netherlands",
             "Heythuysen, Limburg, Netherlands",
             "Kerkrade, Limburg, Netherlands",
             "Krabbendijke, Zeeland, Netherlands",
             "Maastricht, Limburg, Netherlands",
+            "Maastricht, Netherlands",
             "Middelburg, Zeeland, Netherlands",
             "Munstergeleen, Limburg, Netherlands",
             "Oost-Souburg, Zeeland, Netherlands",
@@ -1266,23 +1366,9 @@
         "description": "When user searches 'Netherlands', include all Dutch cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Amsterdam, Netherlands",
-          "Rotterdam, Netherlands",
-          "The Hague, Netherlands",
-          "Utrecht, Netherlands",
-          "Eindhoven, Netherlands",
-          "Haarlem, Netherlands",
           "Almere, Netherlands",
-          "Delft, Netherlands",
-          "Arnhem, Netherlands, Western Europe, Europe",
-          "Assen, Netherlands, Western Europe, Europe",
-          "Leeuwarden, Netherlands, Western Europe, Europe",
-          "Maastricht, Netherlands, Western Europe, Europe",
-          "Middelburg, Netherlands, Western Europe, Europe",
-          "Netherlands",
-          "Netherlands, Western Europe, Europe",
-          "Willemstad, Netherlands, Western Europe, Europe",
-          "Zwolle, Netherlands, Western Europe, Europe"
+          "Haarlem, Netherlands",
+          "Netherlands"
         ]
       }
     },
@@ -1291,7 +1377,12 @@
       "synonyms": [
         "se"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Kingdom of Sweden",
+        "SE",
+        "Sverige",
+        "Sweden"
+      ],
       "regions": {
         "stockholm": {
           "canonical_name": "Stockholm",
@@ -1321,8 +1412,9 @@
         "description": "When user searches 'Sweden', include Swedish cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Stockholm, Sweden",
-          "Gothenburg, Sweden"
+          "Linkoping, Sweden",
+          "Malmo, Sweden",
+          "Uppsala, Sweden"
         ]
       }
     },
@@ -1332,7 +1424,12 @@
         "ch",
         "swiss"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "CH",
+        "Schweiz",
+        "Suisse",
+        "Svizzera"
+      ],
       "regions": {
         "zurich": {
           "canonical_name": "Zurich",
@@ -1342,8 +1439,8 @@
             "zürich"
           ],
           "db_labels": [
-            "Zurich, Switzerland",
-            "Kemptthal, Zürich"
+            "Kemptthal, Zürich",
+            "Zurich, Switzerland"
           ]
         },
         "lausanne": {
@@ -1376,8 +1473,8 @@
             "bâle"
           ],
           "db_labels": [
-            "Basel, Switzerland",
-            "Basel, Basel-Stadt, Switzerland"
+            "Basel, Basel-Stadt, Switzerland",
+            "Basel, Switzerland"
           ]
         },
         "bern": {
@@ -1387,8 +1484,8 @@
             "berne"
           ],
           "db_labels": [
-            "Bern, Switzerland",
-            "Bern, Bern, Switzerland"
+            "Bern, Bern, Switzerland",
+            "Bern, Switzerland"
           ]
         }
       },
@@ -1396,10 +1493,6 @@
         "description": "When user searches 'Switzerland', include Swiss cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Zurich, Switzerland",
-          "Geneva, Switzerland",
-          "Basel, Switzerland",
-          "Bern, Switzerland",
           "Switzerland"
         ]
       }
@@ -1410,7 +1503,13 @@
         "ie",
         "irish"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "IE",
+        "Ireland",
+        "Ireland, Europe",
+        "Republic of Ireland",
+        "Éire"
+      ],
       "regions": {
         "dublin": {
           "canonical_name": "Dublin",
@@ -1427,7 +1526,10 @@
         "description": "When user searches 'Ireland', include Irish cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Dublin, Ireland"
+          "Cork, Ireland",
+          "Galway, Ireland",
+          "Limerick, Ireland",
+          "Waterford, Ireland"
         ]
       }
     },
@@ -1437,7 +1539,12 @@
         "dk",
         "danish"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "DK",
+        "Danmark",
+        "Denmark",
+        "Denmark, Europe"
+      ],
       "regions": {
         "copenhagen": {
           "canonical_name": "Copenhagen",
@@ -1455,7 +1562,10 @@
         "description": "When user searches 'Denmark', include Danish cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Copenhagen, Denmark"
+          "Aalborg, Denmark",
+          "Aarhus, Denmark",
+          "Esbjerg, Denmark",
+          "Odense, Denmark"
         ]
       }
     },
@@ -1465,7 +1575,12 @@
         "fi",
         "finnish"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "FI",
+        "Finland",
+        "Finland, Europe",
+        "Suomi"
+      ],
       "regions": {
         "helsinki": {
           "canonical_name": "Helsinki",
@@ -1482,7 +1597,10 @@
         "description": "When user searches 'Finland', include Finnish cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Helsinki, Finland"
+          "Espoo, Finland",
+          "Oulu, Finland",
+          "Tampere, Finland",
+          "Vantaa, Finland"
         ]
       }
     },
@@ -1492,7 +1610,12 @@
         "no",
         "norwegian"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "NO",
+        "Norge",
+        "Norway",
+        "Norway, Europe"
+      ],
       "regions": {
         "oslo": {
           "canonical_name": "Oslo",
@@ -1509,7 +1632,10 @@
         "description": "When user searches 'Norway', include Norwegian cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Oslo, Norway"
+          "Bergen, Norway",
+          "Fredrikstad, Norway",
+          "Stavanger, Norway",
+          "Trondheim, Norway"
         ]
       }
     },
@@ -1520,7 +1646,12 @@
         "spanish",
         "españa"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "ES",
+        "España",
+        "Kingdom of Spain",
+        "Spain"
+      ],
       "regions": {
         "madrid": {
           "canonical_name": "Madrid",
@@ -1547,8 +1678,10 @@
         "description": "When user searches 'Spain', include Spanish cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Madrid, Spain",
-          "Barcelona, Spain"
+          "Malaga, Spain",
+          "Seville, Spain",
+          "Valencia, Spain",
+          "Zaragoza, Spain"
         ]
       }
     },
@@ -1559,7 +1692,13 @@
         "italian",
         "italia"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "IT",
+        "Italia",
+        "Italian Republic",
+        "Italy",
+        "Italy, Europe"
+      ],
       "regions": {
         "milan": {
           "canonical_name": "Milan",
@@ -1570,8 +1709,8 @@
             "como"
           ],
           "db_labels": [
-            "Milan, Italy",
-            "Como, Italy"
+            "Como, Italy",
+            "Milan, Italy"
           ]
         },
         "rome": {
@@ -1590,8 +1729,9 @@
         "description": "When user searches 'Italy', include Italian cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Milan, Italy",
-          "Rome, Italy"
+          "Naples, Italy",
+          "Palermo, Italy",
+          "Turin, Italy"
         ]
       }
     },
@@ -1601,7 +1741,11 @@
         "sg",
         "singaporean"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Republic of Singapore",
+        "SG",
+        "Singapore, Asia"
+      ],
       "regions": {
         "singapore_city": {
           "canonical_name": "Singapore",
@@ -1619,7 +1763,11 @@
         "description": "When user searches 'Singapore', include Singapore",
         "includes_all_regions": true,
         "db_labels": [
-          "Singapore"
+          "Central Region, Singapore",
+          "East Region, Singapore",
+          "North Region, Singapore",
+          "Singapore, Singapore",
+          "West Region, Singapore"
         ]
       }
     },
@@ -1630,7 +1778,12 @@
         "japanese",
         "nippon"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "JP",
+        "Japan",
+        "Japan, Asia",
+        "Nippon"
+      ],
       "regions": {
         "tokyo": {
           "canonical_name": "Tokyo",
@@ -1639,9 +1792,9 @@
             "tokyo"
           ],
           "db_labels": [
-            "Tokyo, Japan",
             "Shibuya, Japan",
-            "Shinjuku, Japan"
+            "Shinjuku, Japan",
+            "Tokyo, Japan"
           ]
         },
         "osaka": {
@@ -1659,8 +1812,9 @@
         "description": "When user searches 'Japan', include Japanese cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Tokyo, Japan",
-          "Osaka, Japan"
+          "Kyoto, Japan",
+          "Nagoya, Japan",
+          "Sapporo, Japan"
         ]
       }
     },
@@ -1672,7 +1826,13 @@
         "korean",
         "south korea"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "KR",
+        "Korea (South)",
+        "Republic of Korea",
+        "South Korea",
+        "South Korea, Asia"
+      ],
       "regions": {
         "seoul": {
           "canonical_name": "Seoul",
@@ -1681,8 +1841,8 @@
             "seoul"
           ],
           "db_labels": [
-            "Seoul, South Korea",
-            "Gangnam, South Korea"
+            "Gangnam, South Korea",
+            "Seoul, South Korea"
           ]
         }
       },
@@ -1690,7 +1850,10 @@
         "description": "When user searches 'South Korea', include Korean cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Seoul, South Korea"
+          "Busan, South Korea",
+          "Daegu, South Korea",
+          "Daejeon, South Korea",
+          "Incheon, South Korea"
         ]
       }
     },
@@ -1700,7 +1863,12 @@
         "hk",
         "hong kong sar"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "HK",
+        "Hong Kong S.A.R., China",
+        "Hong Kong SAR",
+        "Hong Kong, China"
+      ],
       "regions": {
         "hong_kong_island": {
           "canonical_name": "Hong Kong",
@@ -1718,7 +1886,11 @@
         "description": "When user searches 'Hong Kong', include Hong Kong",
         "includes_all_regions": true,
         "db_labels": [
-          "Hong Kong"
+          "Hong Kong Island, Hong Kong",
+          "Hong Kong, SAR China",
+          "Kowloon, Hong Kong",
+          "New Territories, Hong Kong",
+          "Tsim Sha Tsui, Hong Kong"
         ]
       }
     },
@@ -1728,7 +1900,13 @@
         "tw",
         "taiwanese"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Republic of China (Taiwan)",
+        "TW",
+        "Taiwan",
+        "Taiwan, Asia",
+        "Taiwan, Province of China"
+      ],
       "regions": {
         "taipei": {
           "canonical_name": "Taipei",
@@ -1745,7 +1923,10 @@
         "description": "When user searches 'Taiwan', include Taiwanese cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Taipei, Taiwan"
+          "Kaohsiung, Taiwan",
+          "New Taipei City, Taiwan",
+          "Taichung, Taiwan",
+          "Tainan, Taiwan"
         ]
       }
     },
@@ -1756,7 +1937,12 @@
         "indian",
         "bharat"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Bharat",
+        "IN",
+        "India",
+        "Republic of India"
+      ],
       "regions": {
         "bangalore": {
           "canonical_name": "Bangalore",
@@ -1797,9 +1983,9 @@
             "haryana"
           ],
           "db_labels": [
-            "New Delhi, India",
-            "Gurgaon, India",
             "Gurgaon, Haryana",
+            "Gurgaon, India",
+            "New Delhi, India",
             "Noida, India",
             "Noida, Uttar Pradesh"
           ]
@@ -1867,8 +2053,8 @@
             "cochin"
           ],
           "db_labels": [
-            "Kochi, India",
-            "Cochin, India"
+            "Cochin, India",
+            "Kochi, India"
           ]
         },
         "jaipur": {
@@ -1921,21 +2107,7 @@
         "description": "When user searches 'India', include all major Indian tech cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Bangalore, India",
-          "Mumbai, India",
-          "New Delhi, India",
-          "Hyderabad, India",
-          "Pune, India",
-          "Chennai, India",
-          "Gurgaon, India",
-          "Noida, India",
-          "Kolkata, India",
-          "Ahmedabad, India",
-          "Kochi, India",
-          "Jaipur, India",
-          "Chandigarh, India",
-          "Thiruvananthapuram, India",
-          "Coimbatore, India"
+          "Delhi, India"
         ]
       }
     },
@@ -1946,7 +2118,12 @@
         "australian",
         "aussie"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "AU",
+        "Australia, Oceania",
+        "Australia, Pacific",
+        "Commonwealth of Australia"
+      ],
       "regions": {
         "sydney": {
           "canonical_name": "Sydney",
@@ -1957,8 +2134,8 @@
             "new south wales"
           ],
           "db_labels": [
-            "Sydney, Australia",
-            "Haymarket, NSW"
+            "Haymarket, NSW",
+            "Sydney, Australia"
           ]
         },
         "melbourne": {
@@ -1991,9 +2168,9 @@
         "description": "When user searches 'Australia', include Australian cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Sydney, Australia",
-          "Melbourne, Australia",
-          "Brisbane, Australia"
+          "Adelaide, Australia",
+          "Gold Coast, Australia",
+          "Perth, Australia"
         ]
       }
     },
@@ -2003,7 +2180,12 @@
         "il",
         "israeli"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "IL",
+        "Israel",
+        "Medinat Yisra'el",
+        "State of Israel"
+      ],
       "regions": {
         "tel_aviv": {
           "canonical_name": "Tel Aviv",
@@ -2015,10 +2197,10 @@
             "petach tikva"
           ],
           "db_labels": [
-            "Tel Aviv, Israel",
             "Herzliya, Tel-Aviv District",
             "Petach Tikva",
-            "Raanana"
+            "Raanana",
+            "Tel Aviv, Israel"
           ]
         },
         "jerusalem": {
@@ -2037,8 +2219,9 @@
         "description": "When user searches 'Israel', include Israeli cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Tel Aviv, Israel",
-          "Jerusalem, Israel"
+          "Haifa, Israel",
+          "Petah Tikva, Israel",
+          "Rishon LeZion, Israel"
         ]
       }
     },
@@ -2048,7 +2231,12 @@
         "uae",
         "emirates"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "The Emirates",
+        "UAE",
+        "UAE, Middle East",
+        "United Arab Emirates"
+      ],
       "regions": {
         "dubai": {
           "canonical_name": "Dubai",
@@ -2065,7 +2253,12 @@
           "synonyms": [
             "abu dhabi"
           ],
-          "db_labels": [],
+          "db_labels": [
+            "Abu Dhabi City, UAE",
+            "Abu Dhabi Emirate, United Arab Emirates",
+            "Abu Dhabi, UAE",
+            "Abu Dhabi, United Arab Emirates"
+          ],
           "cities": [
             "Abu Dhabi"
           ]
@@ -2075,7 +2268,11 @@
         "description": "When user searches 'UAE', include UAE cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Dubai, UAE"
+          "Ajman, United Arab Emirates",
+          "Al Ain, United Arab Emirates",
+          "Dubai, United Arab Emirates",
+          "Ras Al Khaimah, United Arab Emirates",
+          "Sharjah, United Arab Emirates"
         ]
       }
     },
@@ -2086,7 +2283,12 @@
         "brazilian",
         "brasil"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "BR",
+        "Brasil",
+        "Brazil, South America",
+        "Federative Republic of Brazil"
+      ],
       "regions": {
         "sao_paulo": {
           "canonical_name": "São Paulo",
@@ -2142,8 +2344,8 @@
             "floripa"
           ],
           "db_labels": [
-            "Florianópolis, Brazil",
-            "Florianopolis, Brazil"
+            "Florianopolis, Brazil",
+            "Florianópolis, Brazil"
           ]
         }
       },
@@ -2152,8 +2354,9 @@
         "description": "When user searches 'Brazil', include Brazilian cities",
         "includes_all_regions": true,
         "db_labels": [
-          "São Paulo, Brazil",
-          "Rio de Janeiro, Brazil"
+          "Brasília, Brazil",
+          "Fortaleza, Brazil",
+          "Salvador, Brazil"
         ]
       }
     },
@@ -2165,7 +2368,12 @@
         "prc",
         "peoples republic"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "CN",
+        "China, Asia",
+        "PRC",
+        "People's Republic of China"
+      ],
       "regions": {
         "beijing": {
           "canonical_name": "Beijing",
@@ -2185,8 +2393,8 @@
             "shanghai"
           ],
           "db_labels": [
-            "Shanghai, China",
-            "Pudong, China"
+            "Pudong, China",
+            "Shanghai, China"
           ]
         },
         "shenzhen": {
@@ -2227,11 +2435,8 @@
         "description": "When user searches 'China', include Chinese tech cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Beijing, China",
-          "Shanghai, China",
-          "Shenzhen, China",
-          "Hangzhou, China",
-          "Guangzhou, China"
+          "Chengdu, China",
+          "Chongqing, China"
         ]
       }
     },
@@ -2242,7 +2447,13 @@
         "mexican",
         "méxico"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "MX",
+        "Mexico",
+        "Mexico, North America",
+        "México",
+        "United Mexican States"
+      ],
       "regions": {
         "mexico_city": {
           "canonical_name": "Mexico City",
@@ -2254,9 +2465,9 @@
             "df"
           ],
           "db_labels": [
-            "Mexico City, Mexico",
             "CDMX, Mexico",
-            "Ciudad de Mexico, Ciudad de México"
+            "Ciudad de Mexico, Ciudad de México",
+            "Mexico City, Mexico"
           ]
         },
         "guadalajara": {
@@ -2287,9 +2498,9 @@
         "description": "When user searches 'Mexico', include Mexican cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Mexico City, Mexico",
-          "Guadalajara, Mexico",
-          "Monterrey, Mexico"
+          "León, Mexico",
+          "Puebla, Mexico",
+          "Tijuana, Mexico"
         ]
       }
     },
@@ -2300,7 +2511,12 @@
         "argentine",
         "argentinian"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "AR",
+        "Argentina",
+        "Argentine Republic",
+        "República Argentina"
+      ],
       "regions": {
         "buenos_aires": {
           "canonical_name": "Buenos Aires",
@@ -2320,7 +2536,11 @@
         "description": "When user searches 'Argentina', include Argentinian cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Buenos Aires, Argentina"
+          "Córdoba, Argentina",
+          "La Plata, Argentina",
+          "Mar del Plata, Argentina",
+          "Mendoza, Argentina",
+          "Rosario, Argentina"
         ]
       }
     },
@@ -2330,7 +2550,12 @@
         "co",
         "colombian"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "CO",
+        "Colombia, South America",
+        "Republic of Colombia",
+        "República de Colombia"
+      ],
       "regions": {
         "bogota": {
           "canonical_name": "Bogotá",
@@ -2340,8 +2565,8 @@
             "bogotá"
           ],
           "db_labels": [
-            "Bogotá, Colombia",
-            "Bogota, Colombia"
+            "Bogota, Colombia",
+            "Bogotá, Colombia"
           ]
         },
         "medellin": {
@@ -2352,8 +2577,8 @@
             "medellín"
           ],
           "db_labels": [
-            "Medellín, Colombia",
-            "Medellin, Colombia"
+            "Medellin, Colombia",
+            "Medellín, Colombia"
           ]
         }
       },
@@ -2362,8 +2587,10 @@
         "description": "When user searches 'Colombia', include Colombian cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Bogotá, Colombia",
-          "Medellín, Colombia"
+          "Barranquilla, Colombia",
+          "Bucaramanga, Colombia",
+          "Cali, Colombia",
+          "Cartagena, Colombia"
         ]
       }
     },
@@ -2373,7 +2600,12 @@
         "cl",
         "chilean"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "CL",
+        "Chile",
+        "Chile, South America",
+        "República de Chile"
+      ],
       "regions": {
         "santiago": {
           "canonical_name": "Santiago",
@@ -2391,7 +2623,10 @@
         "description": "When user searches 'Chile', include Chilean cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Santiago, Chile"
+          "Antofagasta, Chile",
+          "Concepción, Chile",
+          "La Serena, Chile",
+          "Valparaíso, Chile"
         ]
       }
     },
@@ -2402,7 +2637,13 @@
         "polish",
         "polska"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "PL",
+        "Poland",
+        "Poland, Europe",
+        "Polska",
+        "Republic of Poland"
+      ],
       "regions": {
         "warsaw": {
           "canonical_name": "Warsaw",
@@ -2424,8 +2665,8 @@
             "cracow"
           ],
           "db_labels": [
-            "Kraków, Poland",
-            "Krakow, Poland"
+            "Krakow, Poland",
+            "Kraków, Poland"
           ]
         },
         "wroclaw": {
@@ -2436,8 +2677,8 @@
             "wrocław"
           ],
           "db_labels": [
-            "Wrocław, Poland",
-            "Wroclaw, Poland"
+            "Wroclaw, Poland",
+            "Wrocław, Poland"
           ]
         }
       },
@@ -2446,9 +2687,8 @@
         "description": "When user searches 'Poland', include Polish cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Warsaw, Poland",
-          "Kraków, Poland",
-          "Wrocław, Poland"
+          "Poznań, Poland",
+          "Łódź, Poland"
         ]
       }
     },
@@ -2458,7 +2698,13 @@
         "pt",
         "portuguese"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "PT",
+        "Portugal",
+        "Portugal, Europe",
+        "Portuguese Republic",
+        "República Portuguesa"
+      ],
       "regions": {
         "lisbon": {
           "canonical_name": "Lisbon",
@@ -2488,8 +2734,9 @@
         "description": "When user searches 'Portugal', include Portuguese cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Lisbon, Portugal",
-          "Porto, Portugal"
+          "Braga, Portugal",
+          "Coimbra, Portugal",
+          "Funchal, Portugal"
         ]
       }
     },
@@ -2500,7 +2747,13 @@
         "czech",
         "czechia"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "CZ",
+        "Czech Republic",
+        "Czechia",
+        "The Czech Republic",
+        "Česko"
+      ],
       "regions": {
         "prague": {
           "canonical_name": "Prague",
@@ -2513,9 +2766,9 @@
             "czechia"
           ],
           "db_labels": [
+            "Prag, Středočeský",
             "Prague, Czech Republic",
-            "Praha, Czech republic",
-            "Prag, Středočeský"
+            "Praha, Czech republic"
           ]
         },
         "brno": {
@@ -2535,8 +2788,10 @@
         "description": "When user searches 'Czech Republic', include Czech cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Prague, Czech Republic",
-          "Brno, Czech Republic"
+          "Liberec, Czech Republic",
+          "Olomouc, Czech Republic",
+          "Ostrava, Czech Republic",
+          "Plzeň, Czech Republic"
         ]
       }
     },
@@ -2546,7 +2801,12 @@
         "ro",
         "romanian"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "RO",
+        "Republica România",
+        "Romania",
+        "România"
+      ],
       "regions": {
         "bucharest": {
           "canonical_name": "Bucharest",
@@ -2567,8 +2827,8 @@
             "cluj-napoca"
           ],
           "db_labels": [
-            "Cluj-Napoca, Romania",
-            "Cluj, Romania"
+            "Cluj, Romania",
+            "Cluj-Napoca, Romania"
           ]
         }
       },
@@ -2577,8 +2837,10 @@
         "description": "When user searches 'Romania', include Romanian cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Bucharest, Romania",
-          "Cluj-Napoca, Romania"
+          "Constanța, Romania",
+          "Craiova, Romania",
+          "Iași, Romania",
+          "Timișoara, Romania"
         ]
       }
     },
@@ -2588,7 +2850,12 @@
         "vn",
         "vietnamese"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Socialist Republic of Vietnam",
+        "VN",
+        "Vietnam",
+        "Việt Nam"
+      ],
       "regions": {
         "ho_chi_minh": {
           "canonical_name": "Ho Chi Minh City",
@@ -2620,8 +2887,9 @@
         "description": "When user searches 'Vietnam', include Vietnamese cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Ho Chi Minh City, Vietnam",
-          "Hanoi, Vietnam"
+          "Cần Thơ, Vietnam",
+          "Hải Phòng, Vietnam",
+          "Đà Nẵng, Vietnam"
         ]
       }
     },
@@ -2631,7 +2899,12 @@
         "id",
         "indonesian"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "ID",
+        "Indonesia",
+        "Nusantara",
+        "Republik Indonesia"
+      ],
       "regions": {
         "jakarta": {
           "canonical_name": "Jakarta",
@@ -2659,8 +2932,10 @@
         "description": "When user searches 'Indonesia', include Indonesian cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Jakarta, Indonesia",
-          "Bandung, Indonesia"
+          "Makassar, Indonesia",
+          "Medan, Indonesia",
+          "Semarang, Indonesia",
+          "Surabaya, Indonesia"
         ]
       }
     },
@@ -2671,7 +2946,12 @@
         "filipino",
         "philippine"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "PH",
+        "Philippines",
+        "Pilipinas",
+        "Republic of the Philippines"
+      ],
       "regions": {
         "manila": {
           "canonical_name": "Manila",
@@ -2683,9 +2963,9 @@
             "metro manila"
           ],
           "db_labels": [
-            "Manila, Philippines",
+            "BGC, Philippines",
             "Makati, Philippines",
-            "BGC, Philippines"
+            "Manila, Philippines"
           ]
         },
         "cebu": {
@@ -2704,8 +2984,9 @@
         "description": "When user searches 'Philippines', include Filipino cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Manila, Philippines",
-          "Cebu, Philippines"
+          "Davao City, Philippines",
+          "Quezon City, Philippines",
+          "Zamboanga City, Philippines"
         ]
       }
     },
@@ -2715,7 +2996,12 @@
         "za",
         "south african"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "RSA",
+        "Republic of South Africa",
+        "South Africa",
+        "ZA"
+      ],
       "regions": {
         "cape_town": {
           "canonical_name": "Cape Town",
@@ -2748,8 +3034,10 @@
         "description": "When user searches 'South Africa', include South African cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Cape Town, South Africa",
-          "Johannesburg, South Africa"
+          "Bloemfontein, South Africa",
+          "Durban, South Africa",
+          "Port Elizabeth, South Africa",
+          "Pretoria, South Africa"
         ]
       }
     },
@@ -2759,7 +3047,12 @@
         "ng",
         "nigerian"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Federal Republic of Nigeria",
+        "NG",
+        "Nigeria",
+        "Nijeriya"
+      ],
       "regions": {
         "lagos": {
           "canonical_name": "Lagos",
@@ -2788,7 +3081,10 @@
         "description": "When user searches 'Nigeria', include Nigerian cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Lagos, Nigeria"
+          "Benin City, Nigeria",
+          "Ibadan, Nigeria",
+          "Kano, Nigeria",
+          "Port Harcourt, Nigeria"
         ]
       }
     },
@@ -2798,7 +3094,12 @@
         "ke",
         "kenyan"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Jamhuri ya Kenya",
+        "KE",
+        "Kenya",
+        "Republic of Kenya"
+      ],
       "regions": {
         "nairobi": {
           "canonical_name": "Nairobi",
@@ -2826,7 +3127,9 @@
         "description": "When user searches 'Kenya', include Kenyan cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Nairobi, Kenya"
+          "Eldoret, Kenya",
+          "Kisumu, Kenya",
+          "Nakuru, Kenya"
         ]
       }
     },
@@ -2836,7 +3139,12 @@
         "eg",
         "egyptian"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Arab Republic of Egypt",
+        "EG",
+        "Egypt",
+        "Misr"
+      ],
       "regions": {
         "cairo": {
           "canonical_name": "Cairo",
@@ -2865,7 +3173,11 @@
         "description": "When user searches 'Egypt', include Egyptian cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Cairo, Egypt"
+          "Giza, Egypt",
+          "Luxor, Egypt",
+          "Port Said, Egypt",
+          "Shubra El Kheima, Egypt",
+          "Suez, Egypt"
         ]
       }
     },
@@ -2876,7 +3188,12 @@
         "sri lankan",
         "ceylon"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Ceylon",
+        "Democratic Socialist Republic of Sri Lanka",
+        "LK",
+        "Sri Lanka"
+      ],
       "regions": {
         "colombo": {
           "canonical_name": "Colombo",
@@ -2904,8 +3221,9 @@
         "description": "When user searches 'Sri Lanka', include Sri Lankan cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Colombo, Sri Lanka",
-          "Kandy, Sri Lanka"
+          "Galle, Sri Lanka",
+          "Jaffna, Sri Lanka",
+          "Negombo, Sri Lanka"
         ]
       }
     },
@@ -2915,7 +3233,12 @@
         "pk",
         "pakistani"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Islamic Republic of Pakistan",
+        "PK",
+        "Pakistan",
+        "Pākistān"
+      ],
       "regions": {
         "karachi": {
           "canonical_name": "Karachi",
@@ -2956,9 +3279,7 @@
         "description": "When user searches 'Pakistan', include Pakistani cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Karachi, Pakistan",
-          "Lahore, Pakistan",
-          "Islamabad, Pakistan"
+          "Faisalabad, Pakistan"
         ]
       }
     },
@@ -2968,7 +3289,11 @@
         "bd",
         "bangladeshi"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "BD",
+        "Bangladesh",
+        "People's Republic of Bangladesh"
+      ],
       "regions": {
         "dhaka": {
           "canonical_name": "Dhaka",
@@ -2989,8 +3314,8 @@
             "chattogram"
           ],
           "db_labels": [
-            "Chittagong, Bangladesh",
-            "Chattogram, Bangladesh"
+            "Chattogram, Bangladesh",
+            "Chittagong, Bangladesh"
           ]
         }
       },
@@ -2999,8 +3324,9 @@
         "description": "When user searches 'Bangladesh', include Bangladeshi cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Dhaka, Bangladesh",
-          "Chittagong, Bangladesh"
+          "Khulna, Bangladesh",
+          "Rajshahi, Bangladesh",
+          "Sylhet, Bangladesh"
         ]
       }
     },
@@ -3010,7 +3336,12 @@
         "my",
         "malaysian"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Federation of Malaysia",
+        "MY",
+        "Malaysia",
+        "Persekutuan Malaysia"
+      ],
       "regions": {
         "kuala_lumpur": {
           "canonical_name": "Kuala Lumpur",
@@ -3021,8 +3352,8 @@
             "klang valley"
           ],
           "db_labels": [
-            "Kuala Lumpur, Malaysia",
-            "KL, Malaysia"
+            "KL, Malaysia",
+            "Kuala Lumpur, Malaysia"
           ]
         },
         "penang": {
@@ -3033,8 +3364,8 @@
             "george town"
           ],
           "db_labels": [
-            "Penang, Malaysia",
-            "George Town, Malaysia"
+            "George Town, Malaysia",
+            "Penang, Malaysia"
           ]
         },
         "cyberjaya": {
@@ -3054,9 +3385,9 @@
         "description": "When user searches 'Malaysia', include Malaysian cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Kuala Lumpur, Malaysia",
-          "Penang, Malaysia",
-          "Cyberjaya, Malaysia"
+          "Ipoh, Malaysia",
+          "Petaling Jaya, Malaysia",
+          "Shah Alam, Malaysia"
         ]
       }
     },
@@ -3066,7 +3397,12 @@
         "th",
         "thai"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Kingdom of Thailand",
+        "Prathet Thai",
+        "TH",
+        "Thailand"
+      ],
       "regions": {
         "bangkok": {
           "canonical_name": "Bangkok",
@@ -3107,9 +3443,9 @@
         "description": "When user searches 'Thailand', include Thai cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Bangkok, Thailand",
-          "Chiang Mai, Thailand",
-          "Phuket, Thailand"
+          "Hat Yai, Thailand",
+          "Pattaya, Thailand",
+          "Udon Thani, Thailand"
         ]
       }
     },
@@ -3120,7 +3456,11 @@
         "nepali",
         "nepalese"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Federal Democratic Republic of Nepal",
+        "NP",
+        "Nepal"
+      ],
       "regions": {
         "kathmandu": {
           "canonical_name": "Kathmandu",
@@ -3139,7 +3479,10 @@
         "description": "When user searches 'Nepal', include Nepali cities",
         "includes_all_regions": true,
         "db_labels": [
-          "Kathmandu, Nepal"
+          "Bharatpur, Nepal",
+          "Biratnagar, Nepal",
+          "Lalitpur, Nepal",
+          "Pokhara, Nepal"
         ]
       }
     },
@@ -3151,7 +3494,12 @@
         "osterreich",
         "österreich"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "AT",
+        "Autriche",
+        "Republic of Austria",
+        "Österreich"
+      ],
       "regions": {
         "vienna": {
           "canonical_name": "Vienna",
@@ -3161,9 +3509,9 @@
           ],
           "db_labels": [
             "Vienna, Austria",
-            "Wien, Österreich",
+            "Vienna, Wien, Austria",
             "Wien, Austria",
-            "Vienna, Wien, Austria"
+            "Wien, Österreich"
           ]
         },
         "graz": {
@@ -3173,8 +3521,8 @@
           ],
           "db_labels": [
             "Graz, Austria",
-            "Graz, Styria, Austria",
-            "Graz, Steiermark, Austria"
+            "Graz, Steiermark, Austria",
+            "Graz, Styria, Austria"
           ]
         },
         "linz": {
@@ -3184,8 +3532,8 @@
           ],
           "db_labels": [
             "Linz, Austria",
-            "Linz, Upper Austria, Austria",
-            "Linz, Oberösterreich, Austria"
+            "Linz, Oberösterreich, Austria",
+            "Linz, Upper Austria, Austria"
           ]
         },
         "salzburg": {
@@ -3205,19 +3553,14 @@
           ],
           "db_labels": [
             "Innsbruck, Austria",
-            "Innsbruck, Tyrol, Austria",
-            "Innsbruck, Tirol, Austria"
+            "Innsbruck, Tirol, Austria",
+            "Innsbruck, Tyrol, Austria"
           ]
         }
       },
       "country_code": "AT",
       "country_mapping": {
         "db_labels": [
-          "Vienna, Austria",
-          "Graz, Austria",
-          "Linz, Austria",
-          "Salzburg, Austria",
-          "Innsbruck, Austria",
           "Austria"
         ]
       }
@@ -3230,7 +3573,12 @@
         "belgique",
         "belgië"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "BE",
+        "Belgique",
+        "België",
+        "Kingdom of Belgium"
+      ],
       "regions": {
         "brussels": {
           "canonical_name": "Brussels",
@@ -3241,9 +3589,9 @@
           ],
           "db_labels": [
             "Brussels, Belgium",
-            "Bruxelles, Belgique",
             "Brussels, Brussels Capital, Belgium",
-            "Brussels, Brussels-Capital Region, Belgium"
+            "Brussels, Brussels-Capital Region, Belgium",
+            "Bruxelles, Belgique"
           ]
         },
         "antwerp": {
@@ -3267,9 +3615,9 @@
             "gand"
           ],
           "db_labels": [
+            "Gent, België",
             "Ghent, Belgium",
-            "Ghent, Flanders, Belgium",
-            "Gent, België"
+            "Ghent, Flanders, Belgium"
           ]
         },
         "leuven": {
@@ -3287,12 +3635,8 @@
       "country_code": "BE",
       "country_mapping": {
         "db_labels": [
-          "Brussels, Belgium",
-          "Antwerp, Belgium",
-          "Ghent, Belgium",
-          "Leuven, Belgium",
-          "Bruges, Belgium",
-          "Belgium"
+          "Belgium",
+          "Bruges, Belgium"
         ]
       }
     },
@@ -3304,7 +3648,12 @@
         "ksa",
         "kingdom of saudi arabia"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "KSA",
+        "Kingdom of Saudi Arabia",
+        "SA",
+        "Saudi Arabia"
+      ],
       "regions": {
         "riyadh": {
           "canonical_name": "Riyadh",
@@ -3332,8 +3681,9 @@
       "country_mapping": {
         "includes_all_regions": true,
         "db_labels": [
-          "Riyadh, Saudi Arabia",
-          "Jeddah, Saudi Arabia"
+          "Dammam, Saudi Arabia",
+          "Mecca, Saudi Arabia",
+          "Medina, Saudi Arabia"
         ]
       }
     },
@@ -3343,7 +3693,11 @@
         "qa",
         "qatari"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "QA",
+        "Qatar",
+        "State of Qatar"
+      ],
       "regions": {
         "doha": {
           "canonical_name": "Doha",
@@ -3360,7 +3714,10 @@
       "country_mapping": {
         "includes_all_regions": true,
         "db_labels": [
-          "Doha, Qatar"
+          "Al Khor, Qatar",
+          "Al Rayyan, Qatar",
+          "Al Wakrah, Qatar",
+          "Umm Salal, Qatar"
         ]
       }
     },
@@ -3371,7 +3728,11 @@
         "turkish",
         "turkiye"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Republic of Turkey",
+        "Turkey",
+        "Türkiye"
+      ],
       "regions": {
         "istanbul": {
           "canonical_name": "Istanbul",
@@ -3408,8 +3769,9 @@
       "country_mapping": {
         "includes_all_regions": true,
         "db_labels": [
-          "Istanbul, Turkey",
-          "Ankara, Turkey"
+          "Adana, Turkey",
+          "Bursa, Turkey",
+          "Gaziantep, Turkey"
         ]
       }
     },
@@ -3420,7 +3782,10 @@
         "greek",
         "hellas"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Greece",
+        "Hellenic Republic"
+      ],
       "regions": {
         "athens": {
           "canonical_name": "Athens",
@@ -3437,7 +3802,11 @@
       "country_mapping": {
         "includes_all_regions": true,
         "db_labels": [
-          "Athens, Greece"
+          "Heraklion, Greece",
+          "Larissa, Greece",
+          "Patras, Greece",
+          "Rhodes, Greece",
+          "Thessaloniki, Greece"
         ]
       }
     },
@@ -3447,7 +3816,12 @@
         "hu",
         "hungarian"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "HU",
+        "Hungary",
+        "Magyarország",
+        "Republic of Hungary"
+      ],
       "regions": {
         "budapest": {
           "canonical_name": "Budapest",
@@ -3464,7 +3838,11 @@
       "country_mapping": {
         "includes_all_regions": true,
         "db_labels": [
-          "Budapest, Hungary"
+          "Debrecen, Hungary",
+          "Győr, Hungary",
+          "Miskolc, Hungary",
+          "Pécs, Hungary",
+          "Szeged, Hungary"
         ]
       }
     },
@@ -3474,7 +3852,12 @@
         "ua",
         "ukrainian"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Republic of Ukraine",
+        "The Ukraine",
+        "UA",
+        "Ukraine"
+      ],
       "regions": {
         "kyiv": {
           "canonical_name": "Kyiv",
@@ -3484,8 +3867,8 @@
             "kiev"
           ],
           "db_labels": [
-            "Kyiv, Ukraine",
-            "Kiev, Ukraine"
+            "Kiev, Ukraine",
+            "Kyiv, Ukraine"
           ]
         },
         "lviv": {
@@ -3503,8 +3886,9 @@
       "country_mapping": {
         "includes_all_regions": true,
         "db_labels": [
-          "Kyiv, Ukraine",
-          "Lviv, Ukraine"
+          "Dnipro, Ukraine",
+          "Kharkiv, Ukraine",
+          "Odesa, Ukraine"
         ]
       }
     },
@@ -3515,7 +3899,12 @@
         "kiwi",
         "aotearoa"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Aotearoa",
+        "Aotearoa New Zealand",
+        "NZ",
+        "New Zealand"
+      ],
       "regions": {
         "auckland": {
           "canonical_name": "Auckland",
@@ -3542,8 +3931,10 @@
       "country_mapping": {
         "includes_all_regions": true,
         "db_labels": [
-          "Auckland, New Zealand",
-          "Wellington, New Zealand"
+          "Christchurch, New Zealand",
+          "Dunedin, New Zealand",
+          "Hamilton, New Zealand",
+          "Tauranga, New Zealand"
         ]
       }
     },
@@ -3553,7 +3944,12 @@
         "pe",
         "peruvian"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "PE",
+        "Peru",
+        "Perú",
+        "Republic of Peru"
+      ],
       "regions": {
         "lima": {
           "canonical_name": "Lima",
@@ -3570,7 +3966,10 @@
       "country_mapping": {
         "includes_all_regions": true,
         "db_labels": [
-          "Lima, Peru"
+          "Arequipa, Peru",
+          "Chiclayo, Peru",
+          "Piura, Peru",
+          "Trujillo, Peru"
         ]
       }
     },
@@ -3580,7 +3979,11 @@
         "cr",
         "costa rican"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "CR",
+        "Costa Rica",
+        "Republic of Costa Rica"
+      ],
       "regions": {
         "san_jose": {
           "canonical_name": "San José",
@@ -3590,8 +3993,8 @@
             "san josé"
           ],
           "db_labels": [
-            "San José, Costa Rica",
-            "San Jose, Costa Rica"
+            "San Jose, Costa Rica",
+            "San José, Costa Rica"
           ]
         }
       },
@@ -3599,7 +4002,10 @@
       "country_mapping": {
         "includes_all_regions": true,
         "db_labels": [
-          "San José, Costa Rica"
+          "Alajuela, Costa Rica",
+          "Cartago, Costa Rica",
+          "Heredia, Costa Rica",
+          "Liberia, Costa Rica"
         ]
       }
     },
@@ -3609,7 +4015,12 @@
         "ma",
         "moroccan"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Al-Maghrib",
+        "Kingdom of Morocco",
+        "MA",
+        "Morocco"
+      ],
       "regions": {
         "casablanca": {
           "canonical_name": "Casablanca",
@@ -3636,8 +4047,9 @@
       "country_mapping": {
         "includes_all_regions": true,
         "db_labels": [
-          "Casablanca, Morocco",
-          "Rabat, Morocco"
+          "Fes, Morocco",
+          "Marrakech, Morocco",
+          "Tangier, Morocco"
         ]
       }
     },
@@ -3647,7 +4059,11 @@
         "gh",
         "ghanaian"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "GH",
+        "Ghana",
+        "Republic of Ghana"
+      ],
       "regions": {
         "accra": {
           "canonical_name": "Accra",
@@ -3664,7 +4080,11 @@
       "country_mapping": {
         "includes_all_regions": true,
         "db_labels": [
-          "Accra, Ghana"
+          "Cape Coast, Ghana",
+          "Ho, Ghana",
+          "Kumasi, Ghana",
+          "Sekondi-Takoradi, Ghana",
+          "Tamale, Ghana"
         ]
       }
     },
@@ -3674,7 +4094,11 @@
         "rw",
         "rwandan"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "RW",
+        "Republic of Rwanda",
+        "Rwanda"
+      ],
       "regions": {
         "kigali": {
           "canonical_name": "Kigali",
@@ -3691,7 +4115,10 @@
       "country_mapping": {
         "includes_all_regions": true,
         "db_labels": [
-          "Kigali, Rwanda"
+          "Huye, Rwanda",
+          "Muhanga, Rwanda",
+          "Musanze, Rwanda",
+          "Rubavu, Rwanda"
         ]
       }
     },
@@ -3701,7 +4128,12 @@
         "et",
         "ethiopian"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "ET",
+        "Ethiopia",
+        "Federal Democratic Republic of Ethiopia",
+        "ʾĪtyōṗṗyā"
+      ],
       "regions": {
         "addis_ababa": {
           "canonical_name": "Addis Ababa",
@@ -3719,7 +4151,11 @@
       "country_mapping": {
         "includes_all_regions": true,
         "db_labels": [
-          "Addis Ababa, Ethiopia"
+          "Awasa, Ethiopia",
+          "Bahir Dar, Ethiopia",
+          "Dire Dawa, Ethiopia",
+          "Gondar, Ethiopia",
+          "Mekelle, Ethiopia"
         ]
       }
     },
@@ -3729,7 +4165,12 @@
         "lu",
         "luxembourgish"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Grand Duchy of Luxembourg",
+        "LU",
+        "Luxembourg",
+        "Lëtzebuerg"
+      ],
       "regions": {
         "luxembourg_city": {
           "canonical_name": "Luxembourg City",
@@ -3747,7 +4188,10 @@
       "country_mapping": {
         "includes_all_regions": true,
         "db_labels": [
-          "Luxembourg City, Luxembourg"
+          "Differdange, Luxembourg",
+          "Dudelange, Luxembourg",
+          "Esch-sur-Alzette, Luxembourg",
+          "Ettelbruck, Luxembourg"
         ]
       }
     },
@@ -3758,7 +4202,12 @@
         "cambodian",
         "khmer"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Cambodia",
+        "KH",
+        "Kampuchea",
+        "Kingdom of Cambodia"
+      ],
       "regions": {
         "phnom_penh": {
           "canonical_name": "Phnom Penh",
@@ -3775,7 +4224,10 @@
       "country_mapping": {
         "includes_all_regions": true,
         "db_labels": [
-          "Phnom Penh, Cambodia"
+          "Battambang, Cambodia",
+          "Kampong Cham, Cambodia",
+          "Siem Reap, Cambodia",
+          "Sihanoukville, Cambodia"
         ]
       }
     },
@@ -3786,7 +4238,11 @@
         "sn",
         "senegalese"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Republic of Senegal",
+        "SN",
+        "Senegal"
+      ],
       "regions": {
         "dakar": {
           "canonical_name": "Dakar",
@@ -3809,7 +4265,11 @@
         "na",
         "namibian"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "NA",
+        "Namibia",
+        "Republic of Namibia"
+      ],
       "regions": {
         "windhoek": {
           "canonical_name": "Windhoek",
@@ -3831,7 +4291,12 @@
         "lt",
         "lithuanian"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "LT",
+        "Lietuva",
+        "Lithuania",
+        "Republic of Lithuania"
+      ],
       "regions": {
         "vilnius": {
           "canonical_name": "Vilnius",
@@ -3864,7 +4329,12 @@
         "ee",
         "estonian"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "EE",
+        "Eesti",
+        "Estonia",
+        "Republic of Estonia"
+      ],
       "regions": {
         "tallinn": {
           "canonical_name": "Tallinn",
@@ -3897,7 +4367,12 @@
         "lv",
         "latvian"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "LV",
+        "Latvia",
+        "Latvija",
+        "Republic of Latvia"
+      ],
       "regions": {
         "riga": {
           "canonical_name": "Riga",
@@ -3918,7 +4393,12 @@
         "bg",
         "bulgarian"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "BG",
+        "Bulgaria",
+        "Bǎlgariya",
+        "Republic of Bulgaria"
+      ],
       "regions": {
         "sofia": {
           "canonical_name": "Sofia",
@@ -3939,7 +4419,11 @@
         "rs",
         "serbian"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "RS",
+        "Republic of Serbia",
+        "Serbia"
+      ],
       "regions": {
         "belgrade": {
           "canonical_name": "Belgrade",
@@ -3961,7 +4445,12 @@
         "hr",
         "croatian"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Croatia",
+        "HR",
+        "Hrvatska",
+        "Republic of Croatia"
+      ],
       "regions": {
         "zagreb": {
           "canonical_name": "Zagreb",
@@ -3982,7 +4471,12 @@
         "si",
         "slovenian"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Republic of Slovenia",
+        "SI",
+        "Slovenia",
+        "Slovenija"
+      ],
       "regions": {
         "ljubljana": {
           "canonical_name": "Ljubljana",
@@ -4003,7 +4497,12 @@
         "kz",
         "kazakh"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "KZ",
+        "Kazakhstan",
+        "Qazaqstan",
+        "Republic of Kazakhstan"
+      ],
       "regions": {
         "almaty": {
           "canonical_name": "Almaty",
@@ -4037,7 +4536,12 @@
         "uz",
         "uzbek"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "O‘zbekiston",
+        "Republic of Uzbekistan",
+        "UZ",
+        "Uzbekistan"
+      ],
       "regions": {
         "tashkent": {
           "canonical_name": "Tashkent",
@@ -4056,7 +4560,11 @@
       "synonyms": [
         "africa"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Africa",
+        "African Continent",
+        "Afrique"
+      ],
       "regions": {
         "lagos": {
           "canonical_name": "Lagos",
@@ -4070,7 +4578,10 @@
             "west africa"
           ],
           "db_labels": [
-            "Lagos, Nigeria"
+            "Ikeja, Lagos, Nigeria",
+            "Lagos, Lagos State, Nigeria",
+            "Victoria Island, Lagos, Nigeria",
+            "Yaba, Lagos, Nigeria"
           ]
         },
         "nairobi": {
@@ -4084,7 +4595,9 @@
             "east africa"
           ],
           "db_labels": [
-            "Nairobi, Kenya"
+            "Gigiri, Nairobi, Kenya",
+            "Karen, Nairobi, Kenya",
+            "Nairobi, Nairobi County, Kenya"
           ]
         },
         "cape_town": {
@@ -4097,7 +4610,10 @@
             "south africa"
           ],
           "db_labels": [
-            "Cape Town, South Africa"
+            "Cape Town, Western Cape, South Africa",
+            "Claremont, Cape Town, South Africa",
+            "Constantia, Cape Town, South Africa",
+            "Sea Point, Cape Town, South Africa"
           ]
         },
         "cairo": {
@@ -4110,7 +4626,9 @@
             "north africa"
           ],
           "db_labels": [
-            "Cairo, Egypt"
+            "Cairo, Cairo Governorate, Egypt",
+            "Heliopolis, Cairo, Egypt",
+            "Maadi, Cairo, Egypt"
           ]
         },
         "accra": {
@@ -4123,7 +4641,10 @@
             "west africa"
           ],
           "db_labels": [
-            "Accra, Ghana"
+            "Accra, Greater Accra Region, Ghana",
+            "Labadi, Accra, Ghana",
+            "Osu, Accra, Ghana",
+            "Tema, Ghana"
           ]
         },
         "johannesburg": {
@@ -4136,7 +4657,9 @@
             "south africa"
           ],
           "db_labels": [
-            "Johannesburg, South Africa"
+            "Johannesburg, Gauteng, South Africa",
+            "Rosebank, Johannesburg, South Africa",
+            "Sandton, Johannesburg, South Africa"
           ]
         }
       }
@@ -4146,7 +4669,11 @@
       "synonyms": [
         "latin america"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "América Latina",
+        "LatAm",
+        "Latin America"
+      ],
       "regions": {
         "medellin": {
           "canonical_name": "Medellín",
@@ -4159,8 +4686,9 @@
             "south america"
           ],
           "db_labels": [
-            "Medellín, Colombia",
-            "Medellin, Colombia"
+            "Antioquia, Colombia",
+            "Medellín, Antioquia, Colombia",
+            "Medellín, CO"
           ]
         },
         "buenos_aires": {
@@ -4173,7 +4701,10 @@
             "argentina"
           ],
           "db_labels": [
-            "Buenos Aires, Argentina"
+            "Argentina's Capital",
+            "Buenos Aires City, Argentina",
+            "Buenos Aires, Capital Federal, Argentina",
+            "Ciudad de Buenos Aires, Argentina"
           ]
         },
         "bogota": {
@@ -4186,8 +4717,10 @@
             "colombia"
           ],
           "db_labels": [
-            "Bogotá, Colombia",
-            "Bogota, Colombia"
+            "Bogota, COL",
+            "Bogotá, Distrito Capital, Colombia",
+            "Colombia's Capital City",
+            "Distrito Capital, Colombia"
           ]
         },
         "santiago": {
@@ -4199,7 +4732,9 @@
             "chile"
           ],
           "db_labels": [
-            "Santiago, Chile"
+            "Santiago Metropolitan Region, Chile",
+            "Santiago de Chile, Chile",
+            "Santiago, RMCL"
           ]
         },
         "lima": {
@@ -4211,7 +4746,9 @@
             "peru"
           ],
           "db_labels": [
-            "Lima, Peru"
+            "Lima Province, Peru",
+            "Lima, LIMA, Peru",
+            "Peru's Capital City"
           ]
         },
         "guadalajara": {
@@ -4224,7 +4761,9 @@
             "mexico"
           ],
           "db_labels": [
-            "Guadalajara, Mexico"
+            "GDL, Mexico",
+            "Guadalajara, Jalisco, Mexico",
+            "Jalisco, Mexico"
           ]
         }
       }
@@ -4234,7 +4773,11 @@
       "synonyms": [
         "southeast asia"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "ASEAN Region",
+        "SEA",
+        "Southeast Asia"
+      ],
       "regions": {
         "ho_chi_minh_city": {
           "canonical_name": "Ho Chi Minh City",
@@ -4248,8 +4791,8 @@
             "vietnam"
           ],
           "db_labels": [
-            "Ho Chi Minh City, Vietnam",
-            "Saigon, Vietnam"
+            "Ho Chi Minh, Vietnam",
+            "Thành phố Hồ Chí Minh, Vietnam"
           ]
         },
         "jakarta": {
@@ -4262,7 +4805,10 @@
             "indonesia"
           ],
           "db_labels": [
-            "Jakarta, Indonesia"
+            "DKI Jakarta, Indonesia",
+            "Indonesia's Capital",
+            "Jakarta Raya, Indonesia",
+            "Jakarta, Daerah Khusus Ibu Kota Jakarta, Indonesia"
           ]
         },
         "kuala_lumpur": {
@@ -4275,7 +4821,8 @@
             "malaysia"
           ],
           "db_labels": [
-            "Kuala Lumpur, Malaysia"
+            "Kuala Lumpur, Federal Territory of Kuala Lumpur, Malaysia",
+            "Wilayah Persekutuan Kuala Lumpur, Malaysia"
           ]
         },
         "bangkok": {
@@ -4288,7 +4835,10 @@
             "thailand"
           ],
           "db_labels": [
-            "Bangkok, Thailand"
+            "Bangkok, Krung Thep Maha Nakhon, Thailand",
+            "Bangkok, TH",
+            "Krung Thep Maha Nakhon, Thailand",
+            "Thailand's Capital"
           ]
         },
         "manila": {
@@ -4301,8 +4851,10 @@
             "philippines"
           ],
           "db_labels": [
-            "Manila, Philippines",
-            "Makati, Philippines"
+            "Manila, Metro Manila, Philippines",
+            "Metro Manila, Philippines",
+            "National Capital Region, Philippines",
+            "Philippines Capital"
           ]
         },
         "hanoi": {
@@ -4314,7 +4866,9 @@
             "vietnam"
           ],
           "db_labels": [
-            "Hanoi, Vietnam"
+            "Hanoi Capital Region, Vietnam",
+            "Hà Nội, Vietnam",
+            "Vietnam's Capital"
           ]
         }
       }
@@ -4324,7 +4878,11 @@
       "synonyms": [
         "south asia"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "SAARC Region",
+        "South Asia",
+        "Southern Asia"
+      ],
       "regions": {
         "pune": {
           "canonical_name": "Pune",
@@ -4337,7 +4895,9 @@
             "maharashtra"
           ],
           "db_labels": [
-            "Pune, India"
+            "Maharashtra, India",
+            "Pune District, India",
+            "Pune, Maharashtra, India"
           ]
         },
         "hyderabad": {
@@ -4352,7 +4912,9 @@
             "telangana"
           ],
           "db_labels": [
-            "Hyderabad, India"
+            "Cyberabad, India",
+            "Hyderabad, Telangana, India",
+            "Telangana, India"
           ]
         },
         "chennai": {
@@ -4366,7 +4928,9 @@
             "tamil nadu"
           ],
           "db_labels": [
-            "Chennai, India"
+            "Chennai, Tamil Nadu, India",
+            "Madras, India",
+            "Tamil Nadu, India"
           ]
         },
         "ahmedabad": {
@@ -4379,7 +4943,10 @@
             "gujarat"
           ],
           "db_labels": [
-            "Ahmedabad, India"
+            "Ahmedabad District, India",
+            "Ahmedabad, GJ, India",
+            "Ahmedabad, Gujarat, India",
+            "Gujarat, India"
           ]
         },
         "kolkata": {
@@ -4393,7 +4960,9 @@
             "west bengal"
           ],
           "db_labels": [
-            "Kolkata, India"
+            "Calcutta, India",
+            "Kolkata, West Bengal, India",
+            "West Bengal, India"
           ]
         },
         "dhaka": {
@@ -4405,7 +4974,10 @@
             "bangladesh"
           ],
           "db_labels": [
-            "Dhaka, Bangladesh"
+            "Bangladesh's Capital",
+            "Dhaka Division, Bangladesh",
+            "Dhaka, BD",
+            "Dhaka, Dhaka Division, Bangladesh"
           ]
         }
       }
@@ -4415,7 +4987,12 @@
       "synonyms": [
         "middle east extended"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Greater Middle East",
+        "MENA Region",
+        "Middle East & North Africa",
+        "Middle East Extended"
+      ],
       "regions": {
         "riyadh": {
           "canonical_name": "Riyadh",
@@ -4427,7 +5004,9 @@
             "ksa"
           ],
           "db_labels": [
-            "Riyadh, Saudi Arabia"
+            "Kingdom of Saudi Arabia Capital",
+            "Riyadh Province, Saudi Arabia",
+            "Riyadh Region, Saudi Arabia"
           ]
         },
         "doha": {
@@ -4439,7 +5018,10 @@
             "qatar"
           ],
           "db_labels": [
-            "Doha, Qatar"
+            "Ad Dawhah, Qatar",
+            "Doha, Ad Dawhah, Qatar",
+            "Doha, QA",
+            "Qatar's Capital"
           ]
         }
       }
@@ -4449,7 +5031,11 @@
       "synonyms": [
         "eastern europe"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "E. Europe",
+        "East Europe",
+        "Eastern Europe"
+      ],
       "regions": {
         "bucharest": {
           "canonical_name": "Bucharest",
@@ -4460,7 +5046,9 @@
             "romania"
           ],
           "db_labels": [
-            "Bucharest, Romania"
+            "Bucharest Municipality, Romania",
+            "Bucuresti, Romania",
+            "București, România"
           ]
         },
         "sofia": {
@@ -4472,7 +5060,9 @@
             "bulgaria"
           ],
           "db_labels": [
-            "Sofia, Bulgaria"
+            "Sofia, Sofia Province, Bulgaria",
+            "Sofiya, Bulgaria",
+            "София, България"
           ]
         },
         "belgrade": {
@@ -4484,7 +5074,10 @@
             "serbia"
           ],
           "db_labels": [
-            "Belgrade, Serbia"
+            "Belgrade, Central Serbia, Serbia",
+            "Belgrade, Republic of Serbia",
+            "Beograd, Republika Srbija",
+            "Beograd, Serbia"
           ]
         },
         "zagreb": {
@@ -4496,7 +5089,8 @@
             "croatia"
           ],
           "db_labels": [
-            "Zagreb, Croatia"
+            "Zagreb, Grad Zagreb, Croatia",
+            "Zagreb, Republika Hrvatska"
           ]
         }
       }
@@ -4517,7 +5111,12 @@
         "fully remote",
         "100% remote"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Anywhere",
+        "Location Independent",
+        "WFH",
+        "Work From Home"
+      ],
       "database_behavior": "no_location_filter"
     },
     "global_tech_hubs": {
@@ -4534,16 +5133,10 @@
         "innovation"
       ],
       "db_labels": [
-        "San Francisco, CA, USA",
-        "New York, NY, USA",
-        "London, UK",
-        "Berlin, Germany",
-        "Tel Aviv, Israel",
-        "Singapore",
-        "Bangalore, India",
-        "Tokyo, Japan",
-        "Sydney, Australia",
-        "Toronto, ON, Canada"
+        "Silicon Valley",
+        "London Tech City",
+        "Tel Aviv Tech Hub",
+        "Shenzhen Tech Hub"
       ]
     },
     "emerging_tech_hubs": {
@@ -4558,13 +5151,9 @@
         "new tech"
       ],
       "db_labels": [
-        "Austin, TX, USA",
-        "Denver, CO, USA",
-        "Dublin, Ireland",
-        "Barcelona, Spain",
-        "Amsterdam, Netherlands",
-        "Stockholm, Sweden",
-        "Helsinki, Finland"
+        "Kigali Innovation City",
+        "Tallinn Digital Hub",
+        "Lisbon Tech Hub"
       ]
     },
     "fintech_hubs": {
@@ -4578,13 +5167,7 @@
         "financial tech"
       ],
       "db_labels": [
-        "London, UK",
-        "New York, NY, USA",
-        "Singapore",
-        "Hong Kong",
-        "Zurich, Switzerland",
-        "Frankfurt, Germany",
-        "Toronto, ON, Canada"
+        "New York City, NY, USA"
       ]
     },
     "european_union": {
@@ -4597,14 +5180,9 @@
         "european"
       ],
       "db_labels": [
-        "London, UK",
-        "Berlin, Germany",
-        "Paris, France",
-        "Amsterdam, Netherlands",
-        "Stockholm, Sweden",
-        "Dublin, Ireland",
-        "Barcelona, Spain",
-        "Milan, Italy"
+        "EU",
+        "European Union",
+        "Brussels, Belgium"
       ]
     },
     "asia_pacific": {
@@ -4616,13 +5194,8 @@
         "asia-pacific"
       ],
       "db_labels": [
-        "Singapore",
-        "Tokyo, Japan",
-        "Seoul, South Korea",
-        "Hong Kong",
-        "Sydney, Australia",
-        "Bangalore, India",
-        "Mumbai, India"
+        "APAC",
+        "Asia-Pacific Region"
       ]
     },
     "nordics": {
@@ -4635,10 +5208,7 @@
         "nordic"
       ],
       "db_labels": [
-        "Stockholm, Sweden",
-        "Copenhagen, Denmark",
-        "Helsinki, Finland",
-        "Oslo, Norway"
+        "Reykjavik, Iceland"
       ]
     },
     "latam": {
@@ -4652,12 +5222,8 @@
         "latin"
       ],
       "db_labels": [
-        "São Paulo, Brazil",
-        "Mexico City, Mexico",
-        "Buenos Aires, Argentina",
-        "Bogotá, Colombia",
-        "Santiago, Chile",
-        "Lima, Peru"
+        "LATAM",
+        "Latin American Region"
       ]
     },
     "mena": {
@@ -4671,13 +5237,7 @@
         "gcc"
       ],
       "db_labels": [
-        "Dubai, UAE",
-        "Tel Aviv, Israel",
-        "Cairo, Egypt",
-        "Riyadh, Saudi Arabia",
-        "Doha, Qatar",
-        "Istanbul, Turkey",
-        "Casablanca, Morocco"
+        "Amman, Jordan"
       ]
     },
     "africa_tech": {
@@ -4691,14 +5251,8 @@
         "africa"
       ],
       "db_labels": [
-        "Lagos, Nigeria",
-        "Nairobi, Kenya",
-        "Cape Town, South Africa",
-        "Johannesburg, South Africa",
-        "Cairo, Egypt",
-        "Accra, Ghana",
-        "Kigali, Rwanda",
-        "Addis Ababa, Ethiopia"
+        "African Tech Ecosystem",
+        "Sub-Saharan Tech Hub"
       ]
     },
     "southeast_asia": {
@@ -4710,12 +5264,7 @@
         "asean"
       ],
       "db_labels": [
-        "Singapore",
-        "Jakarta, Indonesia",
-        "Bangkok, Thailand",
-        "Ho Chi Minh City, Vietnam",
-        "Manila, Philippines",
-        "Kuala Lumpur, Malaysia"
+        "Cebu City, Philippines"
       ]
     },
     "south_asia": {
@@ -4728,17 +5277,8 @@
         "subcontinent"
       ],
       "db_labels": [
-        "Bangalore, India",
-        "Mumbai, India",
-        "New Delhi, India",
-        "Hyderabad, India",
-        "Pune, India",
-        "Chennai, India",
-        "Karachi, Pakistan",
-        "Lahore, Pakistan",
-        "Dhaka, Bangladesh",
-        "Colombo, Sri Lanka",
-        "Kathmandu, Nepal"
+        "South Asian Region",
+        "Indian Subcontinent"
       ]
     },
     "biotech_hubs": {
@@ -4753,12 +5293,7 @@
         "pharma"
       ],
       "db_labels": [
-        "Boston, MA, USA",
-        "San Francisco, CA, USA",
-        "San Diego, CA, USA",
-        "Cambridge, UK",
-        "Basel, Switzerland",
-        "Singapore"
+        "San Diego, CA, USA"
       ]
     },
     "gaming_hubs": {
@@ -4771,12 +5306,8 @@
         "gaming"
       ],
       "db_labels": [
-        "Los Angeles, CA, USA",
-        "Tokyo, Japan",
-        "Montreal, QC, Canada",
-        "Stockholm, Sweden",
-        "Seoul, South Korea",
-        "Warsaw, Poland"
+        "Gaming Hub",
+        "Game Development Center"
       ]
     },
     "hardware_manufacturing": {
@@ -4790,11 +5321,9 @@
         "manufacturing"
       ],
       "db_labels": [
-        "Shenzhen, China",
-        "Taipei, Taiwan",
-        "Seoul, South Korea",
-        "Munich, Germany",
-        "Tokyo, Japan"
+        "Detroit, MI, USA",
+        "Hsinchu, Taiwan",
+        "Suzhou, China"
       ]
     },
     "hybrid_work": {
@@ -4807,7 +5336,11 @@
         "flex work",
         "part remote"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "Hybrid",
+        "Hybrid Work",
+        "Remote/Hybrid"
+      ],
       "database_behavior": "flexible_location"
     },
     "remote_global": {
@@ -4824,12 +5357,12 @@
         "wfh"
       ],
       "db_labels": [
-        "Remote",
+        "Asgard, VH",
         "Global",
         "Planet Earth",
-        "Worldwide",
-        "Asgard, VH",
-        "United States, Fully Remote"
+        "Remote",
+        "United States, Fully Remote",
+        "Worldwide"
       ],
       "database_behavior": "location_agnostic"
     },
@@ -4843,7 +5376,12 @@
         "in office",
         "office based"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "In-Office",
+        "On-site",
+        "On-site Work",
+        "Onsite"
+      ],
       "database_behavior": "requires_location"
     },
     "dach": {
@@ -4856,11 +5394,8 @@
         "german-speaking europe"
       ],
       "db_labels": [
-        "Berlin, Germany",
-        "Munich, Germany",
-        "Frankfurt, Germany",
-        "Vienna, Austria",
-        "Zurich, Switzerland"
+        "DACH",
+        "Germany-Austria-Switzerland Region"
       ]
     }
   },
@@ -4871,7 +5406,13 @@
         "emea",
         "europe middle east africa"
       ],
-      "db_labels": []
+      "db_labels": [
+        "EMEA",
+        "EMEA Region",
+        "EU, ME & Africa",
+        "Europe, Middle East & Africa",
+        "Europe, Middle East, Africa"
+      ]
     },
     "north_america": {
       "canonical_name": "North America",
@@ -4879,7 +5420,12 @@
         "north america",
         "na"
       ],
-      "db_labels": []
+      "db_labels": [
+        "North American Region",
+        "Northern America",
+        "USA & Canada",
+        "United States and Canada"
+      ]
     },
     "asia": {
       "canonical_name": "ASIA",
@@ -4887,7 +5433,13 @@
         "asia",
         "asian markets"
       ],
-      "db_labels": []
+      "db_labels": [
+        "APAC",
+        "Asia",
+        "Asia Region",
+        "Asia-Pacific",
+        "Asian Markets"
+      ]
     },
     "europe": {
       "canonical_name": "Europe",
@@ -4898,7 +5450,9 @@
         "western europe",
         "eastern europe"
       ],
-      "db_labels": [],
+      "db_labels": [
+        "St. Petersburg, Russia"
+      ],
       "included_countries": [
         "united_kingdom",
         "germany",
