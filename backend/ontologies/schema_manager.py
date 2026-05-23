@@ -197,31 +197,31 @@ class IndustrySchemaManager:
                         synonyms=subcat_synonyms
                     )
         
-        # Cross-sector keyword fuzzy matching
+        # Cross-sector synonym fuzzy matching (substring)
         for theme_key, theme_data in cross_sector_themes.items():
-            # Check main theme keywords
-            theme_keywords = theme_data.get('keywords', [])
-            if any(keyword.lower() in term_lower for keyword in theme_keywords if len(keyword) > 2):
+            # Check main theme synonyms via substring
+            theme_synonyms = theme_data.get('synonyms', [])
+            if any(syn.lower() in term_lower for syn in theme_synonyms if len(syn) > 2):
                 return NormalizationResult(
                     normalized=theme_data.get('canonical_name', ''),
                     original=original_term,
                     confidence=0.80,
                     method='cross_sector_keyword_match',
-                    synonyms=theme_data.get('synonyms', [])
+                    synonyms=theme_synonyms
                 )
-            
-            # Check subcategory keywords
+
+            # Check subcategory synonyms via substring
             subcategories = theme_data.get('subcategories', {})
             for subcat_key, subcat_data in subcategories.items():
-                keywords = subcat_data.get('keywords', [])
-                if any(keyword.lower() in term_lower for keyword in keywords if len(keyword) > 2):
+                subcat_syns = subcat_data.get('synonyms', [])
+                if any(syn.lower() in term_lower for syn in subcat_syns if len(syn) > 2):
                     return NormalizationResult(
                         normalized=subcat_data.get('canonical_name', ''),
                         original=original_term,
                         confidence=0.85,
                         method='cross_sector_subcategory_keyword_match',
                         parent_category=theme_data.get('canonical_name', ''),
-                        synonyms=subcat_data.get('synonyms', [])
+                        synonyms=subcat_syns
                     )
         
         # LEVEL 2: Traditional industries (after cross-sector themes)
@@ -280,12 +280,12 @@ class IndustrySchemaManager:
                         synonyms=subcat_synonyms
                     )
         
-        # Keyword fuzzy matching (for partial matches)
+        # Synonym substring matching (for partial matches)
         for industry_key, industry_data in industries.items():
             subcategories = industry_data.get('subcategories', {})
             for subcat_key, subcat_data in subcategories.items():
-                keywords = subcat_data.get('keywords', [])
-                if any(keyword.lower() in term_lower for keyword in keywords if len(keyword) > 2):
+                subcat_syns = subcat_data.get('synonyms', [])
+                if any(syn.lower() in term_lower for syn in subcat_syns if len(syn) > 2):
                     return NormalizationResult(
                         normalized=subcat_data.get('canonical_name', ''),
                         original=original_term,
@@ -526,7 +526,7 @@ class LocationSchemaManager:
                     "regions": {
                         "silicon_valley": {
                             "canonical_name": "Silicon Valley",
-                            "database_locations": ["San Francisco, CA, USA"],
+                            "db_labels": ["San Francisco, CA, USA"],
                             "synonyms": ["silicon valley", "bay area"],
                             "confidence": 0.95
                         }
@@ -591,7 +591,7 @@ class LocationSchemaManager:
                 country_mapping = country_data.get('country_mapping', {})
                 if country_mapping.get('includes_all_regions'):
                     return LocationNormalizationResult(
-                        normalized_locations=country_mapping.get('database_locations', []),
+                        normalized_locations=country_mapping.get('db_labels', []),
                         original=original_term,
                         confidence=0.95,
                         method='country_exact_match',
@@ -609,12 +609,11 @@ class LocationSchemaManager:
             for region_key, region_data in regions.items():
                 region_canonical = region_data.get('canonical_name', '')
                 region_synonyms = region_data.get('synonyms', [])
-                region_keywords = region_data.get('keywords', [])
-                
+
                 # Exact match on region name
                 if region_canonical.lower() == term_lower:
                     return LocationNormalizationResult(
-                        normalized_locations=region_data.get('database_locations', []),
+                        normalized_locations=region_data.get('db_labels', []),
                         original=original_term,
                         confidence=0.95,
                         method='region_exact_match',
@@ -627,7 +626,7 @@ class LocationSchemaManager:
                 # Synonym matching on region
                 if any(syn.lower() == term_lower for syn in region_synonyms):
                     return LocationNormalizationResult(
-                        normalized_locations=region_data.get('database_locations', []),
+                        normalized_locations=region_data.get('db_labels', []),
                         original=original_term,
                         confidence=0.90,
                         method='region_synonym_match',
@@ -637,10 +636,10 @@ class LocationSchemaManager:
                         synonyms=region_synonyms
                     )
 
-                # Keyword fuzzy matching
-                if any(keyword.lower() in term_lower for keyword in region_keywords if len(keyword) > 2):
+                # Synonym substring matching
+                if any(syn.lower() in term_lower for syn in region_synonyms if len(syn) > 2):
                     return LocationNormalizationResult(
-                        normalized_locations=region_data.get('database_locations', []),
+                        normalized_locations=region_data.get('db_labels', []),
                         original=original_term,
                         confidence=0.80,
                         method='region_keyword_match',
@@ -664,18 +663,17 @@ class LocationSchemaManager:
         for theme_key, theme_data in cross_themes.items():
             canonical_name = theme_data.get('canonical_name', '')
             synonyms = theme_data.get('synonyms', [])
-            keywords = theme_data.get('keywords', [])
-            
+
             # Exact match on theme name
             if canonical_name.lower() == term_lower:
                 return self._create_theme_result(theme_data, original_term, 0.95, 'cross_theme_exact')
-            
+
             # Synonym matching
             if any(syn.lower() == term_lower for syn in synonyms):
                 return self._create_theme_result(theme_data, original_term, 0.90, 'cross_theme_synonym')
-            
-            # Keyword matching
-            if any(keyword.lower() in term_lower for keyword in keywords if len(keyword) > 2):
+
+            # Synonym substring matching
+            if any(syn.lower() in term_lower for syn in synonyms if len(syn) > 2):
                 return self._create_theme_result(theme_data, original_term, 0.75, 'cross_theme_keyword')
         
         return LocationNormalizationResult(
@@ -703,7 +701,7 @@ class LocationSchemaManager:
         else:
             # For tech hubs etc - return specific locations
             return LocationNormalizationResult(
-                normalized_locations=theme_data.get('database_locations', []),
+                normalized_locations=theme_data.get('db_labels', []),
                 original=original_term,
                 confidence=confidence,
                 method=method,

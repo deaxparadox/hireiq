@@ -67,13 +67,15 @@
   "languages": {
     "english": {
       "canonical_name": "English",
-      "iso_639_1": "en",
-      "iso_639_2": "eng",
+      "description": "",
       "synonyms": [
         "english",
         "eng",
         "en"
       ],
+      "db_labels": [],
+      "iso_639_1": "en",
+      "iso_639_2": "eng",
       "native_regions": [
         "united_states",
         "united_kingdom",
@@ -101,8 +103,7 @@
     },
     "mandarin": {
       "canonical_name": "Mandarin Chinese",
-      "iso_639_1": "zh",
-      "iso_639_2": "cmn",
+      "description": "",
       "synonyms": [
         "mandarin",
         "chinese",
@@ -111,6 +112,9 @@
         "中文",
         "普通话"
       ],
+      "db_labels": [],
+      "iso_639_1": "zh",
+      "iso_639_2": "cmn",
       "native_regions": [
         "china",
         "taiwan",
@@ -126,14 +130,16 @@
     },
     "spanish": {
       "canonical_name": "Spanish",
-      "iso_639_1": "es",
-      "iso_639_2": "spa",
+      "description": "",
       "synonyms": [
         "spanish",
         "español",
         "castellano",
         "espanol"
       ],
+      "db_labels": [],
+      "iso_639_1": "es",
+      "iso_639_2": "spa",
       "native_regions": [
         "spain",
         "mexico",
@@ -156,13 +162,15 @@
     },
     "hindi": {
       "canonical_name": "Hindi",
-      "iso_639_1": "hi",
-      "iso_639_2": "hin",
+      "description": "",
       "synonyms": [
         "hindi",
         "हिंदी",
         "hindustani"
       ],
+      "db_labels": [],
+      "iso_639_1": "hi",
+      "iso_639_2": "hin",
       "native_regions": [
         "india"
       ],
@@ -173,13 +181,15 @@
     },
     "arabic": {
       "canonical_name": "Arabic",
-      "iso_639_1": "ar",
-      "iso_639_2": "ara",
+      "description": "",
       "synonyms": [
         "arabic",
         "عربي",
         "arabi"
       ],
+      "db_labels": [],
+      "iso_639_1": "ar",
+      "iso_639_2": "ara",
       "native_regions": [
         "united_arab_emirates",
         "saudi_arabia",
@@ -199,14 +209,16 @@
     },
     "portuguese": {
       "canonical_name": "Portuguese",
-      "iso_639_1": "pt",
-      "iso_639_2": "por",
+      "description": "",
       "synonyms": [
         "portuguese",
         "português",
         "portugues",
         "brazilian portuguese"
       ],
+      "db_labels": [],
+      "iso_639_1": "pt",
+      "iso_639_2": "por",
       "native_regions": [
         "brazil",
         "portugal"
@@ -219,13 +231,15 @@
     },
     "french": {
       "canonical_name": "French",
-      "iso_639_1": "fr",
-      "iso_639_2": "fra",
+      "description": "",
       "synonyms": [
         "french",
         "français",
         "francais"
       ],
+      "db_labels": [],
+      "iso_639_1": "fr",
+      "iso_639_2": "fra",
       "native_regions": [
         "france",
         "canada",
@@ -244,13 +258,15 @@
     },
     "german": {
       "canonical_name": "German",
-      "iso_639_1": "de",
-      "iso_639_2": "deu",
+      "description": "",
       "synonyms": [
         "german",
         "deutsch",
         "de"
       ],
+      "db_labels": [],
+      "iso_639_1": "de",
+      "iso_639_2": "deu",
       "native_regions": [
         "germany",
         "austria",
@@ -266,13 +282,15 @@
     },
     "japanese": {
       "canonical_name": "Japanese",
-      "iso_639_1": "ja",
-      "iso_639_2": "jpn",
+      "description": "",
       "synonyms": [
         "japanese",
         "日本語",
         "nihongo"
       ],
+      "db_labels": [],
+      "iso_639_1": "ja",
+      "iso_639_2": "jpn",
       "native_regions": [
         "japan"
       ],
@@ -283,13 +301,15 @@
     },
     "korean": {
       "canonical_name": "Korean",
-      "iso_639_1": "ko",
-      "iso_639_2": "kor",
+      "description": "",
       "synonyms": [
         "korean",
         "한국어",
         "hangugeo"
       ],
+      "db_labels": [],
+      "iso_639_1": "ko",
+      "iso_639_2": "kor",
       "native_regions": [
         "south_korea"
       ],
@@ -300,13 +320,15 @@
     },
     "russian": {
       "canonical_name": "Russian",
-      "iso_639_1": "ru",
-      "iso_639_2": "rus",
+      "description": "",
       "synonyms": [
         "russian",
         "русский",
         "russkiy"
       ],
+      "db_labels": [],
+      "iso_639_1": "ru",
+      "iso_639_2": "rus",
       "native_regions": [
         "russia",
         "ukraine",
@@ -320,12 +342,14 @@
     },
     "italian": {
       "canonical_name": "Italian",
-      "iso_639_1": "it",
-      "iso_639_2": "ita",
+      "description": "",
       "synonyms": [
         "italian",
         "italiano"
       ],
+      "db_labels": [],
+      "iso_639_1": "it",
+      "iso_639_2": "ita",
       "native_regions": [
         "italy",
         "switzerland"
@@ -338,14 +362,16 @@
     },
     "dutch": {
       "canonical_name": "Dutch",
-      "iso_639_1": "nl",
-      "iso_639_2": "nld",
+      "description": "",
       "synonyms": [
         "dutch",
         "nederlands",
         "flemish",
         "vlaams"
       ],
+      "db_labels": [],
+      "iso_639_1": "nl",
+      "iso_639_2": "nld",
       "native_regions": [
         "netherlands",
         "belgium"
@@ -359,12 +385,14 @@
     },
     "polish": {
       "canonical_name": "Polish",
-      "iso_639_1": "pl",
-      "iso_639_2": "pol",
+      "description": "",
       "synonyms": [
         "polish",
         "polski"
       ],
+      "db_labels": [],
+      "iso_639_1": "pl",
+      "iso_639_2": "pol",
       "native_regions": [
         "poland"
       ],
@@ -375,13 +403,15 @@
     },
     "turkish": {
       "canonical_name": "Turkish",
-      "iso_639_1": "tr",
-      "iso_639_2": "tur",
+      "description": "",
       "synonyms": [
         "turkish",
         "türkçe",
         "turkce"
       ],
+      "db_labels": [],
+      "iso_639_1": "tr",
+      "iso_639_2": "tur",
       "native_regions": [
         "turkey"
       ],
@@ -392,13 +422,15 @@
     },
     "vietnamese": {
       "canonical_name": "Vietnamese",
-      "iso_639_1": "vi",
-      "iso_639_2": "vie",
+      "description": "",
       "synonyms": [
         "vietnamese",
         "tiếng việt",
         "tieng viet"
       ],
+      "db_labels": [],
+      "iso_639_1": "vi",
+      "iso_639_2": "vie",
       "native_regions": [
         "vietnam"
       ],
@@ -409,12 +441,14 @@
     },
     "thai": {
       "canonical_name": "Thai",
-      "iso_639_1": "th",
-      "iso_639_2": "tha",
+      "description": "",
       "synonyms": [
         "thai",
         "ภาษาไทย"
       ],
+      "db_labels": [],
+      "iso_639_1": "th",
+      "iso_639_2": "tha",
       "native_regions": [
         "thailand"
       ],
@@ -425,13 +459,15 @@
     },
     "indonesian": {
       "canonical_name": "Indonesian",
-      "iso_639_1": "id",
-      "iso_639_2": "ind",
+      "description": "",
       "synonyms": [
         "indonesian",
         "bahasa indonesia",
         "bahasa"
       ],
+      "db_labels": [],
+      "iso_639_1": "id",
+      "iso_639_2": "ind",
       "native_regions": [
         "indonesia"
       ],
@@ -442,13 +478,15 @@
     },
     "malay": {
       "canonical_name": "Malay",
-      "iso_639_1": "ms",
-      "iso_639_2": "msa",
+      "description": "",
       "synonyms": [
         "malay",
         "bahasa melayu",
         "malaysian"
       ],
+      "db_labels": [],
+      "iso_639_1": "ms",
+      "iso_639_2": "msa",
       "native_regions": [
         "malaysia",
         "singapore",
@@ -461,12 +499,14 @@
     },
     "tamil": {
       "canonical_name": "Tamil",
-      "iso_639_1": "ta",
-      "iso_639_2": "tam",
+      "description": "",
       "synonyms": [
         "tamil",
         "தமிழ்"
       ],
+      "db_labels": [],
+      "iso_639_1": "ta",
+      "iso_639_2": "tam",
       "native_regions": [
         "india",
         "sri_lanka",
@@ -478,12 +518,14 @@
     },
     "telugu": {
       "canonical_name": "Telugu",
-      "iso_639_1": "te",
-      "iso_639_2": "tel",
+      "description": "",
       "synonyms": [
         "telugu",
         "తెలుగు"
       ],
+      "db_labels": [],
+      "iso_639_1": "te",
+      "iso_639_2": "tel",
       "native_regions": [
         "india"
       ],
@@ -492,13 +534,15 @@
     },
     "bengali": {
       "canonical_name": "Bengali",
-      "iso_639_1": "bn",
-      "iso_639_2": "ben",
+      "description": "",
       "synonyms": [
         "bengali",
         "bangla",
         "বাংলা"
       ],
+      "db_labels": [],
+      "iso_639_1": "bn",
+      "iso_639_2": "ben",
       "native_regions": [
         "india",
         "bangladesh"
@@ -510,12 +554,14 @@
     },
     "urdu": {
       "canonical_name": "Urdu",
-      "iso_639_1": "ur",
-      "iso_639_2": "urd",
+      "description": "",
       "synonyms": [
         "urdu",
         "اردو"
       ],
+      "db_labels": [],
+      "iso_639_1": "ur",
+      "iso_639_2": "urd",
       "native_regions": [
         "pakistan",
         "india"
@@ -527,13 +573,15 @@
     },
     "persian": {
       "canonical_name": "Persian",
-      "iso_639_1": "fa",
-      "iso_639_2": "fas",
+      "description": "",
       "synonyms": [
         "persian",
         "farsi",
         "فارسی"
       ],
+      "db_labels": [],
+      "iso_639_1": "fa",
+      "iso_639_2": "fas",
       "native_regions": [
         "iran"
       ],
@@ -544,12 +592,14 @@
     },
     "swedish": {
       "canonical_name": "Swedish",
-      "iso_639_1": "sv",
-      "iso_639_2": "swe",
+      "description": "",
       "synonyms": [
         "swedish",
         "svenska"
       ],
+      "db_labels": [],
+      "iso_639_1": "sv",
+      "iso_639_2": "swe",
       "native_regions": [
         "sweden"
       ],
@@ -561,12 +611,14 @@
     },
     "danish": {
       "canonical_name": "Danish",
-      "iso_639_1": "da",
-      "iso_639_2": "dan",
+      "description": "",
       "synonyms": [
         "danish",
         "dansk"
       ],
+      "db_labels": [],
+      "iso_639_1": "da",
+      "iso_639_2": "dan",
       "native_regions": [
         "denmark"
       ],
@@ -578,12 +630,14 @@
     },
     "norwegian": {
       "canonical_name": "Norwegian",
-      "iso_639_1": "no",
-      "iso_639_2": "nor",
+      "description": "",
       "synonyms": [
         "norwegian",
         "norsk"
       ],
+      "db_labels": [],
+      "iso_639_1": "no",
+      "iso_639_2": "nor",
       "native_regions": [
         "norway"
       ],
@@ -595,12 +649,14 @@
     },
     "finnish": {
       "canonical_name": "Finnish",
-      "iso_639_1": "fi",
-      "iso_639_2": "fin",
+      "description": "",
       "synonyms": [
         "finnish",
         "suomi"
       ],
+      "db_labels": [],
+      "iso_639_1": "fi",
+      "iso_639_2": "fin",
       "native_regions": [
         "finland"
       ],
@@ -612,13 +668,15 @@
     },
     "hebrew": {
       "canonical_name": "Hebrew",
-      "iso_639_1": "he",
-      "iso_639_2": "heb",
+      "description": "",
       "synonyms": [
         "hebrew",
         "עברית",
         "ivrit"
       ],
+      "db_labels": [],
+      "iso_639_1": "he",
+      "iso_639_2": "heb",
       "native_regions": [
         "israel"
       ],
@@ -630,13 +688,15 @@
     },
     "czech": {
       "canonical_name": "Czech",
-      "iso_639_1": "cs",
-      "iso_639_2": "ces",
+      "description": "",
       "synonyms": [
         "czech",
         "čeština",
         "cestina"
       ],
+      "db_labels": [],
+      "iso_639_1": "cs",
+      "iso_639_2": "ces",
       "native_regions": [
         "czech_republic"
       ],
@@ -647,13 +707,15 @@
     },
     "romanian": {
       "canonical_name": "Romanian",
-      "iso_639_1": "ro",
-      "iso_639_2": "ron",
+      "description": "",
       "synonyms": [
         "romanian",
         "română",
         "romana"
       ],
+      "db_labels": [],
+      "iso_639_1": "ro",
+      "iso_639_2": "ron",
       "native_regions": [
         "romania"
       ],
@@ -664,12 +726,14 @@
     },
     "hungarian": {
       "canonical_name": "Hungarian",
-      "iso_639_1": "hu",
-      "iso_639_2": "hun",
+      "description": "",
       "synonyms": [
         "hungarian",
         "magyar"
       ],
+      "db_labels": [],
+      "iso_639_1": "hu",
+      "iso_639_2": "hun",
       "native_regions": [
         "hungary"
       ],
@@ -680,13 +744,15 @@
     },
     "greek": {
       "canonical_name": "Greek",
-      "iso_639_1": "el",
-      "iso_639_2": "ell",
+      "description": "",
       "synonyms": [
         "greek",
         "ελληνικά",
         "ellinika"
       ],
+      "db_labels": [],
+      "iso_639_1": "el",
+      "iso_639_2": "ell",
       "native_regions": [
         "greece"
       ],
@@ -697,13 +763,15 @@
     },
     "ukrainian": {
       "canonical_name": "Ukrainian",
-      "iso_639_1": "uk",
-      "iso_639_2": "ukr",
+      "description": "",
       "synonyms": [
         "ukrainian",
         "українська",
         "ukrayinska"
       ],
+      "db_labels": [],
+      "iso_639_1": "uk",
+      "iso_639_2": "ukr",
       "native_regions": [
         "ukraine"
       ],
@@ -714,12 +782,14 @@
     },
     "swahili": {
       "canonical_name": "Swahili",
-      "iso_639_1": "sw",
-      "iso_639_2": "swa",
+      "description": "",
       "synonyms": [
         "swahili",
         "kiswahili"
       ],
+      "db_labels": [],
+      "iso_639_1": "sw",
+      "iso_639_2": "swa",
       "native_regions": [
         "kenya",
         "tanzania"
@@ -732,13 +802,15 @@
     },
     "tagalog": {
       "canonical_name": "Tagalog",
-      "iso_639_1": "tl",
-      "iso_639_2": "tgl",
+      "description": "",
       "synonyms": [
         "tagalog",
         "filipino",
         "pilipino"
       ],
+      "db_labels": [],
+      "iso_639_1": "tl",
+      "iso_639_2": "tgl",
       "native_regions": [
         "philippines"
       ],
@@ -749,12 +821,14 @@
     },
     "nepali": {
       "canonical_name": "Nepali",
-      "iso_639_1": "ne",
-      "iso_639_2": "nep",
+      "description": "",
       "synonyms": [
         "nepali",
         "नेपाली"
       ],
+      "db_labels": [],
+      "iso_639_1": "ne",
+      "iso_639_2": "nep",
       "native_regions": [
         "nepal"
       ],
@@ -765,13 +839,15 @@
     },
     "sinhala": {
       "canonical_name": "Sinhala",
-      "iso_639_1": "si",
-      "iso_639_2": "sin",
+      "description": "",
       "synonyms": [
         "sinhala",
         "sinhalese",
         "සිංහල"
       ],
+      "db_labels": [],
+      "iso_639_1": "si",
+      "iso_639_2": "sin",
       "native_regions": [
         "sri_lanka"
       ],
@@ -782,14 +858,16 @@
     },
     "cantonese": {
       "canonical_name": "Cantonese",
-      "iso_639_1": "zh",
-      "iso_639_2": "yue",
+      "description": "",
       "synonyms": [
         "cantonese",
         "广东话",
         "廣東話",
         "yue"
       ],
+      "db_labels": [],
+      "iso_639_1": "zh",
+      "iso_639_2": "yue",
       "native_regions": [
         "hong_kong",
         "china"
@@ -801,12 +879,14 @@
     },
     "marathi": {
       "canonical_name": "Marathi",
-      "iso_639_1": "mr",
-      "iso_639_2": "mar",
+      "description": "",
       "synonyms": [
         "marathi",
         "मराठी"
       ],
+      "db_labels": [],
+      "iso_639_1": "mr",
+      "iso_639_2": "mar",
       "native_regions": [
         "india"
       ],
@@ -815,12 +895,14 @@
     },
     "gujarati": {
       "canonical_name": "Gujarati",
-      "iso_639_1": "gu",
-      "iso_639_2": "guj",
+      "description": "",
       "synonyms": [
         "gujarati",
         "ગુજરાતી"
       ],
+      "db_labels": [],
+      "iso_639_1": "gu",
+      "iso_639_2": "guj",
       "native_regions": [
         "india"
       ],
@@ -829,12 +911,14 @@
     },
     "kannada": {
       "canonical_name": "Kannada",
-      "iso_639_1": "kn",
-      "iso_639_2": "kan",
+      "description": "",
       "synonyms": [
         "kannada",
         "ಕನ್ನಡ"
       ],
+      "db_labels": [],
+      "iso_639_1": "kn",
+      "iso_639_2": "kan",
       "native_regions": [
         "india"
       ],
@@ -843,12 +927,14 @@
     },
     "malayalam": {
       "canonical_name": "Malayalam",
-      "iso_639_1": "ml",
-      "iso_639_2": "mal",
+      "description": "",
       "synonyms": [
         "malayalam",
         "മലയാളം"
       ],
+      "db_labels": [],
+      "iso_639_1": "ml",
+      "iso_639_2": "mal",
       "native_regions": [
         "india"
       ],
@@ -857,13 +943,15 @@
     },
     "punjabi": {
       "canonical_name": "Punjabi",
-      "iso_639_1": "pa",
-      "iso_639_2": "pan",
+      "description": "",
       "synonyms": [
         "punjabi",
         "ਪੰਜਾਬੀ",
         "پنجابی"
       ],
+      "db_labels": [],
+      "iso_639_1": "pa",
+      "iso_639_2": "pan",
       "native_regions": [
         "india",
         "pakistan"
@@ -873,13 +961,15 @@
     },
     "odia": {
       "canonical_name": "Odia",
-      "iso_639_1": "or",
-      "iso_639_2": "ori",
+      "description": "",
       "synonyms": [
         "odia",
         "oriya",
         "ଓଡ଼ିଆ"
       ],
+      "db_labels": [],
+      "iso_639_1": "or",
+      "iso_639_2": "ori",
       "native_regions": [
         "india"
       ],
@@ -888,13 +978,15 @@
     },
     "amharic": {
       "canonical_name": "Amharic",
-      "iso_639_1": "am",
-      "iso_639_2": "amh",
+      "description": "",
       "synonyms": [
         "amharic",
         "አማርኛ",
         "ethiopian"
       ],
+      "db_labels": [],
+      "iso_639_1": "am",
+      "iso_639_2": "amh",
       "native_regions": [
         "ethiopia"
       ],
@@ -905,12 +997,14 @@
     },
     "hausa": {
       "canonical_name": "Hausa",
-      "iso_639_1": "ha",
-      "iso_639_2": "hau",
+      "description": "",
       "synonyms": [
         "hausa",
         "هَرْشَن هَوْسَ"
       ],
+      "db_labels": [],
+      "iso_639_1": "ha",
+      "iso_639_2": "hau",
       "native_regions": [
         "nigeria",
         "niger"
@@ -922,12 +1016,14 @@
     },
     "yoruba": {
       "canonical_name": "Yoruba",
-      "iso_639_1": "yo",
-      "iso_639_2": "yor",
+      "description": "",
       "synonyms": [
         "yoruba",
         "èdè yorùbá"
       ],
+      "db_labels": [],
+      "iso_639_1": "yo",
+      "iso_639_2": "yor",
       "native_regions": [
         "nigeria",
         "benin"
@@ -939,12 +1035,14 @@
     },
     "igbo": {
       "canonical_name": "Igbo",
-      "iso_639_1": "ig",
-      "iso_639_2": "ibo",
+      "description": "",
       "synonyms": [
         "igbo",
         "asụsụ igbo"
       ],
+      "db_labels": [],
+      "iso_639_1": "ig",
+      "iso_639_2": "ibo",
       "native_regions": [
         "nigeria"
       ],
@@ -953,12 +1051,14 @@
     },
     "zulu": {
       "canonical_name": "Zulu",
-      "iso_639_1": "zu",
-      "iso_639_2": "zul",
+      "description": "",
       "synonyms": [
         "zulu",
         "isizulu"
       ],
+      "db_labels": [],
+      "iso_639_1": "zu",
+      "iso_639_2": "zul",
       "native_regions": [
         "south_africa"
       ],
@@ -967,11 +1067,13 @@
     },
     "afrikaans": {
       "canonical_name": "Afrikaans",
-      "iso_639_1": "af",
-      "iso_639_2": "afr",
+      "description": "",
       "synonyms": [
         "afrikaans"
       ],
+      "db_labels": [],
+      "iso_639_1": "af",
+      "iso_639_2": "afr",
       "native_regions": [
         "south_africa",
         "namibia"
@@ -983,12 +1085,14 @@
     },
     "wolof": {
       "canonical_name": "Wolof",
-      "iso_639_1": "wo",
-      "iso_639_2": "wol",
+      "description": "",
       "synonyms": [
         "wolof",
         "senegalese"
       ],
+      "db_labels": [],
+      "iso_639_1": "wo",
+      "iso_639_2": "wol",
       "native_regions": [
         "senegal",
         "gambia"
@@ -1000,13 +1104,15 @@
     },
     "burmese": {
       "canonical_name": "Burmese",
-      "iso_639_1": "my",
-      "iso_639_2": "mya",
+      "description": "",
       "synonyms": [
         "burmese",
         "myanmar",
         "မြန်မာဘာသာ"
       ],
+      "db_labels": [],
+      "iso_639_1": "my",
+      "iso_639_2": "mya",
       "native_regions": [
         "myanmar"
       ],
@@ -1017,13 +1123,15 @@
     },
     "khmer": {
       "canonical_name": "Khmer",
-      "iso_639_1": "km",
-      "iso_639_2": "khm",
+      "description": "",
       "synonyms": [
         "khmer",
         "cambodian",
         "ភាសាខ្មែរ"
       ],
+      "db_labels": [],
+      "iso_639_1": "km",
+      "iso_639_2": "khm",
       "native_regions": [
         "cambodia"
       ],
@@ -1034,13 +1142,15 @@
     },
     "lao": {
       "canonical_name": "Lao",
-      "iso_639_1": "lo",
-      "iso_639_2": "lao",
+      "description": "",
       "synonyms": [
         "lao",
         "laotian",
         "ພາສາລາວ"
       ],
+      "db_labels": [],
+      "iso_639_1": "lo",
+      "iso_639_2": "lao",
       "native_regions": [
         "laos"
       ],
@@ -1051,13 +1161,15 @@
     },
     "catalan": {
       "canonical_name": "Catalan",
-      "iso_639_1": "ca",
-      "iso_639_2": "cat",
+      "description": "",
       "synonyms": [
         "catalan",
         "català",
         "valencian"
       ],
+      "db_labels": [],
+      "iso_639_1": "ca",
+      "iso_639_2": "cat",
       "native_regions": [
         "spain"
       ],
@@ -1068,12 +1180,14 @@
     },
     "basque": {
       "canonical_name": "Basque",
-      "iso_639_1": "eu",
-      "iso_639_2": "eus",
+      "description": "",
       "synonyms": [
         "basque",
         "euskara"
       ],
+      "db_labels": [],
+      "iso_639_1": "eu",
+      "iso_639_2": "eus",
       "native_regions": [
         "spain",
         "france"
@@ -1083,12 +1197,14 @@
     },
     "welsh": {
       "canonical_name": "Welsh",
-      "iso_639_1": "cy",
-      "iso_639_2": "cym",
+      "description": "",
       "synonyms": [
         "welsh",
         "cymraeg"
       ],
+      "db_labels": [],
+      "iso_639_1": "cy",
+      "iso_639_2": "cym",
       "native_regions": [
         "united_kingdom"
       ],
@@ -1097,12 +1213,14 @@
     },
     "lithuanian": {
       "canonical_name": "Lithuanian",
-      "iso_639_1": "lt",
-      "iso_639_2": "lit",
+      "description": "",
       "synonyms": [
         "lithuanian",
         "lietuvių"
       ],
+      "db_labels": [],
+      "iso_639_1": "lt",
+      "iso_639_2": "lit",
       "native_regions": [
         "lithuania"
       ],
@@ -1114,12 +1232,14 @@
     },
     "latvian": {
       "canonical_name": "Latvian",
-      "iso_639_1": "lv",
-      "iso_639_2": "lav",
+      "description": "",
       "synonyms": [
         "latvian",
         "latviešu"
       ],
+      "db_labels": [],
+      "iso_639_1": "lv",
+      "iso_639_2": "lav",
       "native_regions": [
         "latvia"
       ],
@@ -1130,12 +1250,14 @@
     },
     "estonian": {
       "canonical_name": "Estonian",
-      "iso_639_1": "et",
-      "iso_639_2": "est",
+      "description": "",
       "synonyms": [
         "estonian",
         "eesti"
       ],
+      "db_labels": [],
+      "iso_639_1": "et",
+      "iso_639_2": "est",
       "native_regions": [
         "estonia"
       ],
@@ -1147,13 +1269,15 @@
     },
     "serbian": {
       "canonical_name": "Serbian",
-      "iso_639_1": "sr",
-      "iso_639_2": "srp",
+      "description": "",
       "synonyms": [
         "serbian",
         "српски",
         "srpski"
       ],
+      "db_labels": [],
+      "iso_639_1": "sr",
+      "iso_639_2": "srp",
       "native_regions": [
         "serbia"
       ],
@@ -1164,12 +1288,14 @@
     },
     "croatian": {
       "canonical_name": "Croatian",
-      "iso_639_1": "hr",
-      "iso_639_2": "hrv",
+      "description": "",
       "synonyms": [
         "croatian",
         "hrvatski"
       ],
+      "db_labels": [],
+      "iso_639_1": "hr",
+      "iso_639_2": "hrv",
       "native_regions": [
         "croatia"
       ],
@@ -1180,12 +1306,14 @@
     },
     "slovenian": {
       "canonical_name": "Slovenian",
-      "iso_639_1": "sl",
-      "iso_639_2": "slv",
+      "description": "",
       "synonyms": [
         "slovenian",
         "slovenščina"
       ],
+      "db_labels": [],
+      "iso_639_1": "sl",
+      "iso_639_2": "slv",
       "native_regions": [
         "slovenia"
       ],
@@ -1196,12 +1324,14 @@
     },
     "slovak": {
       "canonical_name": "Slovak",
-      "iso_639_1": "sk",
-      "iso_639_2": "slk",
+      "description": "",
       "synonyms": [
         "slovak",
         "slovenčina"
       ],
+      "db_labels": [],
+      "iso_639_1": "sk",
+      "iso_639_2": "slk",
       "native_regions": [
         "slovakia"
       ],
@@ -1212,12 +1342,14 @@
     },
     "bulgarian": {
       "canonical_name": "Bulgarian",
-      "iso_639_1": "bg",
-      "iso_639_2": "bul",
+      "description": "",
       "synonyms": [
         "bulgarian",
         "български"
       ],
+      "db_labels": [],
+      "iso_639_1": "bg",
+      "iso_639_2": "bul",
       "native_regions": [
         "bulgaria"
       ],
@@ -1228,12 +1360,14 @@
     },
     "kazakh": {
       "canonical_name": "Kazakh",
-      "iso_639_1": "kk",
-      "iso_639_2": "kaz",
+      "description": "",
       "synonyms": [
         "kazakh",
         "қазақ тілі"
       ],
+      "db_labels": [],
+      "iso_639_1": "kk",
+      "iso_639_2": "kaz",
       "native_regions": [
         "kazakhstan"
       ],
@@ -1244,12 +1378,14 @@
     },
     "uzbek": {
       "canonical_name": "Uzbek",
-      "iso_639_1": "uz",
-      "iso_639_2": "uzb",
+      "description": "",
       "synonyms": [
         "uzbek",
         "oʻzbek"
       ],
+      "db_labels": [],
+      "iso_639_1": "uz",
+      "iso_639_2": "uzb",
       "native_regions": [
         "uzbekistan"
       ],
@@ -1260,13 +1396,15 @@
     },
     "american_sign_language": {
       "canonical_name": "American Sign Language",
-      "iso_639_1": null,
-      "iso_639_2": "ase",
+      "description": "",
       "synonyms": [
         "asl",
         "american sign language",
         "ameslan"
       ],
+      "db_labels": [],
+      "iso_639_1": null,
+      "iso_639_2": "ase",
       "native_regions": [
         "united_states",
         "canada"

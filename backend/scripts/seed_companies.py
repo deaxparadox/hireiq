@@ -1997,7 +1997,7 @@ def compute_ontology_keys(company: dict, cache) -> dict:
             if isinstance(country_data, dict):
                 for region_key, region_data in country_data.get("regions", {}).items():
                     if isinstance(region_data, dict):
-                        db_locs = region_data.get("database_locations", [])
+                        db_locs = region_data.get("db_labels", [])
                         for db_loc in db_locs:
                             if city in db_loc.lower():
                                 keys["location_key"] = region_key

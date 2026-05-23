@@ -370,39 +370,28 @@ def get_ontology_fallback_terms(industry_key: str) -> List[str]:
             return []
 
         terms = []
-        # Prioritize synonyms (high-precision names like "AI", "ML")
+        # Synonyms (includes former keywords — high-precision names + evidence terms)
         synonyms = entry.get("synonyms", [])
         if synonyms:
             terms.extend(synonyms)
-
-        # Then keywords (high-signal evidence terms like "deep learning")
-        keywords = entry.get("keywords", [])
-        if keywords:
-            terms.extend(keywords)
 
         # Also add the canonical name
         canonical = entry.get("canonical_name", "")
         if canonical:
             terms.append(canonical)
 
-        # ENHANCED: Also get synonyms + keywords from subcategories
+        # ENHANCED: Also get synonyms from subcategories
         # E.g., for 'artificial_intelligence', also get terms from 'machine_learning', 'deep_learning'
         industries = cache.industry_taxonomy.get('industries', {})
         for child_key, child_entry in industries.items():
             if child_entry.get('parent_industry') == industry_key:
-                # Add child synonyms
                 child_synonyms = child_entry.get('synonyms', [])
                 if child_synonyms:
                     terms.extend(child_synonyms)
-                # Add child keywords
-                child_keywords = child_entry.get('keywords', [])
-                if child_keywords:
-                    terms.extend(child_keywords)
-                # Add child canonical name
                 child_canonical = child_entry.get('canonical_name', '')
                 if child_canonical:
                     terms.append(child_canonical)
-                logger.debug(f"📋 Added {len(child_synonyms)} synonyms + {len(child_keywords)} keywords from subcategory '{child_key}'")
+                logger.debug(f"Added {len(child_synonyms)} synonyms from subcategory '{child_key}'")
 
         # Dedupe while preserving order (synonyms first)
         seen = set()

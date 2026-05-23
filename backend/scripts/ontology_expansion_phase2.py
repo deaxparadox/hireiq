@@ -1571,7 +1571,7 @@ PHASE2_LOCATIONS = {
         "lagos": {
             "canonical_name": "Lagos",
             "description": "Nigeria's tech hub and Africa's largest startup ecosystem",
-            "database_locations": ["Lagos, Nigeria"],
+            "db_labels": ["Lagos, Nigeria"],
             "synonyms": ["lagos", "lagos nigeria", "yaba", "victoria island"],
             "keywords": ["lagos", "nigeria", "west africa"],
             "confidence": 0.90
@@ -1579,7 +1579,7 @@ PHASE2_LOCATIONS = {
         "nairobi": {
             "canonical_name": "Nairobi",
             "description": "Kenya's Silicon Savannah tech hub",
-            "database_locations": ["Nairobi, Kenya"],
+            "db_labels": ["Nairobi, Kenya"],
             "synonyms": ["nairobi", "nairobi kenya", "silicon savannah"],
             "keywords": ["nairobi", "kenya", "east africa"],
             "confidence": 0.90
@@ -1587,7 +1587,7 @@ PHASE2_LOCATIONS = {
         "cape_town": {
             "canonical_name": "Cape Town",
             "description": "South Africa's leading tech city",
-            "database_locations": ["Cape Town, South Africa"],
+            "db_labels": ["Cape Town, South Africa"],
             "synonyms": ["cape town", "cape town south africa", "cpt"],
             "keywords": ["cape town", "south africa"],
             "confidence": 0.90
@@ -1595,7 +1595,7 @@ PHASE2_LOCATIONS = {
         "cairo": {
             "canonical_name": "Cairo",
             "description": "Egypt's emerging tech and startup hub",
-            "database_locations": ["Cairo, Egypt"],
+            "db_labels": ["Cairo, Egypt"],
             "synonyms": ["cairo", "cairo egypt"],
             "keywords": ["cairo", "egypt", "north africa"],
             "confidence": 0.88
@@ -1603,7 +1603,7 @@ PHASE2_LOCATIONS = {
         "accra": {
             "canonical_name": "Accra",
             "description": "Ghana's growing tech ecosystem",
-            "database_locations": ["Accra, Ghana"],
+            "db_labels": ["Accra, Ghana"],
             "synonyms": ["accra", "accra ghana"],
             "keywords": ["accra", "ghana", "west africa"],
             "confidence": 0.85
@@ -1611,7 +1611,7 @@ PHASE2_LOCATIONS = {
         "johannesburg": {
             "canonical_name": "Johannesburg",
             "description": "South Africa's financial and tech center",
-            "database_locations": ["Johannesburg, South Africa"],
+            "db_labels": ["Johannesburg, South Africa"],
             "synonyms": ["johannesburg", "joburg", "jozi"],
             "keywords": ["johannesburg", "south africa"],
             "confidence": 0.88
@@ -1621,7 +1621,7 @@ PHASE2_LOCATIONS = {
         "medellin": {
             "canonical_name": "Medellín",
             "description": "Colombia's innovation hub",
-            "database_locations": ["Medellín, Colombia", "Medellin, Colombia"],
+            "db_labels": ["Medellín, Colombia", "Medellin, Colombia"],
             "synonyms": ["medellin", "medellín", "medellin colombia"],
             "keywords": ["medellin", "colombia", "south america"],
             "confidence": 0.88
@@ -1629,7 +1629,7 @@ PHASE2_LOCATIONS = {
         "buenos_aires": {
             "canonical_name": "Buenos Aires",
             "description": "Argentina's tech capital",
-            "database_locations": ["Buenos Aires, Argentina"],
+            "db_labels": ["Buenos Aires, Argentina"],
             "synonyms": ["buenos aires", "bsas", "buenos aires argentina"],
             "keywords": ["buenos aires", "argentina"],
             "confidence": 0.90
@@ -1637,7 +1637,7 @@ PHASE2_LOCATIONS = {
         "bogota": {
             "canonical_name": "Bogotá",
             "description": "Colombia's capital and emerging tech hub",
-            "database_locations": ["Bogotá, Colombia", "Bogota, Colombia"],
+            "db_labels": ["Bogotá, Colombia", "Bogota, Colombia"],
             "synonyms": ["bogota", "bogotá", "bogota colombia"],
             "keywords": ["bogota", "colombia"],
             "confidence": 0.88
@@ -1645,7 +1645,7 @@ PHASE2_LOCATIONS = {
         "santiago": {
             "canonical_name": "Santiago",
             "description": "Chile's startup hub",
-            "database_locations": ["Santiago, Chile"],
+            "db_labels": ["Santiago, Chile"],
             "synonyms": ["santiago", "santiago chile"],
             "keywords": ["santiago", "chile"],
             "confidence": 0.88
@@ -1653,7 +1653,7 @@ PHASE2_LOCATIONS = {
         "lima": {
             "canonical_name": "Lima",
             "description": "Peru's tech ecosystem center",
-            "database_locations": ["Lima, Peru"],
+            "db_labels": ["Lima, Peru"],
             "synonyms": ["lima", "lima peru"],
             "keywords": ["lima", "peru"],
             "confidence": 0.85
@@ -1661,7 +1661,7 @@ PHASE2_LOCATIONS = {
         "guadalajara": {
             "canonical_name": "Guadalajara",
             "description": "Mexico's Silicon Valley",
-            "database_locations": ["Guadalajara, Mexico"],
+            "db_labels": ["Guadalajara, Mexico"],
             "synonyms": ["guadalajara", "gdl", "mexican silicon valley"],
             "keywords": ["guadalajara", "mexico"],
             "confidence": 0.88
@@ -1671,7 +1671,7 @@ PHASE2_LOCATIONS = {
         "ho_chi_minh_city": {
             "canonical_name": "Ho Chi Minh City",
             "description": "Vietnam's tech and startup hub",
-            "database_locations": ["Ho Chi Minh City, Vietnam", "Saigon, Vietnam"],
+            "db_labels": ["Ho Chi Minh City, Vietnam", "Saigon, Vietnam"],
             "synonyms": ["ho chi minh city", "saigon", "hcmc", "vietnam tech"],
             "keywords": ["ho chi minh", "saigon", "vietnam"],
             "confidence": 0.90
@@ -1679,7 +1679,7 @@ PHASE2_LOCATIONS = {
         "jakarta": {
             "canonical_name": "Jakarta",
             "description": "Indonesia's capital and largest startup ecosystem in Southeast Asia",
-            "database_locations": ["Jakarta, Indonesia"],
+            "db_labels": ["Jakarta, Indonesia"],
             "synonyms": ["jakarta", "jakarta indonesia", "jkt"],
             "keywords": ["jakarta", "indonesia"],
             "confidence": 0.92
@@ -1687,7 +1687,7 @@ PHASE2_LOCATIONS = {
         "kuala_lumpur": {
             "canonical_name": "Kuala Lumpur",
             "description": "Malaysia's tech and business hub",
-            "database_locations": ["Kuala Lumpur, Malaysia"],
+            "db_labels": ["Kuala Lumpur, Malaysia"],
             "synonyms": ["kuala lumpur", "kl", "malaysia tech"],
             "keywords": ["kuala lumpur", "malaysia"],
             "confidence": 0.90
@@ -1695,7 +1695,7 @@ PHASE2_LOCATIONS = {
         "bangkok": {
             "canonical_name": "Bangkok",
             "description": "Thailand's emerging tech hub",
-            "database_locations": ["Bangkok, Thailand"],
+            "db_labels": ["Bangkok, Thailand"],
             "synonyms": ["bangkok", "bangkok thailand", "bkk"],
             "keywords": ["bangkok", "thailand"],
             "confidence": 0.88
@@ -1703,7 +1703,7 @@ PHASE2_LOCATIONS = {
         "manila": {
             "canonical_name": "Manila",
             "description": "Philippines' tech and BPO hub",
-            "database_locations": ["Manila, Philippines", "Makati, Philippines"],
+            "db_labels": ["Manila, Philippines", "Makati, Philippines"],
             "synonyms": ["manila", "manila philippines", "makati"],
             "keywords": ["manila", "philippines"],
             "confidence": 0.88
@@ -1711,7 +1711,7 @@ PHASE2_LOCATIONS = {
         "hanoi": {
             "canonical_name": "Hanoi",
             "description": "Vietnam's northern tech hub",
-            "database_locations": ["Hanoi, Vietnam"],
+            "db_labels": ["Hanoi, Vietnam"],
             "synonyms": ["hanoi", "hanoi vietnam"],
             "keywords": ["hanoi", "vietnam"],
             "confidence": 0.85
@@ -1721,7 +1721,7 @@ PHASE2_LOCATIONS = {
         "pune": {
             "canonical_name": "Pune",
             "description": "India's IT hub and automotive center",
-            "database_locations": ["Pune, India"],
+            "db_labels": ["Pune, India"],
             "synonyms": ["pune", "pune india", "pune maharashtra"],
             "keywords": ["pune", "india", "maharashtra"],
             "confidence": 0.92
@@ -1729,7 +1729,7 @@ PHASE2_LOCATIONS = {
         "hyderabad": {
             "canonical_name": "Hyderabad",
             "description": "India's pharmaceutical and IT hub",
-            "database_locations": ["Hyderabad, India"],
+            "db_labels": ["Hyderabad, India"],
             "synonyms": ["hyderabad", "hyderabad india", "cyberabad", "hitech city"],
             "keywords": ["hyderabad", "india", "telangana"],
             "confidence": 0.92
@@ -1737,7 +1737,7 @@ PHASE2_LOCATIONS = {
         "chennai": {
             "canonical_name": "Chennai",
             "description": "India's auto and IT hub",
-            "database_locations": ["Chennai, India"],
+            "db_labels": ["Chennai, India"],
             "synonyms": ["chennai", "chennai india", "madras"],
             "keywords": ["chennai", "india", "tamil nadu"],
             "confidence": 0.92
@@ -1745,7 +1745,7 @@ PHASE2_LOCATIONS = {
         "ahmedabad": {
             "canonical_name": "Ahmedabad",
             "description": "Gujarat's business and tech center",
-            "database_locations": ["Ahmedabad, India"],
+            "db_labels": ["Ahmedabad, India"],
             "synonyms": ["ahmedabad", "ahmedabad india"],
             "keywords": ["ahmedabad", "india", "gujarat"],
             "confidence": 0.88
@@ -1753,7 +1753,7 @@ PHASE2_LOCATIONS = {
         "kolkata": {
             "canonical_name": "Kolkata",
             "description": "Eastern India's business hub",
-            "database_locations": ["Kolkata, India"],
+            "db_labels": ["Kolkata, India"],
             "synonyms": ["kolkata", "calcutta", "kolkata india"],
             "keywords": ["kolkata", "india", "west bengal"],
             "confidence": 0.88
@@ -1761,7 +1761,7 @@ PHASE2_LOCATIONS = {
         "dhaka": {
             "canonical_name": "Dhaka",
             "description": "Bangladesh's tech and outsourcing hub",
-            "database_locations": ["Dhaka, Bangladesh"],
+            "db_labels": ["Dhaka, Bangladesh"],
             "synonyms": ["dhaka", "dhaka bangladesh"],
             "keywords": ["dhaka", "bangladesh"],
             "confidence": 0.85
@@ -1771,7 +1771,7 @@ PHASE2_LOCATIONS = {
         "riyadh": {
             "canonical_name": "Riyadh",
             "description": "Saudi Arabia's capital and Vision 2030 tech hub",
-            "database_locations": ["Riyadh, Saudi Arabia"],
+            "db_labels": ["Riyadh, Saudi Arabia"],
             "synonyms": ["riyadh", "riyadh saudi arabia"],
             "keywords": ["riyadh", "saudi arabia", "ksa"],
             "confidence": 0.88
@@ -1779,7 +1779,7 @@ PHASE2_LOCATIONS = {
         "doha": {
             "canonical_name": "Doha",
             "description": "Qatar's business and tech center",
-            "database_locations": ["Doha, Qatar"],
+            "db_labels": ["Doha, Qatar"],
             "synonyms": ["doha", "doha qatar"],
             "keywords": ["doha", "qatar"],
             "confidence": 0.85
@@ -1789,7 +1789,7 @@ PHASE2_LOCATIONS = {
         "bucharest": {
             "canonical_name": "Bucharest",
             "description": "Romania's tech outsourcing hub",
-            "database_locations": ["Bucharest, Romania"],
+            "db_labels": ["Bucharest, Romania"],
             "synonyms": ["bucharest", "bucharest romania"],
             "keywords": ["bucharest", "romania"],
             "confidence": 0.88
@@ -1797,7 +1797,7 @@ PHASE2_LOCATIONS = {
         "sofia": {
             "canonical_name": "Sofia",
             "description": "Bulgaria's growing tech ecosystem",
-            "database_locations": ["Sofia, Bulgaria"],
+            "db_labels": ["Sofia, Bulgaria"],
             "synonyms": ["sofia", "sofia bulgaria"],
             "keywords": ["sofia", "bulgaria"],
             "confidence": 0.85
@@ -1805,7 +1805,7 @@ PHASE2_LOCATIONS = {
         "belgrade": {
             "canonical_name": "Belgrade",
             "description": "Serbia's emerging tech hub",
-            "database_locations": ["Belgrade, Serbia"],
+            "db_labels": ["Belgrade, Serbia"],
             "synonyms": ["belgrade", "belgrade serbia"],
             "keywords": ["belgrade", "serbia"],
             "confidence": 0.85
@@ -1813,7 +1813,7 @@ PHASE2_LOCATIONS = {
         "zagreb": {
             "canonical_name": "Zagreb",
             "description": "Croatia's tech and startup scene",
-            "database_locations": ["Zagreb, Croatia"],
+            "db_labels": ["Zagreb, Croatia"],
             "synonyms": ["zagreb", "zagreb croatia"],
             "keywords": ["zagreb", "croatia"],
             "confidence": 0.85

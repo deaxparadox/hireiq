@@ -4,7 +4,7 @@ Ontology completion script — fixes ALL 6 structural gaps in one pass.
 Gaps:
   1. 197 thin professions (< 3 synonyms) → generate 5-8 synonyms via Gemini
   2. 164 professions missing ISCO-08 codes → assign via Gemini
-  3. 14 industries missing linkedin_labels → query companies table + Gemini fallback
+  3. 14 industries missing db_labels → query companies table + Gemini fallback
   4. 124 phantom I2P keys → map to parent industries as subcategories
   5. 629 skills missing synonyms → generate 3 synonyms via Gemini
   6. 4 orphan professions in P2I but not professions.json → add them
@@ -244,12 +244,12 @@ Professions:
 
 
 # ---------------------------------------------------------------------------
-# Gap 3: Generate linkedin_labels for 14 industries
+# Gap 3: Generate db_labels for 14 industries
 # ---------------------------------------------------------------------------
 
 def find_no_linkedin(inds: dict) -> List[str]:
     return [k for k, v in inds["industries"].items()
-            if not v.get("linkedin_labels")]
+            if not v.get("db_labels")]
 
 
 def query_db_industry_labels(keyword: str) -> List[str]:
@@ -301,11 +301,11 @@ _INDUSTRY_QUERY_HINTS = {
 }
 
 
-def fix_gap3_linkedin_labels(inds: dict, dry_run: bool = False) -> int:
+def fix_gap3_db_labels(inds: dict, dry_run: bool = False) -> int:
     missing = find_no_linkedin(inds)
-    logger.info(f"Gap 3: {len(missing)} industries missing linkedin_labels")
+    logger.info(f"Gap 3: {len(missing)} industries missing db_labels")
     if not missing:
-        logger.info("  All industries have linkedin_labels — skipping")
+        logger.info("  All industries have db_labels — skipping")
         return 0
 
     if dry_run:
@@ -328,7 +328,7 @@ def fix_gap3_linkedin_labels(inds: dict, dry_run: bool = False) -> int:
 
         if db_labels:
             logger.info(f"    DB labels found: {len(db_labels)}")
-            ind["linkedin_labels"] = sorted(db_labels)[:8]
+            ind["db_labels"] = sorted(db_labels)[:8]
             fixed += 1
         else:
             # Step 2: Gemini fallback — generate plausible LinkedIn industry labels
@@ -343,7 +343,7 @@ Return ONLY a JSON array of strings (no markdown fences):
                 text = gemini_call(prompt)
                 labels = parse_json_response(text)
                 if isinstance(labels, list) and labels:
-                    ind["linkedin_labels"] = labels
+                    ind["db_labels"] = labels
                     fixed += 1
                     logger.info(f"    Gemini labels: {labels}")
             except Exception as e:
@@ -632,7 +632,7 @@ def main():
     logger.info(f"\nBEFORE:")
     logger.info(f"  Gap 1 — Thin professions: {before['thin_profs']}")
     logger.info(f"  Gap 2 — No ISCO code: {before['no_isco']}")
-    logger.info(f"  Gap 3 — No linkedin_labels: {before['no_linkedin']}")
+    logger.info(f"  Gap 3 — No db_labels: {before['no_linkedin']}")
     logger.info(f"  Gap 4 — Phantom I2P keys: {before['phantom_i2p']}")
     logger.info(f"  Gap 5 — Skills no synonyms: {before['no_skill_syn']}")
     logger.info(f"  Gap 6 — Orphan professions: {before['orphans']}")
@@ -654,7 +654,7 @@ def main():
         logger.info("")
 
     if 3 in gaps_to_fix:
-        results[3] = fix_gap3_linkedin_labels(inds, args.dry_run)
+        results[3] = fix_gap3_db_labels(inds, args.dry_run)
         logger.info("")
 
     if 4 in gaps_to_fix:
@@ -682,7 +682,7 @@ def main():
     logger.info("=" * 70)
     logger.info(f"  Gap 1 — Thin professions:  {before['thin_profs']} → {after['thin_profs']}")
     logger.info(f"  Gap 2 — No ISCO code:      {before['no_isco']} → {after['no_isco']}")
-    logger.info(f"  Gap 3 — No linkedin_labels: {before['no_linkedin']} → {after['no_linkedin']}")
+    logger.info(f"  Gap 3 — No db_labels: {before['no_linkedin']} → {after['no_linkedin']}")
     logger.info(f"  Gap 4 — Phantom I2P keys:   {before['phantom_i2p']} → {after['phantom_i2p']}")
     logger.info(f"  Gap 5 — Skills no synonyms: {before['no_skill_syn']} → {after['no_skill_syn']}")
     logger.info(f"  Gap 6 — Orphan professions: {before['orphans']} → {after['orphans']}")

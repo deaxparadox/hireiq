@@ -1735,7 +1735,7 @@ class OntologyCache:
     def _build_synonym_lookup(self):
         """Build bidirectional synonym lookup maps, one per ontology type
 
-        Indexes canonical names, keys, synonyms, AND keywords for complete coverage.
+        Indexes canonical names, keys, and synonyms for complete coverage.
         This ensures acronyms like 'bess', 'vr', 'web3' are findable.
 
         Architecture audit (2024-11-29): Now indexes ALL ontology types:
@@ -1751,7 +1751,7 @@ class OntologyCache:
         self._skill_synonyms: Dict[str, Any] = {}  # NEW: Skills indexing
         self._language_synonyms: Dict[str, Any] = {}  # NEW: Languages indexing
 
-        # Build industry synonym map (includes both synonyms AND keywords)
+        # Build industry synonym map
         # FIX (2025-11-30): Also index nested subcategories (e.g., semiconductor under manufacturing)
         industries = self.industry_taxonomy.get('industries', {})
 
@@ -1768,7 +1768,6 @@ class OntologyCache:
             """Index an industry entry and its synonyms into _industry_synonyms"""
             canonical = data.get('canonical_name', key)
             synonyms = data.get('synonyms', [])
-            keywords = data.get('keywords', [])
             priority = data.get('_source_priority', 1)
             entry = {
                 'canonical': canonical,
@@ -1776,7 +1775,7 @@ class OntologyCache:
                 'parent_key': parent_key,
                 'type': 'industry',
                 '_source_priority': priority,
-                'synonyms': synonyms + keywords
+                'synonyms': synonyms
             }
 
             self._industry_synonyms[canonical.lower()] = {**entry, 'method': 'exact'}
@@ -1785,16 +1784,12 @@ class OntologyCache:
                 syn_lower = syn.lower()
                 if _should_overwrite(syn_lower, priority):
                     self._industry_synonyms[syn_lower] = {**entry, 'method': 'synonym'}
-            for kw in keywords:
-                kw_lower = kw.lower()
-                if _should_overwrite(kw_lower, priority):
-                    self._industry_synonyms[kw_lower] = {**entry, 'method': 'keyword'}
 
         # Index all top-level industries (which recurses into subcategories)
         for key, data in industries.items():
             index_industry_entry(key, data)
 
-        # Build education synonym map (includes both synonyms AND keywords)
+        # Build education synonym map
         def index_education_entries(entries: dict):
             """Index a dict of education entries, recursing into subcategories."""
             for key, data in entries.items():
@@ -1802,12 +1797,11 @@ class OntologyCache:
                     continue
                 canonical = data.get('canonical_name', key)
                 synonyms = data.get('synonyms', [])
-                keywords = data.get('keywords', [])
                 entry = {
                     'canonical': canonical,
                     'key': key,
                     'type': 'education',
-                    'synonyms': synonyms + keywords
+                    'synonyms': synonyms
                 }
 
                 self._education_synonyms[canonical.lower()] = {**entry, 'method': 'exact'}
@@ -1815,9 +1809,6 @@ class OntologyCache:
                 for syn in synonyms:
                     if syn.lower() not in self._education_synonyms:
                         self._education_synonyms[syn.lower()] = {**entry, 'method': 'synonym'}
-                for kw in keywords:
-                    if kw.lower() not in self._education_synonyms:
-                        self._education_synonyms[kw.lower()] = {**entry, 'method': 'keyword'}
 
                 # Recurse into subcategories
                 subcats = data.get('subcategories', {})
@@ -1837,17 +1828,16 @@ class OntologyCache:
                 index_education_entries(region_data.get('specializations', {}))
                 index_education_entries(region_data.get('subcategories', {}))
 
-        # Build profession synonym map (includes both synonyms AND keywords)
+        # Build profession synonym map
         professions = self.profession_taxonomy.get('professions', {})
         for key, data in professions.items():
             canonical = data.get('canonical_name', key)
             synonyms = data.get('synonyms', [])
-            keywords = data.get('keywords', [])
             entry = {
                 'canonical': canonical,
                 'key': key,
                 'type': 'profession',
-                'synonyms': synonyms + keywords
+                'synonyms': synonyms
             }
 
             self._profession_synonyms[canonical.lower()] = {**entry, 'method': 'exact'}
@@ -1855,9 +1845,6 @@ class OntologyCache:
             for syn in synonyms:
                 if syn.lower() not in self._profession_synonyms:
                     self._profession_synonyms[syn.lower()] = {**entry, 'method': 'synonym'}
-            for kw in keywords:
-                if kw.lower() not in self._profession_synonyms:
-                    self._profession_synonyms[kw.lower()] = {**entry, 'method': 'keyword'}
 
         # Build location synonym map (includes countries, regions, and cities)
         # Recursively index nested regions/cities for complete lookup
@@ -1877,9 +1864,6 @@ class OntologyCache:
             for syn in theme_data.get('synonyms', []):
                 if syn.lower() not in self._location_synonyms:
                     self._location_synonyms[syn.lower()] = {**entry, 'method': 'synonym'}
-            for kw in theme_data.get('keywords', []):
-                if kw.lower() not in self._location_synonyms:
-                    self._location_synonyms[kw.lower()] = {**entry, 'method': 'keyword'}
 
         # Index global_regions (EMEA, North America, Asia, Europe)
         for region_key, region_data in self.locations.get('global_regions', {}).items():
@@ -1974,14 +1958,13 @@ class OntologyCache:
                 continue
             canonical = role_data.get('canonical_name', role_key.replace('_', ' ').title())
             synonyms = role_data.get('synonyms', [])
-            keywords = role_data.get('keywords', [])
 
             entry = {
                 'canonical': canonical,
                 'key': role_key,
                 'type': 'profession',
                 'subtype': 'emerging_role',  # Mark as emerging role
-                'synonyms': synonyms + keywords,
+                'synonyms': synonyms,
                 'parent_profession': role_data.get('parent_profession'),
                 'growth_rate': role_data.get('growth_rate'),
                 'required_skills': role_data.get('required_skills', [])
@@ -1993,8 +1976,7 @@ class OntologyCache:
             if role_key.lower() not in self._profession_synonyms:
                 self._profession_synonyms[role_key.lower()] = {**entry, 'method': 'key'}
 
-            # Index all synonyms and keywords
-            for syn in synonyms + keywords:
+            for syn in synonyms:
                 if syn.lower() not in self._profession_synonyms:
                     self._profession_synonyms[syn.lower()] = {**entry, 'method': 'synonym'}
 
@@ -2005,14 +1987,13 @@ class OntologyCache:
                 continue
             canonical = role_data.get('canonical_name', role_key.replace('_', ' ').title())
             synonyms = role_data.get('synonyms', [])
-            keywords = role_data.get('keywords', [])
 
             entry = {
                 'canonical': canonical,
                 'key': role_key,
                 'type': 'profession',
                 'subtype': 'cross_sector_role',
-                'synonyms': synonyms + keywords,
+                'synonyms': synonyms,
             }
 
             if canonical.lower() not in self._profession_synonyms:
@@ -2020,7 +2001,7 @@ class OntologyCache:
             if role_key.lower() not in self._profession_synonyms:
                 self._profession_synonyms[role_key.lower()] = {**entry, 'method': 'key'}
 
-            for syn in synonyms + keywords:
+            for syn in synonyms:
                 if syn.lower() not in self._profession_synonyms:
                     self._profession_synonyms[syn.lower()] = {**entry, 'method': 'synonym'}
 
@@ -2328,11 +2309,11 @@ class OntologyCache:
 
     def _find_location_entry_with_db_labels(self, key: str) -> Tuple[Optional[Dict[str, Any]], List[str]]:
         """
-        Find location entry by key, return (entry, database_locations).
+        Find location entry by key, return (entry, db_labels).
 
         Searches through hierarchical locations structure:
-        - Country level: has 'regions' and optionally 'country_mapping.database_locations'
-        - Region level: has 'database_locations' directly
+        - Country level: has 'regions' and optionally 'country_mapping.db_labels'
+        - Region level: has 'db_labels' directly
 
         Args:
             key: Location key (e.g., "netherlands", "amsterdam_region")
@@ -2341,17 +2322,16 @@ class OntologyCache:
             (entry, db_labels) if found
             (None, []) if not found
 
-        Note: For countries, returns the 'country_mapping.database_locations' which
-        includes all cities in that country. For regions, returns direct 'database_locations'.
+        Note: For countries, returns the 'country_mapping.db_labels' which
+        includes all cities in that country. For regions, returns direct 'db_labels'.
         """
         locations = self.locations.get('locations', {})
 
         # Check top-level (countries)
         if key in locations:
             entry = locations[key]
-            # Countries have country_mapping.database_locations
             country_mapping = entry.get('country_mapping', {})
-            db_labels = country_mapping.get('database_locations', [])
+            db_labels = country_mapping.get('db_labels', [])
             return entry, db_labels
 
         # Check regions within each country
@@ -2359,7 +2339,7 @@ class OntologyCache:
             regions = country_entry.get('regions', {})
             if key in regions:
                 region_entry = regions[key]
-                db_labels = region_entry.get('database_locations', [])
+                db_labels = region_entry.get('db_labels', [])
                 return region_entry, db_labels
 
         return None, []
@@ -2369,15 +2349,15 @@ class OntologyCache:
         Get DB-matchable terms for an ontology key.
 
         For industries:
-          - linkedin_labels field from ontology entry (PRIMARY — exact DB matches)
+          - db_labels field from ontology entry (PRIMARY — exact DB matches)
           - Canonical name (secondary)
-          - Parent's linkedin_labels (for subcategories/themes)
+          - Parent's db_labels (for subcategories/themes)
           - Children's canonicals (for broad parent keys)
 
         For locations (Phase 2):
-          - database_locations from the entry
-          - For countries: all cities in country_mapping.database_locations
-          - For regions: direct database_locations array
+          - db_labels from the entry
+          - For countries: all cities in country_mapping.db_labels
+          - For regions: direct db_labels array
 
         Args:
             key: Ontology key (e.g., "finance_insurance", "netherlands", "amsterdam_region")
@@ -2385,34 +2365,34 @@ class OntologyCache:
             limit: Max terms to return (default 50)
 
         Returns:
-            List of DB-matchable labels, linkedin_labels first, canonicals last.
+            List of DB-matchable labels, db_labels first, canonicals last.
         """
         terms = []
 
         if taxonomy_type == "industry":
             entry, parent_entry = self._find_industry_entry_with_parent(key)
             if entry:
-                # 1. linkedin_labels from ontology entry (PRIMARY — exact DB matches)
-                linkedin_labels = entry.get("linkedin_labels", [])
-                terms.extend(linkedin_labels)
+                # 1. db_labels from ontology entry (PRIMARY — exact DB matches)
+                db_labels = entry.get("db_labels", [])
+                terms.extend(db_labels)
 
                 # 2. Canonical name
                 canonical = entry.get("canonical_name")
                 if canonical:
                     terms.append(canonical)
 
-                # 3. Parent's linkedin_labels (for subcategories/themes)
+                # 3. Parent's db_labels (for subcategories/themes)
                 parent_key = entry.get('parent_industry')
                 if parent_key:
                     parent_entry_found = self._find_industry_entry_with_parent(parent_key)[0]
                     if parent_entry_found:
-                        parent_linkedin = parent_entry_found.get("linkedin_labels", [])
-                        terms.extend(parent_linkedin)
+                        parent_db_labels = parent_entry_found.get("db_labels", [])
+                        terms.extend(parent_db_labels)
                         parent_canonical = parent_entry_found.get("canonical_name")
                         if parent_canonical:
                             terms.append(parent_canonical)
 
-                # 4. Children's canonicals + linkedin_labels (for broad parent keys)
+                # 4. Children's canonicals + db_labels (for broad parent keys)
                 if not entry.get('parent_industry'):
                     industries = self.industry_taxonomy.get('industries', {})
                     for child_key, child_entry in industries.items():
@@ -2420,8 +2400,8 @@ class OntologyCache:
                             child_canonical = child_entry.get('canonical_name')
                             if child_canonical:
                                 terms.append(child_canonical)
-                            child_linkedin = child_entry.get('linkedin_labels', [])
-                            terms.extend(child_linkedin)
+                            child_db_labels = child_entry.get('db_labels', [])
+                            terms.extend(child_db_labels)
 
                 if parent_entry:
                     parent_canonical = parent_entry.get("canonical_name")
@@ -2456,7 +2436,7 @@ class OntologyCache:
                 # NO SYNONYMS
 
         elif taxonomy_type == "location":
-            # PHASE 2: Location key → database_locations for context filter
+            # PHASE 2: Location key → db_labels for context filter
             # Uses the actual DB labels from locations.json (not synonyms)
             entry, db_labels = self._find_location_entry_with_db_labels(key)
             if db_labels:

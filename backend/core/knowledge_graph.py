@@ -586,8 +586,8 @@ def _create_location_nodes(
                 attrs={
                     "level": "region",
                     "synonyms": list(region_data.get("synonyms", [])),
-                    "database_locations": list(
-                        region_data.get("database_locations", [])
+                    "db_labels": list(
+                        region_data.get("db_labels", [])
                     ),
                     "parent_country": country_key,
                 },

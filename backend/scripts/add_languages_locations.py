@@ -320,7 +320,7 @@ NEW_LOCATIONS = {
             "lagos": {
                 "canonical_name": "Lagos",
                 "description": "Fastest-growing emerging tech ecosystem globally (2025), fintech capital of Africa",
-                "database_locations": ["Lagos, Nigeria"],
+                "db_labels": ["Lagos, Nigeria"],
                 "synonyms": ["lagos", "lagos nigeria", "eko"],
                 "keywords": ["lagos", "fintech", "africa tech"],
                 "confidence": 0.95,
@@ -329,7 +329,7 @@ NEW_LOCATIONS = {
             "abuja": {
                 "canonical_name": "Abuja",
                 "description": "Nigerian capital, government tech and startups",
-                "database_locations": ["Abuja, Nigeria"],
+                "db_labels": ["Abuja, Nigeria"],
                 "synonyms": ["abuja", "fct"],
                 "keywords": ["abuja"],
                 "confidence": 0.90
@@ -343,7 +343,7 @@ NEW_LOCATIONS = {
             "nairobi": {
                 "canonical_name": "Nairobi",
                 "description": "East African tech hub, $638M funding in 2024, agritech and healthtech leader",
-                "database_locations": ["Nairobi, Kenya"],
+                "db_labels": ["Nairobi, Kenya"],
                 "synonyms": ["nairobi", "nairobi kenya", "silicon savannah"],
                 "keywords": ["nairobi", "kenya tech"],
                 "confidence": 0.95
@@ -351,7 +351,7 @@ NEW_LOCATIONS = {
             "mombasa": {
                 "canonical_name": "Mombasa",
                 "description": "Coastal hub, port city",
-                "database_locations": ["Mombasa, Kenya"],
+                "db_labels": ["Mombasa, Kenya"],
                 "synonyms": ["mombasa"],
                 "keywords": ["mombasa"],
                 "confidence": 0.85
@@ -365,7 +365,7 @@ NEW_LOCATIONS = {
             "cairo": {
                 "canonical_name": "Cairo",
                 "description": "Third-largest talent hub, ecosystem valued at $8.3B",
-                "database_locations": ["Cairo, Egypt"],
+                "db_labels": ["Cairo, Egypt"],
                 "synonyms": ["cairo", "cairo egypt", "القاهرة"],
                 "keywords": ["cairo", "egypt tech"],
                 "confidence": 0.95
@@ -373,7 +373,7 @@ NEW_LOCATIONS = {
             "alexandria": {
                 "canonical_name": "Alexandria",
                 "description": "Second-largest city, growing tech scene",
-                "database_locations": ["Alexandria, Egypt"],
+                "db_labels": ["Alexandria, Egypt"],
                 "synonyms": ["alexandria", "alex"],
                 "keywords": ["alexandria"],
                 "confidence": 0.85
@@ -387,7 +387,7 @@ NEW_LOCATIONS = {
             "kigali": {
                 "canonical_name": "Kigali",
                 "description": "Digital hub for East Africa, Carnegie Mellon Africa campus, Smart Rwanda initiative",
-                "database_locations": ["Kigali, Rwanda"],
+                "db_labels": ["Kigali, Rwanda"],
                 "synonyms": ["kigali", "kigali rwanda"],
                 "keywords": ["kigali", "rwanda tech"],
                 "confidence": 0.92
@@ -401,7 +401,7 @@ NEW_LOCATIONS = {
             "dakar": {
                 "canonical_name": "Dakar",
                 "description": "Pan-African tech hub for Francophone West Africa",
-                "database_locations": ["Dakar, Senegal"],
+                "db_labels": ["Dakar, Senegal"],
                 "synonyms": ["dakar", "dakar senegal"],
                 "keywords": ["dakar", "senegal tech"],
                 "confidence": 0.90
@@ -415,7 +415,7 @@ NEW_LOCATIONS = {
             "accra": {
                 "canonical_name": "Accra",
                 "description": "West African tech hub, Google's first Africa AI center",
-                "database_locations": ["Accra, Ghana"],
+                "db_labels": ["Accra, Ghana"],
                 "synonyms": ["accra", "accra ghana"],
                 "keywords": ["accra", "ghana tech"],
                 "confidence": 0.92
@@ -429,7 +429,7 @@ NEW_LOCATIONS = {
             "windhoek": {
                 "canonical_name": "Windhoek",
                 "description": "41% startup growth 2021-2024, renewable energy focus",
-                "database_locations": ["Windhoek, Namibia"],
+                "db_labels": ["Windhoek, Namibia"],
                 "synonyms": ["windhoek"],
                 "keywords": ["windhoek", "namibia tech"],
                 "confidence": 0.85
@@ -445,7 +445,7 @@ NEW_LOCATIONS = {
             "sao_paulo": {
                 "canonical_name": "São Paulo",
                 "description": "Largest Latin American tech hub",
-                "database_locations": ["São Paulo, Brazil", "Sao Paulo, Brazil"],
+                "db_labels": ["São Paulo, Brazil", "Sao Paulo, Brazil"],
                 "synonyms": ["sao paulo", "são paulo", "sp", "sampa"],
                 "keywords": ["sao paulo", "brazil tech"],
                 "confidence": 0.95
@@ -453,7 +453,7 @@ NEW_LOCATIONS = {
             "rio_de_janeiro": {
                 "canonical_name": "Rio de Janeiro",
                 "description": "10,000 m² tech centre, Web Summit 2024 generated BRL 1.2B",
-                "database_locations": ["Rio de Janeiro, Brazil"],
+                "db_labels": ["Rio de Janeiro, Brazil"],
                 "synonyms": ["rio", "rio de janeiro", "rj"],
                 "keywords": ["rio", "brazil tech"],
                 "confidence": 0.95
@@ -461,7 +461,7 @@ NEW_LOCATIONS = {
             "belo_horizonte": {
                 "canonical_name": "Belo Horizonte",
                 "description": "Ranked #4 in Dealroom's emerging tech ecosystems",
-                "database_locations": ["Belo Horizonte, Brazil"],
+                "db_labels": ["Belo Horizonte, Brazil"],
                 "synonyms": ["belo horizonte", "bh", "beagá"],
                 "keywords": ["belo horizonte"],
                 "confidence": 0.90
@@ -469,7 +469,7 @@ NEW_LOCATIONS = {
             "curitiba": {
                 "canonical_name": "Curitiba",
                 "description": "Ranked #6 in emerging tech ecosystems",
-                "database_locations": ["Curitiba, Brazil"],
+                "db_labels": ["Curitiba, Brazil"],
                 "synonyms": ["curitiba"],
                 "keywords": ["curitiba"],
                 "confidence": 0.88
@@ -477,7 +477,7 @@ NEW_LOCATIONS = {
             "florianopolis": {
                 "canonical_name": "Florianópolis",
                 "description": "Silicon Island of Brazil",
-                "database_locations": ["Florianópolis, Brazil", "Florianopolis, Brazil"],
+                "db_labels": ["Florianópolis, Brazil", "Florianopolis, Brazil"],
                 "synonyms": ["florianopolis", "floripa"],
                 "keywords": ["florianopolis"],
                 "confidence": 0.88
@@ -491,7 +491,7 @@ NEW_LOCATIONS = {
             "mexico_city": {
                 "canonical_name": "Mexico City",
                 "description": "35% increase in VC funding, largest LatAm market",
-                "database_locations": ["Mexico City, Mexico", "Ciudad de México, Mexico"],
+                "db_labels": ["Mexico City, Mexico", "Ciudad de México, Mexico"],
                 "synonyms": ["mexico city", "cdmx", "ciudad de mexico", "df"],
                 "keywords": ["mexico city", "cdmx"],
                 "confidence": 0.95
@@ -499,7 +499,7 @@ NEW_LOCATIONS = {
             "guadalajara": {
                 "canonical_name": "Guadalajara",
                 "description": "Mexico's Silicon Valley, strong government support",
-                "database_locations": ["Guadalajara, Mexico"],
+                "db_labels": ["Guadalajara, Mexico"],
                 "synonyms": ["guadalajara", "gdl"],
                 "keywords": ["guadalajara"],
                 "confidence": 0.92
@@ -507,7 +507,7 @@ NEW_LOCATIONS = {
             "monterrey": {
                 "canonical_name": "Monterrey",
                 "description": "Industrial tech hub, nearshoring destination",
-                "database_locations": ["Monterrey, Mexico"],
+                "db_labels": ["Monterrey, Mexico"],
                 "synonyms": ["monterrey", "mty"],
                 "keywords": ["monterrey"],
                 "confidence": 0.92
@@ -521,7 +521,7 @@ NEW_LOCATIONS = {
             "bogota": {
                 "canonical_name": "Bogotá",
                 "description": "Growing startup ecosystem, fintech hub",
-                "database_locations": ["Bogotá, Colombia", "Bogota, Colombia"],
+                "db_labels": ["Bogotá, Colombia", "Bogota, Colombia"],
                 "synonyms": ["bogota", "bogotá"],
                 "keywords": ["bogota"],
                 "confidence": 0.92
@@ -529,7 +529,7 @@ NEW_LOCATIONS = {
             "medellin": {
                 "canonical_name": "Medellín",
                 "description": "Innovation city, digital nomad hub",
-                "database_locations": ["Medellín, Colombia", "Medellin, Colombia"],
+                "db_labels": ["Medellín, Colombia", "Medellin, Colombia"],
                 "synonyms": ["medellin", "medellín"],
                 "keywords": ["medellin"],
                 "confidence": 0.92
@@ -543,7 +543,7 @@ NEW_LOCATIONS = {
             "buenos_aires": {
                 "canonical_name": "Buenos Aires",
                 "description": "South American tech hub, strong developer talent",
-                "database_locations": ["Buenos Aires, Argentina"],
+                "db_labels": ["Buenos Aires, Argentina"],
                 "synonyms": ["buenos aires", "bsas", "ba"],
                 "keywords": ["buenos aires"],
                 "confidence": 0.95
@@ -557,7 +557,7 @@ NEW_LOCATIONS = {
             "santiago": {
                 "canonical_name": "Santiago",
                 "description": "Startup Chile program, stable economy",
-                "database_locations": ["Santiago, Chile"],
+                "db_labels": ["Santiago, Chile"],
                 "synonyms": ["santiago", "santiago chile"],
                 "keywords": ["santiago"],
                 "confidence": 0.92
@@ -571,7 +571,7 @@ NEW_LOCATIONS = {
             "lima": {
                 "canonical_name": "Lima",
                 "description": "Emerging fintech and e-commerce hub",
-                "database_locations": ["Lima, Peru"],
+                "db_labels": ["Lima, Peru"],
                 "synonyms": ["lima"],
                 "keywords": ["lima"],
                 "confidence": 0.88
@@ -587,7 +587,7 @@ NEW_LOCATIONS = {
             "vilnius": {
                 "canonical_name": "Vilnius",
                 "description": "Fintech powerhouse, most startup-friendly fintech regulations in EU",
-                "database_locations": ["Vilnius, Lithuania"],
+                "db_labels": ["Vilnius, Lithuania"],
                 "synonyms": ["vilnius"],
                 "keywords": ["vilnius", "lithuania fintech"],
                 "confidence": 0.92,
@@ -596,7 +596,7 @@ NEW_LOCATIONS = {
             "kaunas": {
                 "canonical_name": "Kaunas",
                 "description": "Second-largest city, IT sector growth",
-                "database_locations": ["Kaunas, Lithuania"],
+                "db_labels": ["Kaunas, Lithuania"],
                 "synonyms": ["kaunas"],
                 "keywords": ["kaunas"],
                 "confidence": 0.85
@@ -610,7 +610,7 @@ NEW_LOCATIONS = {
             "tallinn": {
                 "canonical_name": "Tallinn",
                 "description": "E-residency, Pipedrive, most startups per capita",
-                "database_locations": ["Tallinn, Estonia"],
+                "db_labels": ["Tallinn, Estonia"],
                 "synonyms": ["tallinn"],
                 "keywords": ["tallinn", "estonia tech"],
                 "confidence": 0.95,
@@ -619,7 +619,7 @@ NEW_LOCATIONS = {
             "tartu": {
                 "canonical_name": "Tartu",
                 "description": "Biotech, AI, and health innovation hub",
-                "database_locations": ["Tartu, Estonia"],
+                "db_labels": ["Tartu, Estonia"],
                 "synonyms": ["tartu"],
                 "keywords": ["tartu"],
                 "confidence": 0.88
@@ -633,7 +633,7 @@ NEW_LOCATIONS = {
             "riga": {
                 "canonical_name": "Riga",
                 "description": "Baltic tech hub, growing startup scene",
-                "database_locations": ["Riga, Latvia"],
+                "db_labels": ["Riga, Latvia"],
                 "synonyms": ["riga"],
                 "keywords": ["riga"],
                 "confidence": 0.90
@@ -647,7 +647,7 @@ NEW_LOCATIONS = {
             "bucharest": {
                 "canonical_name": "Bucharest",
                 "description": "Home to UiPath (global RPA leader), strong IT outsourcing",
-                "database_locations": ["Bucharest, Romania"],
+                "db_labels": ["Bucharest, Romania"],
                 "synonyms": ["bucharest", "bucuresti"],
                 "keywords": ["bucharest", "romania tech"],
                 "confidence": 0.92
@@ -655,7 +655,7 @@ NEW_LOCATIONS = {
             "cluj": {
                 "canonical_name": "Cluj-Napoca",
                 "description": "Silicon Valley of Romania, university talent",
-                "database_locations": ["Cluj-Napoca, Romania", "Cluj, Romania"],
+                "db_labels": ["Cluj-Napoca, Romania", "Cluj, Romania"],
                 "synonyms": ["cluj", "cluj-napoca", "cluj napoca"],
                 "keywords": ["cluj"],
                 "confidence": 0.90
@@ -669,7 +669,7 @@ NEW_LOCATIONS = {
             "sofia": {
                 "canonical_name": "Sofia",
                 "description": "Low-cost tech talent, growing startup ecosystem",
-                "database_locations": ["Sofia, Bulgaria"],
+                "db_labels": ["Sofia, Bulgaria"],
                 "synonyms": ["sofia"],
                 "keywords": ["sofia"],
                 "confidence": 0.88
@@ -683,7 +683,7 @@ NEW_LOCATIONS = {
             "kyiv": {
                 "canonical_name": "Kyiv",
                 "description": "Major IT outsourcing hub, strong developer talent",
-                "database_locations": ["Kyiv, Ukraine", "Kiev, Ukraine"],
+                "db_labels": ["Kyiv, Ukraine", "Kiev, Ukraine"],
                 "synonyms": ["kyiv", "kiev"],
                 "keywords": ["kyiv", "ukraine tech"],
                 "confidence": 0.85
@@ -691,7 +691,7 @@ NEW_LOCATIONS = {
             "lviv": {
                 "canonical_name": "Lviv",
                 "description": "IT hub in Western Ukraine",
-                "database_locations": ["Lviv, Ukraine"],
+                "db_labels": ["Lviv, Ukraine"],
                 "synonyms": ["lviv"],
                 "keywords": ["lviv"],
                 "confidence": 0.82
@@ -705,7 +705,7 @@ NEW_LOCATIONS = {
             "belgrade": {
                 "canonical_name": "Belgrade",
                 "description": "Growing tech scene, competitive salaries",
-                "database_locations": ["Belgrade, Serbia"],
+                "db_labels": ["Belgrade, Serbia"],
                 "synonyms": ["belgrade", "beograd"],
                 "keywords": ["belgrade"],
                 "confidence": 0.88
@@ -719,7 +719,7 @@ NEW_LOCATIONS = {
             "zagreb": {
                 "canonical_name": "Zagreb",
                 "description": "EU member, growing tech sector",
-                "database_locations": ["Zagreb, Croatia"],
+                "db_labels": ["Zagreb, Croatia"],
                 "synonyms": ["zagreb"],
                 "keywords": ["zagreb"],
                 "confidence": 0.88
@@ -733,7 +733,7 @@ NEW_LOCATIONS = {
             "ljubljana": {
                 "canonical_name": "Ljubljana",
                 "description": "Small but vibrant tech scene",
-                "database_locations": ["Ljubljana, Slovenia"],
+                "db_labels": ["Ljubljana, Slovenia"],
                 "synonyms": ["ljubljana"],
                 "keywords": ["ljubljana"],
                 "confidence": 0.85
@@ -749,7 +749,7 @@ NEW_LOCATIONS = {
             "istanbul": {
                 "canonical_name": "Istanbul",
                 "description": "Ranked #2 emerging tech ecosystem, home to Getir ($1B+ raised)",
-                "database_locations": ["Istanbul, Turkey"],
+                "db_labels": ["Istanbul, Turkey"],
                 "synonyms": ["istanbul", "constantinople"],
                 "keywords": ["istanbul", "turkey tech"],
                 "confidence": 0.95,
@@ -758,7 +758,7 @@ NEW_LOCATIONS = {
             "ankara": {
                 "canonical_name": "Ankara",
                 "description": "Capital city, defense tech",
-                "database_locations": ["Ankara, Turkey"],
+                "db_labels": ["Ankara, Turkey"],
                 "synonyms": ["ankara"],
                 "keywords": ["ankara"],
                 "confidence": 0.85
@@ -766,7 +766,7 @@ NEW_LOCATIONS = {
             "izmir": {
                 "canonical_name": "Izmir",
                 "description": "Growing tech scene",
-                "database_locations": ["Izmir, Turkey"],
+                "db_labels": ["Izmir, Turkey"],
                 "synonyms": ["izmir"],
                 "keywords": ["izmir"],
                 "confidence": 0.82
@@ -782,7 +782,7 @@ NEW_LOCATIONS = {
             "almaty": {
                 "canonical_name": "Almaty",
                 "description": "Central Asian tech hub, fintech growth",
-                "database_locations": ["Almaty, Kazakhstan"],
+                "db_labels": ["Almaty, Kazakhstan"],
                 "synonyms": ["almaty", "alma-ata"],
                 "keywords": ["almaty"],
                 "confidence": 0.85
@@ -790,7 +790,7 @@ NEW_LOCATIONS = {
             "astana": {
                 "canonical_name": "Astana",
                 "description": "Capital city, AIFC financial center",
-                "database_locations": ["Astana, Kazakhstan", "Nur-Sultan, Kazakhstan"],
+                "db_labels": ["Astana, Kazakhstan", "Nur-Sultan, Kazakhstan"],
                 "synonyms": ["astana", "nur-sultan"],
                 "keywords": ["astana"],
                 "confidence": 0.85
@@ -804,7 +804,7 @@ NEW_LOCATIONS = {
             "tashkent": {
                 "canonical_name": "Tashkent",
                 "description": "Emerging tech market, IT park initiative",
-                "database_locations": ["Tashkent, Uzbekistan"],
+                "db_labels": ["Tashkent, Uzbekistan"],
                 "synonyms": ["tashkent"],
                 "keywords": ["tashkent"],
                 "confidence": 0.80

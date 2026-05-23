@@ -480,12 +480,12 @@ class TestPhase2LocationDbLabels:
     """Test suite for Phase 2: Location Key-First Lookup in Context Filter.
 
     When filtering shown companies by location, use normalized_keys
-    to get precise database_locations for reliable matching.
+    to get precise db_labels for reliable matching.
     """
 
     @pytest.mark.skip(reason="Requires ontology cache with location/country data")
     def test_find_location_entry_for_country(self):
-        """Country key returns entry and database_locations"""
+        """Country key returns entry and db_labels"""
         from core.ontology_cache import get_ontology_cache
         cache = get_ontology_cache()
 
@@ -493,7 +493,7 @@ class TestPhase2LocationDbLabels:
 
         assert entry is not None
         assert "canonical_name" in entry
-        # Should have database_locations from country_mapping
+        # Should have db_labels from country_mapping
         assert isinstance(db_labels, list)
         if db_labels:
             # Netherlands should have Amsterdam, Rotterdam, etc.
@@ -501,7 +501,7 @@ class TestPhase2LocationDbLabels:
 
     @pytest.mark.skip(reason="Requires ontology cache with location/region data")
     def test_find_location_entry_for_region(self):
-        """Region key returns entry and database_locations"""
+        """Region key returns entry and db_labels"""
         from core.ontology_cache import get_ontology_cache
         cache = get_ontology_cache()
 
@@ -524,7 +524,7 @@ class TestPhase2LocationDbLabels:
         assert db_labels == []
 
     def test_get_db_label_terms_for_location_country(self):
-        """get_db_label_terms with location type returns database_locations"""
+        """get_db_label_terms with location type returns db_labels"""
         from core.ontology_cache import get_ontology_cache
         cache = get_ontology_cache()
 
@@ -536,7 +536,7 @@ class TestPhase2LocationDbLabels:
             assert any("Netherlands" in term for term in result)
 
     def test_get_db_label_terms_for_location_region(self):
-        """Region key returns database_locations for that region"""
+        """Region key returns db_labels for that region"""
         from core.ontology_cache import get_ontology_cache
         cache = get_ontology_cache()
 

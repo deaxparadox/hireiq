@@ -5,7 +5,7 @@ Industry & Profession Expansion Service
 Two functions:
   expand_industry_terms() — legacy, expands industry key via get_db_label_terms()
   expand_for_search()     — unified expansion for industry + profession,
-                            uses synonyms/keywords/canonical names from ontology
+                            uses synonyms/canonical names from ontology
 
 expand_for_search() is the primary function used by the retriever (L2) and ranker (L3).
 """
@@ -123,11 +123,11 @@ def expand_for_search(key: str, taxonomy_type: str, cap: int = 15) -> Tuple[str,
     Returns a tuple (for lru_cache hashability) of DB-matchable terms.
     Skips terms < 4 chars to prevent broad ILIKE on "AI", "EV", "PR".
 
-    Industry: canonical + parent canonical + synonyms + keywords + children
+    Industry: canonical + parent canonical + synonyms + children
     Profession: canonical + synonyms via lookup_term()
 
     Priority order for industry ensures parent canonical (which often matches
-    LinkedIn industry labels in the DB) isn't cut off by the cap.
+    DB labels) isn't cut off by the cap.
     """
     from core.ontology_cache import get_ontology_cache
 
@@ -173,11 +173,7 @@ def expand_for_search(key: str, taxonomy_type: str, cap: int = 15) -> Tuple[str,
             for syn in entry.get("synonyms", []):
                 _add(syn)
 
-            # 4. Keywords from entry
-            for kw in entry.get("keywords", []):
-                _add(kw)
-
-            # 5. Children canonicals (for parent-level entries)
+            # 4. Children canonicals (for parent-level entries)
             if not entry.get("parent_industry"):
                 industries = cache.industry_taxonomy.get("industries", {})
                 for child_key, child_entry in industries.items():

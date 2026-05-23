@@ -3,7 +3,7 @@ Ontology Runtime Translator (Sprint 2b Story 3; Sprint 3b Story 1 alignment)
 
 DEPRECATED for search pipeline use as of Search Simplification (2026-05).
 The retriever and ranker now use expand_for_search() from industry_expansion.py
-which uses ontology synonyms/keywords instead of hardcoded category maps.
+which uses ontology synonyms instead of hardcoded category maps.
 
 Still used by:
   - resolve_industry_key() — profile ingestion, graph ranking, industry resolver
@@ -212,7 +212,7 @@ _LINKEDIN_SUFFIXES = (
 )
 
 def _build_linkedin_to_industry_key() -> Dict[str, str]:
-    """Build LinkedIn label -> ontology key mapping from industries.json linkedin_labels field."""
+    """Build DB label -> ontology key mapping from industries.json db_labels field."""
     import json
     from pathlib import Path
 
@@ -230,23 +230,23 @@ def _build_linkedin_to_industry_key() -> Dict[str, str]:
         for entry_key, entry in section.items():
             if not isinstance(entry, dict):
                 continue
-            for label in entry.get("linkedin_labels", []):
+            for label in entry.get("db_labels", []):
                 mapping[label] = entry_key
             # Also check subcategories
             for sub_key, sub_entry in entry.get("subcategories", {}).items():
                 if not isinstance(sub_entry, dict):
                     continue
-                for label in sub_entry.get("linkedin_labels", []):
+                for label in sub_entry.get("db_labels", []):
                     mapping[label] = sub_key
 
     return mapping
 
 
-# Direct lookup table: LinkedIn industry string -> ontology industry key.
-# Generated from industries.json linkedin_labels field at module load time.
+# Direct lookup table: DB industry label -> ontology industry key.
+# Generated from industries.json db_labels field at module load time.
 LINKEDIN_TO_INDUSTRY_KEY: Dict[str, str] = _build_linkedin_to_industry_key()
 
-# Reverse index: ontology key → list of LinkedIn labels (for DB ILIKE matching).
+# Reverse index: ontology key → list of DB labels (for DB ILIKE matching).
 # Built from the dynamically-generated LINKEDIN_TO_INDUSTRY_KEY.
 INDUSTRY_KEY_TO_LINKEDIN_LABELS: Dict[str, List[str]] = {}
 for _label, _key in LINKEDIN_TO_INDUSTRY_KEY.items():

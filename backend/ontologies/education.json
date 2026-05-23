@@ -2,7 +2,7 @@
   "schema_metadata": {
     "version": "5.0.0",
     "last_updated": "2025-11-29T14:59:59.487420Z",
-    "total_fields": 254,
+    "total_fields": 307,
     "total_broad_fields": 11,
     "total_narrow_fields": 243,
     "total_detailed_fields": 0,
@@ -30,32 +30,35 @@
     "generic_programmes": {
       "canonical_name": "Generic Programmes & Qualifications",
       "description": "Basic programmes and qualifications not leading to labour market-relevant qualifications",
-      "isced_broad_code": "00",
       "synonyms": [
         "general education",
         "basic education",
         "foundation programmes"
       ],
+      "db_labels": [],
+      "isced_broad_code": "00",
       "subcategories": {
         "basic_programmes": {
           "canonical_name": "Basic Programmes & Qualifications",
           "description": "Literacy and numeracy programmes",
-          "isced_narrow_code": "001",
           "synonyms": [
             "basic education",
             "literacy programmes",
             "numeracy programmes"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "001"
         },
         "personal_development": {
           "canonical_name": "Personal Development & Skills",
           "description": "Personal development and life skills programmes",
-          "isced_narrow_code": "009",
           "synonyms": [
             "personal development",
             "life skills",
             "personal skills"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "009"
         },
         "postgraduate_degree": {
           "canonical_name": "Postgraduate Degree",
@@ -82,9 +85,9 @@
             "doctorate",
             "doctoral degree",
             "doctor of philosophy",
-            "masters",
-            "Masters"
-          ]
+            "masters"
+          ],
+          "db_labels": []
         },
         "undergraduate_degree": {
           "canonical_name": "Undergraduate Degree",
@@ -105,181 +108,197 @@
             "bachelor of arts",
             "bachelor of engineering",
             "BSc engineering",
-            "BSc Engineering",
             "BA degree",
             "bachelor degree"
-          ]
+          ],
+          "db_labels": []
         }
       }
     },
     "education": {
       "canonical_name": "Education",
       "description": "Education science, training for pre-school, primary, secondary, and other teachers",
-      "isced_broad_code": "01",
       "synonyms": [
         "education",
         "pedagogy",
         "teaching",
         "educational sciences"
       ],
+      "db_labels": [],
+      "isced_broad_code": "01",
       "subcategories": {
         "education_science": {
           "canonical_name": "Education Science",
           "description": "Educational theory, curriculum development, and educational research",
-          "isced_narrow_code": "011",
           "synonyms": [
             "education science",
             "pedagogy",
             "educational theory",
             "curriculum studies"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "011"
         },
         "teacher_training": {
           "canonical_name": "Training for Pre-school Teachers",
           "description": "Preparation of teachers for early childhood education",
-          "isced_narrow_code": "012",
           "synonyms": [
             "pre-school teacher training",
             "early childhood education",
             "kindergarten teacher training"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "012"
         },
         "primary_teacher_training": {
           "canonical_name": "Training for Teachers at Primary Level",
           "description": "Preparation of primary school teachers",
-          "isced_narrow_code": "013",
           "synonyms": [
             "primary teacher training",
             "elementary teacher education"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "013"
         },
         "subject_teacher_training": {
           "canonical_name": "Training for Subject Teachers",
           "description": "Preparation of secondary school subject teachers",
-          "isced_narrow_code": "014",
           "synonyms": [
             "subject teacher training",
             "secondary teacher education",
             "specialist teacher training"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "014"
         },
         "vocational_teacher_training": {
           "canonical_name": "Training for Vocational Teachers",
           "description": "Preparation of teachers for vocational and technical education",
-          "isced_narrow_code": "015",
           "synonyms": [
             "vocational teacher training",
             "technical teacher education"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "015"
         },
         "other_teacher_training": {
           "canonical_name": "Training for Other Teachers",
           "description": "Training for special education and other specialized teachers",
-          "isced_narrow_code": "018",
           "synonyms": [
             "special education teacher training",
             "specialized teacher education"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "018"
         },
         "primary_education": {
           "canonical_name": "Primary Education",
           "description": "University program in Primary Education",
-          "isced_narrow_code": "013",
           "synonyms": [
             "elementary education",
             "primary teaching"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "013"
         },
         "secondary_education": {
           "canonical_name": "Secondary Education",
           "description": "University program in Secondary Education",
-          "isced_narrow_code": "014",
           "synonyms": [
             "high school education",
             "secondary teaching"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "014"
         },
         "special_needs_education": {
           "canonical_name": "Special Needs Education",
           "description": "University program in Special Needs Education",
-          "isced_narrow_code": "018",
           "synonyms": [
             "special education",
             "inclusive education"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "018"
         },
         "early_childhood_education": {
           "canonical_name": "Early Childhood Education",
           "description": "University program in Early Childhood Education",
-          "isced_narrow_code": "012",
           "synonyms": [
             "preschool education",
             "kindergarten teaching"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "012"
         },
         "educational_psychology": {
           "canonical_name": "Educational Psychology",
           "description": "University program in Educational Psychology",
-          "isced_narrow_code": "011",
           "synonyms": [
             "learning psychology",
             "educational development"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "011"
         },
         "curriculum_and_instruction": {
           "canonical_name": "Curriculum & Instruction",
           "description": "University program in Curriculum & Instruction",
-          "isced_narrow_code": "011",
           "synonyms": [
             "instructional design",
             "curriculum development"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "011"
         },
         "tesol": {
           "canonical_name": "TESOL",
           "description": "University program in TESOL",
-          "isced_narrow_code": "014",
           "synonyms": [
             "ESL",
             "English language teaching",
             "language education"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "014"
         },
         "international_teacher_education": {
           "canonical_name": "International Teacher Education",
           "description": "University program in International Teacher Education",
-          "isced_narrow_code": "014",
           "synonyms": [
             "global education",
             "international teaching"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "014"
         },
         "higher_education_management": {
           "canonical_name": "Higher Education Management",
           "description": "University program in Higher Education Management",
-          "isced_narrow_code": "011",
           "synonyms": [
             "university administration",
             "academic management"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "011"
         }
       }
     },
     "arts_humanities": {
       "canonical_name": "Arts & Humanities",
       "description": "Fine arts, design, language, literature, philosophy, ethics, religion, and history",
-      "isced_broad_code": "02",
       "synonyms": [
         "arts",
         "humanities",
         "liberal arts",
         "fine arts"
       ],
+      "db_labels": [],
+      "isced_broad_code": "02",
       "subcategories": {
         "fine_arts": {
           "canonical_name": "Fine Arts",
           "description": "Painting, sculpture, and other visual arts",
-          "isced_narrow_code": "021",
           "synonyms": [
             "fine arts",
             "visual arts",
@@ -287,24 +306,26 @@
             "sculpture",
             "BFA",
             "studio art"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "021"
         },
         "music_performing_arts": {
           "canonical_name": "Music & Performing Arts",
           "description": "Music, dance, drama, and other performing arts",
-          "isced_narrow_code": "022",
           "synonyms": [
             "music",
             "performing arts",
             "dance",
             "drama",
             "theatre"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "022"
         },
         "audio_visual_media": {
           "canonical_name": "Audio-Visual Techniques & Media Production",
           "description": "Photography, cinematography, and media production",
-          "isced_narrow_code": "023",
           "synonyms": [
             "media production",
             "cinematography",
@@ -314,100 +335,109 @@
             "film studies",
             "filmmaking",
             "video production"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "023"
         },
         "design_applied_arts": {
           "canonical_name": "Design & Applied Arts",
           "description": "Industrial design, interior design, fashion design, and applied arts",
-          "isced_narrow_code": "024",
           "synonyms": [
             "design",
             "applied arts",
             "industrial design",
             "fashion design",
             "interior design"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "024"
         },
         "product_design": {
           "canonical_name": "Product Design",
           "description": "Product design, user-centered design, and design innovation methodology",
-          "isced_narrow_code": "024",
           "synonyms": [
             "product design",
             "design innovation",
             "user-centered design",
             "design methodology"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "024"
         },
         "handicrafts": {
           "canonical_name": "Handicrafts",
           "description": "Traditional crafts and artisanal skills",
-          "isced_narrow_code": "025",
           "synonyms": [
             "handicrafts",
             "crafts",
             "artisanal",
             "traditional arts"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "025"
         },
         "religion_theology": {
           "canonical_name": "Religion & Theology",
           "description": "Religious studies and theological education",
-          "isced_narrow_code": "026",
           "synonyms": [
             "religion",
             "theology",
             "religious studies",
             "divinity"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "026"
         },
         "foreign_languages": {
           "canonical_name": "Foreign Languages",
           "description": "Study of foreign languages and linguistics",
-          "isced_narrow_code": "027",
           "synonyms": [
             "foreign languages",
             "linguistics",
             "language studies",
             "modern languages"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "027"
         },
         "native_languages": {
           "canonical_name": "Native Languages",
           "description": "Study of native and mother tongue languages",
-          "isced_narrow_code": "028",
           "synonyms": [
             "native languages",
             "mother tongue",
             "first language"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "028"
         },
         "literature_linguistics": {
           "canonical_name": "Literature & Linguistics",
           "description": "Literary studies and linguistic analysis",
-          "isced_narrow_code": "029",
           "synonyms": [
             "literature",
             "linguistics",
             "literary studies",
             "philology"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "029"
         },
         "history_archaeology": {
           "canonical_name": "History & Archaeology",
           "description": "Historical studies and archaeological research",
-          "isced_narrow_code": "0221",
           "synonyms": [
             "history",
             "archaeology",
             "historical studies",
             "heritage studies"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0221"
         },
         "philosophy_ethics": {
           "canonical_name": "Philosophy & Ethics",
           "description": "Philosophical studies and ethical inquiry",
-          "isced_narrow_code": "0223",
           "synonyms": [
             "philosophy",
             "ethics",
@@ -416,210 +446,230 @@
             "philosophy of science",
             "philosophy of science and technology",
             "philosophy of technology"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0223"
         },
         "history": {
           "canonical_name": "History",
           "description": "University program in History",
-          "isced_narrow_code": "0221",
           "synonyms": [
             "historical studies",
             "historiography"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0221"
         },
         "philosophy": {
           "canonical_name": "Philosophy",
           "description": "University program in Philosophy",
-          "isced_narrow_code": "0223",
           "synonyms": [
             "philosophical studies",
             "ethics"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0223"
         },
         "literature": {
           "canonical_name": "Literature",
           "description": "University program in Literature",
-          "isced_narrow_code": "029",
           "synonyms": [
             "literary studies",
             "comparative literature",
             "English literature"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "029"
         },
         "linguistics": {
           "canonical_name": "Linguistics",
           "description": "University program in Linguistics",
-          "isced_narrow_code": "027",
           "synonyms": [
             "language studies",
             "applied linguistics"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "027"
         },
         "cultural_studies": {
           "canonical_name": "Cultural Studies",
           "description": "University program in Cultural Studies",
-          "isced_narrow_code": "0221",
           "synonyms": [
             "culture studies",
             "intercultural studies"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0221"
         },
         "theology": {
           "canonical_name": "Theology",
           "description": "University program in Theology",
-          "isced_narrow_code": "026",
           "synonyms": [
             "religious studies",
             "divinity",
             "theological studies"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "026"
         },
         "classics": {
           "canonical_name": "Classics",
           "description": "University program in Classics",
-          "isced_narrow_code": "0221",
           "synonyms": [
             "classical studies",
             "Greek and Roman studies",
             "Latin studies"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0221"
         },
         "asian_studies": {
           "canonical_name": "Asian Studies",
           "description": "University program in Asian Studies",
-          "isced_narrow_code": "0221",
           "synonyms": [
             "East Asian studies",
             "South Asian studies"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0221"
         },
         "african_studies": {
           "canonical_name": "African Studies",
           "description": "University program in African Studies",
-          "isced_narrow_code": "0221",
           "synonyms": [
             "Africana studies"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0221"
         },
         "middle_eastern_studies": {
           "canonical_name": "Middle Eastern Studies",
           "description": "University program in Middle Eastern Studies",
-          "isced_narrow_code": "0221",
           "synonyms": [
             "Near Eastern studies",
             "Arabic studies"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0221"
         },
         "latin_american_studies": {
           "canonical_name": "Latin American Studies",
           "description": "University program in Latin American Studies",
-          "isced_narrow_code": "0221",
           "synonyms": [
             "Hispanic studies"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0221"
         },
         "art_history": {
           "canonical_name": "Art History",
           "description": "University program in Art History",
-          "isced_narrow_code": "0221",
           "synonyms": [
             "history of art",
             "visual culture"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0221"
         },
         "archaeology": {
           "canonical_name": "Archaeology",
           "description": "University program in Archaeology",
-          "isced_narrow_code": "0221",
           "synonyms": [
             "archaeological studies",
             "prehistory"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0221"
         },
         "graphic_design": {
           "canonical_name": "Graphic Design",
           "description": "University program in Graphic Design",
-          "isced_narrow_code": "024",
           "synonyms": [
             "visual design",
             "communication design"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "024"
         },
         "photography": {
           "canonical_name": "Photography",
           "description": "University program in Photography",
-          "isced_narrow_code": "023",
           "synonyms": [
             "photographic arts",
             "visual photography"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "023"
         },
         "film_and_media_studies": {
           "canonical_name": "Film & Media Studies",
           "description": "University program in Film & Media Studies",
-          "isced_narrow_code": "023",
           "synonyms": [
             "cinema studies",
             "media production",
             "filmmaking"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "023"
         },
         "animation_and_visual_effects": {
           "canonical_name": "Animation & Visual Effects",
           "description": "University program in Animation & Visual Effects",
-          "isced_narrow_code": "023",
           "synonyms": [
             "VFX",
             "motion graphics",
             "3D animation"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "023"
         },
         "game_design": {
           "canonical_name": "Game Design",
           "description": "University program in Game Design",
-          "isced_narrow_code": "023",
           "synonyms": [
             "game development",
             "interactive entertainment"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "023"
         },
         "digital_media_and_communication": {
           "canonical_name": "Digital Media & Communication",
           "description": "University program in Digital Media & Communication",
-          "isced_narrow_code": "032",
           "synonyms": [
             "new media",
             "digital communications"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "032"
         },
         "interaction_and_ux_design": {
           "canonical_name": "Interaction & UX Design",
           "description": "University program in Interaction & UX Design",
-          "isced_narrow_code": "024",
           "synonyms": [
             "user experience",
             "UI design",
             "HCI",
             "interaction technology",
-            "Interaction Technology",
             "interaction design",
-            "creative technology",
-            "Creative Technology"
-          ]
+            "creative technology"
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "024"
         },
         "fashion_design": {
           "canonical_name": "Fashion Design",
           "description": "University program in Fashion Design",
-          "isced_narrow_code": "024",
           "synonyms": [
             "fashion studies",
             "apparel design"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "024"
         },
         "industrial_design": {
           "canonical_name": "Industrial Design",
           "description": "University program in Industrial Design",
-          "isced_narrow_code": "024",
           "synonyms": [
             "product design",
             "industrial arts",
@@ -627,85 +677,93 @@
             "IDE",
             "strategic product design",
             "integrated product design"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "024"
         },
         "theatre": {
           "canonical_name": "Theatre",
           "description": "University program in Theatre",
-          "isced_narrow_code": "022",
           "synonyms": [
             "drama",
             "performing arts",
             "theatrical arts"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "022"
         },
         "music": {
           "canonical_name": "Music",
           "description": "University program in Music",
-          "isced_narrow_code": "022",
           "synonyms": [
             "music performance",
             "music composition",
             "music production"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "022"
         },
         "journalism": {
           "canonical_name": "Journalism",
           "description": "University program in Journalism",
-          "isced_narrow_code": "032",
           "synonyms": [
             "news media",
             "broadcast journalism",
             "print journalism"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "032"
         },
         "advertising_and_pr": {
           "canonical_name": "Advertising & PR",
           "description": "University program in Advertising & PR",
-          "isced_narrow_code": "032",
           "synonyms": [
             "public relations",
             "marketing communications",
             "creative advertising"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "032"
         },
         "creative_business": {
           "canonical_name": "Creative Business",
           "description": "University program in Creative Business",
-          "isced_narrow_code": "0413",
           "synonyms": [
             "creative industries",
             "creative management"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0413"
         }
       }
     },
     "social_sciences": {
       "canonical_name": "Social Sciences, Journalism & Information",
       "description": "Psychology, sociology, political science, economics, journalism, library science",
-      "isced_broad_code": "03",
       "synonyms": [
         "social sciences",
         "journalism",
         "information science",
         "media studies"
       ],
+      "db_labels": [],
+      "isced_broad_code": "03",
       "subcategories": {
         "social_behavioral_sciences": {
           "canonical_name": "Social & Behavioural Sciences",
           "description": "Psychology, sociology, anthropology, and political science",
-          "isced_narrow_code": "031",
           "synonyms": [
             "social sciences",
             "behavioral sciences",
             "sociology",
             "anthropology"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "031"
         },
         "journalism_information": {
           "canonical_name": "Journalism & Information",
           "description": "Journalism, media studies, and mass communication",
-          "isced_narrow_code": "032",
           "synonyms": [
             "journalism",
             "media studies",
@@ -715,44 +773,48 @@
             "media communications",
             "journalism and communications",
             "news media"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "032"
         },
         "library_information": {
           "canonical_name": "Library, Information & Archival Science",
           "description": "Information management, library science, and archival studies",
-          "isced_narrow_code": "033",
           "synonyms": [
             "library science",
             "information science",
             "archival science",
             "information management"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "033"
         },
         "psychology": {
           "canonical_name": "Psychology",
           "description": "Psychological studies and behavioral analysis",
-          "isced_narrow_code": "0311",
           "synonyms": [
             "psychology",
             "behavioral psychology",
             "cognitive psychology"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0311"
         },
         "sociology_cultural_studies": {
           "canonical_name": "Sociology & Cultural Studies",
           "description": "Social analysis and cultural research",
-          "isced_narrow_code": "0312",
           "synonyms": [
             "sociology",
             "cultural studies",
             "social studies",
             "anthropology"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0312"
         },
         "political_science": {
           "canonical_name": "Political Sciences & Civics",
           "description": "Political analysis and civic studies",
-          "isced_narrow_code": "0312",
           "synonyms": [
             "political science",
             "civics",
@@ -761,12 +823,13 @@
             "politics",
             "political studies",
             "government"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0312"
         },
         "economics": {
           "canonical_name": "Economics",
           "description": "Economic theory and analysis",
-          "isced_narrow_code": "0313",
           "synonyms": [
             "economics",
             "economic studies",
@@ -777,147 +840,160 @@
             "financial economics",
             "BSc Economics",
             "MSc Economics"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0313"
         },
         "human_geography": {
           "canonical_name": "Human Geography",
           "description": "Social and cultural geography",
-          "isced_narrow_code": "0314",
           "synonyms": [
             "human geography",
             "social geography",
             "cultural geography",
             "geography",
-            "Geography",
-            "spatial planning",
-            "Spatial Planning"
-          ]
+            "spatial planning"
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0314"
         },
         "international_relations": {
           "canonical_name": "International Relations",
           "description": "University program in International Relations",
-          "isced_narrow_code": "0312",
           "synonyms": [
             "IR",
             "international affairs",
             "global politics"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0312"
         },
         "european_studies": {
           "canonical_name": "European Studies",
           "description": "University program in European Studies",
-          "isced_narrow_code": "0312",
           "synonyms": [
             "EU studies",
             "European affairs"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0312"
         },
         "development_studies": {
           "canonical_name": "Development Studies",
           "description": "University program in Development Studies",
-          "isced_narrow_code": "0312",
           "synonyms": [
             "international development",
             "global development"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0312"
         },
         "public_policy": {
           "canonical_name": "Public Policy",
           "description": "University program in Public Policy",
-          "isced_narrow_code": "0312",
           "synonyms": [
             "policy studies",
             "public administration"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0312"
         },
         "sociology": {
           "canonical_name": "Sociology",
           "description": "University program in Sociology",
-          "isced_narrow_code": "0312",
           "synonyms": [
             "social studies",
             "sociological studies"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0312"
         },
         "anthropology": {
           "canonical_name": "Anthropology",
           "description": "University program in Anthropology",
-          "isced_narrow_code": "0312",
           "synonyms": [
             "cultural anthropology",
             "social anthropology"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0312"
         },
         "urban_studies": {
           "canonical_name": "Urban Studies",
           "description": "University program in Urban Studies",
-          "isced_narrow_code": "0314",
           "synonyms": [
             "urban planning",
             "city planning",
             "urban design"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0314"
         },
         "social_work": {
           "canonical_name": "Social Work",
           "description": "University program in Social Work",
-          "isced_narrow_code": "0921",
           "synonyms": [
             "social welfare",
             "community work"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0921"
         },
         "criminology": {
           "canonical_name": "Criminology",
           "description": "University program in Criminology",
-          "isced_narrow_code": "0312",
           "synonyms": [
             "criminal justice",
             "crime studies"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0312"
         },
         "global_governance": {
           "canonical_name": "Global Governance",
           "description": "University program in Global Governance",
-          "isced_narrow_code": "0312",
           "synonyms": [
             "international governance",
             "global institutions"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0312"
         },
         "gender_studies": {
           "canonical_name": "Gender Studies",
           "description": "University program in Gender Studies",
-          "isced_narrow_code": "0312",
           "synonyms": [
             "women's studies",
             "feminist studies"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0312"
         },
         "migration_studies": {
           "canonical_name": "Migration Studies",
           "description": "University program in Migration Studies",
-          "isced_narrow_code": "0312",
           "synonyms": [
             "refugee studies",
             "mobility studies"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0312"
         },
         "peace_and_conflict_studies": {
           "canonical_name": "Peace & Conflict Studies",
           "description": "University program in Peace & Conflict Studies",
-          "isced_narrow_code": "0312",
           "synonyms": [
             "conflict resolution",
             "peace studies"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0312"
         }
       }
     },
     "business_administration": {
       "canonical_name": "Business, Administration & Law",
       "description": "Business administration, management, marketing, accounting, finance, and law",
-      "isced_broad_code": "04",
       "synonyms": [
         "business",
         "administration",
@@ -929,11 +1005,12 @@
         "b-school",
         "BBA"
       ],
+      "db_labels": [],
+      "isced_broad_code": "04",
       "subcategories": {
         "business_and_administration": {
           "canonical_name": "Business & Administration",
           "description": "General business studies and administration",
-          "isced_narrow_code": "041",
           "synonyms": [
             "business administration",
             "business studies",
@@ -942,70 +1019,75 @@
             "BBA",
             "Bachelor of Business Administration",
             "business admin"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "041"
         },
         "law": {
           "canonical_name": "Law",
           "description": "Legal studies and jurisprudence",
-          "isced_narrow_code": "042",
           "synonyms": [
             "law",
             "legal studies",
             "jurisprudence",
             "legal science"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "042"
         },
         "management_leadership": {
           "canonical_name": "Management & Leadership",
           "description": "Management theory and leadership development",
-          "isced_narrow_code": "0413",
           "synonyms": [
             "management",
             "leadership",
             "business management",
             "executive management"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0413"
         },
         "finance_banking": {
           "canonical_name": "Finance, Banking & Insurance",
           "description": "Financial studies and banking",
-          "isced_narrow_code": "0411",
           "synonyms": [
             "finance",
             "banking",
             "insurance",
             "financial studies",
             "finance and investments",
-            "Finance and Investments",
             "investment management"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0411"
         },
         "fintech": {
           "canonical_name": "Financial Technology (FinTech)",
           "description": "Digital finance, financial innovation, and technology-driven financial services",
-          "isced_narrow_code": "0411",
           "synonyms": [
             "fintech",
             "financial technology",
             "digital finance",
             "financial innovation"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0411"
         },
         "accounting_taxation": {
           "canonical_name": "Accounting & Taxation",
           "description": "Accounting principles and tax studies",
-          "isced_narrow_code": "0411",
           "synonyms": [
             "accounting",
             "taxation",
             "bookkeeping",
             "financial accounting"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0411"
         },
         "marketing_advertising": {
           "canonical_name": "Marketing & Advertising",
           "description": "Marketing strategies and advertising",
-          "isced_narrow_code": "0414",
           "synonyms": [
             "marketing",
             "advertising",
@@ -1014,258 +1096,282 @@
             "marketing degree",
             "BSc marketing",
             "BA marketing"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0414"
         },
         "secretarial_office": {
           "canonical_name": "Secretarial & Office Work",
           "description": "Administrative and office skills",
-          "isced_narrow_code": "0415",
           "synonyms": [
             "secretarial",
             "office administration",
             "administrative skills"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0415"
         },
         "wholesale_retail": {
           "canonical_name": "Wholesale & Retail Sales",
           "description": "Sales techniques and retail management",
-          "isced_narrow_code": "0416",
           "synonyms": [
             "retail",
             "wholesale",
             "sales",
             "merchandising"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0416"
         },
         "work_skills": {
           "canonical_name": "Work Skills",
           "description": "General workplace and employability skills",
-          "isced_narrow_code": "0417",
           "synonyms": [
             "work skills",
             "employability",
             "workplace skills",
             "soft skills"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0417"
         },
         "international_management": {
           "canonical_name": "International Management",
           "description": "University program in International Management",
-          "isced_narrow_code": "0413",
           "synonyms": [
             "global management",
             "international business management"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0413"
         },
         "international_business_and_trade": {
           "canonical_name": "International Business & Trade",
           "description": "University program in International Business & Trade",
-          "isced_narrow_code": "0413",
           "synonyms": [
             "global business",
             "international commerce",
             "global trade",
             "international business administration",
-            "International Business Administration",
             "IBA",
             "international business"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0413"
         },
         "business_analytics": {
           "canonical_name": "Business Analytics",
           "description": "University program in Business Analytics",
-          "isced_narrow_code": "0411",
           "synonyms": [
             "business data analytics",
             "commercial analytics"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0411"
         },
         "entrepreneurship_and_innovation": {
           "canonical_name": "Entrepreneurship & Innovation",
           "description": "University program in Entrepreneurship & Innovation",
-          "isced_narrow_code": "0413",
           "synonyms": [
             "startup management",
             "venture creation",
             "new venture management"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0413"
         },
         "operations_and_supply_chain": {
           "canonical_name": "Operations & Supply Chain",
           "description": "University program in Operations & Supply Chain",
-          "isced_narrow_code": "0413",
           "synonyms": [
             "supply chain management",
             "SCM",
             "logistics management"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0413"
         },
         "strategic_management": {
           "canonical_name": "Strategic Management",
           "description": "University program in Strategic Management",
-          "isced_narrow_code": "0413",
           "synonyms": [
             "corporate strategy",
             "business strategy"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0413"
         },
         "human_resource_management": {
           "canonical_name": "Human Resource Management",
           "description": "University program in Human Resource Management",
-          "isced_narrow_code": "0413",
           "synonyms": [
             "HRM",
             "HR management",
             "people management",
             "human resources",
-            "Human Resources",
             "HR"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0413"
         },
         "organizational_behavior": {
           "canonical_name": "Organizational Behavior",
           "description": "University program in Organizational Behavior",
-          "isced_narrow_code": "0413",
           "synonyms": [
             "OB",
             "organizational psychology"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0413"
         },
         "accounting_and_finance": {
           "canonical_name": "Accounting & Finance",
           "description": "University program in Accounting & Finance",
-          "isced_narrow_code": "0411",
           "synonyms": [
             "accountancy",
             "financial accounting",
             "corporate finance"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0411"
         },
         "actuarial_science": {
           "canonical_name": "Actuarial Science",
           "description": "University program in Actuarial Science",
-          "isced_narrow_code": "0411",
           "synonyms": [
             "actuarial studies",
             "insurance mathematics",
             "risk mathematics"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0411"
         },
         "banking_and_financial_services": {
           "canonical_name": "Banking & Financial Services",
           "description": "University program in Banking & Financial Services",
-          "isced_narrow_code": "0411",
           "synonyms": [
             "banking studies",
             "financial services"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0411"
         },
         "marketing_management": {
           "canonical_name": "Marketing Management",
           "description": "University program in Marketing Management",
-          "isced_narrow_code": "0414",
           "synonyms": [
             "marketing studies",
             "commercial marketing"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0414"
         },
         "digital_marketing": {
           "canonical_name": "Digital Marketing",
           "description": "University program in Digital Marketing",
-          "isced_narrow_code": "0414",
           "synonyms": [
             "online marketing",
             "internet marketing"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0414"
         },
         "advertising_and_pr": {
           "canonical_name": "Advertising & PR",
           "description": "University program in Advertising & PR",
-          "isced_narrow_code": "0414",
           "synonyms": [
             "public relations",
             "marketing communications"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0414"
         },
         "hospitality_and_tourism_management": {
           "canonical_name": "Hospitality & Tourism Management",
           "description": "University program in Hospitality & Tourism Management",
-          "isced_narrow_code": "1011",
           "synonyms": [
             "hotel management",
             "tourism studies",
             "BHMCT"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "1011"
         },
         "real_estate_management": {
           "canonical_name": "Real Estate Management",
           "description": "University program in Real Estate Management",
-          "isced_narrow_code": "0413",
           "synonyms": [
             "property management",
             "real estate studies"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0413"
         },
         "executive_mba": {
           "canonical_name": "Executive MBA",
           "description": "University program in Executive MBA",
-          "isced_narrow_code": "0413",
           "synonyms": [
             "EMBA",
             "professional MBA"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0413"
         },
         "agribusiness_management": {
           "canonical_name": "Agribusiness Management",
           "description": "University program in Agribusiness Management",
-          "isced_narrow_code": "0413",
           "synonyms": [
             "agricultural business",
             "farm management"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0413"
         },
         "sports_management": {
           "canonical_name": "Sports Management",
           "description": "University program in Sports Management",
-          "isced_narrow_code": "1014",
           "synonyms": [
             "sports business",
             "athletic administration"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "1014"
         },
         "retail_and_fashion_management": {
           "canonical_name": "Retail & Fashion Management",
           "description": "University program in Retail & Fashion Management",
-          "isced_narrow_code": "0413",
           "synonyms": [
             "retail management",
             "fashion business"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0413"
         },
         "maritime_economics_and_logistics": {
           "canonical_name": "Maritime Economics & Logistics",
           "description": "University program in Maritime Economics & Logistics",
-          "isced_narrow_code": "0413",
           "synonyms": [
             "shipping management",
             "port management",
             "maritime business"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0413"
         },
         "maritime_economics": {
           "canonical_name": "Maritime Economics",
           "description": "Economics of maritime trade, shipping, and port operations",
-          "isced_narrow_code": "0413",
           "synonyms": [
             "maritime economics",
             "shipping economics",
             "ocean economics"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0413"
         },
         "llb": {
           "canonical_name": "LLB",
           "description": "University program in LLB",
-          "isced_narrow_code": "042",
           "synonyms": [
             "Bachelor of Laws",
             "law degree",
@@ -1273,152 +1379,166 @@
             "JD",
             "juris doctor",
             "LLM"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "042"
         },
         "international_and_european_law": {
           "canonical_name": "International & European Law",
           "description": "University program in International & European Law",
-          "isced_narrow_code": "042",
           "synonyms": [
             "EU law",
             "international law"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "042"
         },
         "global_law": {
           "canonical_name": "Global Law",
           "description": "University program in Global Law",
-          "isced_narrow_code": "042",
           "synonyms": [
             "transnational law",
             "comparative law"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "042"
         },
         "corporate_law": {
           "canonical_name": "Corporate Law",
           "description": "University program in Corporate Law",
-          "isced_narrow_code": "042",
           "synonyms": [
             "business law",
             "commercial law",
             "company law"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "042"
         },
         "criminal_law": {
           "canonical_name": "Criminal Law",
           "description": "University program in Criminal Law",
-          "isced_narrow_code": "042",
           "synonyms": [
             "penal law",
             "criminal justice law"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "042"
         },
         "intellectual_property_law": {
           "canonical_name": "Intellectual Property Law",
           "description": "University program in Intellectual Property Law",
-          "isced_narrow_code": "042",
           "synonyms": [
             "IP law",
             "patent law",
             "copyright law"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "042"
         },
         "environmental_law": {
           "canonical_name": "Environmental Law",
           "description": "University program in Environmental Law",
-          "isced_narrow_code": "042",
           "synonyms": [
             "ecological law",
             "green law"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "042"
         },
         "human_rights_law": {
           "canonical_name": "Human Rights Law",
           "description": "University program in Human Rights Law",
-          "isced_narrow_code": "042",
           "synonyms": [
             "civil rights law",
             "humanitarian law"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "042"
         },
         "tax_law": {
           "canonical_name": "Tax Law",
           "description": "University program in Tax Law",
-          "isced_narrow_code": "042",
           "synonyms": [
             "taxation law",
             "fiscal law"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "042"
         },
         "regulatory_law": {
           "canonical_name": "Regulatory Law",
           "description": "University program in Regulatory Law",
-          "isced_narrow_code": "042",
           "synonyms": [
             "compliance law",
             "administrative law"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "042"
         },
         "maritime_law": {
           "canonical_name": "Maritime Law",
           "description": "University program in Maritime Law",
-          "isced_narrow_code": "042",
           "synonyms": [
             "admiralty law",
             "shipping law",
             "ocean law"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "042"
         }
       }
     },
     "natural_sciences": {
       "canonical_name": "Natural Sciences, Mathematics & Statistics",
       "description": "Life sciences, physical sciences, mathematics, and statistics",
-      "isced_broad_code": "05",
       "synonyms": [
         "natural sciences",
         "sciences",
         "mathematics",
         "statistics"
       ],
+      "db_labels": [],
+      "isced_broad_code": "05",
       "subcategories": {
         "life_sciences": {
           "canonical_name": "Biological & Related Sciences",
           "description": "Biology, biochemistry, and life sciences",
-          "isced_narrow_code": "051",
           "synonyms": [
             "biology",
             "life sciences",
             "biological sciences",
             "biochemistry",
-            "Life Science and Technology",
-            "life science and technology"
-          ]
+            "Life Science and Technology"
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "051"
         },
         "environment": {
           "canonical_name": "Environment",
           "description": "Environmental sciences and ecology",
-          "isced_narrow_code": "052",
           "synonyms": [
             "environmental science",
             "ecology",
             "environmental studies"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "052"
         },
         "physical_sciences": {
           "canonical_name": "Physical Sciences",
           "description": "Physics, chemistry, earth sciences, and astronomy",
-          "isced_narrow_code": "053",
           "synonyms": [
             "physics",
             "chemistry",
             "physical sciences",
             "earth sciences"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "053"
         },
         "mathematics": {
           "canonical_name": "Mathematics",
           "description": "Pure and applied mathematics",
-          "isced_narrow_code": "054",
           "synonyms": [
             "mathematics",
             "math",
@@ -1426,12 +1546,13 @@
             "pure mathematics",
             "math degree",
             "maths"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "054"
         },
         "statistics": {
           "canonical_name": "Statistics",
           "description": "Statistical analysis and data science",
-          "isced_narrow_code": "055",
           "synonyms": [
             "statistics",
             "data science",
@@ -1439,49 +1560,51 @@
             "data analytics",
             "statistical science",
             "data statistics"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "055"
         },
         "biology_biochemistry": {
           "canonical_name": "Biology & Biochemistry",
           "description": "Biological sciences and biochemistry",
-          "isced_narrow_code": "0511",
           "synonyms": [
             "biology",
             "biochemistry",
             "molecular biology",
             "cell biology",
-            "Molecular Life Sciences",
-            "molecular life sciences"
-          ]
+            "Molecular Life Sciences"
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0511"
         },
         "chemistry": {
           "canonical_name": "Chemistry",
           "description": "Chemical sciences and analysis",
-          "isced_narrow_code": "0531",
           "synonyms": [
             "chemistry",
             "chemical science",
             "analytical chemistry",
             "chemical sciences",
-            "Molecular Science and Technology",
-            "molecular science and technology"
-          ]
+            "Molecular Science and Technology"
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0531"
         },
         "earth_sciences": {
           "canonical_name": "Earth Sciences",
           "description": "Geology, meteorology, and earth system science",
-          "isced_narrow_code": "0532",
           "synonyms": [
             "earth sciences",
             "geology",
             "meteorology",
             "geoscience"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0532"
         },
         "physics": {
           "canonical_name": "Physics",
           "description": "Physical sciences and theoretical physics",
-          "isced_narrow_code": "0533",
           "synonyms": [
             "physics",
             "theoretical physics",
@@ -1491,100 +1614,108 @@
             "MSc Physics",
             "physics degree",
             "physics and astronomy"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0533"
         },
         "biochemistry": {
           "canonical_name": "Biochemistry",
           "description": "University program in Biochemistry",
-          "isced_narrow_code": "0511",
           "synonyms": [
             "biological chemistry",
             "molecular biology"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0511"
         },
         "geology": {
           "canonical_name": "Geology",
           "description": "University program in Geology",
-          "isced_narrow_code": "0532",
           "synonyms": [
             "geological science",
             "geophysics"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0532"
         },
         "climate_science": {
           "canonical_name": "Climate Science",
           "description": "University program in Climate Science",
-          "isced_narrow_code": "0532",
           "synonyms": [
             "climatology",
             "atmospheric science"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0532"
         },
         "environmental_science": {
           "canonical_name": "Environmental Science",
           "description": "University program in Environmental Science",
-          "isced_narrow_code": "052",
           "synonyms": [
             "ecological science",
             "environmental studies"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "052"
         },
         "marine_science": {
           "canonical_name": "Marine Science",
           "description": "University program in Marine Science",
-          "isced_narrow_code": "0511",
           "synonyms": [
             "oceanography",
             "marine biology",
             "marine technology",
-            "Marine Technology",
             "marine engineering"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0511"
         },
         "astronomy": {
           "canonical_name": "Astronomy",
           "description": "University program in Astronomy",
-          "isced_narrow_code": "0533",
           "synonyms": [
             "astrophysics",
             "space science"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0533"
         },
         "biology": {
           "canonical_name": "Biology",
           "description": "University program in Biology",
-          "isced_narrow_code": "0511",
           "synonyms": [
             "biological sciences",
             "life sciences"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0511"
         },
         "neuroscience": {
           "canonical_name": "Neuroscience",
           "description": "University program in Neuroscience",
-          "isced_narrow_code": "0511",
           "synonyms": [
             "brain science",
             "neural science"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0511"
         },
         "cognitive_science": {
           "canonical_name": "Cognitive Science",
           "description": "University program in Cognitive Science",
-          "isced_narrow_code": "0311",
           "synonyms": [
             "cognitive studies",
             "mind science",
-            "cognitive neuroscience",
-            "Cognitive Neuroscience"
-          ]
+            "cognitive neuroscience"
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0311"
         }
       }
     },
     "information_technology": {
       "canonical_name": "Information & Communication Technologies",
       "description": "Computer science, software development, and information technology",
-      "isced_broad_code": "06",
       "synonyms": [
         "information technology",
         "computer science",
@@ -1595,89 +1726,95 @@
         "compsci",
         "CS"
       ],
+      "db_labels": [],
+      "isced_broad_code": "06",
       "subcategories": {
         "computer_use": {
           "canonical_name": "Computer Use",
           "description": "Basic computer skills and applications",
-          "isced_narrow_code": "061",
           "synonyms": [
             "computer use",
             "computer skills",
             "digital literacy"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "061"
         },
         "database_design": {
           "canonical_name": "Database & Network Design & Administration",
           "description": "Database management and network administration",
-          "isced_narrow_code": "062",
           "synonyms": [
             "database",
             "network administration",
             "database design",
             "system administration"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "062"
         },
         "software_applications": {
           "canonical_name": "Software & Applications Development",
           "description": "Software development and programming",
-          "isced_narrow_code": "063",
           "synonyms": [
             "software development",
             "programming",
             "application development",
             "coding"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "063"
         },
         "computer_science": {
           "canonical_name": "Computer Science",
           "description": "Theoretical and applied computer science",
-          "isced_narrow_code": "0613",
           "synonyms": [
             "computer science",
             "computational science",
             "algorithms"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0613"
         },
         "information_systems": {
           "canonical_name": "Information Systems",
           "description": "Business information systems and analysis",
-          "isced_narrow_code": "0612",
           "synonyms": [
             "information systems",
             "business analysis",
             "systems analysis",
             "business information technology",
-            "Business Information Technology",
             "BIT",
-            "information sciences",
-            "Information Sciences"
-          ]
+            "information sciences"
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0612"
         },
         "software_engineering": {
           "canonical_name": "Software Engineering",
           "description": "Software engineering principles and practices",
-          "isced_narrow_code": "0613",
           "synonyms": [
             "software engineering",
             "software architecture",
             "systems engineering"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0613"
         },
         "cybersecurity": {
           "canonical_name": "Cybersecurity & Information Security",
           "description": "Information security and cybersecurity",
-          "isced_narrow_code": "0612",
           "synonyms": [
             "cybersecurity",
             "information security",
             "network security",
             "cyber defense"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0612"
         },
         "artificial_intelligence": {
           "canonical_name": "Artificial Intelligence & Machine Learning",
           "description": "AI, machine learning, and data science",
-          "isced_narrow_code": "0613",
           "synonyms": [
             "artificial intelligence",
             "AI",
@@ -1693,24 +1830,26 @@
             "Data Science and Artificial Intelligence",
             "DSAIT",
             "MSc Data Science"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0613"
         },
         "blockchain_technology": {
           "canonical_name": "Blockchain & Distributed Systems",
           "description": "Blockchain technology, cryptocurrency, and distributed systems",
-          "isced_narrow_code": "0613",
           "synonyms": [
             "blockchain",
             "cryptocurrency",
             "distributed systems",
             "web3",
             "defi"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0613"
         },
         "cloud_computing": {
           "canonical_name": "Cloud Computing & DevOps",
           "description": "Cloud platforms, containerization, and DevOps practices",
-          "isced_narrow_code": "0612",
           "synonyms": [
             "cloud computing",
             "devops",
@@ -1718,230 +1857,247 @@
             "aws",
             "azure",
             "kubernetes"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0612"
         },
         "ux_ui_design": {
           "canonical_name": "User Experience & Interface Design",
           "description": "UX/UI design, human-computer interaction, and design thinking",
-          "isced_narrow_code": "0613",
           "synonyms": [
             "ux design",
             "ui design",
             "user experience",
             "design thinking",
             "interaction design"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0613"
         },
         "digital_marketing_analytics": {
           "canonical_name": "Digital Marketing & Analytics",
           "description": "Digital marketing strategies, social media, and marketing analytics",
-          "isced_narrow_code": "0612",
           "synonyms": [
             "digital marketing",
             "social media marketing",
             "marketing analytics",
             "seo",
             "content marketing"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0612"
         },
         "liberal_arts_and_sciences": {
           "canonical_name": "Liberal Arts & Sciences",
           "description": "University program in Liberal Arts & Sciences",
-          "isced_narrow_code": "009",
           "synonyms": [
             "liberal studies",
             "general studies",
             "interdisciplinary studies"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "009"
         },
         "cognitive_science": {
           "canonical_name": "Cognitive Science",
           "description": "University program in Cognitive Science",
-          "isced_narrow_code": "0311",
           "synonyms": [
             "mind science",
             "cognitive studies",
-            "cognitive neuroscience",
-            "Cognitive Neuroscience"
-          ]
+            "cognitive neuroscience"
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0311"
         },
         "human-computer_interaction": {
           "canonical_name": "Human-Computer Interaction",
           "description": "University program in Human-Computer Interaction",
-          "isced_narrow_code": "0613",
           "synonyms": [
             "HCI",
             "interaction design"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0613"
         },
         "data_science_and_society": {
           "canonical_name": "Data Science & Society",
           "description": "University program in Data Science & Society",
-          "isced_narrow_code": "0613",
           "synonyms": [
             "social data science",
             "computational social science"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0613"
         },
         "science,_technology_and_society": {
           "canonical_name": "Science, Technology & Society",
           "description": "University program in Science, Technology & Society",
-          "isced_narrow_code": "009",
           "synonyms": [
             "STS",
             "technology studies"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "009"
         },
         "digital_society": {
           "canonical_name": "Digital Society",
           "description": "University program in Digital Society",
-          "isced_narrow_code": "009",
           "synonyms": [
             "digital transformation",
             "digital culture"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "009"
         },
         "ethical_ai": {
           "canonical_name": "Ethical AI",
           "description": "University program in Ethical AI",
-          "isced_narrow_code": "0613",
           "synonyms": [
             "tech ethics",
             "AI ethics",
             "responsible AI"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0613"
         },
         "smart_cities": {
           "canonical_name": "Smart Cities",
           "description": "University program in Smart Cities",
-          "isced_narrow_code": "0613",
           "synonyms": [
             "urban technology",
             "urban informatics"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0613"
         },
         "global_health": {
           "canonical_name": "Global Health",
           "description": "University program in Global Health",
-          "isced_narrow_code": "0919",
           "synonyms": [
             "international health",
             "world health",
             "health care management",
-            "Health Care Management",
             "healthcare management"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0919"
         },
         "robotics_and_human-robot_interaction": {
           "canonical_name": "Robotics & Human-Robot Interaction",
           "description": "University program in Robotics & Human-Robot Interaction",
-          "isced_narrow_code": "0714",
           "synonyms": [
             "social robotics",
             "HRI"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0714"
         },
         "sustainability_science": {
           "canonical_name": "Sustainability Science",
           "description": "University program in Sustainability Science",
-          "isced_narrow_code": "052",
           "synonyms": [
             "sustainability studies",
             "sustainable systems"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "052"
         },
         "policy_analytics": {
           "canonical_name": "Policy Analytics",
           "description": "University program in Policy Analytics",
-          "isced_narrow_code": "0312",
           "synonyms": [
             "evidence-based policy",
             "policy data science"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0312"
         },
         "migration_and_refugee_studies": {
           "canonical_name": "Migration & Refugee Studies",
           "description": "University program in Migration & Refugee Studies",
-          "isced_narrow_code": "0312",
           "synonyms": [
             "forced migration",
             "displacement studies"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0312"
         },
         "forensic_studies": {
           "canonical_name": "Forensic Studies",
           "description": "University program in Forensic Studies",
-          "isced_narrow_code": "0312",
           "synonyms": [
             "forensic science",
             "criminalistic studies"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0312"
         },
         "innovation_and_technology_management": {
           "canonical_name": "Innovation & Technology Management",
           "description": "University program in Innovation & Technology Management",
-          "isced_narrow_code": "0413",
           "synonyms": [
             "tech management",
             "innovation studies",
             "Management of Technology",
-            "management of technology",
             "MOT",
             "technology management"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0413"
         }
       }
     },
     "engineering": {
       "canonical_name": "Engineering, Manufacturing & Construction",
       "description": "Engineering fields, manufacturing, and construction technologies",
-      "isced_broad_code": "07",
       "synonyms": [
         "engineering",
         "manufacturing",
         "construction",
         "technology"
       ],
+      "db_labels": [],
+      "isced_broad_code": "07",
       "subcategories": {
         "engineering_professions": {
           "canonical_name": "Engineering & Engineering Trades",
           "description": "General engineering and engineering trades",
-          "isced_narrow_code": "071",
           "synonyms": [
             "engineering",
             "engineering trades",
             "technical engineering",
             "advanced technology",
-            "Advanced Technology",
-            "systems engineering",
-            "Systems Engineering"
-          ]
+            "systems engineering"
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "071"
         },
         "manufacturing_processing": {
           "canonical_name": "Manufacturing & Processing",
           "description": "Industrial manufacturing and processing",
-          "isced_narrow_code": "072",
           "synonyms": [
             "manufacturing",
             "industrial processing",
             "production"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "072"
         },
         "architecture_construction": {
           "canonical_name": "Architecture & Construction",
           "description": "Architecture, building, and construction",
-          "isced_narrow_code": "073",
           "synonyms": [
             "architecture",
             "construction",
             "building",
             "civil engineering"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "073"
         },
         "mechanical_engineering": {
           "canonical_name": "Mechanics & Metal Trades",
           "description": "Mechanical engineering and metalworking",
-          "isced_narrow_code": "0714",
           "synonyms": [
             "mechanical engineering",
             "metalworking",
@@ -1950,107 +2106,113 @@
             "mechanical systems",
             "BSc Mechanical Engineering",
             "MSc Mechanical Engineering"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0714"
         },
         "electrical_engineering": {
           "canonical_name": "Electricity & Energy",
           "description": "Electrical engineering and energy systems",
-          "isced_narrow_code": "0713",
           "synonyms": [
             "electrical engineering",
             "energy systems",
             "power engineering",
             "EE",
             "electrical systems"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0713"
         },
         "electronics_automation": {
           "canonical_name": "Electronics & Automation",
           "description": "Electronics engineering and automation",
-          "isced_narrow_code": "0713",
           "synonyms": [
             "electronics",
             "automation",
             "control systems",
             "instrumentation",
             "systems and control",
-            "Systems and Control",
-            "embedded systems",
-            "Embedded Systems"
-          ]
+            "embedded systems"
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0713"
         },
         "chemical_engineering": {
           "canonical_name": "Chemical Engineering & Processes",
           "description": "Chemical engineering and process engineering",
-          "isced_narrow_code": "0711",
           "synonyms": [
             "chemical engineering",
             "process engineering",
             "materials engineering",
             "chem eng"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0711"
         },
         "civil_engineering": {
           "canonical_name": "Civil Engineering",
           "description": "Infrastructure and civil engineering",
-          "isced_narrow_code": "0732",
           "synonyms": [
             "civil engineering",
             "structural engineering",
             "infrastructure",
             "infrastructure engineering",
-            "humanitarian engineering",
-            "Humanitarian Engineering"
-          ]
+            "humanitarian engineering"
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0732"
         },
         "environmental_engineering": {
           "canonical_name": "Environmental Engineering",
           "description": "Environmental and sustainability engineering",
-          "isced_narrow_code": "0712",
           "synonyms": [
             "environmental engineering",
             "sustainability engineering",
             "green technology",
             "green engineering"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0712"
         },
         "renewable_energy_engineering": {
           "canonical_name": "Renewable Energy Engineering",
           "description": "Solar, wind, hydroelectric, and sustainable energy systems engineering",
-          "isced_narrow_code": "0712",
           "synonyms": [
             "renewable energy",
             "sustainable energy",
             "clean energy engineering",
             "energy systems"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0712"
         },
         "electric_vehicle_engineering": {
           "canonical_name": "Electric Vehicle Engineering",
           "description": "Electric vehicle systems, automotive electrification, and mobility technology",
-          "isced_narrow_code": "0713",
           "synonyms": [
             "electric vehicle",
             "ev engineering",
             "automotive electrification",
             "electric mobility"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0713"
         },
         "battery_technology": {
           "canonical_name": "Battery Technology & Energy Storage",
           "description": "Battery systems, energy storage technology, and electrochemical engineering",
-          "isced_narrow_code": "0713",
           "synonyms": [
             "battery technology",
             "energy storage",
             "electrochemical engineering",
             "battery systems"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0713"
         },
         "aerospace_engineering": {
           "canonical_name": "Aerospace Engineering",
           "description": "Aerospace and aeronautical engineering",
-          "isced_narrow_code": "0715",
           "synonyms": [
             "aerospace engineering",
             "aeronautical engineering",
@@ -2061,23 +2223,25 @@
             "astronautical engineering",
             "BSc aerospace engineering",
             "MSc aerospace engineering"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0715"
         },
         "biomedical_engineering": {
           "canonical_name": "Biomedical Engineering",
           "description": "Biomedical and medical device engineering",
-          "isced_narrow_code": "0719",
           "synonyms": [
             "biomedical engineering",
             "medical engineering",
             "biotechnology engineering",
             "biomed eng"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0719"
         },
         "computer_engineering": {
           "canonical_name": "Computer Engineering",
           "description": "Design and development of computer hardware, embedded systems, and hardware-software integration",
-          "isced_narrow_code": "0713",
           "synonyms": [
             "computer engineering",
             "computer systems engineering",
@@ -2086,61 +2250,66 @@
             "computer hardware engineering",
             "CE",
             "CpE"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0713"
         },
         "electronics_engineering": {
           "canonical_name": "Electronics Engineering",
           "description": "University program in Electronics Engineering",
-          "isced_narrow_code": "0713",
           "synonyms": [
             "electronics",
             "electronic systems"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0713"
         },
         "industrial_engineering": {
           "canonical_name": "Industrial Engineering",
           "description": "University program in Industrial Engineering",
-          "isced_narrow_code": "0714",
           "synonyms": [
             "IE",
             "manufacturing engineering",
             "Industrial Engineering and Management",
-            "industrial engineering and management",
             "IEM"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0714"
         },
         "mechatronics": {
           "canonical_name": "Mechatronics",
           "description": "University program in Mechatronics",
-          "isced_narrow_code": "0714",
           "synonyms": [
             "robotics engineering",
             "automation engineering"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0714"
         },
         "ai_and_machine_learning": {
           "canonical_name": "AI & Machine Learning",
           "description": "University program in AI & Machine Learning",
-          "isced_narrow_code": "0613",
           "synonyms": [
             "artificial intelligence",
             "ML engineering",
             "deep learning"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0613"
         },
         "data_science": {
           "canonical_name": "Data Science",
           "description": "University program in Data Science",
-          "isced_narrow_code": "0613",
           "synonyms": [
             "data engineering",
             "big data"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0613"
         },
         "computer_science": {
           "canonical_name": "Computer Science",
           "description": "University program in Computer Science",
-          "isced_narrow_code": "0613",
           "synonyms": [
             "CS",
             "computing",
@@ -2149,268 +2318,289 @@
             "MSc Computer Science",
             "BSc Computer Science",
             "computer science degree"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0613"
         },
         "software_engineering": {
           "canonical_name": "Software Engineering",
           "description": "University program in Software Engineering",
-          "isced_narrow_code": "0613",
           "synonyms": [
             "software development",
             "programming"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0613"
         },
         "information_systems": {
           "canonical_name": "Information Systems",
           "description": "University program in Information Systems",
-          "isced_narrow_code": "0612",
           "synonyms": [
             "IS",
             "MIS",
             "business systems",
             "business information technology",
-            "Business Information Technology",
             "BIT",
-            "information sciences",
-            "Information Sciences"
-          ]
+            "information sciences"
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0612"
         },
         "bioinformatics": {
           "canonical_name": "Bioinformatics",
           "description": "University program in Bioinformatics",
-          "isced_narrow_code": "0511",
           "synonyms": [
             "computational biology",
             "genomics"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0511"
         },
         "energy_engineering": {
           "canonical_name": "Energy Engineering",
           "description": "University program in Energy Engineering",
-          "isced_narrow_code": "0712",
           "synonyms": [
             "power engineering",
             "renewable energy"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0712"
         },
         "materials_science": {
           "canonical_name": "Materials Science",
           "description": "University program in Materials Science",
-          "isced_narrow_code": "0711",
           "synonyms": [
             "materials engineering",
             "nanotechnology"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0711"
         },
         "automotive_engineering": {
           "canonical_name": "Automotive Engineering",
           "description": "University program in Automotive Engineering",
-          "isced_narrow_code": "0714",
           "synonyms": [
             "vehicle engineering",
             "EV engineering"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0714"
         },
         "marine_engineering": {
           "canonical_name": "Marine Engineering",
           "description": "University program in Marine Engineering",
-          "isced_narrow_code": "0715",
           "synonyms": [
             "naval engineering",
             "offshore engineering"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0715"
         },
         "nanotechnology": {
           "canonical_name": "Nanotechnology",
           "description": "University program in Nanotechnology",
-          "isced_narrow_code": "0711",
           "synonyms": [
             "nanoscience",
             "nano-engineering",
-            "nanobiology",
-            "Nanobiology"
-          ]
+            "nanobiology"
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0711"
         }
       }
     },
     "agriculture": {
       "canonical_name": "Agriculture, Forestry, Fisheries & Veterinary",
       "description": "Agricultural sciences, forestry, fisheries, and veterinary medicine",
-      "isced_broad_code": "08",
       "synonyms": [
         "agriculture",
         "forestry",
         "veterinary",
         "fisheries"
       ],
+      "db_labels": [],
+      "isced_broad_code": "08",
       "subcategories": {
         "agriculture_sciences": {
           "canonical_name": "Agriculture",
           "description": "Crop and livestock production",
-          "isced_narrow_code": "081",
           "synonyms": [
             "agriculture",
             "farming",
             "crop production",
             "livestock"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "081"
         },
         "horticulture": {
           "canonical_name": "Horticulture",
           "description": "Garden and ornamental plant cultivation",
-          "isced_narrow_code": "082",
           "synonyms": [
             "horticulture",
             "gardening",
             "landscape design",
             "horticultural science",
             "plant science"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "082"
         },
         "forestry": {
           "canonical_name": "Forestry",
           "description": "Forest management and wood science",
-          "isced_narrow_code": "083",
           "synonyms": [
             "forestry",
             "forest management",
             "wood science",
             "forest science"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "083"
         },
         "fisheries": {
           "canonical_name": "Fisheries",
           "description": "Fish farming and aquaculture",
-          "isced_narrow_code": "084",
           "synonyms": [
             "fisheries",
             "aquaculture",
             "marine biology"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "084"
         },
         "veterinary": {
           "canonical_name": "Veterinary",
           "description": "Veterinary medicine and animal health",
-          "isced_narrow_code": "085",
           "synonyms": [
             "veterinary",
             "veterinary medicine",
             "animal health"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "085"
         },
         "sustainable_agriculture": {
           "canonical_name": "Sustainable Agriculture",
           "description": "Sustainable farming and organic agriculture",
-          "isced_narrow_code": "0811",
           "synonyms": [
             "sustainable agriculture",
             "organic farming",
             "ecological agriculture"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0811"
         },
         "agricultural_technology": {
           "canonical_name": "Agricultural Technology",
           "description": "Agricultural innovation and technology",
-          "isced_narrow_code": "0819",
           "synonyms": [
             "agricultural technology",
             "agtech",
             "precision agriculture"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0819"
         },
         "ecology": {
           "canonical_name": "Ecology",
           "description": "University program in Ecology",
-          "isced_narrow_code": "052",
           "synonyms": [
             "ecological science",
             "ecosystem science",
-            "industrial ecology",
-            "Industrial Ecology"
-          ]
+            "industrial ecology"
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "052"
         },
         "marine_ecology": {
           "canonical_name": "Marine Ecology",
           "description": "University program in Marine Ecology",
-          "isced_narrow_code": "052",
           "synonyms": [
             "marine conservation",
             "ocean ecology"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "052"
         },
         "agricultural_science": {
           "canonical_name": "Agricultural Science",
           "description": "University program in Agricultural Science",
-          "isced_narrow_code": "081",
           "synonyms": [
             "agronomy",
             "crop science",
             "BSc Agriculture"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "081"
         },
         "food_technology": {
           "canonical_name": "Food Technology",
           "description": "University program in Food Technology",
-          "isced_narrow_code": "0721",
           "synonyms": [
             "food science",
             "food engineering"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0721"
         },
         "sustainable_development": {
           "canonical_name": "Sustainable Development",
           "description": "University program in Sustainable Development",
-          "isced_narrow_code": "052",
           "synonyms": [
             "sustainability studies",
             "SDG studies"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "052"
         },
         "environmental_governance": {
           "canonical_name": "Environmental Governance",
           "description": "University program in Environmental Governance",
-          "isced_narrow_code": "052",
           "synonyms": [
             "environmental policy",
             "environmental management"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "052"
         },
         "water_management": {
           "canonical_name": "Water Management",
           "description": "University program in Water Management",
-          "isced_narrow_code": "052",
           "synonyms": [
             "hydrology",
             "water resources",
             "aquatic management",
-            "water technology",
-            "Water Technology"
-          ]
+            "water technology"
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "052"
         },
         "climate_adaptation_science": {
           "canonical_name": "Climate Adaptation Science",
           "description": "University program in Climate Adaptation Science",
-          "isced_narrow_code": "052",
           "synonyms": [
             "climate resilience",
             "climate studies"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "052"
         },
         "future_planet_studies": {
           "canonical_name": "Future Planet Studies",
           "description": "University program in Future Planet Studies",
-          "isced_narrow_code": "052",
           "synonyms": [
             "planetary science",
             "global change"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "052"
         }
       }
     },
     "health_welfare": {
       "canonical_name": "Health & Welfare",
       "description": "Medicine, nursing, dentistry, pharmacy, therapy, and social work",
-      "isced_broad_code": "09",
       "synonyms": [
         "health",
         "medical",
@@ -2418,33 +2608,35 @@
         "welfare",
         "medicine"
       ],
+      "db_labels": [],
+      "isced_broad_code": "09",
       "subcategories": {
         "health": {
           "canonical_name": "Health",
           "description": "General health and medical sciences",
-          "isced_narrow_code": "091",
           "synonyms": [
             "health",
             "medical sciences",
             "healthcare",
-            "health sciences",
-            "Health Sciences"
-          ]
+            "health sciences"
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "091"
         },
         "welfare": {
           "canonical_name": "Welfare",
           "description": "Social work and welfare services",
-          "isced_narrow_code": "092",
           "synonyms": [
             "welfare",
             "social work",
             "social services"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "092"
         },
         "medicine": {
           "canonical_name": "Medicine",
           "description": "General medicine and medical practice",
-          "isced_narrow_code": "0911",
           "synonyms": [
             "medicine",
             "medical practice",
@@ -2457,35 +2649,36 @@
             "med school",
             "pre-med",
             "molecular medicine",
-            "Molecular Medicine",
-            "clinical research",
-            "Clinical Research"
-          ]
+            "clinical research"
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0911"
         },
         "nursing_midwifery": {
           "canonical_name": "Nursing & Midwifery",
           "description": "Nursing care and midwifery services",
-          "isced_narrow_code": "0913",
           "synonyms": [
             "nursing",
             "midwifery",
             "nursing care"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0913"
         },
         "dental_studies": {
           "canonical_name": "Dental Studies",
           "description": "Dentistry and dental care",
-          "isced_narrow_code": "0912",
           "synonyms": [
             "dentistry",
             "dental studies",
             "dental care"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0912"
         },
         "medical_diagnostic": {
           "canonical_name": "Medical Diagnostic & Treatment Technology",
           "description": "Medical technology and diagnostics",
-          "isced_narrow_code": "0914",
           "synonyms": [
             "medical technology",
             "medical diagnostics",
@@ -2493,65 +2686,71 @@
             "clinical technology",
             "technical medicine",
             "biomedical technology"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0914"
         },
         "therapy_rehabilitation": {
           "canonical_name": "Therapy & Rehabilitation",
           "description": "Physical therapy, occupational therapy, and rehabilitation",
-          "isced_narrow_code": "0915",
           "synonyms": [
             "therapy",
             "rehabilitation",
             "physical therapy",
             "occupational therapy"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0915"
         },
         "pharmacy": {
           "canonical_name": "Pharmacy",
           "description": "Pharmaceutical sciences and pharmacy practice",
-          "isced_narrow_code": "0916",
           "synonyms": [
             "pharmacy",
             "pharmaceutical sciences",
             "pharmacology",
             "PharmD"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0916"
         },
         "traditional_medicine": {
           "canonical_name": "Traditional & Complementary Medicine",
           "description": "Alternative and complementary medicine practices",
-          "isced_narrow_code": "0917",
           "synonyms": [
             "traditional medicine",
             "complementary medicine",
             "alternative medicine"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0917"
         },
         "social_work": {
           "canonical_name": "Social Work & Counselling",
           "description": "Social work practice and counseling",
-          "isced_narrow_code": "0921",
           "synonyms": [
             "social work",
             "counseling",
             "social services",
             "community work"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0921"
         },
         "child_care": {
           "canonical_name": "Child Care & Youth Services",
           "description": "Child development and youth services",
-          "isced_narrow_code": "0922",
           "synonyms": [
             "child care",
             "youth services",
             "child development"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0922"
         },
         "public_health": {
           "canonical_name": "Public Health",
           "description": "Population health and epidemiology",
-          "isced_narrow_code": "0919",
           "synonyms": [
             "public health",
             "epidemiology",
@@ -2559,208 +2758,230 @@
             "population health",
             "community health",
             "MPH"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0919"
         },
         "dentistry": {
           "canonical_name": "Dentistry",
           "description": "University program in Dentistry",
-          "isced_narrow_code": "0912",
           "synonyms": [
             "dental surgery",
             "dental science",
             "BDS"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0912"
         },
         "veterinary_science": {
           "canonical_name": "Veterinary Science",
           "description": "University program in Veterinary Science",
-          "isced_narrow_code": "085",
           "synonyms": [
             "veterinary medicine",
             "animal medicine"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "085"
         },
         "nursing": {
           "canonical_name": "Nursing",
           "description": "University program in Nursing",
-          "isced_narrow_code": "0913",
           "synonyms": [
             "BSN",
             "nursing science",
             "registered nursing"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0913"
         },
         "midwifery": {
           "canonical_name": "Midwifery",
           "description": "University program in Midwifery",
-          "isced_narrow_code": "0913",
           "synonyms": [
             "midwifery studies",
             "maternal care"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0913"
         },
         "physiotherapy": {
           "canonical_name": "Physiotherapy",
           "description": "University program in Physiotherapy",
-          "isced_narrow_code": "0915",
           "synonyms": [
             "physical therapy",
             "kinesiology",
             "rehabilitation"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0915"
         },
         "occupational_therapy": {
           "canonical_name": "Occupational Therapy",
           "description": "University program in Occupational Therapy",
-          "isced_narrow_code": "0915",
           "synonyms": [
             "OT",
             "rehabilitation therapy"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0915"
         },
         "speech_and_hearing_sciences": {
           "canonical_name": "Speech & Hearing Sciences",
           "description": "University program in Speech & Hearing Sciences",
-          "isced_narrow_code": "0915",
           "synonyms": [
             "audiology",
             "speech therapy",
             "communication disorders"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0915"
         },
         "nutrition_and_dietetics": {
           "canonical_name": "Nutrition & Dietetics",
           "description": "University program in Nutrition & Dietetics",
-          "isced_narrow_code": "0915",
           "synonyms": [
             "nutritional science",
             "dietetics",
             "nutrition",
             "food and nutrition"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0915"
         },
         "epidemiology": {
           "canonical_name": "Epidemiology",
           "description": "University program in Epidemiology",
-          "isced_narrow_code": "0919",
           "synonyms": [
             "disease epidemiology",
             "infectious disease"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0919"
         },
         "health_informatics": {
           "canonical_name": "Health Informatics",
           "description": "University program in Health Informatics",
-          "isced_narrow_code": "0914",
           "synonyms": [
             "medical informatics",
             "healthcare IT"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0914"
         },
         "biomedical_sciences": {
           "canonical_name": "Biomedical Sciences",
           "description": "University program in Biomedical Sciences",
-          "isced_narrow_code": "0511",
           "synonyms": [
             "biomed",
             "medical sciences"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0511"
         },
         "medical_biotechnology": {
           "canonical_name": "Medical Biotechnology",
           "description": "University program in Medical Biotechnology",
-          "isced_narrow_code": "0511",
           "synonyms": [
             "biomedical technology",
             "medical biotech"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "0511"
         }
       }
     },
     "services": {
       "canonical_name": "Services",
       "description": "Personal services, transport, environmental protection, and security services",
-      "isced_broad_code": "10",
       "synonyms": [
         "services",
         "personal services",
         "professional services"
       ],
+      "db_labels": [],
+      "isced_broad_code": "10",
       "subcategories": {
         "personal_services": {
           "canonical_name": "Personal Services",
           "description": "Hair, beauty, and personal care services",
-          "isced_narrow_code": "101",
           "synonyms": [
             "personal services",
             "beauty services",
             "personal care"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "101"
         },
         "hygiene_occupational_health": {
           "canonical_name": "Hygiene & Occupational Health Services",
           "description": "Public health and occupational safety",
-          "isced_narrow_code": "102",
           "synonyms": [
             "hygiene",
             "occupational health",
             "public health",
             "safety"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "102"
         },
         "security_services": {
           "canonical_name": "Security Services",
           "description": "Security and law enforcement services",
-          "isced_narrow_code": "103",
           "synonyms": [
             "security",
             "law enforcement",
             "public safety"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "103"
         },
         "transport_services": {
           "canonical_name": "Transport Services",
           "description": "Transportation and logistics services",
-          "isced_narrow_code": "104",
           "synonyms": [
             "transport",
             "transportation",
             "logistics",
             "transport infrastructure and logistics",
             "transport engineering"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "104"
         },
         "environmental_protection": {
           "canonical_name": "Environmental Protection",
           "description": "Environmental services and protection",
-          "isced_narrow_code": "105",
           "synonyms": [
             "environmental protection",
             "environmental services",
             "sustainability"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "105"
         },
         "hospitality_tourism": {
           "canonical_name": "Hospitality, Tourism & Recreation",
           "description": "Hotel management, tourism, and recreation services",
-          "isced_narrow_code": "1011",
           "synonyms": [
             "hospitality",
             "tourism",
             "hotel management",
             "recreation"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "1011"
         },
         "sports": {
           "canonical_name": "Sports",
           "description": "Sports science and recreation",
-          "isced_narrow_code": "1014",
           "synonyms": [
             "sports",
             "recreation",
             "sports science",
             "physical education"
-          ]
+          ],
+          "db_labels": [],
+          "isced_narrow_code": "1014"
         }
       }
     }
@@ -2769,10 +2990,18 @@
     "professional_certifications": {
       "canonical_name": "Professional Certifications",
       "description": "Industry-recognized professional certifications and credentials",
+      "synonyms": [],
+      "db_labels": [],
       "subcategories": {
         "technology_certifications": {
           "canonical_name": "Technology Certifications",
           "description": "IT and technology industry certifications",
+          "synonyms": [
+            "tech certs",
+            "it certifications",
+            "cloud certifications"
+          ],
+          "db_labels": [],
           "examples": [
             "AWS Certified",
             "Google Cloud Certified",
@@ -2780,59 +3009,57 @@
             "Cisco CCNA",
             "CompTIA",
             "PMP"
-          ],
-          "synonyms": [
-            "tech certs",
-            "it certifications",
-            "cloud certifications"
           ]
         },
         "digital_marketing_certifications": {
           "canonical_name": "Digital Marketing Certifications",
           "description": "Marketing and advertising certifications",
+          "synonyms": [
+            "marketing certs",
+            "advertising certifications",
+            "social media certifications"
+          ],
+          "db_labels": [],
           "examples": [
             "Google Ads",
             "Google Analytics",
             "HubSpot",
             "Facebook Blueprint",
             "Hootsuite"
-          ],
-          "synonyms": [
-            "marketing certs",
-            "advertising certifications",
-            "social media certifications"
           ]
         },
         "project_management_certifications": {
           "canonical_name": "Project Management Certifications",
           "description": "Project and program management credentials",
+          "synonyms": [
+            "pm certifications",
+            "agile certifications",
+            "scrum certifications"
+          ],
+          "db_labels": [],
           "examples": [
             "PMP",
             "PRINCE2",
             "Scrum Master",
             "Agile",
             "ITIL"
-          ],
-          "synonyms": [
-            "pm certifications",
-            "agile certifications",
-            "scrum certifications"
           ]
         },
         "data_analytics_certifications": {
           "canonical_name": "Data & Analytics Certifications",
           "description": "Data science and analytics credentials",
+          "synonyms": [
+            "data certs",
+            "analytics certifications",
+            "business intelligence certs"
+          ],
+          "db_labels": [],
           "examples": [
             "Tableau",
             "Power BI",
             "SAS",
             "R Programming",
             "Python for Data Science"
-          ],
-          "synonyms": [
-            "data certs",
-            "analytics certifications",
-            "business intelligence certs"
           ]
         }
       }
@@ -2840,31 +3067,28 @@
     "micro_credentials": {
       "canonical_name": "Micro-Credentials & Digital Badges",
       "description": "Short-term, skill-focused learning credentials",
+      "synonyms": [],
+      "db_labels": [],
       "subcategories": {
         "online_course_platforms": {
           "canonical_name": "Online Learning Platform Credentials",
           "description": "Certificates from major online learning platforms",
+          "synonyms": [
+            "online certificates",
+            "mooc credentials",
+            "digital certificates"
+          ],
+          "db_labels": [],
           "examples": [
             "Coursera Certificates",
             "edX MicroMasters",
             "Udacity Nanodegrees",
             "LinkedIn Learning"
-          ],
-          "synonyms": [
-            "online certificates",
-            "mooc credentials",
-            "digital certificates"
           ]
         },
         "bootcamp_credentials": {
           "canonical_name": "Bootcamp & Intensive Program Credentials",
           "description": "Intensive skill-based training program credentials",
-          "examples": [
-            "Coding Bootcamps",
-            "Data Science Bootcamps",
-            "UX Design Bootcamps",
-            "Digital Marketing Intensives"
-          ],
           "synonyms": [
             "bootcamp certificates",
             "intensive program credentials",
@@ -2872,21 +3096,29 @@
             "bootcamp graduate",
             "coding bootcamp",
             "bootcamp"
+          ],
+          "db_labels": [],
+          "examples": [
+            "Coding Bootcamps",
+            "Data Science Bootcamps",
+            "UX Design Bootcamps",
+            "Digital Marketing Intensives"
           ]
         },
         "industry_specific_badges": {
           "canonical_name": "Industry-Specific Digital Badges",
           "description": "Specialized skill badges from industry organizations",
+          "synonyms": [
+            "digital badges",
+            "skill badges",
+            "industry badges"
+          ],
+          "db_labels": [],
           "examples": [
             "Salesforce Trailhead",
             "Adobe Certified Expert",
             "IBM Digital Badges",
             "Oracle Certifications"
-          ],
-          "synonyms": [
-            "digital badges",
-            "skill badges",
-            "industry badges"
           ]
         }
       }
@@ -2896,6 +3128,8 @@
     "interdisciplinary_sciences": {
       "canonical_name": "Interdisciplinary Sciences",
       "description": "Programs combining multiple scientific disciplines for complex problem-solving",
+      "synonyms": [],
+      "db_labels": [],
       "subcategories": {
         "computational_biology": {
           "canonical_name": "Computational Biology & Bioinformatics",
@@ -2906,6 +3140,7 @@
             "computational genomics",
             "systems biology"
           ],
+          "db_labels": [],
           "related_fields": [
             "computer_science",
             "biology",
@@ -2932,9 +3167,9 @@
             "cognitive studies",
             "mind sciences",
             "cognitive psychology",
-            "cognitive neuroscience",
-            "Cognitive Neuroscience"
+            "cognitive neuroscience"
           ],
+          "db_labels": [],
           "related_fields": [
             "psychology",
             "neuroscience",
@@ -2962,6 +3197,7 @@
             "computational humanities",
             "digital scholarship"
           ],
+          "db_labels": [],
           "related_fields": [
             "humanities",
             "computer_science",
@@ -2987,9 +3223,9 @@
             "geo-informatics",
             "environmental data science",
             "geomatics",
-            "Geomatics",
             "geo-information science"
           ],
+          "db_labels": [],
           "related_fields": [
             "environmental_science",
             "computer_science",
@@ -3016,6 +3252,7 @@
             "clinical informatics",
             "biomedical informatics"
           ],
+          "db_labels": [],
           "related_fields": [
             "medicine",
             "computer_science",
@@ -3042,6 +3279,7 @@
             "neural engineering",
             "computational neuroscience"
           ],
+          "db_labels": [],
           "related_fields": [
             "neuroscience",
             "computer_science",
@@ -3064,6 +3302,8 @@
     "modern_tech_education": {
       "canonical_name": "Modern Technology Education",
       "description": "Education programs focused on emerging technology areas",
+      "synonyms": [],
+      "db_labels": [],
       "subcategories": {
         "human_computer_interaction": {
           "canonical_name": "Human-Computer Interaction (HCI)",
@@ -3074,6 +3314,7 @@
             "interaction design",
             "user experience"
           ],
+          "db_labels": [],
           "related_fields": [
             "computer_science",
             "psychology",
@@ -3100,6 +3341,7 @@
             "interactive media",
             "game studies"
           ],
+          "db_labels": [],
           "related_fields": [
             "computer_science",
             "design",
@@ -3126,6 +3368,7 @@
             "quantum information science",
             "quantum technology"
           ],
+          "db_labels": [],
           "related_fields": [
             "physics",
             "computer_science",
@@ -3150,6 +3393,7 @@
             "autonomous systems",
             "robotic engineering"
           ],
+          "db_labels": [],
           "related_fields": [
             "mechanical_engineering",
             "computer_science",
@@ -3177,6 +3421,7 @@
             "cyber defense",
             "infosec"
           ],
+          "db_labels": [],
           "related_fields": [
             "computer_science",
             "information_technology"
@@ -3198,6 +3443,8 @@
     "business_interdisciplinary": {
       "canonical_name": "Business & Technology Intersections",
       "description": "Programs combining business with technology and specialized domains",
+      "synonyms": [],
+      "db_labels": [],
       "subcategories": {
         "supply_chain_management": {
           "canonical_name": "Supply Chain Management & Logistics",
@@ -3208,6 +3455,7 @@
             "logistics management",
             "operations management"
           ],
+          "db_labels": [],
           "related_fields": [
             "business",
             "operations",
@@ -3233,6 +3481,7 @@
             "product strategy",
             "digital product management"
           ],
+          "db_labels": [],
           "related_fields": [
             "business",
             "computer_science",
@@ -3259,6 +3508,7 @@
             "data analytics",
             "analytics"
           ],
+          "db_labels": [],
           "related_fields": [
             "business",
             "statistics",
@@ -3286,6 +3536,7 @@
             "kinesiology",
             "athletic management"
           ],
+          "db_labels": [],
           "related_fields": [
             "business",
             "biology",
@@ -3310,6 +3561,7 @@
             "actuarial studies",
             "risk mathematics"
           ],
+          "db_labels": [],
           "related_fields": [
             "mathematics",
             "statistics",
@@ -3332,6 +3584,8 @@
     "design_interdisciplinary": {
       "canonical_name": "Design & Creative Technology",
       "description": "Programs combining design thinking with technology",
+      "synonyms": [],
+      "db_labels": [],
       "subcategories": {
         "urban_planning_studies": {
           "canonical_name": "Urban Planning & Urban Studies",
@@ -3341,9 +3595,9 @@
             "city planning",
             "urban studies",
             "urban design",
-            "urban management",
-            "Urban Management"
+            "urban management"
           ],
+          "db_labels": [],
           "related_fields": [
             "architecture",
             "geography",
@@ -3370,6 +3624,7 @@
             "design thinking",
             "innovation design"
           ],
+          "db_labels": [],
           "related_fields": [
             "design",
             "business",
@@ -3396,6 +3651,7 @@
             "music production",
             "sound engineering"
           ],
+          "db_labels": [],
           "related_fields": [
             "music",
             "physics",
@@ -3418,6 +3674,8 @@
     "sustainability_climate": {
       "canonical_name": "Sustainability & Climate Studies",
       "description": "Environmental sustainability, climate change, and green technology education",
+      "synonyms": [],
+      "db_labels": [],
       "subcategories": {
         "renewable_energy_studies": {
           "canonical_name": "Renewable Energy & Clean Technology",
@@ -3427,9 +3685,9 @@
             "clean technology",
             "sustainable energy",
             "sustainable energy technology",
-            "Sustainable Energy Technology",
             "SET"
           ],
+          "db_labels": [],
           "skills_developed": [
             "Renewable Energy Systems",
             "Sustainability",
@@ -3444,6 +3702,7 @@
             "waste management",
             "sustainable business"
           ],
+          "db_labels": [],
           "skills_developed": [
             "Sustainability",
             "Business Strategy",
@@ -3458,6 +3717,7 @@
             "environmental policy",
             "climate policy"
           ],
+          "db_labels": [],
           "skills_developed": [
             "Climate Modeling",
             "Policy Analysis",
@@ -3472,6 +3732,7 @@
             "sustainability studies",
             "sdg studies"
           ],
+          "db_labels": [],
           "skills_developed": [
             "ESG",
             "Sustainability",
@@ -3484,6 +3745,8 @@
     "creator_economy_education": {
       "canonical_name": "Creator Economy & Digital Content",
       "description": "Education for digital content creation and online entrepreneurship",
+      "synonyms": [],
+      "db_labels": [],
       "subcategories": {
         "content_creation_studies": {
           "canonical_name": "Digital Content Creation",
@@ -3493,7 +3756,8 @@
             "video production",
             "podcasting",
             "social media"
-          ]
+          ],
+          "db_labels": []
         },
         "influencer_marketing_studies": {
           "canonical_name": "Influencer Marketing & Personal Branding",
@@ -3502,7 +3766,8 @@
             "influencer marketing",
             "personal branding",
             "audience building"
-          ]
+          ],
+          "db_labels": []
         },
         "live_streaming_studies": {
           "canonical_name": "Live Streaming & Community Management",
@@ -3511,13 +3776,16 @@
             "live streaming",
             "community management",
             "online engagement"
-          ]
+          ],
+          "db_labels": []
         }
       }
     },
     "immersive_technologies": {
       "canonical_name": "Immersive Technologies",
       "description": "Virtual reality, augmented reality, and metaverse technologies",
+      "synonyms": [],
+      "db_labels": [],
       "subcategories": {
         "virtual_reality_studies": {
           "canonical_name": "Virtual Reality Development",
@@ -3526,7 +3794,8 @@
             "virtual reality",
             "vr development",
             "immersive design"
-          ]
+          ],
+          "db_labels": []
         },
         "augmented_reality_studies": {
           "canonical_name": "Augmented Reality & Mixed Reality",
@@ -3535,7 +3804,8 @@
             "augmented reality",
             "mixed reality",
             "spatial computing"
-          ]
+          ],
+          "db_labels": []
         },
         "metaverse_studies": {
           "canonical_name": "Metaverse & Virtual Worlds",
@@ -3544,7 +3814,8 @@
             "metaverse",
             "virtual worlds",
             "digital environments"
-          ]
+          ],
+          "db_labels": []
         }
       }
     }
@@ -3553,6 +3824,8 @@
     "self_directed_learning": {
       "canonical_name": "Self-Directed & Informal Learning",
       "description": "Non-formal learning through self-study and practical experience",
+      "synonyms": [],
+      "db_labels": [],
       "subcategories": {
         "autodidactic_learning": {
           "canonical_name": "Autodidactic Learning",
@@ -3564,7 +3837,8 @@
             "self-taught developer",
             "self taught",
             "self-educated"
-          ]
+          ],
+          "db_labels": []
         },
         "mentorship_apprenticeship": {
           "canonical_name": "Mentorship & Apprenticeship",
@@ -3573,7 +3847,8 @@
             "mentorship",
             "apprenticeship",
             "practical experience"
-          ]
+          ],
+          "db_labels": []
         },
         "project_based_learning": {
           "canonical_name": "Project-Based Learning",
@@ -3582,13 +3857,16 @@
             "project-based learning",
             "portfolio building",
             "practical projects"
-          ]
+          ],
+          "db_labels": []
         }
       }
     },
     "community_based_learning": {
       "canonical_name": "Community & Peer Learning",
       "description": "Learning through community participation and peer collaboration",
+      "synonyms": [],
+      "db_labels": [],
       "subcategories": {
         "open_source_contribution": {
           "canonical_name": "Open Source Contribution",
@@ -3597,7 +3875,8 @@
             "open source",
             "collaborative development",
             "community projects"
-          ]
+          ],
+          "db_labels": []
         },
         "maker_spaces": {
           "canonical_name": "Maker Spaces & Fab Labs",
@@ -3606,7 +3885,8 @@
             "maker spaces",
             "fab labs",
             "community workshops"
-          ]
+          ],
+          "db_labels": []
         },
         "peer_learning_networks": {
           "canonical_name": "Peer Learning Networks",
@@ -3615,7 +3895,8 @@
             "peer learning",
             "study groups",
             "learning communities"
-          ]
+          ],
+          "db_labels": []
         }
       }
     }
@@ -3628,7 +3909,8 @@
         "digital literacy",
         "technology integration",
         "digital skills"
-      ]
+      ],
+      "db_labels": []
     },
     "sustainability": {
       "canonical_name": "Sustainability & Environmental Awareness",
@@ -3637,7 +3919,8 @@
         "sustainability",
         "environmental awareness",
         "green studies"
-      ]
+      ],
+      "db_labels": []
     },
     "entrepreneurship": {
       "canonical_name": "Entrepreneurship & Innovation",
@@ -3646,7 +3929,8 @@
         "entrepreneurship",
         "innovation",
         "startup skills"
-      ]
+      ],
+      "db_labels": []
     },
     "interdisciplinary": {
       "canonical_name": "Interdisciplinary Studies",
@@ -3655,7 +3939,8 @@
         "interdisciplinary",
         "multidisciplinary",
         "cross-disciplinary"
-      ]
+      ],
+      "db_labels": []
     }
   },
   "regional_specializations": {
@@ -3665,16 +3950,22 @@
         "water_management_education": {
           "canonical_name": "Water Management & Hydraulic Engineering Education",
           "description": "World-leading education in water management",
+          "synonyms": [],
+          "db_labels": [],
           "global_relevance": 0.95
         },
         "sustainable_agriculture_education": {
           "canonical_name": "Sustainable Agriculture & Environmental Education",
           "description": "Advanced agricultural and environmental education",
+          "synonyms": [],
+          "db_labels": [],
           "global_relevance": 0.85
         },
         "international_business_education": {
           "canonical_name": "International Business & Trade Education",
           "description": "Global business and trade education",
+          "synonyms": [],
+          "db_labels": [],
           "global_relevance": 0.9
         },
         "international_business_and_management": {
@@ -3683,6 +3974,7 @@
             "IBM",
             "global business NL"
           ],
+          "db_labels": [],
           "isced_code": "0413",
           "global_relevance": 0.85
         },
@@ -3691,6 +3983,7 @@
           "synonyms": [
             "creative industries management"
           ],
+          "db_labels": [],
           "isced_code": "0413",
           "global_relevance": 0.85
         },
@@ -3700,6 +3993,7 @@
             "practical psychology",
             "HBO psychology"
           ],
+          "db_labels": [],
           "isced_code": "0311",
           "global_relevance": 0.85
         },
@@ -3709,9 +4003,9 @@
             "CMD",
             "digital communication design",
             "communication science",
-            "Communication Science",
             "communication studies"
           ],
+          "db_labels": [],
           "isced_code": "024",
           "global_relevance": 0.85
         },
@@ -3720,6 +4014,7 @@
           "synonyms": [
             "EU studies NL"
           ],
+          "db_labels": [],
           "isced_code": "0312",
           "global_relevance": 0.85
         },
@@ -3728,6 +4023,7 @@
           "synonyms": [
             "international project management"
           ],
+          "db_labels": [],
           "isced_code": "0413",
           "global_relevance": 0.85
         },
@@ -3736,9 +4032,9 @@
           "synonyms": [
             "delta management",
             "flood control",
-            "water technology",
-            "Water Technology"
+            "water technology"
           ],
+          "db_labels": [],
           "isced_code": "052",
           "global_relevance": 0.85
         },
@@ -3748,9 +4044,9 @@
             "supply chain engineering",
             "logistics technology",
             "transport infrastructure and logistics",
-            "Transport Infrastructure and Logistics",
             "transport infrastructure"
           ],
+          "db_labels": [],
           "isced_code": "0413",
           "global_relevance": 0.85
         },
@@ -3760,6 +4056,7 @@
             "building technology",
             "construction management"
           ],
+          "db_labels": [],
           "isced_code": "073",
           "global_relevance": 0.85
         },
@@ -3769,6 +4066,7 @@
             "ITEPS",
             "international primary teaching"
           ],
+          "db_labels": [],
           "isced_code": "013",
           "global_relevance": 0.85
         },
@@ -3777,6 +4075,7 @@
           "synonyms": [
             "planetary sustainability"
           ],
+          "db_labels": [],
           "isced_code": "052",
           "global_relevance": 0.85
         },
@@ -3786,6 +4085,7 @@
             "HBO data science",
             "practical data science"
           ],
+          "db_labels": [],
           "isced_code": "0613",
           "global_relevance": 0.85
         },
@@ -3794,6 +4094,7 @@
           "synonyms": [
             "tourism studies NL"
           ],
+          "db_labels": [],
           "isced_code": "1011",
           "global_relevance": 0.85
         }
@@ -3808,6 +4109,7 @@
             "Bachelor of Commerce",
             "commerce degree"
           ],
+          "db_labels": [],
           "isced_code": "0411",
           "global_relevance": 0.8
         },
@@ -3816,6 +4118,7 @@
           "synonyms": [
             "Master of Commerce"
           ],
+          "db_labels": [],
           "isced_code": "0411",
           "global_relevance": 0.8
         },
@@ -3824,6 +4127,7 @@
           "synonyms": [
             "Bachelor of Business Administration India"
           ],
+          "db_labels": [],
           "isced_code": "0413",
           "global_relevance": 0.8
         },
@@ -3832,6 +4136,7 @@
           "synonyms": [
             "Bachelor of Business Management"
           ],
+          "db_labels": [],
           "isced_code": "0413",
           "global_relevance": 0.8
         },
@@ -3840,6 +4145,7 @@
           "synonyms": [
             "Bachelor of Management Studies"
           ],
+          "db_labels": [],
           "isced_code": "0413",
           "global_relevance": 0.8
         },
@@ -3849,6 +4155,7 @@
             "integrated law degree",
             "5-year law"
           ],
+          "db_labels": [],
           "isced_code": "042",
           "global_relevance": 0.8
         },
@@ -3857,6 +4164,7 @@
           "synonyms": [
             "Bachelor of Computer Applications"
           ],
+          "db_labels": [],
           "isced_code": "0613",
           "global_relevance": 0.8
         },
@@ -3865,6 +4173,7 @@
           "synonyms": [
             "Master of Computer Applications"
           ],
+          "db_labels": [],
           "isced_code": "0613",
           "global_relevance": 0.8
         },
@@ -3874,6 +4183,7 @@
             "Bachelor of Technology",
             "engineering India"
           ],
+          "db_labels": [],
           "isced_code": "071",
           "global_relevance": 0.8
         },
@@ -3882,6 +4192,7 @@
           "synonyms": [
             "forensic studies India"
           ],
+          "db_labels": [],
           "isced_code": "0312",
           "global_relevance": 0.8
         },
@@ -3890,6 +4201,7 @@
           "synonyms": [
             "Bachelor of Education India"
           ],
+          "db_labels": [],
           "isced_code": "011",
           "global_relevance": 0.8
         },
@@ -3898,6 +4210,7 @@
           "synonyms": [
             "Master of Education India"
           ],
+          "db_labels": [],
           "isced_code": "011",
           "global_relevance": 0.8
         },
@@ -3907,6 +4220,7 @@
             "hotel management India",
             "hospitality India"
           ],
+          "db_labels": [],
           "isced_code": "1011",
           "global_relevance": 0.8
         },
@@ -3916,6 +4230,7 @@
             "Ayurveda medicine",
             "Ayurvedic studies"
           ],
+          "db_labels": [],
           "isced_code": "0917",
           "global_relevance": 0.8
         },
@@ -3925,6 +4240,7 @@
             "Homeopathy",
             "homeopathic medicine"
           ],
+          "db_labels": [],
           "isced_code": "0917",
           "global_relevance": 0.8
         },
@@ -3934,6 +4250,7 @@
             "Unani medicine",
             "Unani studies"
           ],
+          "db_labels": [],
           "isced_code": "0917",
           "global_relevance": 0.8
         },
@@ -3943,6 +4260,7 @@
             "Siddha medicine",
             "Siddha studies"
           ],
+          "db_labels": [],
           "isced_code": "0917",
           "global_relevance": 0.8
         }
@@ -3957,6 +4275,7 @@
             "AA degree",
             "community college arts"
           ],
+          "db_labels": [],
           "isced_code": "009",
           "global_relevance": 0.85
         },
@@ -3966,6 +4285,7 @@
             "AS degree",
             "community college science"
           ],
+          "db_labels": [],
           "isced_code": "009",
           "global_relevance": 0.85
         },
@@ -3975,6 +4295,7 @@
             "liberal arts concentration",
             "humanities major"
           ],
+          "db_labels": [],
           "isced_code": "009",
           "global_relevance": 0.85
         },
@@ -3984,6 +4305,7 @@
             "Bachelor of Science in Nursing",
             "nursing BSN"
           ],
+          "db_labels": [],
           "isced_code": "0913",
           "global_relevance": 0.85
         },
@@ -3993,6 +4315,7 @@
             "conservatory studies",
             "music performance degree"
           ],
+          "db_labels": [],
           "isced_code": "022",
           "global_relevance": 0.85
         },
@@ -4002,6 +4325,7 @@
             "pre-medical studies",
             "medical preparation"
           ],
+          "db_labels": [],
           "isced_code": "0911",
           "global_relevance": 0.85
         },
@@ -4011,6 +4335,7 @@
             "pre-legal studies",
             "law preparation"
           ],
+          "db_labels": [],
           "isced_code": "042",
           "global_relevance": 0.85
         }
