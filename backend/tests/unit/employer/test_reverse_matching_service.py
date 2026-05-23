@@ -247,7 +247,11 @@ class TestReverseMatchingService:
 
         def table_side_effect(name):
             c = MagicMock()
-            if name == "user_profiles":
+            if name == "employer_orgs":
+                c.execute = AsyncMock(return_value=MagicMock(
+                    data=[{"verification_status": "verified"}]
+                ))
+            elif name == "user_profiles":
                 c.execute = AsyncMock(return_value=MagicMock(data=profiles))
             elif name == "user_assessments":
                 c.execute = AsyncMock(return_value=MagicMock(data=assessment_data))

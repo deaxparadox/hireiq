@@ -229,3 +229,69 @@ async def employer_livekit_token(
     )
     logger.info("employer_livekit_token issued user=%s role=%s room=%s", user.id[:8], body.role_id, room_name)
     return EmployerLiveKitTokenResponse(token=token, room=room_name)
+
+
+# ─── Admin: Employer Verification (Story 1-A) ─────────────────────────────────
+# Internal endpoint — manually clear or flag employer orgs.
+# No automated verification in MVP; first 3 employers are cleared manually.
+
+admin_router = APIRouter(prefix="/api/admin/employer", tags=["admin"])
+
+
+class VerifyOrgRequest(BaseModel):
+    status: str = Field(..., description="verified | flagged | pending_review")
+    note: Optional[str] = None
+
+
+class VerifyOrgResponse(BaseModel):
+    org_id: str
+    verification_status: str
+    updated: bool
+
+
+@admin_router.post("/verify/{org_id}", response_model=VerifyOrgResponse)
+async def verify_employer_org(
+    org_id: str,
+    body: VerifyOrgRequest,
+    request: Request,
+):
+    """
+    Manually set verification_status on an employer org.
+    Internal use only — no employer auth, should be behind admin key in prod.
+    """
+    allowed = ("verified", "flagged", "pending_review")
+    if body.status not in allowed:
+        raise HTTPException(
+            status_code=400,
+            detail=f"status must be one of: {', '.join(allowed)}",
+        )
+
+    try:
+        from utils.db_auth import db_auth_manager
+        if not db_auth_manager.is_available():
+            raise HTTPException(status_code=503, detail="DB unavailable")
+
+        result = await (
+            db_auth_manager.supabase
+            .table("employer_orgs")
+            .update({"verification_status": body.status})
+            .eq("id", org_id)
+            .execute()
+        )
+        if not result.data:
+            raise HTTPException(status_code=404, detail="Org not found")
+
+        logger.info(
+            "EMPLOYER_VERIFY org=%s status=%s note=%s",
+            org_id[:8], body.status, body.note or "",
+        )
+        return VerifyOrgResponse(
+            org_id=org_id,
+            verification_status=body.status,
+            updated=True,
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error("EMPLOYER_VERIFY_ERROR org=%s: %s", org_id[:8], e)
+        raise HTTPException(status_code=500, detail="Verification update failed")

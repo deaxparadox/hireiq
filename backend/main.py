@@ -46,7 +46,7 @@ from routes import (
     retention_routes,
 )
 from routes.chat_routes import router as chat_router
-from employer.routes.employer_routes import router as employer_router
+from employer.routes.employer_routes import router as employer_router, admin_router as employer_admin_router
 
 # Core imports
 from config.settings import settings
@@ -268,7 +268,8 @@ api_v1_router.include_router(referral_routes.router)
 api_v1_router.include_router(salary_routes.router)
 api_v1_router.include_router(notifications_routes.router)
 api_v1_router.include_router(retention_routes.router)
-api_v1_router.include_router(employer_router)  # Employer bounded context
+api_v1_router.include_router(employer_router)        # Employer bounded context
+api_v1_router.include_router(employer_admin_router)  # Admin: employer verification
 
 app.include_router(api_v1_router)
 

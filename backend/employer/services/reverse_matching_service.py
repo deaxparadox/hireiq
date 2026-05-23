@@ -325,6 +325,23 @@ class ReverseMatchingService:
         )
         return {row["candidate_hash"]: row["signal"] for row in (result.data or [])}
 
+    async def _check_org_verified(self, org_id: str) -> bool:
+        """Gate 0.5: org must be verified before receiving candidate introductions."""
+        try:
+            result = await (
+                self._db.table("employer_orgs")
+                .select("verification_status")
+                .eq("id", org_id)
+                .limit(1)
+                .execute()
+            )
+            if not result.data:
+                return False
+            return result.data[0].get("verification_status") == "verified"
+        except Exception as e:
+            logger.warning("ReverseMatching: org verification check failed org=%s: %s", org_id[:8], e)
+            return False
+
     async def score_candidates_for_role(
         self,
         role_id: str,
@@ -332,6 +349,7 @@ class ReverseMatchingService:
         enriched_jd: Dict[str, Any],
         limit: int = 20,
         exclude_hashes: Optional[List[str]] = None,
+        skip_verification: bool = False,
     ) -> List[CandidateMatchResult]:
         """
         Fetch candidates, apply pre-filters, score, and return top N.
@@ -342,11 +360,23 @@ class ReverseMatchingService:
             enriched_jd: EnrichedJD as dict
             limit: max candidates to return
             exclude_hashes: candidate_hashes already seen by this employer
+            skip_verification: bypass verification gate (for first 3 manual employers)
 
         Returns:
             Ranked list of CandidateMatchResult, highest score first.
+            Empty list if org is not verified.
         """
         from employer.services.anonymization_service import _make_candidate_hash
+
+        # Gate 0.5: org must be verified to receive candidate introductions
+        if not skip_verification:
+            is_verified = await self._check_org_verified(org_id)
+            if not is_verified:
+                logger.info(
+                    "ReverseMatching: org=%s not verified, blocking candidate introductions",
+                    org_id[:8],
+                )
+                return []
 
         exclude_set = set(exclude_hashes or [])
         must_haves = enriched_jd.get("required_skills") or []
