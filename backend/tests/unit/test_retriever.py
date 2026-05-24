@@ -355,18 +355,18 @@ class TestChannelBLmr:
 
 class TestChannelCKgAdjacent:
     @pytest.mark.asyncio
-    async def test_no_profession_keys_returns_empty(self):
+    async def test_no_industry_keys_returns_empty(self):
         client = _async_mock_client()
         result = await _channel_c_kg_adjacent(client, [], None, 100, "test")
         assert result == []
 
     @pytest.mark.asyncio
-    @patch("services.search.retriever.expand_for_search", return_value=("Financial Services",))
+    @patch("services.search.retriever.expand_for_search", return_value=("Investment Banking",))
     @patch("services.search.retriever.get_knowledge_graph")
     async def test_kg_traversal(self, mock_kg_fn, mock_expand):
-        """Profession keys are traversed through KG to find related industries."""
+        """Industry keys are traversed through KG INDUSTRY_ADJACENT to find adjacent industries."""
         mock_edge = MagicMock()
-        mock_edge.dst = "industry:finance_banking"
+        mock_edge.dst = "industry:investment_banking"
         mock_kg = MagicMock()
         mock_kg.get_neighbors.return_value = [mock_edge]
         mock_kg_fn.return_value = mock_kg
@@ -383,7 +383,7 @@ class TestChannelCKgAdjacent:
         companies_table.execute = AsyncMock(return_value=companies_result)
         client.table.side_effect = lambda name: companies_table
 
-        result = await _channel_c_kg_adjacent(client, ["financial_analyst"], None, 100, "test")
+        result = await _channel_c_kg_adjacent(client, ["fintech"], None, 100, "test")
         assert len(result) == 1
         assert result[0]["name"] == "BankCo"
         mock_kg.get_neighbors.assert_called_once()
@@ -391,13 +391,13 @@ class TestChannelCKgAdjacent:
     @pytest.mark.asyncio
     @patch("services.search.retriever.get_knowledge_graph")
     async def test_no_kg_edges_returns_empty(self, mock_kg_fn):
-        """If KG has no edges for the profession, return empty."""
+        """If KG has no adjacent industry edges, return empty."""
         mock_kg = MagicMock()
         mock_kg.get_neighbors.return_value = []
         mock_kg_fn.return_value = mock_kg
 
         client = _async_mock_client()
-        result = await _channel_c_kg_adjacent(client, ["obscure_role"], None, 100, "test")
+        result = await _channel_c_kg_adjacent(client, ["obscure_industry"], None, 100, "test")
         assert result == []
 
 

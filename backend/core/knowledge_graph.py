@@ -13,6 +13,7 @@ Architecture:
 """
 
 import logging
+import math
 import time
 from dataclasses import dataclass, field
 from enum import Enum
@@ -64,6 +65,7 @@ class EdgeType(str, Enum):
     PROFESSION_SKILL = "profession_skill"
     SKILL_PROFESSION = "skill_profession"
     CAREER_TRANSITION = "career_transition"
+    INDUSTRY_ADJACENT = "industry_adjacent"
 
     # Hierarchy edges
     INDUSTRY_HIERARCHY = "industry_hierarchy"
@@ -352,6 +354,7 @@ def build_knowledge_graph(cache: "OntologyCache") -> KnowledgeGraph:
     skipped += _create_edu_industry_edges(graph, cache)
     skipped += _create_skill_profession_edges(graph, cache)
     skipped += _create_career_transition_edges(graph, cache)
+    skipped += _create_industry_adjacent_edges(graph, cache)
 
     # Step 4: Hierarchy edges
     skipped += _create_hierarchy_edges(graph, cache)
@@ -986,6 +989,180 @@ def _create_career_transition_edges(
     return skipped
 
 
+def _create_industry_adjacent_edges(
+    graph: KnowledgeGraph, cache: "OntologyCache"
+) -> int:
+    """Create INDUSTRY_ADJACENT edges from 3 signals.
+
+    Phase A: Structural — siblings (same parent, w=0.8), child→parent (w=0.7),
+             parent→child (w=0.5).
+    Phase B: Cross-parent semantic — TF-IDF weighted Jaccard similarity of
+             shared professions (min_shared=2, threshold=0.15).
+    Phase C: Fallback for orphans — relaxed Phase B (min_shared=1, threshold=0.1).
+
+    Returns count of skipped edges (missing nodes).
+    """
+    skipped = 0
+    industries = cache.industry_taxonomy.get("industries", {})
+    mappings = cache.industry_to_profession.get("mappings", {})
+
+    # 1. Build parent_map and children_map
+    parent_map: Dict[str, str] = {}
+    children_map: Dict[str, List[str]] = {}
+    for key, data in industries.items():
+        if not isinstance(data, dict):
+            continue
+        parent = (
+            data.get("parent_industry")
+            or data.get("parent_theme")
+            or data.get("parent_region")
+            or data.get("parent_abbreviation")
+        )
+        if parent and parent in industries:
+            parent_map[key] = parent
+            children_map.setdefault(parent, []).append(key)
+
+    # 2. Build industry→professions map from industry_to_profession mappings
+    industry_profs: Dict[str, set] = {}
+    for ind_key, ind_data in mappings.items():
+        if not isinstance(ind_data, dict):
+            continue
+        profs = set()
+        for prof in ind_data.get("professions", []):
+            if isinstance(prof, dict):
+                pk = prof.get("profession_key", "")
+                if pk:
+                    profs.add(pk)
+        if profs:
+            industry_profs[ind_key] = profs
+
+    # 3. Compute IDF: log(N / df) where df = number of industries containing profession
+    all_ind_keys = list(industry_profs.keys())
+    n_industries = len(all_ind_keys) if all_ind_keys else 1
+    prof_df: Dict[str, int] = {}
+    for profs in industry_profs.values():
+        for p in profs:
+            prof_df[p] = prof_df.get(p, 0) + 1
+    idf: Dict[str, float] = {
+        p: math.log(n_industries / df) for p, df in prof_df.items() if df > 0
+    }
+
+    # Track which industry pairs already have an edge (avoid duplicates)
+    connected: set = set()
+
+    def _add_adjacent(src_key: str, dst_key: str, weight: float) -> None:
+        nonlocal skipped
+        pair = (src_key, dst_key)
+        if pair in connected or src_key == dst_key:
+            return
+        src_id = f"industry:{src_key}"
+        dst_id = f"industry:{dst_key}"
+        if not graph.has_node(src_id) or not graph.has_node(dst_id):
+            skipped += 1
+            return
+        connected.add(pair)
+        graph.add_edge(Edge(
+            src=src_id, dst=dst_id,
+            edge_type=EdgeType.INDUSTRY_ADJACENT,
+            weight=_clamp(weight),
+            attrs={},
+        ))
+
+    # Phase A: Structural edges
+    for child, parent in parent_map.items():
+        # Child → parent (w=0.7)
+        _add_adjacent(child, parent, 0.7)
+        # Parent → child (w=0.5)
+        _add_adjacent(parent, child, 0.5)
+
+        # Siblings (w=0.8)
+        siblings = children_map.get(parent, [])
+        for sib in siblings:
+            if sib != child:
+                _add_adjacent(child, sib, 0.8)
+
+    # Phase B: Cross-parent semantic edges (TF-IDF Jaccard)
+    all_industry_keys = [k for k in industries if isinstance(industries[k], dict)]
+
+    def _compute_similarity(key_i: str, key_j: str) -> float:
+        profs_i = industry_profs.get(key_i, set())
+        profs_j = industry_profs.get(key_j, set())
+        if not profs_i or not profs_j:
+            return 0.0
+        intersection = profs_i & profs_j
+        if len(intersection) < 2:
+            return 0.0
+        union = profs_i | profs_j
+        w_inter = sum(idf.get(p, 0.0) for p in intersection)
+        w_union = sum(idf.get(p, 0.0) for p in union)
+        if w_union == 0:
+            return 0.0
+        return w_inter / w_union
+
+    def _same_lineage(a: str, b: str) -> bool:
+        """True if a and b share a parent or one is parent of the other."""
+        pa = parent_map.get(a)
+        pb = parent_map.get(b)
+        if pa and pb and pa == pb:
+            return True
+        if pa == b or pb == a:
+            return True
+        return False
+
+    for i, key_i in enumerate(all_industry_keys):
+        for j in range(i + 1, len(all_industry_keys)):
+            key_j = all_industry_keys[j]
+            if _same_lineage(key_i, key_j):
+                continue
+            pair_fwd = (key_i, key_j)
+            pair_rev = (key_j, key_i)
+            if pair_fwd in connected and pair_rev in connected:
+                continue
+            sim = _compute_similarity(key_i, key_j)
+            if sim >= 0.15:
+                _add_adjacent(key_i, key_j, sim)
+                _add_adjacent(key_j, key_i, sim)
+
+    # Phase C: Fallback for orphans (no edges yet)
+    orphans = [
+        k for k in all_industry_keys
+        if not any((k, other) in connected for other in all_industry_keys if other != k)
+    ]
+    for orphan in orphans:
+        best_sim = 0.0
+        best_key = ""
+        profs_o = industry_profs.get(orphan, set())
+        for other in all_industry_keys:
+            if other == orphan:
+                continue
+            profs_other = industry_profs.get(other, set())
+            if not profs_o or not profs_other:
+                continue
+            intersection = profs_o & profs_other
+            if len(intersection) < 1:
+                continue
+            union = profs_o | profs_other
+            w_inter = sum(idf.get(p, 0.0) for p in intersection)
+            w_union = sum(idf.get(p, 0.0) for p in union)
+            if w_union == 0:
+                continue
+            sim = w_inter / w_union
+            if sim > best_sim:
+                best_sim = sim
+                best_key = other
+        if best_key and best_sim >= 0.1:
+            _add_adjacent(orphan, best_key, best_sim)
+            _add_adjacent(best_key, orphan, best_sim)
+
+    total_edges = len(connected)
+    logger.info(
+        "INDUSTRY_ADJACENT edges: %d total, %d orphans resolved",
+        total_edges, len(orphans),
+    )
+
+    return skipped
+
+
 # ============================================
 # HIERARCHY EDGE HELPER
 # ============================================
@@ -1416,6 +1593,7 @@ _VALID_EDGE_SCHEMA: set = {
     (NodeType.PROFESSION, EdgeType.PROFESSION_SKILL, NodeType.SKILL),
     (NodeType.SKILL, EdgeType.SKILL_PROFESSION, NodeType.PROFESSION),
     (NodeType.PROFESSION, EdgeType.CAREER_TRANSITION, NodeType.PROFESSION),
+    (NodeType.INDUSTRY, EdgeType.INDUSTRY_ADJACENT, NodeType.INDUSTRY),
     # Hierarchy (same-type)
     (NodeType.INDUSTRY, EdgeType.INDUSTRY_HIERARCHY, NodeType.INDUSTRY),
     (NodeType.PROFESSION, EdgeType.PROFESSION_HIERARCHY, NodeType.PROFESSION),

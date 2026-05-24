@@ -4,7 +4,7 @@ Layer 2: retrieve() — Pure database retrieval from NormalizedContext.
 Industry-first retrieval with 3 parallel channels:
   A. Industry channel:   industry expansion → companies.industry ILIKE
   B. LMR channel:        persona-recommended industries → companies
-  C. KG-adjacent channel: profession→industry KG edges → companies
+  C. KG-adjacent channel: industry→INDUSTRY_ADJACENT KG edges → companies
 
 Phase 1: 3 channels in parallel
 Phase 2: Merge + dedup + blacklist + LOCATION HARD FILTER + cap (200 companies)
@@ -366,29 +366,29 @@ async def _channel_b_lmr(
 
 async def _channel_c_kg_adjacent(
     client: Any,
-    profession_keys: List[str],
+    target_industry_keys: List[str],
     excluded_industry_terms: Optional[List[str]],
     cap: int,
     thread_id: str,
 ) -> List[Dict]:
     """
-    Channel C — KG-adjacent: find companies in industries linked to the user's
-    profession via knowledge graph PROFESSION_INDUSTRY edges.
+    Channel C — KG-adjacent: find companies in industries adjacent to the user's
+    target industry via knowledge graph INDUSTRY_ADJACENT edges.
     """
-    if not profession_keys:
+    if not target_industry_keys:
         return []
 
     try:
         kg = get_knowledge_graph()
         industry_keys: Set[str] = set()
-        for pk in profession_keys:
-            edges = kg.get_neighbors(f"profession:{pk}", edge_type=EdgeType.PROFESSION_INDUSTRY, limit=10)
+        for ik in target_industry_keys:
+            edges = kg.get_neighbors(f"industry:{ik}", edge_type=EdgeType.INDUSTRY_ADJACENT, min_weight=0.3, limit=10)
             for edge in edges:
                 if ":" in edge.dst:
                     industry_keys.add(edge.dst.split(":", 1)[1])
 
         if not industry_keys:
-            logger.info("[%s] Channel C: no KG industry edges for professions %s", thread_id, profession_keys[:3])
+            logger.info("[%s] Channel C: no KG adjacent industries for %s", thread_id, target_industry_keys[:3])
             return []
 
         # Expand each industry key to ILIKE terms
@@ -420,8 +420,8 @@ async def _channel_c_kg_adjacent(
         result = await query.limit(cap).execute()
         companies = result.data or []
 
-        logger.info("[%s] Channel C (KG-adjacent): %d companies from %d KG industries (professions=%s)",
-                    thread_id, len(companies), len(industry_keys), profession_keys[:3])
+        logger.info("[%s] Channel C (KG-adjacent): %d companies from %d KG industries (source=%s)",
+                    thread_id, len(companies), len(industry_keys), target_industry_keys[:3])
         return companies
 
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError, RuntimeError) as e:
@@ -777,17 +777,17 @@ async def retrieve(
     if isinstance(user_skills, str):
         user_skills = [user_skills]
 
-    # Profession keys for Channel C
-    profession_keys = ctx.normalized_keys.get("target_role_keys") or []
-    if not profession_keys:
-        single = ctx.normalized_keys.get("target_role")
-        if single:
-            profession_keys = [single]
+    # Industry keys for Channel C (KG-adjacent)
+    ind_keys = ctx.normalized_keys.get("target_industry_keys") or []
+    if not ind_keys:
+        single_ind = ctx.normalized_keys.get("target_industry")
+        if single_ind:
+            ind_keys = [single_ind]
 
     logger.info(
-        "[%s] retrieve: role_terms=%s ind_terms=%s loc=%r lmr=%d skills=%d prof_keys=%s",
+        "[%s] retrieve: role_terms=%s ind_terms=%s loc=%r lmr=%d skills=%d ind_keys=%s",
         thread_id, role_terms[:3], industry_terms[:3], location,
-        len(lmr_industries), len(user_skills), profession_keys[:3],
+        len(lmr_industries), len(user_skills), ind_keys[:3],
     )
 
     async def _run_channels() -> List[Dict]:
@@ -801,7 +801,7 @@ async def retrieve(
                 client, lmr_industries, limit, thread_id,
             ),
             _channel_c_kg_adjacent(
-                client, profession_keys,
+                client, ind_keys,
                 excluded_industry_terms, limit, thread_id,
             ),
             return_exceptions=True,
