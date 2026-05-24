@@ -1,4 +1,4 @@
-"""Regression: retriever Channel A (role) must apply the last_seen_at cutoff.
+"""Regression: retriever job fetch must apply the last_seen_at cutoff.
 
 Background — the freshness gate (.gte("last_seen_at", cutoff)) was
 added on 2026-04-24, removed three days later because last_seen_at had
@@ -11,7 +11,7 @@ These tests fail loudly if anyone removes the .gte() again. Mock-only
 ...) calls land on the jobs query.
 """
 
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, AsyncMock
 
 import pytest
 
@@ -28,7 +28,7 @@ def _make_jobs_chain():
     # All builder methods return the same mock so we can introspect chains.
     for method in ("select", "eq", "gte", "ilike", "or_", "overlaps", "limit", "not_", "in_"):
         getattr(chain, method).return_value = chain
-    chain.execute.return_value = MagicMock(data=[])
+    chain.execute = AsyncMock(return_value=MagicMock(data=[]))
     return chain
 
 
@@ -51,50 +51,48 @@ def _make_client_returning_chain(jobs_chain, companies_chain=None):
 
 
 # ---------------------------------------------------------------------------
-# Channel A — role terms → jobs.title/onet_occupation ILIKE → company_ids → companies
+# _batch_fetch_role_jobs must apply the last_seen_at cutoff
 # ---------------------------------------------------------------------------
 
 
 @pytest.mark.asyncio
-async def test_channel_a_applies_last_seen_cutoff_when_provided():
+async def test_role_jobs_applies_last_seen_cutoff_when_provided():
     jobs_chain = _make_jobs_chain()
     client, _ = _make_client_returning_chain(jobs_chain)
 
     cutoff = "2026-04-08T00:00:00+00:00"
-    await r._channel_a_role(
+    await r._batch_fetch_role_jobs(
         client=client,
+        companies=[{"id": "c1"}],
         role_terms=["Software Engineer"],
-        cap=300,
-        thread_id="t1",
         cutoff=cutoff,
+        thread_id="t1",
     )
 
     gte_calls = [tuple(c.args) for c in jobs_chain.gte.call_args_list]
     assert ("last_seen_at", cutoff) in gte_calls, (
-        f"Audit regression: Channel A must filter by last_seen_at >= cutoff. "
+        f"Audit regression: _batch_fetch_role_jobs must filter by last_seen_at >= cutoff. "
         f"gte() calls were {gte_calls!r}"
     )
 
 
 @pytest.mark.asyncio
-async def test_channel_a_skips_cutoff_when_none():
-    """When cutoff is None (e.g. caller disabled the freshness gate
-    intentionally), the .gte() call must NOT happen — otherwise we'd
-    accidentally pass None to PostgREST and crash the query."""
+async def test_role_jobs_skips_cutoff_when_none():
+    """When cutoff is None, the .gte() call must NOT happen."""
     jobs_chain = _make_jobs_chain()
     client, _ = _make_client_returning_chain(jobs_chain)
 
-    await r._channel_a_role(
+    await r._batch_fetch_role_jobs(
         client=client,
+        companies=[{"id": "c1"}],
         role_terms=["Software Engineer"],
-        cap=300,
+        cutoff="",
         thread_id="t1",
-        cutoff=None,
     )
 
     gte_calls = [tuple(c.args) for c in jobs_chain.gte.call_args_list]
     assert not any(c[0] == "last_seen_at" for c in gte_calls), (
-        "Channel A must NOT apply gte('last_seen_at', None) when cutoff is None"
+        "_batch_fetch_role_jobs must NOT apply gte('last_seen_at', '') when cutoff is empty"
     )
 
 

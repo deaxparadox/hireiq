@@ -105,14 +105,14 @@ async def run_trace():
     from services.search.normalizer import normalize as l1_normalize
     from services.search.retriever import (
         _apply_job_query_filters,
-        _batch_fetch_jobs,
+        _apply_location_filter,
+        _batch_fetch_role_jobs,
+        _batch_fetch_skill_jobs,
         _build_industry_terms,
         _build_role_terms,
-        _channel_a_role,
-        _channel_b_industry,
-        _channel_c_geography,
-        _channel_d_lmr,
-        _channel_e_skills,
+        _channel_a_industry,
+        _channel_b_lmr,
+        _channel_c_kg_adjacent,
         _dedupe_by_id,
         _apply_common_filters,
         _fetch_blacklist,
@@ -192,17 +192,22 @@ async def run_trace():
     cap = max(TEST_LIMIT * 3, 300)
     t2 = time.monotonic()
 
-    ch_a, ch_b, ch_c, ch_d, ch_e = await asyncio.gather(
-        _channel_a_role(client, role_terms, min(cap, 200), thread_id, cutoff=cutoff, lang=lang_filter or None),
-        _channel_b_industry(client, industry_terms, company_type_val, excluded_industry_terms, min(cap, 200), thread_id),
-        _channel_c_geography(client, location, location_keys, min(cap, 300), thread_id),
-        _channel_d_lmr(client, lmr_industries, 200, thread_id),
-        _channel_e_skills(client, user_skills, 200, thread_id, cutoff=cutoff),
+    # Extract profession keys for Channel C
+    profession_keys = ctx.normalized_keys.get("target_role_keys") or []
+    if not profession_keys:
+        single_pk = ctx.normalized_keys.get("target_role")
+        if single_pk:
+            profession_keys = [single_pk]
+
+    ch_a, ch_b, ch_c = await asyncio.gather(
+        _channel_a_industry(client, industry_terms, company_type_val, excluded_industry_terms, min(cap, 200), thread_id),
+        _channel_b_lmr(client, lmr_industries, 200, thread_id),
+        _channel_c_kg_adjacent(client, profession_keys, excluded_industry_terms, 200, thread_id),
         return_exceptions=True,
     )
 
     t3 = time.monotonic()
-    channels_raw = {"A_role": ch_a, "B_industry": ch_b, "C_geography": ch_c, "D_lmr": ch_d, "E_skills": ch_e}
+    channels_raw = {"A_industry": ch_a, "B_lmr": ch_b, "C_kg_adjacent": ch_c}
 
     for label, result in channels_raw.items():
         if isinstance(result, BaseException):
@@ -227,16 +232,12 @@ async def run_trace():
     print("="*80)
 
     channels = []
-    for result in [ch_a, ch_b, ch_c, ch_d, ch_e]:
+    for result in [ch_a, ch_b, ch_c]:
         channels.append(result if not isinstance(result, BaseException) else [])
 
-    ef = ctx.explicit_fields or set()
-    if "target_role" in ef:
-        merged = channels[0] + channels[4] + channels[1] + channels[2] + channels[3]
-        print(f"  Merge order: A(role) + E(skills) + B(industry) + C(geo) + D(lmr)")
-    else:
-        merged = channels[1] + channels[0] + channels[4] + channels[2] + channels[3]
-        print(f"  Merge order: B(industry) + A(role) + E(skills) + C(geo) + D(lmr)")
+    # Priority: user's industry first, then LMR, then KG-adjacent
+    merged = channels[0] + channels[1] + channels[2]
+    print(f"  Merge order: A(industry) + B(lmr) + C(kg_adjacent)")
 
     merged = _apply_common_filters(merged, excluded_industry_terms=excluded_industry_terms, thread_id=thread_id, path_label="merge")
     deduped = _dedupe_by_id(merged)
@@ -246,6 +247,12 @@ async def run_trace():
         pre = len(deduped)
         deduped = [c for c in deduped if str(c.get("id") or c.get("company_id") or "") not in blacklist_ids]
         print(f"  Blacklist excluded: {pre - len(deduped)}")
+
+    # Location hard filter (expanded via ontology)
+    if location or location_keys:
+        pre_loc = len(deduped)
+        deduped = _apply_location_filter(deduped, location or "", location_keys, thread_id)
+        print(f"  Location filter: {pre_loc} -> {len(deduped)} (-{pre_loc - len(deduped)})")
 
     capped = deduped[:200]
     print(f"  Merged: {len(merged)} -> Deduped: {len(deduped)} -> Capped: {len(capped)}")
@@ -260,22 +267,34 @@ async def run_trace():
     print("="*80)
 
     t4 = time.monotonic()
-    jobs_by_company = await _batch_fetch_jobs(client, capped, cutoff, thread_id, lang=lang_filter or None)
+    role_jobs, skill_jobs = await asyncio.gather(
+        _batch_fetch_role_jobs(client, capped, role_terms, cutoff, thread_id, lang=lang_filter or None),
+        _batch_fetch_skill_jobs(client, capped, user_skills, cutoff, thread_id, lang=lang_filter or None),
+    )
     t5 = time.monotonic()
 
     for company in capped:
         cid = str(company.get("id") or company.get("company_id") or "")
-        jobs = jobs_by_company.get(cid, [])
-        company["_jobs"] = jobs
-        company["_open_job_count"] = len(jobs)
+        r_jobs = role_jobs.get(cid, [])
+        s_jobs = skill_jobs.get(cid, [])
+        seen_jids: set = set()
+        merged_jobs: list = []
+        for j in r_jobs + s_jobs:
+            jid = str(j.get("id", ""))
+            if jid and jid not in seen_jids:
+                seen_jids.add(jid)
+                merged_jobs.append(j)
+        company["_jobs"] = merged_jobs
+        company["_open_job_count"] = len(merged_jobs)
         company["_most_recent_job_seen_at"] = (
-            max((j["last_seen_at"] for j in jobs if j.get("last_seen_at")), default=None)
+            max((j["last_seen_at"] for j in merged_jobs if j.get("last_seen_at")), default=None)
         )
 
-    total_jobs = sum(len(jobs_by_company.get(str(c.get("id") or ""), [])) for c in capped)
+    total_jobs = sum(c.get("_open_job_count", 0) for c in capped)
     companies_with_jobs = sum(1 for c in capped if c.get("_open_job_count", 0) > 0)
-    print(f"  Job fetch: {t5-t4:.3f}s")
-    print(f"  Total jobs: {total_jobs} across {companies_with_jobs}/{len(capped)} companies")
+    print(f"  Job fetch: {t5-t4:.3f}s (role + skill dual path)")
+    print(f"  Role jobs: {sum(len(v) for v in role_jobs.values())} | Skill jobs: {sum(len(v) for v in skill_jobs.values())}")
+    print(f"  Total jobs (deduped): {total_jobs} across {companies_with_jobs}/{len(capped)} companies")
 
     _print_companies("PHASE 3 — After job attachment", capped[:50], show_jobs=True)
 
@@ -345,8 +364,6 @@ async def run_trace():
     pipe_a = set(_ids(ch_a)) if not isinstance(ch_a, BaseException) else set()
     pipe_b = set(_ids(ch_b)) if not isinstance(ch_b, BaseException) else set()
     pipe_c = set(_ids(ch_c)) if not isinstance(ch_c, BaseException) else set()
-    pipe_d = set(_ids(ch_d)) if not isinstance(ch_d, BaseException) else set()
-    pipe_e = set(_ids(ch_e)) if not isinstance(ch_e, BaseException) else set()
     pipe_p2 = set(_ids(capped))
     pipe_p4 = set(_ids(ranked.companies))
 
@@ -355,73 +372,46 @@ async def run_trace():
 
     t_rv = time.monotonic()
 
-    # ── Raw Channel A: role terms → jobs → company_ids ──
+    # ── Raw Channel A: industry terms → companies ──
     raw_a: Set[str] = set()
-    if role_terms:
-        _cl = []
-        for t in role_terms:
-            s = _san(t)
-            if s:
-                _cl.append(f"title.ilike.%{s}%")
-                _cl.append(f"onet_occupation.ilike.%{s}%")
-        if _cl:
-            _jq = client.table("jobs").select("company_id").eq("status", "open").gte("last_seen_at", cutoff)
-            _jq = _jq.or_(",".join(_cl))
-            _jr = await _jq.limit(1000).execute()
-            raw_a = {str(r["company_id"]) for r in (_jr.data or []) if r.get("company_id")}
-
-    # ── Raw Channel B: industry terms → companies (no job-existence filter) ──
-    raw_b: Set[str] = set()
     if industry_terms:
         _il = ",".join(f"industry.ilike.%{_san(t)}%" for t in industry_terms if _san(t))
         if _il:
             _cr = await client.table("companies").select("id").or_(_il).limit(1000).execute()
+            raw_a = {str(r["id"]) for r in (_cr.data or []) if r.get("id")}
+
+    # ── Raw Channel B: LMR industries → companies ──
+    raw_b: Set[str] = set()
+    if lmr_industries:
+        _lmr_clauses = []
+        for li in lmr_industries:
+            s = _san(str(li))
+            if s:
+                _lmr_clauses.append(f"industry.ilike.%{s}%")
+        if _lmr_clauses:
+            _cr = await client.table("companies").select("id").or_(",".join(_lmr_clauses)).limit(1000).execute()
             raw_b = {str(r["id"]) for r in (_cr.data or []) if r.get("id")}
 
-    # ── Raw Channel C: location → companies (no job-existence filter) ──
+    # ── Raw Channel C: KG-adjacent (profession→industry edges) ──
     raw_c: Set[str] = set()
-    if location:
-        from graph.components.search.strategies.text_search import _build_location_or_clause
-        _lc = _build_location_or_clause(location)
-        _all_loc_clauses = [_lc] if _lc else []
-        if location_keys:
-            try:
-                _seen_loc = set()
-                for _lk in location_keys:
-                    _loc_labels = cache.get_db_label_terms(str(_lk), "location", limit=20)
-                    for lb in (_loc_labels or []):
-                        s = _san(lb)
-                        if s and s.lower() not in _seen_loc:
-                            _seen_loc.add(s.lower())
-                            _all_loc_clauses.append(f"location.ilike.%{s}%")
-            except Exception:
-                pass
-        if _all_loc_clauses:
-            _combined = ",".join(_all_loc_clauses)
-            _cr = await client.table("companies").select("id").or_(_combined).limit(1000).execute()
+    if profession_keys:
+        from core.knowledge_graph import get_knowledge_graph, EdgeType
+        from services.search.industry_expansion import expand_for_search
+        kg = get_knowledge_graph()
+        _kg_ind_keys: set = set()
+        for pk in profession_keys:
+            edges = kg.get_neighbors(f"profession:{pk}", edge_type=EdgeType.PROFESSION_INDUSTRY, limit=10)
+            for e in edges:
+                _kg_ind_keys.add(e.dst.split(":", 1)[1] if ":" in e.dst else e.dst)
+        _kg_clauses = []
+        for ik in _kg_ind_keys:
+            for term in expand_for_search(ik, "industry"):
+                s = _san(term)
+                if s:
+                    _kg_clauses.append(f"industry.ilike.%{s}%")
+        if _kg_clauses:
+            _cr = await client.table("companies").select("id").or_(",".join(_kg_clauses)).limit(1000).execute()
             raw_c = {str(r["id"]) for r in (_cr.data or []) if r.get("id")}
-
-    # ── Raw Channel E: skills → jobs → company_ids ──
-    raw_e: Set[str] = set()
-    if user_skills:
-        _exp: List[str] = []
-        _seen_sk: Set[str] = set()
-        try:
-            for sk in user_skills[:10]:
-                for syn in cache.get_synonyms_for_term(sk.strip(), "skill"):
-                    sl = str(syn).strip().lower()
-                    if sl and sl not in _seen_sk:
-                        _seen_sk.add(sl)
-                        _exp.append(str(syn).strip())
-        except Exception:
-            pass
-        if not _exp:
-            _exp = [s.strip() for s in user_skills if s.strip()]
-        if _exp:
-            _jq = client.table("jobs").select("company_id").eq("status", "open").gte("last_seen_at", cutoff)
-            _jq = _jq.overlaps("extracted_skills", _exp[:20])
-            _jr = await _jq.limit(1000).execute()
-            raw_e = {str(r["company_id"]) for r in (_jr.data or []) if r.get("company_id")}
 
     # ── Per-channel comparison ──
     async def _ch_diff(label: str, raw: Set[str], pipe: Set[str], note: str = ""):
@@ -450,13 +440,9 @@ async def run_trace():
                       f"{_rc.get('industry','')[:25]:<25s}  {_rc.get('location','')[:20]}")
 
     print("  ── Per-channel: exact company match ──\n")
-    await _ch_diff("Ch-A role", raw_a, pipe_a)
-    await _ch_diff("Ch-B industry", raw_b, pipe_b, note="raw skips job-existence post-filter")
-    await _ch_diff("Ch-C geography", raw_c, pipe_c, note="raw skips job-existence post-filter")
-    if user_skills:
-        await _ch_diff("Ch-E skills", raw_e, pipe_e)
-    if lmr_industries:
-        print(f"  Ch-D LMR: pipeline={len(pipe_d)} (raw skipped — per-industry expansion)")
+    await _ch_diff("Ch-A industry", raw_a, pipe_a)
+    await _ch_diff("Ch-B LMR", raw_b, pipe_b, note="raw uses simple ILIKE, pipeline uses expansion")
+    await _ch_diff("Ch-C KG-adjacent", raw_c, pipe_c, note="raw replicates KG traversal + expansion")
 
     # ── Ground truth: intersection of all active channels ──
     print("\n  ── Ground truth (companies matching ALL criteria in DB) ──\n")

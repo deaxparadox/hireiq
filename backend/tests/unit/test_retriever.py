@@ -1,9 +1,10 @@
 """
-Tests for Layer 2 retrieve() — 5-channel semantic retrieval from NormalizedContext.
+Tests for Layer 2 retrieve() — 3-channel industry-first retrieval from NormalizedContext.
 
-Covers: _build_role_terms, _build_industry_terms, _channel_a/b/c/d_lmr/e_skills,
-_dedupe_by_id, _batch_fetch_jobs, retrieve (parallel execution, dedup, blacklist,
-job attachment, graceful failure, empty).
+Covers: _build_role_terms, _build_industry_terms, _channel_a_industry, _channel_b_lmr,
+_channel_c_kg_adjacent, _apply_location_filter, _dedupe_by_id, _batch_fetch_role_jobs,
+_batch_fetch_skill_jobs, retrieve (parallel execution, dedup, blacklist, job attachment,
+graceful failure, empty).
 """
 
 import pytest
@@ -17,14 +18,14 @@ from services.search.normalized_context import (
 from services.search.retriever import (
     _apply_common_filters,
     _apply_job_query_filters,
+    _apply_location_filter,
     _build_role_terms,
     _build_industry_terms,
-    _channel_a_role,
-    _channel_b_industry,
-    _channel_c_geography,
-    _channel_d_lmr,
-    _channel_e_skills,
-    _batch_fetch_jobs,
+    _channel_a_industry,
+    _channel_b_lmr,
+    _channel_c_kg_adjacent,
+    _batch_fetch_role_jobs,
+    _batch_fetch_skill_jobs,
     _dedupe_by_id,
     _fetch_blacklist,
     _is_non_geographic_location,
@@ -81,6 +82,29 @@ def _mock_client(tables=None):
     return client
 
 
+def _async_mock_client(tables=None):
+    """Like _mock_client but execute() returns an awaitable."""
+    tables = tables or {}
+    client = MagicMock()
+
+    def table_factory(table_name):
+        mock_table = MagicMock()
+        data = tables.get(table_name, [])
+        for method in ("select", "eq", "ilike", "overlaps", "or_", "in_", "limit", "range", "gte"):
+            getattr(mock_table, method).return_value = mock_table
+        not_mock = MagicMock()
+        for method in ("ilike", "eq"):
+            getattr(not_mock, method).return_value = mock_table
+        mock_table.not_ = not_mock
+        mock_result = MagicMock()
+        mock_result.data = data
+        mock_table.execute = AsyncMock(return_value=mock_result)
+        return mock_table
+
+    client.table.side_effect = table_factory
+    return client
+
+
 # ── _is_non_geographic_location ───────────────────────────────────
 
 class TestIsNonGeographicLocation:
@@ -128,7 +152,6 @@ class TestBuildRoleTerms:
     def test_raw_plus_expansion(self, mock_expand):
         ctx = _ctx(raw_role="PM", normalized_keys={"target_role": "product_managers"})
         terms = _build_role_terms(ctx)
-        # PM is < 4 chars but comes from raw_role (no length filter there)
         assert "PM" in terms
         assert "Product Manager" in terms
         assert "Product Owner" in terms
@@ -217,57 +240,13 @@ class TestDedupeById:
         assert len(result) == 1
 
 
-# ── _channel_a_role ─────────────────────────────────────────────
+# ── _channel_a_industry ──────────────────────────────────────────
 
-class TestChannelARole:
+class TestChannelAIndustry:
     @pytest.mark.asyncio
     async def test_no_terms_returns_empty(self):
         client = _mock_client()
-        result = await _channel_a_role(client, [], 100, "test")
-        assert result == []
-
-    @pytest.mark.asyncio
-    async def test_match(self):
-        client = MagicMock()
-        jobs_table = MagicMock()
-        companies_table = MagicMock()
-
-        for m in ("select", "eq", "ilike", "or_", "in_", "limit", "gte"):
-            getattr(jobs_table, m).return_value = jobs_table
-            getattr(companies_table, m).return_value = companies_table
-        not_mock_j = MagicMock()
-        not_mock_j.ilike.return_value = jobs_table
-        jobs_table.not_ = not_mock_j
-
-        jobs_result = MagicMock()
-        jobs_result.data = [{"company_id": "c1"}, {"company_id": "c2"}]
-        jobs_table.execute = AsyncMock(return_value=jobs_result)
-
-        companies_result = MagicMock()
-        companies_result.data = [{"id": "c1", "name": "TechCo"}, {"id": "c2", "name": "EngCo"}]
-        companies_table.execute = AsyncMock(return_value=companies_result)
-
-        def table_switch(name):
-            return jobs_table if name == "jobs" else companies_table
-        client.table.side_effect = table_switch
-
-        result = await _channel_a_role(client, ["Engineer", "Software Developer"], 100, "test")
-        assert len(result) == 2
-
-    @pytest.mark.asyncio
-    async def test_no_jobs_returns_empty(self):
-        client = _async_mock_client({"jobs": [], "companies": []})
-        result = await _channel_a_role(client, ["Engineer"], 100, "test")
-        assert result == []
-
-
-# ── _channel_b_industry ──────────────────────────────────────────
-
-class TestChannelBIndustry:
-    @pytest.mark.asyncio
-    async def test_no_terms_returns_empty(self):
-        client = _mock_client()
-        result = await _channel_b_industry(client, [], None, None, 100, "test")
+        result = await _channel_a_industry(client, [], None, None, 100, "test")
         assert result == []
 
     @pytest.mark.asyncio
@@ -295,53 +274,17 @@ class TestChannelBIndustry:
             return jobs_table if name == "jobs" else companies_table
         client.table.side_effect = table_switch
 
-        result = await _channel_b_industry(client, ["Finance"], None, None, 100, "test")
+        result = await _channel_a_industry(client, ["Finance"], None, None, 100, "test")
         assert len(result) == 1
 
 
-# ── _channel_c_geography ─────────────────────────────────────────
+# ── _channel_b_lmr ──────────────────────────────────────────────
 
-class TestChannelCGeography:
-    @pytest.mark.asyncio
-    async def test_no_location_returns_empty(self):
-        client = _mock_client()
-        result = await _channel_c_geography(client, "", None, 100, "test")
-        assert result == []
-
-    @pytest.mark.asyncio
-    @patch("services.search.retriever._build_location_or_clause", return_value="location.ilike.%Amsterdam%")
-    async def test_location_match(self, _):
-        client = MagicMock()
-        companies_table = MagicMock()
-        jobs_table = MagicMock()
-
-        for m in ("select", "eq", "ilike", "or_", "in_", "limit", "gte"):
-            getattr(companies_table, m).return_value = companies_table
-            getattr(jobs_table, m).return_value = jobs_table
-
-        companies_result = MagicMock()
-        companies_result.data = [{"id": "c1", "name": "NL Corp", "location": "Amsterdam"}]
-        companies_table.execute = AsyncMock(return_value=companies_result)
-
-        jobs_result = MagicMock()
-        jobs_result.data = [{"company_id": "c1"}]
-        jobs_table.execute = AsyncMock(return_value=jobs_result)
-
-        def table_switch(name):
-            return jobs_table if name == "jobs" else companies_table
-        client.table.side_effect = table_switch
-
-        result = await _channel_c_geography(client, "Amsterdam", None, 100, "test")
-        assert len(result) == 1
-
-
-# ── _channel_d_lmr ──────────────────────────────────────────────
-
-class TestChannelDLmr:
+class TestChannelBLmr:
     @pytest.mark.asyncio
     async def test_no_lmr_industries_returns_empty(self):
         client = _async_mock_client()
-        result = await _channel_d_lmr(client, [], 100, "test")
+        result = await _channel_b_lmr(client, [], 100, "test")
         assert result == []
 
     @pytest.mark.asyncio
@@ -358,7 +301,7 @@ class TestChannelDLmr:
         companies_table.execute = AsyncMock(return_value=companies_result)
         client.table.side_effect = lambda name: companies_table
 
-        result = await _channel_d_lmr(client, ["Financial Technology"], 100, "test")
+        result = await _channel_b_lmr(client, ["Financial Technology"], 100, "test")
         assert len(result) == 1
         assert result[0]["name"] == "FinCo"
 
@@ -384,7 +327,7 @@ class TestChannelDLmr:
         companies_table.execute = _execute
         client.table.side_effect = lambda name: companies_table
 
-        result = await _channel_d_lmr(
+        result = await _channel_b_lmr(
             client, ["Technology", "Manufacturing", "Finance"], 200, "test",
         )
         assert call_count == 3, f"Expected 3 queries (one per industry), got {call_count}"
@@ -404,74 +347,121 @@ class TestChannelDLmr:
         companies_table.execute = AsyncMock(return_value=MagicMock(data=[shared]))
         client.table.side_effect = lambda name: companies_table
 
-        result = await _channel_d_lmr(client, ["Tech", "Finance"], 200, "test")
+        result = await _channel_b_lmr(client, ["Tech", "Finance"], 200, "test")
         assert len(result) == 1
 
 
-# ── _channel_e_skills ─────────────────────────────────────────
+# ── _channel_c_kg_adjacent ──────────────────────────────────────
 
-class TestChannelESkills:
+class TestChannelCKgAdjacent:
     @pytest.mark.asyncio
-    async def test_no_skills_returns_empty(self):
+    async def test_no_profession_keys_returns_empty(self):
         client = _async_mock_client()
-        result = await _channel_e_skills(client, [], 100, "test")
+        result = await _channel_c_kg_adjacent(client, [], None, 100, "test")
         assert result == []
 
     @pytest.mark.asyncio
-    @patch("core.ontology_cache.get_ontology_cache", return_value=None)
-    async def test_match(self, _):
+    @patch("services.search.retriever.expand_for_search", return_value=("Financial Services",))
+    @patch("services.search.retriever.get_knowledge_graph")
+    async def test_kg_traversal(self, mock_kg_fn, mock_expand):
+        """Profession keys are traversed through KG to find related industries."""
+        mock_edge = MagicMock()
+        mock_edge.dst = "industry:finance_banking"
+        mock_kg = MagicMock()
+        mock_kg.get_neighbors.return_value = [mock_edge]
+        mock_kg_fn.return_value = mock_kg
+
         client = MagicMock()
-        jobs_table = MagicMock()
         companies_table = MagicMock()
-
-        for m in ("select", "eq", "ilike", "or_", "in_", "limit", "gte", "overlaps"):
-            getattr(jobs_table, m).return_value = jobs_table
+        for m in ("select", "eq", "ilike", "or_", "in_", "limit", "gte"):
             getattr(companies_table, m).return_value = companies_table
-
-        jobs_result = MagicMock()
-        jobs_result.data = [{"company_id": "c1"}, {"company_id": "c2"}]
-        jobs_table.execute = AsyncMock(return_value=jobs_result)
-
+        not_mock = MagicMock()
+        not_mock.ilike.return_value = companies_table
+        companies_table.not_ = not_mock
         companies_result = MagicMock()
-        companies_result.data = [
-            {"id": "c1", "name": "SkillsCo"},
-            {"id": "c2", "name": "TalentCo"},
-        ]
+        companies_result.data = [{"id": "c1", "name": "BankCo", "industry": "Finance"}]
         companies_table.execute = AsyncMock(return_value=companies_result)
+        client.table.side_effect = lambda name: companies_table
 
-        def table_switch(name):
-            return jobs_table if name == "jobs" else companies_table
-        client.table.side_effect = table_switch
+        result = await _channel_c_kg_adjacent(client, ["financial_analyst"], None, 100, "test")
+        assert len(result) == 1
+        assert result[0]["name"] == "BankCo"
+        mock_kg.get_neighbors.assert_called_once()
 
-        result = await _channel_e_skills(client, ["Python", "React"], 100, "test")
-        assert len(result) == 2
+    @pytest.mark.asyncio
+    @patch("services.search.retriever.get_knowledge_graph")
+    async def test_no_kg_edges_returns_empty(self, mock_kg_fn):
+        """If KG has no edges for the profession, return empty."""
+        mock_kg = MagicMock()
+        mock_kg.get_neighbors.return_value = []
+        mock_kg_fn.return_value = mock_kg
 
+        client = _async_mock_client()
+        result = await _channel_c_kg_adjacent(client, ["obscure_role"], None, 100, "test")
+        assert result == []
+
+
+# ── _apply_location_filter ────────────────────────────────────────
+
+class TestApplyLocationFilter:
+    @patch("services.search.retriever.expand_for_search", return_value=())
+    def test_city_match(self, _):
+        companies = [
+            {"id": "1", "name": "A", "location": "Amsterdam, Netherlands"},
+            {"id": "2", "name": "B", "location": "Berlin, Germany"},
+        ]
+        result = _apply_location_filter(companies, "Amsterdam", [], "test")
+        assert len(result) == 1
+        assert result[0]["name"] == "A"
+
+    @patch("services.search.retriever.expand_for_search", return_value=())
+    def test_country_match(self, _):
+        companies = [
+            {"id": "1", "name": "A", "location": "Amsterdam, Netherlands"},
+            {"id": "2", "name": "B", "location": "Berlin, Germany"},
+        ]
+        result = _apply_location_filter(companies, "Netherlands", [], "test")
+        assert len(result) == 1
+        assert result[0]["name"] == "A"
+
+    @patch("services.search.retriever.expand_for_search", return_value=())
+    def test_location_data_match(self, _):
+        companies = [
+            {"id": "1", "name": "A", "location": "", "location_data": [{"city": "Amsterdam", "country": "Netherlands"}]},
+            {"id": "2", "name": "B", "location": "", "location_data": [{"city": "Berlin", "country": "Germany"}]},
+        ]
+        result = _apply_location_filter(companies, "Amsterdam", [], "test")
+        assert len(result) == 1
+        assert result[0]["name"] == "A"
+
+    @patch("services.search.retriever.expand_for_search", return_value=())
+    def test_no_match_filtered(self, _):
+        companies = [
+            {"id": "1", "name": "A", "location": "Tokyo, Japan"},
+        ]
+        result = _apply_location_filter(companies, "Amsterdam", [], "test")
+        assert len(result) == 0
+
+    @patch("services.search.retriever.expand_for_search", return_value=())
+    def test_empty_location_passthrough(self, _):
+        companies = [
+            {"id": "1", "name": "A", "location": "Tokyo, Japan"},
+        ]
+        result = _apply_location_filter(companies, "", [], "test")
+        assert len(result) == 1
+
+    @patch("services.search.retriever.expand_for_search", return_value=("Amsterdam", "Rotterdam", "The Hague"))
+    def test_expanded_location_keys(self, _):
+        companies = [
+            {"id": "1", "name": "A", "location": "Rotterdam, Netherlands"},
+            {"id": "2", "name": "B", "location": "Berlin, Germany"},
+        ]
+        result = _apply_location_filter(companies, "", ["netherlands"], "test")
+        assert len(result) == 1
+        assert result[0]["name"] == "A"
 
 
 # ── _fetch_blacklist ──────────────────────────────────────────────
-
-def _async_mock_client(tables=None):
-    """Like _mock_client but execute() returns an awaitable."""
-    tables = tables or {}
-    client = MagicMock()
-
-    def table_factory(table_name):
-        mock_table = MagicMock()
-        data = tables.get(table_name, [])
-        for method in ("select", "eq", "ilike", "overlaps", "or_", "in_", "limit", "range", "gte"):
-            getattr(mock_table, method).return_value = mock_table
-        not_mock = MagicMock()
-        for method in ("ilike", "eq"):
-            getattr(not_mock, method).return_value = mock_table
-        mock_table.not_ = not_mock
-        mock_result = MagicMock()
-        mock_result.data = data
-        mock_table.execute = AsyncMock(return_value=mock_result)
-        return mock_table
-
-    client.table.side_effect = table_factory
-    return client
-
 
 class TestFetchBlacklist:
     @pytest.mark.asyncio
@@ -500,40 +490,25 @@ class TestFetchBlacklist:
 # ── retrieve (integration) ────────────────────────────────────────
 
 class TestRetrieve:
-    """Integration tests for retrieve() — 5 channels + batch job fetch."""
-
-    _CHANNEL_PATCHES = [
-        "services.search.retriever._fetch_blacklist",
-        "services.search.retriever._channel_e_skills",
-        "services.search.retriever._channel_d_lmr",
-        "services.search.retriever._channel_c_geography",
-        "services.search.retriever._channel_b_industry",
-        "services.search.retriever._channel_a_role",
-        "services.search.retriever._batch_fetch_jobs",
-        "services.search.retriever.get_supabase_client",
-    ]
+    """Integration tests for retrieve() — 3 channels + dual job fetch."""
 
     @pytest.mark.asyncio
     @patch("services.search.retriever.get_supabase_client")
-    @patch("services.search.retriever._batch_fetch_jobs", new_callable=AsyncMock, return_value={})
-    @patch("services.search.retriever._channel_a_role", new_callable=AsyncMock, return_value=[
+    @patch("services.search.retriever._batch_fetch_role_jobs", new_callable=AsyncMock, return_value={})
+    @patch("services.search.retriever._batch_fetch_skill_jobs", new_callable=AsyncMock, return_value={})
+    @patch("services.search.retriever._channel_a_industry", new_callable=AsyncMock, return_value=[
         {"id": "c1", "name": "Alpha"},
-    ])
-    @patch("services.search.retriever._channel_b_industry", new_callable=AsyncMock, return_value=[
         {"id": "c2", "name": "Beta"},
     ])
-    @patch("services.search.retriever._channel_c_geography", new_callable=AsyncMock, return_value=[
+    @patch("services.search.retriever._channel_b_lmr", new_callable=AsyncMock, return_value=[
         {"id": "c1", "name": "Alpha dupe"},
         {"id": "c3", "name": "Gamma"},
     ])
-    @patch("services.search.retriever._channel_d_lmr", new_callable=AsyncMock, return_value=[
+    @patch("services.search.retriever._channel_c_kg_adjacent", new_callable=AsyncMock, return_value=[
         {"id": "c4", "name": "Delta"},
     ])
-    @patch("services.search.retriever._channel_e_skills", new_callable=AsyncMock, return_value=[
-        {"id": "c5", "name": "Epsilon"},
-    ])
     @patch("services.search.retriever._fetch_blacklist", new_callable=AsyncMock, return_value=set())
-    async def test_parallel_dedup(self, mock_bl, mock_e, mock_d, mock_c, mock_b, mock_a, mock_batch, mock_client):
+    async def test_parallel_dedup(self, mock_bl, mock_c, mock_b, mock_a, mock_skill, mock_role, mock_client):
         mock_client.return_value = (MagicMock(), None)
         ctx = _ctx(
             normalized_keys={"target_industry": "it"},
@@ -546,23 +521,21 @@ class TestRetrieve:
         assert "c2" in ids
         assert "c3" in ids
         assert "c4" in ids
-        assert "c5" in ids
-        assert len(result) == 5
+        assert len(result) == 4
 
     @pytest.mark.asyncio
     @patch("services.search.retriever.get_supabase_client")
-    @patch("services.search.retriever._batch_fetch_jobs", new_callable=AsyncMock, return_value={})
-    @patch("services.search.retriever._channel_a_role", new_callable=AsyncMock, return_value=[
+    @patch("services.search.retriever._batch_fetch_role_jobs", new_callable=AsyncMock, return_value={})
+    @patch("services.search.retriever._batch_fetch_skill_jobs", new_callable=AsyncMock, return_value={})
+    @patch("services.search.retriever._channel_a_industry", new_callable=AsyncMock, return_value=[
         {"id": "c1", "name": "Good"},
     ])
-    @patch("services.search.retriever._channel_b_industry", new_callable=AsyncMock, return_value=[
+    @patch("services.search.retriever._channel_b_lmr", new_callable=AsyncMock, return_value=[
         {"id": "bad1", "name": "Blocked"},
     ])
-    @patch("services.search.retriever._channel_c_geography", new_callable=AsyncMock, return_value=[])
-    @patch("services.search.retriever._channel_d_lmr", new_callable=AsyncMock, return_value=[])
-    @patch("services.search.retriever._channel_e_skills", new_callable=AsyncMock, return_value=[])
+    @patch("services.search.retriever._channel_c_kg_adjacent", new_callable=AsyncMock, return_value=[])
     @patch("services.search.retriever._fetch_blacklist", new_callable=AsyncMock, return_value={"bad1"})
-    async def test_blacklist_exclusion(self, mock_bl, mock_e, mock_d, mock_c, mock_b, mock_a, mock_batch, mock_client):
+    async def test_blacklist_exclusion(self, mock_bl, mock_c, mock_b, mock_a, mock_skill, mock_role, mock_client):
         mock_client.return_value = (MagicMock(), None)
         ctx = _ctx(raw_industry="Tech")
         result = await retrieve(ctx, limit=200)
@@ -572,16 +545,15 @@ class TestRetrieve:
 
     @pytest.mark.asyncio
     @patch("services.search.retriever.get_supabase_client")
-    @patch("services.search.retriever._batch_fetch_jobs", new_callable=AsyncMock, return_value={})
-    @patch("services.search.retriever._channel_a_role", new_callable=AsyncMock, side_effect=ValueError("boom"))
-    @patch("services.search.retriever._channel_b_industry", new_callable=AsyncMock, return_value=[
+    @patch("services.search.retriever._batch_fetch_role_jobs", new_callable=AsyncMock, return_value={})
+    @patch("services.search.retriever._batch_fetch_skill_jobs", new_callable=AsyncMock, return_value={})
+    @patch("services.search.retriever._channel_a_industry", new_callable=AsyncMock, side_effect=ValueError("boom"))
+    @patch("services.search.retriever._channel_b_lmr", new_callable=AsyncMock, return_value=[
         {"id": "c1", "name": "Survivor"},
     ])
-    @patch("services.search.retriever._channel_c_geography", new_callable=AsyncMock, return_value=[])
-    @patch("services.search.retriever._channel_d_lmr", new_callable=AsyncMock, return_value=[])
-    @patch("services.search.retriever._channel_e_skills", new_callable=AsyncMock, return_value=[])
+    @patch("services.search.retriever._channel_c_kg_adjacent", new_callable=AsyncMock, return_value=[])
     @patch("services.search.retriever._fetch_blacklist", new_callable=AsyncMock, return_value=set())
-    async def test_channel_failure_graceful(self, mock_bl, mock_e, mock_d, mock_c, mock_b, mock_a, mock_batch, mock_client):
+    async def test_channel_failure_graceful(self, mock_bl, mock_c, mock_b, mock_a, mock_skill, mock_role, mock_client):
         mock_client.return_value = (MagicMock(), None)
         ctx = _ctx(raw_industry="Tech")
         result = await retrieve(ctx, limit=200)
@@ -590,14 +562,13 @@ class TestRetrieve:
 
     @pytest.mark.asyncio
     @patch("services.search.retriever.get_supabase_client")
-    @patch("services.search.retriever._batch_fetch_jobs", new_callable=AsyncMock, return_value={})
-    @patch("services.search.retriever._channel_a_role", new_callable=AsyncMock, return_value=[])
-    @patch("services.search.retriever._channel_b_industry", new_callable=AsyncMock, return_value=[])
-    @patch("services.search.retriever._channel_c_geography", new_callable=AsyncMock, return_value=[])
-    @patch("services.search.retriever._channel_d_lmr", new_callable=AsyncMock, return_value=[])
-    @patch("services.search.retriever._channel_e_skills", new_callable=AsyncMock, return_value=[])
+    @patch("services.search.retriever._batch_fetch_role_jobs", new_callable=AsyncMock, return_value={})
+    @patch("services.search.retriever._batch_fetch_skill_jobs", new_callable=AsyncMock, return_value={})
+    @patch("services.search.retriever._channel_a_industry", new_callable=AsyncMock, return_value=[])
+    @patch("services.search.retriever._channel_b_lmr", new_callable=AsyncMock, return_value=[])
+    @patch("services.search.retriever._channel_c_kg_adjacent", new_callable=AsyncMock, return_value=[])
     @patch("services.search.retriever._fetch_blacklist", new_callable=AsyncMock, return_value=set())
-    async def test_empty_context_returns_empty(self, mock_bl, mock_e, mock_d, mock_c, mock_b, mock_a, mock_batch, mock_client):
+    async def test_empty_context_returns_empty(self, mock_bl, mock_c, mock_b, mock_a, mock_skill, mock_role, mock_client):
         mock_client.return_value = (MagicMock(), None)
         ctx = _ctx()
         result = await retrieve(ctx, limit=200)
@@ -605,16 +576,15 @@ class TestRetrieve:
 
     @pytest.mark.asyncio
     @patch("services.search.retriever.get_supabase_client")
-    @patch("services.search.retriever._batch_fetch_jobs", new_callable=AsyncMock, return_value={})
-    @patch("services.search.retriever._channel_a_role", new_callable=AsyncMock, return_value=[
+    @patch("services.search.retriever._batch_fetch_role_jobs", new_callable=AsyncMock, return_value={})
+    @patch("services.search.retriever._batch_fetch_skill_jobs", new_callable=AsyncMock, return_value={})
+    @patch("services.search.retriever._channel_a_industry", new_callable=AsyncMock, return_value=[
         {"id": f"c{i}", "name": f"Company{i}"} for i in range(10)
     ])
-    @patch("services.search.retriever._channel_b_industry", new_callable=AsyncMock, return_value=[])
-    @patch("services.search.retriever._channel_c_geography", new_callable=AsyncMock, return_value=[])
-    @patch("services.search.retriever._channel_d_lmr", new_callable=AsyncMock, return_value=[])
-    @patch("services.search.retriever._channel_e_skills", new_callable=AsyncMock, return_value=[])
+    @patch("services.search.retriever._channel_b_lmr", new_callable=AsyncMock, return_value=[])
+    @patch("services.search.retriever._channel_c_kg_adjacent", new_callable=AsyncMock, return_value=[])
     @patch("services.search.retriever._fetch_blacklist", new_callable=AsyncMock, return_value=set())
-    async def test_limit_applied(self, mock_bl, mock_e, mock_d, mock_c, mock_b, mock_a, mock_batch, mock_client):
+    async def test_limit_applied(self, mock_bl, mock_c, mock_b, mock_a, mock_skill, mock_role, mock_client):
         mock_client.return_value = (MagicMock(), None)
         ctx = _ctx(normalized_keys={"target_industry": "it"})
         result = await retrieve(ctx, limit=5)
@@ -630,18 +600,17 @@ class TestRetrieve:
 
     @pytest.mark.asyncio
     @patch("services.search.retriever.get_supabase_client")
-    @patch("services.search.retriever._batch_fetch_jobs", new_callable=AsyncMock, return_value={
+    @patch("services.search.retriever._batch_fetch_role_jobs", new_callable=AsyncMock, return_value={
         "c1": [{"id": "j1", "company_id": "c1", "title": "SWE", "last_seen_at": "2026-05-20"}],
     })
-    @patch("services.search.retriever._channel_a_role", new_callable=AsyncMock, return_value=[
+    @patch("services.search.retriever._batch_fetch_skill_jobs", new_callable=AsyncMock, return_value={})
+    @patch("services.search.retriever._channel_a_industry", new_callable=AsyncMock, return_value=[
         {"id": "c1", "name": "Alpha"},
     ])
-    @patch("services.search.retriever._channel_b_industry", new_callable=AsyncMock, return_value=[])
-    @patch("services.search.retriever._channel_c_geography", new_callable=AsyncMock, return_value=[])
-    @patch("services.search.retriever._channel_d_lmr", new_callable=AsyncMock, return_value=[])
-    @patch("services.search.retriever._channel_e_skills", new_callable=AsyncMock, return_value=[])
+    @patch("services.search.retriever._channel_b_lmr", new_callable=AsyncMock, return_value=[])
+    @patch("services.search.retriever._channel_c_kg_adjacent", new_callable=AsyncMock, return_value=[])
     @patch("services.search.retriever._fetch_blacklist", new_callable=AsyncMock, return_value=set())
-    async def test_jobs_attached(self, mock_bl, mock_e, mock_d, mock_c, mock_b, mock_a, mock_batch, mock_client):
+    async def test_jobs_attached(self, mock_bl, mock_c, mock_b, mock_a, mock_skill, mock_role, mock_client):
         """Phase 4: companies get _jobs, _open_job_count, _most_recent_job_seen_at."""
         mock_client.return_value = (MagicMock(), None)
         ctx = _ctx(raw_role="Engineer")
@@ -654,16 +623,15 @@ class TestRetrieve:
 
     @pytest.mark.asyncio
     @patch("services.search.retriever.get_supabase_client")
-    @patch("services.search.retriever._batch_fetch_jobs", new_callable=AsyncMock, return_value={})
-    @patch("services.search.retriever._channel_a_role", new_callable=AsyncMock, return_value=[
+    @patch("services.search.retriever._batch_fetch_role_jobs", new_callable=AsyncMock, return_value={})
+    @patch("services.search.retriever._batch_fetch_skill_jobs", new_callable=AsyncMock, return_value={})
+    @patch("services.search.retriever._channel_a_industry", new_callable=AsyncMock, return_value=[
         {"id": "c1", "name": "NoJobs"},
     ])
-    @patch("services.search.retriever._channel_b_industry", new_callable=AsyncMock, return_value=[])
-    @patch("services.search.retriever._channel_c_geography", new_callable=AsyncMock, return_value=[])
-    @patch("services.search.retriever._channel_d_lmr", new_callable=AsyncMock, return_value=[])
-    @patch("services.search.retriever._channel_e_skills", new_callable=AsyncMock, return_value=[])
+    @patch("services.search.retriever._channel_b_lmr", new_callable=AsyncMock, return_value=[])
+    @patch("services.search.retriever._channel_c_kg_adjacent", new_callable=AsyncMock, return_value=[])
     @patch("services.search.retriever._fetch_blacklist", new_callable=AsyncMock, return_value=set())
-    async def test_no_jobs_still_returned(self, mock_bl, mock_e, mock_d, mock_c, mock_b, mock_a, mock_batch, mock_client):
+    async def test_no_jobs_still_returned(self, mock_bl, mock_c, mock_b, mock_a, mock_skill, mock_role, mock_client):
         """Companies with no jobs still returned (potential Watchlist)."""
         mock_client.return_value = (MagicMock(), None)
         ctx = _ctx(raw_role="Engineer")
@@ -672,6 +640,35 @@ class TestRetrieve:
         assert result[0]["_jobs"] == []
         assert result[0]["_open_job_count"] == 0
         assert result[0]["_most_recent_job_seen_at"] is None
+
+    @pytest.mark.asyncio
+    @patch("services.search.retriever.get_supabase_client")
+    @patch("services.search.retriever._batch_fetch_role_jobs", new_callable=AsyncMock, return_value={
+        "c1": [{"id": "j1", "company_id": "c1", "title": "SWE", "last_seen_at": "2026-05-20"}],
+    })
+    @patch("services.search.retriever._batch_fetch_skill_jobs", new_callable=AsyncMock, return_value={
+        "c1": [
+            {"id": "j1", "company_id": "c1", "title": "SWE", "last_seen_at": "2026-05-20"},
+            {"id": "j2", "company_id": "c1", "title": "Data Eng", "last_seen_at": "2026-05-19"},
+        ],
+    })
+    @patch("services.search.retriever._channel_a_industry", new_callable=AsyncMock, return_value=[
+        {"id": "c1", "name": "Alpha"},
+    ])
+    @patch("services.search.retriever._channel_b_lmr", new_callable=AsyncMock, return_value=[])
+    @patch("services.search.retriever._channel_c_kg_adjacent", new_callable=AsyncMock, return_value=[])
+    @patch("services.search.retriever._fetch_blacklist", new_callable=AsyncMock, return_value=set())
+    async def test_dual_path_jobs_deduped(self, mock_bl, mock_c, mock_b, mock_a, mock_skill, mock_role, mock_client):
+        """Jobs from both paths are deduped by job ID."""
+        mock_client.return_value = (MagicMock(), None)
+        ctx = _ctx(raw_role="Engineer")
+        result = await retrieve(ctx, limit=200)
+        assert len(result) == 1
+        company = result[0]
+        job_ids = [j["id"] for j in company["_jobs"]]
+        assert job_ids.count("j1") == 1
+        assert "j2" in job_ids
+        assert company["_open_job_count"] == 2
 
 
 # ── _apply_common_filters ─────────────────────────────────────────

@@ -5,3 +5,5 @@
 CREATE INDEX IF NOT EXISTS idx_jobs_extracted_skills
 ON jobs USING GIN (extracted_skills)
 WHERE status = 'open';
+
+

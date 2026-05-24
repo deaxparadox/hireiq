@@ -1,17 +1,15 @@
 """
 Layer 2: retrieve() — Pure database retrieval from NormalizedContext.
 
-Five parallel semantic channels:
-  A. Role channel:      role expansion → jobs.title/onet_occupation ILIKE → companies
-  B. Industry channel:  industry expansion → companies.industry ILIKE
-  C. Geography channel: location → companies location filter
-  D. LMR channel:       persona-recommended industries → companies
-  E. Skills channel:    user skills → jobs.extracted_skills overlaps → companies
+Industry-first retrieval with 3 parallel channels:
+  A. Industry channel:   industry expansion → companies.industry ILIKE
+  B. LMR channel:        persona-recommended industries → companies
+  C. KG-adjacent channel: profession→industry KG edges → companies
 
-Phase 1: 5 channels in parallel
-Phase 2: Merge + dedup + blacklist → hard cap (200 companies)
-Phase 3: Batch-fetch open jobs for capped set (SQL filters: freshness, language, work-mode)
-Phase 4: Attach jobs + compute aggregates per company
+Phase 1: 3 channels in parallel
+Phase 2: Merge + dedup + blacklist + LOCATION HARD FILTER + cap (200 companies)
+Phase 3: Two parallel job-fetch paths (role-match + skill-match)
+Phase 4: Attach deduped jobs + compute aggregates per company
 
 Returns companies with _jobs, _open_job_count, _most_recent_job_seen_at attached.
 """
@@ -27,9 +25,10 @@ from postgrest.exceptions import APIError as PostgrestAPIError
 
 from config.search_config import TIERING_MAX_JOBS_PER_COMPANY
 from config.settings import settings
+from core.knowledge_graph import get_knowledge_graph, EdgeType
+from core.ontology_cache import get_ontology_cache
 from services.search.normalized_context import NormalizedContext
 from services.search.industry_expansion import expand_for_search
-from graph.components.search.strategies.text_search import _build_location_or_clause
 from graph.components.search.utils import get_supabase_client
 
 logger = logging.getLogger(__name__)
@@ -256,56 +255,7 @@ def _build_industry_terms(ctx: NormalizedContext, cap: int = 7) -> List[str]:
 # ── semantic channels ────────────────────────────────────────────
 
 
-async def _channel_a_role(
-    client: Any,
-    role_terms: List[str],
-    cap: int,
-    thread_id: str,
-    cutoff: Optional[str] = None,
-    lang: Optional[str] = None,
-) -> List[Dict]:
-    """
-    Channel A — Role: find companies with open jobs matching user's role family.
-    No location or industry filter — pure role signal.
-    """
-    if not role_terms:
-        return []
-
-    try:
-        jq = client.table("jobs").select("company_id").eq("status", "open")
-        jq = _apply_job_query_filters(jq, cutoff=cutoff, lang=lang)
-
-        clauses = []
-        for t in role_terms:
-            clauses.append(f"title.ilike.%{t}%")
-            clauses.append(f"onet_occupation.ilike.%{t}%")
-        jq = jq.or_(",".join(clauses))
-
-        jresult = await jq.limit(cap).execute()
-        company_ids = list({
-            row.get("company_id")
-            for row in (jresult.data or [])
-            if row.get("company_id")
-        })
-
-        if not company_ids:
-            logger.info("[%s] Channel A: no matching jobs for role terms %s", thread_id, role_terms[:3])
-            return []
-
-        cq = client.table("companies").select("*").in_("id", company_ids[:cap])
-        cresult = await cq.limit(cap).execute()
-        companies = cresult.data or []
-
-        logger.info("[%s] Channel A (role): %d companies from %d job matches (terms=%s)",
-                    thread_id, len(companies), len(company_ids), role_terms[:3])
-        return companies
-
-    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
-        logger.error("[%s] Channel A failed: %s", thread_id, e)
-        return []
-
-
-async def _channel_b_industry(
+async def _channel_a_industry(
     client: Any,
     industry_terms: List[str],
     company_type: Optional[str],
@@ -314,7 +264,7 @@ async def _channel_b_industry(
     thread_id: str,
 ) -> List[Dict]:
     """
-    Channel B — Industry: find companies whose industry matches user's target.
+    Channel A — Industry: find companies whose industry matches user's target.
     No location filter — pure industry signal.
     Post-filters for open-jobs existence.
     """
@@ -355,107 +305,27 @@ async def _channel_b_industry(
                     pre = len(companies)
                     companies = [c for c in companies if str(c.get("id")) in has_jobs]
                     if pre != len(companies):
-                        logger.info("[%s] Channel B job-existence: %d -> %d", thread_id, pre, len(companies))
+                        logger.info("[%s] Channel A job-existence: %d -> %d", thread_id, pre, len(companies))
                 except (PostgrestAPIError, httpx.HTTPError, TimeoutError) as e:
-                    logger.warning("[%s] Channel B job check failed (keeping all): %s", thread_id, e)
+                    logger.warning("[%s] Channel A job check failed (keeping all): %s", thread_id, e)
 
-        logger.info("[%s] Channel B (industry): %d companies (terms=%s)",
+        logger.info("[%s] Channel A (industry): %d companies (terms=%s)",
                     thread_id, len(companies), industry_terms[:3])
         return companies
 
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
-        logger.error("[%s] Channel B failed: %s", thread_id, e)
+        logger.error("[%s] Channel A failed: %s", thread_id, e)
         return []
 
 
-async def _channel_c_geography(
-    client: Any,
-    location: str,
-    location_keys: Optional[List[str]],
-    cap: int,
-    thread_id: str,
-) -> List[Dict]:
-    """
-    Channel C — Geography: find companies near user's location.
-    No industry or role filter — pure geography signal.
-    Post-filters for open-jobs existence.
-    """
-    if not location:
-        return []
-
-    try:
-        query = client.table("companies").select("*")
-        loc_clause = _build_location_or_clause(location)
-        if not loc_clause:
-            return []
-        query = query.or_(loc_clause)
-
-        # Expand with ontology location labels for nearby cities (all keys)
-        if location_keys:
-            try:
-                from core.ontology_cache import get_ontology_cache
-                cache = get_ontology_cache()
-                if cache:
-                    all_labels: List[str] = []
-                    seen_labels: Set[str] = set()
-                    for lk in location_keys:
-                        db_labels = cache.get_db_label_terms(str(lk), "location", limit=20)
-                        for lb in (db_labels or []):
-                            lb_lower = lb.lower()
-                            if lb_lower not in seen_labels:
-                                seen_labels.add(lb_lower)
-                                all_labels.append(lb)
-                    if all_labels:
-                        extra_clauses = ",".join(
-                            f"location.ilike.%{_sanitize_ilike(lb)}%"
-                            for lb in all_labels
-                            if _sanitize_ilike(lb)
-                        )
-                        if extra_clauses:
-                            query = query.or_(extra_clauses)
-            except Exception:  # noqa: BLE001 — location expansion is best-effort
-                pass
-
-        result = await query.limit(cap).execute()
-        companies = result.data or []
-
-        # Post-filter: open-jobs existence check (batch)
-        if companies:
-            cids = [str(c["id"]) for c in companies if c.get("id")]
-            if cids:
-                try:
-                    has_jobs: Set[str] = set()
-                    _BATCH = 100
-                    for i in range(0, len(cids), _BATCH):
-                        chunk = cids[i : i + _BATCH]
-                        jr = await client.table("jobs").select("company_id").in_(
-                            "company_id", chunk
-                        ).eq("status", "open").limit(1000).execute()
-                        has_jobs.update(str(r["company_id"]) for r in (jr.data or []) if r.get("company_id"))
-                    pre = len(companies)
-                    companies = [c for c in companies if str(c.get("id")) in has_jobs]
-                    if pre != len(companies):
-                        logger.info("[%s] Channel C job-existence: %d -> %d", thread_id, pre, len(companies))
-                except (PostgrestAPIError, httpx.HTTPError, TimeoutError) as e:
-                    logger.warning("[%s] Channel C job check failed (keeping all): %s", thread_id, e)
-
-        logger.info("[%s] Channel C (geography): %d companies (loc=%r)",
-                    thread_id, len(companies), location[:30])
-        return companies
-
-    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
-        logger.error("[%s] Channel C failed: %s", thread_id, e)
-        return []
-
-
-async def _channel_d_lmr(
+async def _channel_b_lmr(
     client: Any,
     lmr_industries: List[str],
     cap: int,
     thread_id: str,
 ) -> List[Dict]:
     """
-    Channel D — LMR: find companies in persona-recommended industries.
+    Channel B — LMR: find companies in persona-recommended industries.
     Takes LMR industry list from user_profile's labor_market_research.recommended_industries.
     Returns empty list when user has no LMR data (no persona assessment).
 
@@ -502,81 +372,137 @@ async def _channel_d_lmr(
                     seen_ids.add(cid)
                     all_companies.append(c)
 
-        logger.info("[%s] Channel D (LMR): %d companies from %d LMR industries",
+        logger.info("[%s] Channel B (LMR): %d companies from %d LMR industries",
                     thread_id, len(all_companies), len(valid))
         return all_companies[:cap]
 
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
-        logger.error("[%s] Channel D failed: %s", thread_id, e)
+        logger.error("[%s] Channel B failed: %s", thread_id, e)
         return []
 
 
-async def _channel_e_skills(
+async def _channel_c_kg_adjacent(
     client: Any,
-    user_skills: List[str],
+    profession_keys: List[str],
+    excluded_industry_terms: Optional[List[str]],
     cap: int,
     thread_id: str,
-    cutoff: Optional[str] = None,
 ) -> List[Dict]:
     """
-    Channel E — Skills: find companies with open jobs whose extracted_skills overlap user's skills.
-    Expands each skill via ontology synonyms. Uses PostgREST overlaps operator.
+    Channel C — KG-adjacent: find companies in industries linked to the user's
+    profession via knowledge graph PROFESSION_INDUSTRY edges.
     """
-    if not user_skills:
+    if not profession_keys:
         return []
 
     try:
-        # Expand skills via ontology
-        expanded: List[str] = []
+        kg = get_knowledge_graph()
+        industry_keys: Set[str] = set()
+        for pk in profession_keys:
+            edges = kg.get_neighbors(f"profession:{pk}", edge_type=EdgeType.PROFESSION_INDUSTRY, limit=10)
+            for edge in edges:
+                if ":" in edge.dst:
+                    industry_keys.add(edge.dst.split(":", 1)[1])
+
+        if not industry_keys:
+            logger.info("[%s] Channel C: no KG industry edges for professions %s", thread_id, profession_keys[:3])
+            return []
+
+        # Expand each industry key to ILIKE terms
+        all_terms: List[str] = []
         seen: Set[str] = set()
-        try:
-            from core.ontology_cache import get_ontology_cache
-            cache = get_ontology_cache()
-            if cache:
-                for skill in user_skills[:10]:
-                    for syn in cache.get_synonyms_for_term(skill.strip(), "skill"):
-                        syn_lower = str(syn).strip().lower()
-                        if syn_lower and syn_lower not in seen:
-                            seen.add(syn_lower)
-                            expanded.append(str(syn).strip())
-        except Exception:  # noqa: BLE001
-            pass
+        for ik in industry_keys:
+            for t in expand_for_search(ik, "industry"):
+                tl = t.strip().lower()
+                if tl and tl not in seen:
+                    seen.add(tl)
+                    all_terms.append(t.strip())
 
-        # Fallback: use raw skills if expansion failed
-        if not expanded:
-            expanded = [s.strip() for s in user_skills if s.strip()]
-
-        if not expanded:
+        if not all_terms:
             return []
 
-        # Query jobs with overlapping skills
-        jq = client.table("jobs").select("company_id").eq("status", "open")
-        if cutoff:
-            jq = jq.gte("last_seen_at", cutoff)
-        jq = jq.overlaps("extracted_skills", expanded[:20])
-
-        jresult = await jq.limit(cap).execute()
-        company_ids = list({
-            row.get("company_id")
-            for row in (jresult.data or [])
-            if row.get("company_id")
-        })
-
-        if not company_ids:
-            logger.info("[%s] Channel E: no matching jobs for skills %s", thread_id, user_skills[:3])
+        ilike_clauses = ",".join(
+            f"industry.ilike.%{_sanitize_ilike(t)}%"
+            for t in all_terms[:20]
+            if _sanitize_ilike(t)
+        )
+        if not ilike_clauses:
             return []
 
-        cq = client.table("companies").select("*").in_("id", company_ids[:cap])
-        cresult = await cq.limit(cap).execute()
-        companies = cresult.data or []
+        query = client.table("companies").select("*").or_(ilike_clauses)
 
-        logger.info("[%s] Channel E (skills): %d companies from %d job matches (skills=%s)",
-                    thread_id, len(companies), len(company_ids), user_skills[:3])
+        for exc_term in (excluded_industry_terms or []):
+            query = query.not_.ilike("industry", f"%{exc_term}%")
+
+        result = await query.limit(cap).execute()
+        companies = result.data or []
+
+        logger.info("[%s] Channel C (KG-adjacent): %d companies from %d KG industries (professions=%s)",
+                    thread_id, len(companies), len(industry_keys), profession_keys[:3])
         return companies
 
-    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
-        logger.error("[%s] Channel E failed: %s", thread_id, e)
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError, RuntimeError) as e:
+        logger.error("[%s] Channel C failed: %s", thread_id, e)
         return []
+
+
+# ── location filter (Phase 2) ────────────────────────────────────
+
+
+def _apply_location_filter(
+    companies: List[Dict],
+    location: str,
+    location_keys: List[str],
+    thread_id: str,
+) -> List[Dict]:
+    """In-memory location hard filter using expanded location terms from ontology."""
+    if not companies:
+        return companies
+
+    # Build expanded location term set
+    loc_terms: Set[str] = set()
+
+    if location:
+        for part in location.split(","):
+            p = part.strip().lower()
+            if p:
+                loc_terms.add(p)
+
+    for lk in (location_keys or []):
+        for t in expand_for_search(str(lk), "location", cap=30):
+            tl = t.strip().lower()
+            if tl:
+                loc_terms.add(tl)
+
+    if not loc_terms:
+        return companies
+
+    def _matches_location(c: Dict) -> bool:
+        # Check company["location"] string field
+        comp_loc = (c.get("location") or "").lower()
+        if comp_loc:
+            for term in loc_terms:
+                if term in comp_loc or comp_loc in term:
+                    return True
+
+        # Check company["location_data"] list-of-dicts field
+        loc_data = c.get("location_data")
+        if isinstance(loc_data, list):
+            for entry in loc_data:
+                if not isinstance(entry, dict):
+                    continue
+                for field in ("city", "country"):
+                    val = (entry.get(field) or "").lower()
+                    if val:
+                        for term in loc_terms:
+                            if term in val:
+                                return True
+        return False
+
+    filtered = [c for c in companies if _matches_location(c)]
+    logger.info("[%s] Phase 2 location filter: %d -> %d (-%d)",
+                thread_id, len(companies), len(filtered), len(companies) - len(filtered))
+    return filtered
 
 
 # ── blacklist ─────────────────────────────────────────────────────
@@ -599,7 +525,7 @@ async def _fetch_blacklist(client: Any, thread_id: str) -> Set[str]:
         return set()
 
 
-# ── batch job fetch (Phase 3 + 4) ────────────────────────────────
+# ── batch job fetch (Phase 3) — dual paths ───────────────────────
 
 _JOB_SELECT = (
     "id, company_id, title, description, seniority, location, location_data, status, "
@@ -609,35 +535,44 @@ _JOB_SELECT = (
     "onet_occupation, source_url"
 )
 
+_BATCH = 50
+_REFETCH_BATCH = 20
 
-async def _batch_fetch_jobs(
+
+async def _batch_fetch_role_jobs(
     client: Any,
     companies: List[Dict],
+    role_terms: List[str],
     cutoff: str,
     thread_id: str,
     lang: Optional[str] = None,
 ) -> Dict[str, List[Dict]]:
-    """Batch-fetch open jobs for a set of companies. Returns {company_id: [jobs]}."""
+    """Batch-fetch open jobs matching role terms for a set of companies."""
     company_ids = [
         str(c.get("id") or c.get("company_id"))
         for c in companies
         if c.get("id") or c.get("company_id")
     ]
-    if not company_ids:
+    if not company_ids or not role_terms:
         return {}
 
     jobs_by_company: Dict[str, List[Dict]] = {}
 
     try:
-        t_batch_start = time.monotonic()
-        _BATCH = 50
+        t_start = time.monotonic()
         n_batches = 0
+
+        role_or = ",".join(f"title.ilike.%{_sanitize_ilike(t)}%" for t in role_terms if _sanitize_ilike(t))
+        if not role_or:
+            return {}
+
         for i in range(0, len(company_ids), _BATCH):
             chunk = company_ids[i : i + _BATCH]
             jq = client.table("jobs").select(_JOB_SELECT).in_(
                 "company_id", chunk
-            ).eq("status", "open").gte("last_seen_at", cutoff)
-            jq = _apply_job_query_filters(jq, lang=lang)
+            ).eq("status", "open")
+            jq = jq.or_(role_or)
+            jq = _apply_job_query_filters(jq, cutoff=cutoff, lang=lang)
             result = await jq.limit(1000).execute()
             n_batches += 1
 
@@ -648,22 +583,19 @@ async def _batch_fetch_jobs(
                 if len(jobs_by_company[cid]) < TIERING_MAX_JOBS_PER_COMPANY:
                     jobs_by_company[cid].append(job)
 
-        t_batch_end = time.monotonic()
-
-        # Re-fetch for companies that got 0 jobs due to PostgREST row limits.
-        # Batch re-fetch (20 per query) instead of individual queries per company.
+        # Refetch missing companies
         _missing = [cid for cid in company_ids if cid not in jobs_by_company]
-        n_refetch_batches = 0
+        n_refetch = 0
         if _missing:
-            _REFETCH_BATCH = 20
             for i in range(0, len(_missing), _REFETCH_BATCH):
                 chunk = _missing[i : i + _REFETCH_BATCH]
                 jq = client.table("jobs").select(_JOB_SELECT).in_(
                     "company_id", chunk
-                ).eq("status", "open").gte("last_seen_at", cutoff)
-                jq = _apply_job_query_filters(jq, lang=lang)
+                ).eq("status", "open")
+                jq = jq.or_(role_or)
+                jq = _apply_job_query_filters(jq, cutoff=cutoff, lang=lang)
                 _r = await jq.limit(500).execute()
-                n_refetch_batches += 1
+                n_refetch += 1
                 for job in (_r.data or []):
                     cid = str(job.get("company_id", ""))
                     if cid not in jobs_by_company:
@@ -671,21 +603,110 @@ async def _batch_fetch_jobs(
                     if len(jobs_by_company[cid]) < TIERING_MAX_JOBS_PER_COMPANY:
                         jobs_by_company[cid].append(job)
 
-        t_refetch_end = time.monotonic()
+        t_end = time.monotonic()
+        total_jobs = sum(len(v) for v in jobs_by_company.values())
+        logger.info(
+            "[%s] Phase 3 role jobs: %d jobs for %d/%d companies (%.2fs, %d+%d queries)",
+            thread_id, total_jobs, len(jobs_by_company), len(company_ids),
+            t_end - t_start, n_batches, n_refetch,
+        )
 
-        logger.info(
-            "[%s] Phase 3 timing: batch=%.2fs (%d queries), refetch=%.2fs (%d/%d missing, %d queries)",
-            thread_id,
-            t_batch_end - t_batch_start, n_batches,
-            t_refetch_end - t_batch_end, len(_missing), len(company_ids), n_refetch_batches,
-        )
-        logger.info(
-            "[%s] Fetched %d jobs for %d/%d companies",
-            thread_id, sum(len(v) for v in jobs_by_company.values()),
-            len(jobs_by_company), len(company_ids),
-        )
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
-        logger.warning("[%s] Batch job fetch failed: %s", thread_id, e)
+        logger.warning("[%s] Role job fetch failed: %s", thread_id, e)
+
+    return jobs_by_company
+
+
+async def _batch_fetch_skill_jobs(
+    client: Any,
+    companies: List[Dict],
+    user_skills: List[str],
+    cutoff: str,
+    thread_id: str,
+    lang: Optional[str] = None,
+) -> Dict[str, List[Dict]]:
+    """Batch-fetch open jobs matching user skills for a set of companies."""
+    company_ids = [
+        str(c.get("id") or c.get("company_id"))
+        for c in companies
+        if c.get("id") or c.get("company_id")
+    ]
+    if not company_ids or not user_skills:
+        return {}
+
+    # Expand skills via ontology
+    expanded: Set[str] = set()
+    try:
+        cache = get_ontology_cache()
+        if cache:
+            for skill in user_skills[:15]:
+                for syn in cache.get_synonyms_for_term(skill.strip(), "skill"):
+                    s = str(syn).strip()
+                    if s:
+                        expanded.add(s)
+    except Exception:  # noqa: BLE001
+        pass
+
+    if not expanded:
+        expanded = {s.strip() for s in user_skills if s.strip()}
+
+    if not expanded:
+        return {}
+
+    skill_list = list(expanded)[:20]
+    jobs_by_company: Dict[str, List[Dict]] = {}
+
+    try:
+        t_start = time.monotonic()
+        n_batches = 0
+
+        for i in range(0, len(company_ids), _BATCH):
+            chunk = company_ids[i : i + _BATCH]
+            jq = client.table("jobs").select(_JOB_SELECT).in_(
+                "company_id", chunk
+            ).eq("status", "open")
+            jq = jq.overlaps("extracted_skills", skill_list)
+            jq = _apply_job_query_filters(jq, cutoff=cutoff, lang=lang)
+            result = await jq.limit(1000).execute()
+            n_batches += 1
+
+            for job in (result.data or []):
+                cid = str(job.get("company_id", ""))
+                if cid not in jobs_by_company:
+                    jobs_by_company[cid] = []
+                if len(jobs_by_company[cid]) < TIERING_MAX_JOBS_PER_COMPANY:
+                    jobs_by_company[cid].append(job)
+
+        # Refetch missing companies
+        _missing = [cid for cid in company_ids if cid not in jobs_by_company]
+        n_refetch = 0
+        if _missing:
+            for i in range(0, len(_missing), _REFETCH_BATCH):
+                chunk = _missing[i : i + _REFETCH_BATCH]
+                jq = client.table("jobs").select(_JOB_SELECT).in_(
+                    "company_id", chunk
+                ).eq("status", "open")
+                jq = jq.overlaps("extracted_skills", skill_list)
+                jq = _apply_job_query_filters(jq, cutoff=cutoff, lang=lang)
+                _r = await jq.limit(500).execute()
+                n_refetch += 1
+                for job in (_r.data or []):
+                    cid = str(job.get("company_id", ""))
+                    if cid not in jobs_by_company:
+                        jobs_by_company[cid] = []
+                    if len(jobs_by_company[cid]) < TIERING_MAX_JOBS_PER_COMPANY:
+                        jobs_by_company[cid].append(job)
+
+        t_end = time.monotonic()
+        total_jobs = sum(len(v) for v in jobs_by_company.values())
+        logger.info(
+            "[%s] Phase 3 skill jobs: %d jobs for %d/%d companies (%.2fs, %d+%d queries)",
+            thread_id, total_jobs, len(jobs_by_company), len(company_ids),
+            t_end - t_start, n_batches, n_refetch,
+        )
+
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        logger.warning("[%s] Skill job fetch failed: %s", thread_id, e)
 
     return jobs_by_company
 
@@ -702,10 +723,10 @@ async def retrieve(
     """
     Layer 2: Pure database retrieval from NormalizedContext.
 
-    Phase 1: 5 parallel channels (Role, Industry, Geography, LMR, Skills)
-    Phase 2: Merge + dedup + blacklist + cap at 200
-    Phase 3: Batch-fetch open jobs with SQL filters (freshness, language, work-mode)
-    Phase 4: Attach jobs + compute aggregates per company
+    Phase 1: 3 parallel channels (Industry, LMR, KG-adjacent)
+    Phase 2: Merge + dedup + blacklist + location hard filter + cap at 200
+    Phase 3: Two parallel job-fetch paths (role-match + skill-match)
+    Phase 4: Attach deduped jobs + compute aggregates per company
 
     Returns company dicts with _jobs, _open_job_count, _most_recent_job_seen_at.
     """
@@ -736,73 +757,70 @@ async def retrieve(
     if excluded_industry_terms:
         logger.info("[%s] Deal-breaker industry exclusions: %s", thread_id, excluded_industry_terms)
 
-    # Company type for Channel B
+    # Company type for Channel A
     company_type_val = ctx.company_type.value if ctx.company_type and ctx.company_type.is_set else None
 
-    # Location keys for Channel C expansion
+    # Location keys for Phase 2 location filter
     location_keys = ctx.normalized_keys.get("target_location_keys") or []
     if not location_keys:
         single_loc = ctx.normalized_keys.get("target_location") or ctx.normalized_keys.get("location")
         if single_loc:
             location_keys = [single_loc]
 
-    # LMR industries for Channel D
+    # LMR industries for Channel B
     lmr_industries = ctx.cached_lmr_industries or []
     if not lmr_industries:
         lmr_blob = user_profile.get("labor_market_research") or {}
         if isinstance(lmr_blob, dict):
             lmr_industries = lmr_blob.get("recommended_industries") or []
 
-    # User skills for Channel E
+    # User skills for Phase 3 Path 2
     user_skills = user_profile.get("resume_skills") or []
     if isinstance(user_skills, str):
         user_skills = [user_skills]
 
+    # Profession keys for Channel C
+    profession_keys = ctx.normalized_keys.get("target_role_keys") or []
+    if not profession_keys:
+        single = ctx.normalized_keys.get("target_role")
+        if single:
+            profession_keys = [single]
+
     cap = max(limit * 3, 300)
 
     logger.info(
-        "[%s] retrieve: role_terms=%s ind_terms=%s loc=%r lmr=%d skills=%d",
+        "[%s] retrieve: role_terms=%s ind_terms=%s loc=%r lmr=%d skills=%d prof_keys=%s",
         thread_id, role_terms[:3], industry_terms[:3], location,
-        len(lmr_industries), len(user_skills),
+        len(lmr_industries), len(user_skills), profession_keys[:3],
     )
 
-    async def _run_channels(loc: str) -> List[Dict]:
-        """Run all 5 channels with given location and return deduped results."""
-        ch_a, ch_b, ch_c, ch_d, ch_e = await asyncio.gather(
-            _channel_a_role(
-                client, role_terms, min(cap, 200), thread_id,
-                cutoff=cutoff, lang=lang_filter or None,
-            ),
-            _channel_b_industry(
+    async def _run_channels() -> List[Dict]:
+        """Run all 3 industry-first channels and return deduped results."""
+        ch_a, ch_b, ch_c = await asyncio.gather(
+            _channel_a_industry(
                 client, industry_terms, company_type_val,
                 excluded_industry_terms, min(cap, 200), thread_id,
             ),
-            _channel_c_geography(
-                client, loc, location_keys, min(cap, 300), thread_id,
-            ),
-            _channel_d_lmr(
+            _channel_b_lmr(
                 client, lmr_industries, 200, thread_id,
             ),
-            _channel_e_skills(
-                client, user_skills, 200, thread_id, cutoff=cutoff,
+            _channel_c_kg_adjacent(
+                client, profession_keys,
+                excluded_industry_terms, 200, thread_id,
             ),
             return_exceptions=True,
         )
 
         channels = []
-        for label, result in [("A", ch_a), ("B", ch_b), ("C", ch_c), ("D", ch_d), ("E", ch_e)]:
+        for label, result in [("A", ch_a), ("B", ch_b), ("C", ch_c)]:
             if isinstance(result, BaseException):
                 logger.error("[%s] Channel %s exception: %s", thread_id, label, result)
                 channels.append([])
             else:
                 channels.append(result)
 
-        # Priority merge: if role was explicit, A first; otherwise B first
-        ef = ctx.explicit_fields or set()
-        if "target_role" in ef:
-            merged = channels[0] + channels[4] + channels[1] + channels[2] + channels[3]
-        else:
-            merged = channels[1] + channels[0] + channels[4] + channels[2] + channels[3]
+        # Priority: user's industry first, then LMR, then KG-adjacent
+        merged = channels[0] + channels[1] + channels[2]
 
         # Company name filter (applied across all channels)
         if company_name_val:
@@ -822,7 +840,7 @@ async def retrieve(
     # Phase 1+2: Run channels + blacklist in parallel
     t_phase1 = time.monotonic()
     deduped, blacklist_ids = await asyncio.gather(
-        _run_channels(location),
+        _run_channels(),
         _fetch_blacklist(client, thread_id),
         return_exceptions=True,
     )
@@ -833,10 +851,16 @@ async def retrieve(
         logger.error("[%s] Blacklist exception: %s", thread_id, blacklist_ids)
         blacklist_ids = set()
 
-    # Location fallback: if location filter killed all results, retry without it
-    if not deduped and location:
-        logger.info("[%s] retrieve: 0 results with location=%r, retrying without location filter", thread_id, location)
-        deduped = await _run_channels("")
+    # Phase 2: Location hard filter (expanded via ontology)
+    if location or location_keys:
+        pre_loc = len(deduped)
+        deduped = _apply_location_filter(deduped, location, location_keys, thread_id)
+        logger.info("[%s] Phase 2 location filter: %d -> %d", thread_id, pre_loc, len(deduped))
+
+    # Location fallback: if location filter killed all results, retry without
+    if not deduped and (location or location_keys):
+        logger.info("[%s] 0 results after location filter, retrying without", thread_id)
+        deduped = await _run_channels()
 
     # Blacklist exclusion
     if blacklist_ids:
@@ -865,23 +889,38 @@ async def retrieve(
         thread_id, t_phase2 - t_phase1, len(deduped), len(capped),
     )
 
-    # Phase 3: Batch-fetch open jobs with SQL filters
-    jobs_by_company = await _batch_fetch_jobs(
-        client, capped, cutoff, thread_id,
-        lang=lang_filter or None,
+    # Phase 3: Dual-path job fetch (role + skill in parallel)
+    role_jobs, skill_jobs = await asyncio.gather(
+        _batch_fetch_role_jobs(
+            client, capped, role_terms, cutoff, thread_id,
+            lang=lang_filter or None,
+        ),
+        _batch_fetch_skill_jobs(
+            client, capped, user_skills, cutoff, thread_id,
+            lang=lang_filter or None,
+        ),
     )
 
     t_phase3 = time.monotonic()
-    logger.info("[%s] Phase 3 (job fetch): %.2fs", thread_id, t_phase3 - t_phase2)
+    logger.info("[%s] Phase 3 (dual job fetch): %.2fs", thread_id, t_phase3 - t_phase2)
 
-    # Phase 4: Attach jobs + compute aggregates
+    # Phase 4: Merge + attach deduped jobs + compute aggregates
     for company in capped:
         cid = str(company.get("id") or company.get("company_id") or "")
-        jobs = jobs_by_company.get(cid, [])
-        company["_jobs"] = jobs
-        company["_open_job_count"] = len(jobs)
+        r_jobs = role_jobs.get(cid, [])
+        s_jobs = skill_jobs.get(cid, [])
+        # Dedup by job ID (same job may match both role and skill)
+        seen_jids: Set[str] = set()
+        merged_jobs: List[Dict] = []
+        for j in r_jobs + s_jobs:
+            jid = str(j.get("id", ""))
+            if jid and jid not in seen_jids:
+                seen_jids.add(jid)
+                merged_jobs.append(j)
+        company["_jobs"] = merged_jobs
+        company["_open_job_count"] = len(merged_jobs)
         company["_most_recent_job_seen_at"] = (
-            max((j["last_seen_at"] for j in jobs if j.get("last_seen_at")), default=None)
+            max((j["last_seen_at"] for j in merged_jobs if j.get("last_seen_at")), default=None)
         )
 
     # Cap at caller's limit
