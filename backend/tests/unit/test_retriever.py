@@ -195,10 +195,10 @@ class TestBuildIndustryTerms:
         assert terms.count("Finance") == 1
 
     @patch("services.search.retriever.expand_for_search", return_value=())
-    def test_cap_respected(self, _):
+    def test_no_artificial_cap(self, _):
         ctx = _ctx(raw_industry="a,b,c,d,e,f,g,h,i,j")
-        terms = _build_industry_terms(ctx, cap=3)
-        assert len(terms) == 3
+        terms = _build_industry_terms(ctx)
+        assert len(terms) == 10
 
 
 # ── _dedupe_by_id ─────────────────────────────────────────────────

@@ -116,18 +116,24 @@ def clear_expansion_cache() -> None:
 
 
 @lru_cache(maxsize=512)
-def expand_for_search(key: str, taxonomy_type: str, cap: int = 15) -> Tuple[str, ...]:
+def expand_for_search(key: str, taxonomy_type: str, cap: int = 50) -> Tuple[str, ...]:
     """
     Unified expansion for retriever ILIKE queries.
 
     Returns a tuple (for lru_cache hashability) of DB-matchable terms.
     Skips terms < 4 chars to prevent broad ILIKE on "AI", "EV", "PR".
 
-    Industry: canonical + parent canonical + synonyms + children
-    Profession: canonical + synonyms via lookup_term()
+    Industry expansion priority:
+      1. Entry canonical
+      2. Parent canonical
+      3. Entry db_labels (what's actually stored in the DB: LinkedIn/PredictLeads labels)
+      4. Parent db_labels
+      5. Entry synonyms
+      6. Sibling canonicals + db_labels (other children of same parent)
+      7. Children canonicals + db_labels (for parent-level entries)
 
-    Priority order for industry ensures parent canonical (which often matches
-    DB labels) isn't cut off by the cap.
+    Profession: canonical + synonyms + db_labels
+    Location: canonical + synonyms + db_labels (via hierarchy)
     """
     from core.ontology_cache import get_ontology_cache
 
@@ -147,40 +153,65 @@ def expand_for_search(key: str, taxonomy_type: str, cap: int = 15) -> Tuple[str,
 
         if taxonomy_type == "industry":
             entry, parent_entry = cache._find_industry_entry_with_parent(key)
+            resolved_key = key
 
             # Fallback: if key is raw text (not an ontology key), resolve it
             if not entry:
                 resolved = cache.lookup_term(key.replace("_", " "), "industry")
                 if resolved and resolved.get("key"):
-                    entry, parent_entry = cache._find_industry_entry_with_parent(resolved["key"])
+                    resolved_key = resolved["key"]
+                    entry, parent_entry = cache._find_industry_entry_with_parent(resolved_key)
 
             if not entry:
                 _add(key.replace("_", " ").title())
-                return tuple(terms[:cap])
+                return tuple(terms)
 
             # 1. Entry canonical (highest priority)
             canonical = entry.get("canonical_name")
             if canonical:
                 _add(canonical)
 
-            # 2. Parent canonical — often matches LinkedIn industry labels in DB
+            # 2. Parent canonical
             if parent_entry:
                 parent_canonical = parent_entry.get("canonical_name")
                 if parent_canonical:
                     _add(parent_canonical)
 
-            # 3. Synonyms from entry
+            # 3. Entry db_labels — actual DB values (LinkedIn/PredictLeads tags)
+            for lb in entry.get("db_labels", []):
+                _add(lb)
+
+            # 4. Parent db_labels
+            if parent_entry:
+                for lb in parent_entry.get("db_labels", []):
+                    _add(lb)
+
+            # 5. Entry synonyms
             for syn in entry.get("synonyms", []):
                 _add(syn)
 
-            # 4. Children canonicals (for parent-level entries)
+            # 6. Sibling canonicals + db_labels (children of same parent)
+            parent_key = entry.get("parent_industry")
+            if parent_key:
+                industries = cache.industry_taxonomy.get("industries", {})
+                for sib_key, sib_entry in industries.items():
+                    if sib_entry.get("parent_industry") == parent_key and sib_key != resolved_key:
+                        sib_canonical = sib_entry.get("canonical_name")
+                        if sib_canonical:
+                            _add(sib_canonical)
+                        for lb in sib_entry.get("db_labels", []):
+                            _add(lb)
+
+            # 7. Children canonicals + db_labels (for parent-level entries)
             if not entry.get("parent_industry"):
                 industries = cache.industry_taxonomy.get("industries", {})
                 for child_key, child_entry in industries.items():
-                    if child_entry.get("parent_industry") == key:
+                    if child_entry.get("parent_industry") == resolved_key:
                         child_canonical = child_entry.get("canonical_name")
                         if child_canonical:
                             _add(child_canonical)
+                        for lb in child_entry.get("db_labels", []):
+                            _add(lb)
 
         elif taxonomy_type == "profession":
             professions = cache.profession_taxonomy.get("professions", {})
@@ -195,6 +226,8 @@ def expand_for_search(key: str, taxonomy_type: str, cap: int = 15) -> Tuple[str,
                 canonical = entry.get("canonical_name")
                 if canonical:
                     _add(canonical)
+                for lb in entry.get("db_labels", []):
+                    _add(lb)
                 for syn in entry.get("synonyms", []):
                     _add(syn)
             else:

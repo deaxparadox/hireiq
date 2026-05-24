@@ -222,8 +222,12 @@ def _build_role_terms(ctx: NormalizedContext) -> List[str]:
     return terms[:10 * max(len(role_keys), 1)]
 
 
-def _build_industry_terms(ctx: NormalizedContext, cap: int = 7) -> List[str]:
-    """Build industry ILIKE terms from raw, canonical, and ontology expansion."""
+def _build_industry_terms(ctx: NormalizedContext) -> List[str]:
+    """Build industry ILIKE terms from raw, canonical, and ontology expansion.
+
+    No artificial cap — expand_for_search returns all valid terms including
+    canonical, parent, db_labels, synonyms, siblings, and children.
+    """
     terms: List[str] = []
     seen: Set[str] = set()
 
@@ -249,7 +253,7 @@ def _build_industry_terms(ctx: NormalizedContext, cap: int = 7) -> List[str]:
         for t in expand_for_search(str(ind_key), "industry"):
             _add(t)
 
-    return terms[:cap]
+    return terms
 
 
 # ── semantic channels ────────────────────────────────────────────
@@ -338,7 +342,7 @@ async def _channel_b_lmr(
 
             ilike_clauses = ",".join(
                 f"industry.ilike.%{_sanitize_ilike(t)}%"
-                for t in terms[:10]
+                for t in terms
                 if _sanitize_ilike(t)
             )
             if not ilike_clauses:
@@ -402,7 +406,7 @@ async def _channel_c_kg_adjacent(
 
         ilike_clauses = ",".join(
             f"industry.ilike.%{_sanitize_ilike(t)}%"
-            for t in all_terms[:20]
+            for t in all_terms
             if _sanitize_ilike(t)
         )
         if not ilike_clauses:
@@ -723,8 +727,7 @@ async def retrieve(
 
     # Build terms
     role_terms = _build_role_terms(ctx)
-    _n_ind_keys = len(ctx.normalized_keys.get("target_industry_keys") or []) or 1
-    industry_terms = _build_industry_terms(ctx, cap=7 * _n_ind_keys)
+    industry_terms = _build_industry_terms(ctx)
     location = _resolve_location(ctx)
     company_name_val = ctx.company_name.value if ctx.company_name.is_set else None
     cutoff = (datetime.now(timezone.utc) - timedelta(days=settings.max_job_age_days)).isoformat()
