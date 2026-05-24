@@ -813,6 +813,8 @@ async def retrieve(
                 logger.error("[%s] Channel %s exception: %s", thread_id, label, result)
                 channels.append([])
             else:
+                for c in result:
+                    c.setdefault("_source_channel", label)
                 channels.append(result)
 
         # Priority: user's industry first, then LMR, then KG-adjacent

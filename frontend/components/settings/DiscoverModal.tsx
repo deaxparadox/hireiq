@@ -266,6 +266,22 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
     workModes,
   ]);
 
+  // Split filtered companies into direct matches (Channel A/B) and exploratory (Channel C)
+  const [directMatches, exploratoryMatches] = useMemo(() => {
+    const direct: typeof filteredCompanies = [];
+    const exploratory: typeof filteredCompanies = [];
+    for (const c of filteredCompanies) {
+      if (c._source_channel === 'C' || c.tier_c_fallback) {
+        exploratory.push(c);
+      } else {
+        direct.push(c);
+      }
+    }
+    return [direct, exploratory];
+  }, [filteredCompanies]);
+
+  const [showExploratory, setShowExploratory] = useState(false);
+
   useEffect(() => {
     if (loading) {
       const interval = setInterval(() => {
@@ -752,39 +768,129 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
                 {/* Companies Grid with OpportunityCard - prominent match reasons */}
                 {!matchesShowsLoading && filteredCompanies.length > 0 && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
-                    {filteredCompanies.map((company, index) => {
-                      const companyId = company.company_id || company.id || company.name;
-                      return (
-                        <OpportunityCard
-                          key={company.id || company.company_id || `${company.name}-${index}`}
-                          compact
-                          opportunity={{
-                            ...company,
-                            type: 'company',
-                            industry: company.industry || 'Unknown',
-                            // Map enrichment fields
-                            whyYouFit: company.match_reasons?.[0],
-                            positioningAdvice: company.positioning_advice,
-                          } as Company}
-                          onSave={handleSaveCompany}
-                          isSaved={savedCompanyIds.includes(companyId)}
-                          showMatchReasonsProminent={true}
-                          onCardClick={() => {
-                            if (company.website) {
-                              window.open(
-                                company.website.startsWith('http')
-                                  ? company.website
-                                  : `https://${company.website}`,
-                                '_blank',
-                                'noopener,noreferrer'
+                  <>
+                    {/* Direct matches (Channel A/B) */}
+                    {directMatches.length > 0 && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
+                        {directMatches.map((company, index) => {
+                          const companyId = company.company_id || company.id || company.name;
+                          return (
+                            <OpportunityCard
+                              key={company.id || company.company_id || `${company.name}-${index}`}
+                              compact
+                              opportunity={{
+                                ...company,
+                                type: 'company',
+                                industry: company.industry || 'Unknown',
+                                whyYouFit: company.match_reasons?.[0],
+                                positioningAdvice: company.positioning_advice,
+                              } as Company}
+                              onSave={handleSaveCompany}
+                              isSaved={savedCompanyIds.includes(companyId)}
+                              showMatchReasonsProminent={true}
+                              onCardClick={() => {
+                                if (company.website) {
+                                  window.open(
+                                    company.website.startsWith('http')
+                                      ? company.website
+                                      : `https://${company.website}`,
+                                    '_blank',
+                                    'noopener,noreferrer'
+                                  );
+                                }
+                              }}
+                            />
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Exploratory matches (Channel C) — behind toggle when direct matches exist */}
+                    {exploratoryMatches.length > 0 && directMatches.length > 0 && (
+                      <div className="mt-6">
+                        <button
+                          onClick={() => setShowExploratory(!showExploratory)}
+                          className="flex items-center gap-2 mx-auto px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+                        >
+                          <Target size={16} />
+                          <span>
+                            {showExploratory ? 'Hide' : 'Show'} {exploratoryMatches.length} exploratory match{exploratoryMatches.length !== 1 ? 'es' : ''}
+                          </span>
+                          <ChevronDown size={14} className={`transition-transform ${showExploratory ? 'rotate-180' : ''}`} />
+                        </button>
+                        {showExploratory && (
+                          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start opacity-80">
+                            {exploratoryMatches.map((company, index) => {
+                              const companyId = company.company_id || company.id || company.name;
+                              return (
+                                <OpportunityCard
+                                  key={company.id || company.company_id || `${company.name}-exp-${index}`}
+                                  compact
+                                  opportunity={{
+                                    ...company,
+                                    type: 'company',
+                                    industry: company.industry || 'Unknown',
+                                    whyYouFit: company.match_reasons?.[0],
+                                    positioningAdvice: company.positioning_advice,
+                                  } as Company}
+                                  onSave={handleSaveCompany}
+                                  isSaved={savedCompanyIds.includes(companyId)}
+                                  showMatchReasonsProminent={true}
+                                  onCardClick={() => {
+                                    if (company.website) {
+                                      window.open(
+                                        company.website.startsWith('http')
+                                          ? company.website
+                                          : `https://${company.website}`,
+                                        '_blank',
+                                        'noopener,noreferrer'
+                                      );
+                                    }
+                                  }}
+                                />
                               );
-                            }
-                          }}
-                        />
-                      );
-                    })}
-                  </div>
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* When all results are exploratory (no direct matches) show them directly */}
+                    {directMatches.length === 0 && exploratoryMatches.length > 0 && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start opacity-80">
+                        {exploratoryMatches.map((company, index) => {
+                          const companyId = company.company_id || company.id || company.name;
+                          return (
+                            <OpportunityCard
+                              key={company.id || company.company_id || `${company.name}-fallback-${index}`}
+                              compact
+                              opportunity={{
+                                ...company,
+                                type: 'company',
+                                industry: company.industry || 'Unknown',
+                                whyYouFit: company.match_reasons?.[0],
+                                positioningAdvice: company.positioning_advice,
+                              } as Company}
+                              onSave={handleSaveCompany}
+                              isSaved={savedCompanyIds.includes(companyId)}
+                              showMatchReasonsProminent={true}
+                              onCardClick={() => {
+                                if (company.website) {
+                                  window.open(
+                                    company.website.startsWith('http')
+                                      ? company.website
+                                      : `https://${company.website}`,
+                                    '_blank',
+                                    'noopener,noreferrer'
+                                  );
+                                }
+                              }}
+                            />
+                          );
+                        })}
+                      </div>
+                    )}
+                  </>
                 )}
 
                 {/* Results count - Premium Badge Design */}
@@ -794,7 +900,9 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                       className="inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 shadow-[0_10px_24px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.85)] transition-all font-card border-border bg-card/95 backdrop-blur-sm"
                     >
                       <span className="text-sm font-semibold text-secondary-foreground">
-                        {filteredCompanies.length} Matches Found
+                        {directMatches.length > 0
+                          ? `${directMatches.length} Match${directMatches.length !== 1 ? 'es' : ''} Found`
+                          : `${filteredCompanies.length} Match${filteredCompanies.length !== 1 ? 'es' : ''} Found`}
                       </span>
                       <div className="w-px h-4 bg-border-light"></div>
                       <div className="flex items-center gap-1.5 text-primary font-bold text-xs uppercase tracking-tight">

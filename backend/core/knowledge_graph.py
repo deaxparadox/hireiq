@@ -1092,6 +1092,20 @@ def _create_industry_adjacent_edges(
                 _add_adjacent(child, sib, sibling_weight)
 
     # Phase B: Cross-parent semantic edges (TF-IDF Jaccard)
+    #
+    # Guard against inflated similarity from identical/near-identical
+    # profession sets.  Many subcategories inherit the same generic
+    # profession list (e.g. 39 industries share 10 identical professions),
+    # producing Jaccard = 1.0 between unrelated sectors like EV and
+    # Chemical Manufacturing.
+    #
+    # Mitigations applied here:
+    #   1. Require >=3 shared professions (was 2).
+    #   2. Penalise when intersection ≈ union (identical-set degeneracy).
+    #   3. Cap semantic weight at 0.45 so it never exceeds structural.
+    _SEMANTIC_WEIGHT_CAP = 0.45
+    _MIN_SHARED_PHASE_B = 3
+
     all_industry_keys = [k for k in industries if isinstance(industries[k], dict)]
 
     def _compute_similarity(key_i: str, key_j: str) -> float:
@@ -1100,14 +1114,22 @@ def _create_industry_adjacent_edges(
         if not profs_i or not profs_j:
             return 0.0
         intersection = profs_i & profs_j
-        if len(intersection) < 2:
+        if len(intersection) < _MIN_SHARED_PHASE_B:
             return 0.0
         union = profs_i | profs_j
         w_inter = sum(idf.get(p, 0.0) for p in intersection)
         w_union = sum(idf.get(p, 0.0) for p in union)
         if w_union == 0:
             return 0.0
-        return w_inter / w_union
+        raw_sim = w_inter / w_union
+        # Penalise identical-set degeneracy: when intersection == union
+        # (Jaccard=1.0), the industries share *all* their professions —
+        # likely a data artefact, not genuine domain adjacency.
+        # Scale down proportionally: ratio = |intersection|/|union|.
+        overlap_ratio = len(intersection) / len(union)
+        if overlap_ratio > 0.8:
+            raw_sim *= (1.0 - overlap_ratio)  # e.g. 1.0 * (1-1.0) = 0
+        return min(raw_sim, _SEMANTIC_WEIGHT_CAP)
 
     def _same_lineage(a: str, b: str) -> bool:
         """True if a and b share a parent or one is parent of the other."""
@@ -1164,6 +1186,11 @@ def _create_industry_adjacent_edges(
             if w_union == 0:
                 continue
             sim = w_inter / w_union
+            # Apply same identical-set penalty as Phase B
+            overlap_ratio = len(intersection) / len(union)
+            if overlap_ratio > 0.8:
+                sim *= (1.0 - overlap_ratio)
+            sim = min(sim, _SEMANTIC_WEIGHT_CAP)
             if sim > best_sim:
                 best_sim = sim
                 best_key = other

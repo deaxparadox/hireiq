@@ -87,6 +87,7 @@ export interface Company extends Omit<BaseOpportunity, 'type'> {
   matching_jobs?: MatchingJob[];  // Actual matching job objects saved with company
   has_open_jobs?: boolean;  // Has open jobs but none match intent
   tier_c_fallback?: boolean;    // Tier C fallback: no A/B matches, showing nearby companies
+  _source_channel?: 'A' | 'B' | 'C';  // Retrieval channel: A=industry, B=LMR, C=KG-adjacent
   origin?: 'chat' | 'matches';
   company_id?: string;
   // Career Intelligence Matching fields (GPT 5.2)

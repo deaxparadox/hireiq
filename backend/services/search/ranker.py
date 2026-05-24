@@ -573,6 +573,7 @@ def _build_company_result(
         # Aggregates from retriever
         "_open_job_count": company.get("_open_job_count", 0),
         "_most_recent_job_seen_at": company.get("_most_recent_job_seen_at"),
+        "_source_channel": company.get("_source_channel"),
     }
     if match_quality is not None:
         result["match_quality"] = match_quality
@@ -772,6 +773,20 @@ async def rank_and_filter(
                 company_industry = (company.get("industry") or "").strip()
                 tier_reason = f"Hiring in {company_industry}" if company_industry else "Actively hiring"
 
+        # Industry relevance gate: Channel C companies cannot be Tier A/B
+        # when the user has an explicit target industry.  Channel C retrieves
+        # from KG-adjacent industries — a role/skills match there is
+        # coincidental, not a genuine fit for the user's stated industry.
+        is_channel_c = company.get("_source_channel") == "C"
+        if is_channel_c and ctx.industry.source == FieldSource.EXPLICIT and tier in ("A", "B"):
+            tier = "C"
+            has_matching = False
+            matching_jobs = None
+            company_industry = (company.get("industry") or "").strip()
+            tier_reason = f"Exploratory — {company_industry}" if company_industry else "Exploratory match"
+
+        tier_c_fallback = is_channel_c and tier == "C"
+
         tiered = _build_company_result(
             company, tier=tier, has_matching_jobs=has_matching,
             matching_jobs=matching_jobs, has_open_jobs=bool(surviving or company.get("_jobs")),
@@ -779,6 +794,8 @@ async def rank_and_filter(
             jobs_by_class=jobs_by_class,
         )
         tiered["open_job_count"] = company.get("_open_job_count", len(surviving))
+        if tier_c_fallback:
+            tiered["tier_c_fallback"] = True
         tiered_results.append(tiered)
 
     # Unverified (LLM) companies → Tier C

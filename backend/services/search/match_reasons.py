@@ -17,6 +17,7 @@ def generate_match_reasons(
 ) -> List[str]:
     """Generate up to 3 template match reasons from scored data."""
     reasons: List[str] = []
+    is_exploratory = company.get("_source_channel") == "C"
 
     # 1. Skills match
     matched_skills = company.get("matched_skills") or []
@@ -28,7 +29,10 @@ def generate_match_reasons(
     matched_titles = company.get("matched_job_titles") or []
     if matched_titles and ctx.role.is_set:
         display = matched_titles[:2]
-        reasons.append(f"Hiring for {', '.join(display)} \u2014 matches your target role")
+        if is_exploratory:
+            reasons.append(f"Hiring for {', '.join(display)} \u2014 related industry, not your target")
+        else:
+            reasons.append(f"Hiring for {', '.join(display)} \u2014 matches your target role")
 
     # 3. Industry alignment
     company_industry = (company.get("industry") or "").strip()
@@ -88,15 +92,20 @@ def generate_match_reasons(
         parts: List[str] = []
         raw_location = (company.get("location") or "").strip()
         city = raw_location.split(",")[0].strip() if raw_location else ""
-        if city:
-            parts.append(f"Based in {city}")
-        if company_industry:
-            parts.append(f"active in {company_industry}")
+        if is_exploratory and company_industry:
+            parts.append(f"Exploratory match in {company_industry}")
+            if city:
+                parts.append(f"based in {city}")
+        else:
+            if city:
+                parts.append(f"Based in {city}")
+            if company_industry:
+                parts.append(f"active in {company_industry}")
         total_jobs = company.get("_total_open_jobs", 0) or 0
         if total_jobs > 0:
             parts.append(f"{total_jobs} open position{'s' if total_jobs != 1 else ''}")
         if parts:
-            reasons.append(" — ".join(parts))
+            reasons.append(" \u2014 ".join(parts))
         else:
             reasons.append("Company in your search area")
 
