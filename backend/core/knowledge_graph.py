@@ -1069,17 +1069,27 @@ def _create_industry_adjacent_edges(
         ))
 
     # Phase A: Structural edges
+    _MAX_FOCUSED_CHILDREN = 10  # parents with ≤10 kids are focused sectors
+
     for child, parent in parent_map.items():
-        # Child → parent (w=0.7)
-        _add_adjacent(child, parent, 0.7)
         # Parent → child (w=0.5)
         _add_adjacent(parent, child, 0.5)
 
-        # Siblings (w=0.8)
+        # Child → parent only for focused parents (≤10 children).
+        # Broad parents (manufacturing=27, professional_services=20,
+        # information=14) would expand to ALL sub-industries via ILIKE.
+        num_children = len(children_map.get(parent, []))
+        if num_children <= _MAX_FOCUSED_CHILDREN:
+            _add_adjacent(child, parent, 0.4)
+
+        # Siblings — weight dampened by parent size so broad parents
+        # don't create noise
         siblings = children_map.get(parent, [])
+        num_siblings = len(siblings)
+        sibling_weight = 0.8 / math.log2(max(num_siblings, 2))
         for sib in siblings:
             if sib != child:
-                _add_adjacent(child, sib, 0.8)
+                _add_adjacent(child, sib, sibling_weight)
 
     # Phase B: Cross-parent semantic edges (TF-IDF Jaccard)
     all_industry_keys = [k for k in industries if isinstance(industries[k], dict)]
@@ -1109,10 +1119,17 @@ def _create_industry_adjacent_edges(
             return True
         return False
 
+    # Top-level parents are umbrella categories — cross-parent edges between
+    # them (e.g. finance_insurance↔information) bridge entire sectors via
+    # generic shared professions. Only leaf-to-leaf edges are meaningful.
+    top_level_parents = frozenset(k for k in children_map if k not in parent_map)
+
     for i, key_i in enumerate(all_industry_keys):
         for j in range(i + 1, len(all_industry_keys)):
             key_j = all_industry_keys[j]
             if _same_lineage(key_i, key_j):
+                continue
+            if key_i in top_level_parents or key_j in top_level_parents:
                 continue
             pair_fwd = (key_i, key_j)
             pair_rev = (key_j, key_i)
