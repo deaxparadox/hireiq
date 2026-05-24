@@ -592,7 +592,10 @@ async def rank_and_filter(
     internal_profile = _build_user_profile(ctx)
     user_for_filtering = _build_user_for_filtering(ctx)
     target_role = ctx.role.value if ctx.role else None
+    # Skills: prefer ctx.skills (from normalizer), fallback to user_profile.resume_skills
     user_skills = internal_profile.get("resume_skills") or []
+    if not user_skills and user_profile:
+        user_skills = user_profile.get("resume_skills") or []
     if isinstance(user_skills, str):
         user_skills = [user_skills]
     user_skill_terms: Set[str] = {str(s).strip().lower() for s in user_skills if s}

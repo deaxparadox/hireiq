@@ -198,39 +198,48 @@ def compute_skill_match_score(
     adjacent_matches = []
     total_score = 0.0
 
-    # Track which job skills we've already matched (avoid double counting)
-    matched_job_skills = set()
+    # Two-pass approach: exact/synonym matches first, then adjacent.
+    # This prevents adjacent matches from consuming job skills that
+    # are exact matches for other user skills (iteration order bug).
 
+    # Pre-compute adjacency info for all user skills
+    adjacency_map = {}
     for user_skill in user_skills:
-        if not user_skill:
-            continue
+        if user_skill:
+            adjacency_map[user_skill] = get_adjacent_skills(user_skill)
 
-        # Get adjacency info from ontology
-        adjacency = get_adjacent_skills(user_skill)
+    # Pass 1: exact + synonym matches (score: 1.0 each)
+    matched_job_skills = set()
+    matched_user_skills = set()
+
+    for user_skill, adjacency in adjacency_map.items():
         user_skill_lower = adjacency["exact"]
-
-        # 1. Check exact match (score: 1.0)
         if user_skill_lower in job_skills_set and user_skill_lower not in matched_job_skills:
             exact_matches.append(user_skill)
             matched_job_skills.add(user_skill_lower)
+            matched_user_skills.add(user_skill)
             total_score += 1.0
             continue
 
-        # 2. Check synonym match (score: 1.0)
         for synonym in adjacency["synonyms"]:
             if synonym in job_skills_set and synonym not in matched_job_skills:
-                exact_matches.append(user_skill)  # Count as exact (same skill)
+                exact_matches.append(user_skill)
                 matched_job_skills.add(synonym)
+                matched_user_skills.add(user_skill)
                 total_score += 1.0
                 break
-        else:
-            # 3. Check adjacent/related match (score: 0.5)
-            for related in adjacency["related"]:
-                if related in job_skills_set and related not in matched_job_skills:
-                    adjacent_matches.append((user_skill, related))
-                    matched_job_skills.add(related)
-                    total_score += 0.5
-                    break
+
+    # Pass 2: adjacent/related matches (score: 0.5 each)
+    # Only for user skills that didn't match in Pass 1
+    for user_skill, adjacency in adjacency_map.items():
+        if user_skill in matched_user_skills:
+            continue
+        for related in adjacency["related"]:
+            if related in job_skills_set and related not in matched_job_skills:
+                adjacent_matches.append((user_skill, related))
+                matched_job_skills.add(related)
+                total_score += 0.5
+                break
 
     # Calculate equivalent match count (for threshold comparison)
     # 2 adjacent matches = 1 exact match
@@ -323,7 +332,7 @@ def classify_job(
     job_skills = job.get("extracted_skills") or job.get("tags") or []
     if job_skills and user_skills:
         match_result = compute_skill_match_score(user_skills, job_skills)
-        if match_result["score"] >= 2:
+        if match_result["score"] >= 1:
             # Build reason string with exact and adjacent matches
             skills_parts = []
             if match_result["exact_matches"]:

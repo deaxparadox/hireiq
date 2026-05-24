@@ -621,16 +621,27 @@ async def _batch_fetch_skill_jobs(
     if not company_ids or not user_skills:
         return {}
 
-    # Expand skills via ontology
+    # Expand skills via ontology — include original + synonyms + related skills
+    # Mirrors ranker's get_adjacent_skills() so retriever fetches jobs the ranker will score
     expanded: Set[str] = set()
     try:
         cache = get_ontology_cache()
-        if cache:
-            for skill in user_skills[:15]:
-                for syn in cache.get_synonyms_for_term(skill.strip(), "skill"):
-                    s = str(syn).strip()
-                    if s:
-                        expanded.add(s)
+        for skill in user_skills[:15]:
+            s = skill.strip()
+            if s:
+                expanded.add(s)
+            if cache:
+                result = cache.lookup_term(s, "skill")
+                if result:
+                    canonical = result.get("canonical")
+                    if canonical:
+                        expanded.add(canonical)
+                    for syn in result.get("synonyms", []):
+                        if syn:
+                            expanded.add(str(syn))
+                    for rel in result.get("related_skills", []):
+                        if rel:
+                            expanded.add(str(rel))
     except Exception:  # noqa: BLE001
         pass
 
@@ -640,7 +651,8 @@ async def _batch_fetch_skill_jobs(
     if not expanded:
         return {}
 
-    skill_list = list(expanded)[:20]
+    # Lowercase all terms — DB stores extracted_skills as lowercase
+    skill_list = [s.lower() for s in expanded][:40]
     jobs_by_company: Dict[str, List[Dict]] = {}
 
     try:
@@ -772,8 +784,6 @@ async def retrieve(
         if single:
             profession_keys = [single]
 
-    cap = max(limit * 3, 300)
-
     logger.info(
         "[%s] retrieve: role_terms=%s ind_terms=%s loc=%r lmr=%d skills=%d prof_keys=%s",
         thread_id, role_terms[:3], industry_terms[:3], location,
@@ -785,14 +795,14 @@ async def retrieve(
         ch_a, ch_b, ch_c = await asyncio.gather(
             _channel_a_industry(
                 client, industry_terms, company_type_val,
-                excluded_industry_terms, min(cap, 200), thread_id,
+                excluded_industry_terms, limit, thread_id,
             ),
             _channel_b_lmr(
-                client, lmr_industries, 200, thread_id,
+                client, lmr_industries, limit, thread_id,
             ),
             _channel_c_kg_adjacent(
                 client, profession_keys,
-                excluded_industry_terms, 200, thread_id,
+                excluded_industry_terms, limit, thread_id,
             ),
             return_exceptions=True,
         )
@@ -868,7 +878,7 @@ async def retrieve(
         logger.info("[%s] Excluded %d already-shown companies", thread_id, pre_exclude - len(deduped))
 
     # Hard cap before job fetch (Phase 2 cap)
-    capped = deduped[:200]
+    capped = deduped[:limit]
     t_phase2 = time.monotonic()
     logger.info(
         "[%s] Phase 1+2: %.2fs (%d deduped -> %d capped)",
