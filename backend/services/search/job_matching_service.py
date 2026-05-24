@@ -118,26 +118,45 @@ def _match_role_with_ontology(target_role: str, job_title: str, thread_id: str =
         # QA role didn't match any QA job titles - this is NOT a match
         return False
 
-    # For non-QA roles, try ontology synonym expansion
+    # For non-QA roles, use expand_for_search — the SAME function the retriever
+    # uses to build role ILIKE terms. This ensures any job title the retriever
+    # fetches will also be recognized here for Tier A classification.
+    # 228/364 professions have db_labels (LinkedIn titles like "Data Scientists",
+    # "Investment Banking Analyst") that aren't in the synonym map.
     try:
+        from services.search.industry_expansion import expand_for_search
         from core.ontology_cache import get_cache
 
         cache = get_cache()
-        expanded_terms = cache.get_synonyms_for_term(target_role, "profession")
+        result = cache.lookup_term(target_role, "profession")
 
-        if expanded_terms and len(expanded_terms) > 1:
-            # Ontology found synonyms - use them for matching
-            for term in expanded_terms:
+        if result and result.get("key"):
+            # expand_for_search uses the taxonomy entry directly and returns
+            # canonical + db_labels + synonyms (skipping terms < 4 chars)
+            expanded = expand_for_search(result["key"], "profession")
+            for term in expanded:
+                if not term:
+                    continue
                 term_lower = term.lower()
-                # Use boundary-aware regex for phrase matching
-                # This prevents "engineer" from matching all engineer roles
                 pattern = r'\b' + re.escape(term_lower) + r'\b'
                 if re.search(pattern, job_title_lower):
                     logger.debug(f"[{thread_id}] Role match via ontology: '{term}' in '{job_title}'")
                     return True
 
+            # Also check short synonyms (< 4 chars) that expand_for_search skips
+            # e.g., "PM", "QE", "SWE" — these are valid role abbreviations
+            for syn in result.get("synonyms", []):
+                if not syn or len(syn) < 2:
+                    continue
+                syn_lower = syn.lower()
+                if len(syn_lower) < 4:
+                    # Short terms need exact word boundary match
+                    pattern = r'\b' + re.escape(syn_lower) + r'\b'
+                    if re.search(pattern, job_title_lower):
+                        logger.debug(f"[{thread_id}] Role match via short synonym: '{syn}' in '{job_title}'")
+                        return True
+
     except (ImportError, AttributeError, KeyError, TypeError, ValueError) as e:
-        # TD1-2: Avoid blind exception handling; ontology is optional and may be unavailable.
         logger.debug(f"[{thread_id}] Ontology lookup failed for '{target_role}': {e}")
 
     # Fallback: boundary-aware exact phrase match (no word splitting!)

@@ -90,14 +90,29 @@ def _build_user_profile(ctx: NormalizedContext) -> Dict[str, Any]:
 
 
 def _expand_skill_terms(terms: Set[str]) -> Set[str]:
-    """Expand a set of skill terms using the ontology cache (synonyms + canonical)."""
+    """Expand skill terms via lookup_term — includes canonical + synonyms + related_skills.
+
+    Mirrors tiering's get_adjacent_skills() so scoring sees the same expanded set
+    that classification uses. Without related_skills, a Tier B company (matched via
+    adjacent skill) would score poorly on _sig_skill_overlap.
+    """
     try:
         from core.ontology_cache import get_ontology_cache
         cache = get_ontology_cache()
         expanded: Set[str] = set()
         for term in terms:
-            for syn in cache.get_synonyms_for_term(term, "skill"):
-                expanded.add(str(syn).strip().lower())
+            expanded.add(term.strip().lower())
+            result = cache.lookup_term(term, "skill")
+            if result:
+                canonical = result.get("canonical")
+                if canonical:
+                    expanded.add(canonical.strip().lower())
+                for syn in result.get("synonyms", []):
+                    if syn:
+                        expanded.add(str(syn).strip().lower())
+                for rel in result.get("related_skills", []):
+                    if rel:
+                        expanded.add(str(rel).strip().lower())
         return expanded or terms
     except Exception:  # noqa: BLE001
         return terms
@@ -313,13 +328,22 @@ def _sig_industry_alignment(
         if target == company_industry or target in company_industry or company_industry in target:
             return 1.0, False
         try:
-            from core.ontology_cache import get_ontology_cache
-            cache = get_ontology_cache()
-            target_syns = {s.strip().lower() for s in cache.get_synonyms_for_term(target, "industry")}
-            if company_industry in target_syns:
+            from services.search.industry_expansion import expand_for_search
+            # Use expand_for_search — same function the retriever uses for ILIKE.
+            # This ensures companies retrieved by L2 score well in L3.
+            # expand_for_search returns: canonical + parent + db_labels + synonyms + siblings + children.
+            target_terms = {t.strip().lower() for t in expand_for_search(target, "industry") if t}
+            if not target_terms:
+                target_terms = {target}
+
+            if company_industry in target_terms:
                 return 0.9, False
-            company_syns = {s.strip().lower() for s in cache.get_synonyms_for_term(company_industry, "industry")}
-            if target_syns & company_syns:
+
+            company_terms = {t.strip().lower() for t in expand_for_search(company_industry, "industry") if t}
+            if not company_terms:
+                company_terms = {company_industry}
+
+            if target_terms & company_terms:
                 best_score = max(best_score, 0.8)
                 continue
         except Exception:  # noqa: BLE001
