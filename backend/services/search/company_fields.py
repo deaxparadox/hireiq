@@ -84,6 +84,7 @@ def transform_company_for_frontend(c: Dict[str, Any]) -> Dict[str, Any]:
         # Ranker provenance
         "agent_action": c.get("agent_action"),
         "tier_c_fallback": c.get("tier_c_fallback"),
+        "_source_channel": c.get("_source_channel"),
         "is_verified": c.get("is_verified"),
         "source": c.get("source"),
         "origin": c.get("origin"),
