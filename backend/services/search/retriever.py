@@ -270,6 +270,11 @@ async def _channel_a_industry(
     """
     Channel A — Industry: find companies whose industry matches user's target.
     No location filter — pure industry signal. Job attachment happens in Phase 3.
+
+    NOTE: company_type param is accepted but NOT used as a hard filter.
+    User's target_company_type stores preference labels ("Startups", "Scale-ups")
+    that don't match the DB column values ("Privately Held", "Public Company").
+    Company type preference is applied as a soft signal in the ranker instead.
     """
     if not industry_terms:
         return []
@@ -280,11 +285,6 @@ async def _channel_a_industry(
         if not ilike_clauses:
             return []
         query = query.or_(ilike_clauses)
-
-        if company_type:
-            safe_ct = _sanitize_ilike(company_type)
-            if safe_ct:
-                query = query.ilike("company_type", f"%{safe_ct}%")
 
         for exc_term in (excluded_industry_terms or []):
             query = query.not_.ilike("industry", f"%{exc_term}%")
