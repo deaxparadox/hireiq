@@ -166,13 +166,26 @@ def expand_for_search(key: str, taxonomy_type: str, cap: int = 50) -> Tuple[str,
                 _add(key.replace("_", " ").title())
                 return tuple(terms)
 
+            industries = cache.industry_taxonomy.get("industries", {})
+            parent_key = entry.get("parent_industry")
+
+            # Broad parent (>10 children) = sibling/parent terms are noise.
+            _BROAD_THRESHOLD = 10
+            is_broad = False
+            if parent_key:
+                num_children = sum(
+                    1 for e in industries.values()
+                    if e.get("parent_industry") == parent_key
+                )
+                is_broad = num_children > _BROAD_THRESHOLD
+
             # 1. Entry canonical (highest priority)
             canonical = entry.get("canonical_name")
             if canonical:
                 _add(canonical)
 
-            # 2. Parent canonical
-            if parent_entry:
+            # 2. Parent canonical — skip if broad parent
+            if parent_entry and not is_broad:
                 parent_canonical = parent_entry.get("canonical_name")
                 if parent_canonical:
                     _add(parent_canonical)
@@ -181,8 +194,8 @@ def expand_for_search(key: str, taxonomy_type: str, cap: int = 50) -> Tuple[str,
             for lb in entry.get("db_labels", []):
                 _add(lb)
 
-            # 4. Parent db_labels
-            if parent_entry:
+            # 4. Parent db_labels — skip if broad parent
+            if parent_entry and not is_broad:
                 for lb in parent_entry.get("db_labels", []):
                     _add(lb)
 
@@ -190,10 +203,8 @@ def expand_for_search(key: str, taxonomy_type: str, cap: int = 50) -> Tuple[str,
             for syn in entry.get("synonyms", []):
                 _add(syn)
 
-            # 6. Sibling canonicals + db_labels (children of same parent)
-            parent_key = entry.get("parent_industry")
-            if parent_key:
-                industries = cache.industry_taxonomy.get("industries", {})
+            # 6. Sibling canonicals + db_labels — skip if broad parent
+            if parent_key and not is_broad:
                 for sib_key, sib_entry in industries.items():
                     if sib_entry.get("parent_industry") == parent_key and sib_key != resolved_key:
                         sib_canonical = sib_entry.get("canonical_name")
@@ -203,8 +214,7 @@ def expand_for_search(key: str, taxonomy_type: str, cap: int = 50) -> Tuple[str,
                             _add(lb)
 
             # 7. Children canonicals + db_labels (for parent-level entries)
-            if not entry.get("parent_industry"):
-                industries = cache.industry_taxonomy.get("industries", {})
+            if not parent_key:
                 for child_key, child_entry in industries.items():
                     if child_entry.get("parent_industry") == resolved_key:
                         child_canonical = child_entry.get("canonical_name")
