@@ -670,6 +670,42 @@ class TestRetrieve:
         assert "j2" in job_ids
         assert company["_open_job_count"] == 2
 
+    @pytest.mark.asyncio
+    @patch("services.search.retriever.get_supabase_client")
+    @patch("services.search.retriever._batch_fetch_role_jobs", new_callable=AsyncMock, return_value={})
+    @patch("services.search.retriever._batch_fetch_skill_jobs", new_callable=AsyncMock, return_value={})
+    @patch("services.search.retriever._channel_a_industry", new_callable=AsyncMock, return_value=[
+        {"id": "c1", "name": "Alpha", "location": "Berlin, Germany"},
+    ])
+    @patch("services.search.retriever._channel_b_lmr", new_callable=AsyncMock, return_value=[])
+    @patch("services.search.retriever._channel_c_kg_adjacent", new_callable=AsyncMock, return_value=[])
+    @patch("services.search.retriever._fetch_blacklist", new_callable=AsyncMock, return_value=set())
+    @patch("services.search.retriever._apply_location_filter")
+    async def test_location_fallback_retries_without_filter(
+        self, mock_loc_filter, mock_bl, mock_c, mock_b, mock_a,
+        mock_skill, mock_role, mock_client,
+    ):
+        """When location filter drops all results to 0, retrieve() retries
+        _run_channels() without location filter and returns unfiltered results."""
+        mock_client.return_value = (MagicMock(), None)
+        # First call: location filter kills everything → empty list
+        # After fallback: _run_channels runs again, location filter is NOT called
+        mock_loc_filter.return_value = []
+
+        ctx = _ctx(
+            normalized_keys={"target_industry": "it", "target_location": "amsterdam"},
+            raw_industry="Tech",
+            location=_tagged("Amsterdam"),
+        )
+        result = await retrieve(ctx, limit=200)
+
+        # _run_channels called twice (initial + fallback)
+        assert mock_a.call_count == 2
+
+        # After fallback, companies are returned unfiltered
+        assert len(result) == 1
+        assert result[0]["id"] == "c1"
+
 
 # ── _apply_common_filters ─────────────────────────────────────────
 

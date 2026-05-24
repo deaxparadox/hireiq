@@ -265,8 +265,7 @@ async def _channel_a_industry(
 ) -> List[Dict]:
     """
     Channel A — Industry: find companies whose industry matches user's target.
-    No location filter — pure industry signal.
-    Post-filters for open-jobs existence.
+    No location filter — pure industry signal. Job attachment happens in Phase 3.
     """
     if not industry_terms:
         return []
@@ -288,26 +287,6 @@ async def _channel_a_industry(
 
         result = await query.limit(cap).execute()
         companies = result.data or []
-
-        # Post-filter: open-jobs existence check (batch)
-        if companies:
-            cids = [str(c["id"]) for c in companies if c.get("id")]
-            if cids:
-                try:
-                    has_jobs: Set[str] = set()
-                    _BATCH = 100
-                    for i in range(0, len(cids), _BATCH):
-                        chunk = cids[i : i + _BATCH]
-                        jr = await client.table("jobs").select("company_id").in_(
-                            "company_id", chunk
-                        ).eq("status", "open").limit(1000).execute()
-                        has_jobs.update(str(r["company_id"]) for r in (jr.data or []) if r.get("company_id"))
-                    pre = len(companies)
-                    companies = [c for c in companies if str(c.get("id")) in has_jobs]
-                    if pre != len(companies):
-                        logger.info("[%s] Channel A job-existence: %d -> %d", thread_id, pre, len(companies))
-                except (PostgrestAPIError, httpx.HTTPError, TimeoutError) as e:
-                    logger.warning("[%s] Channel A job check failed (keeping all): %s", thread_id, e)
 
         logger.info("[%s] Channel A (industry): %d companies (terms=%s)",
                     thread_id, len(companies), industry_terms[:3])
@@ -482,7 +461,7 @@ def _apply_location_filter(
         comp_loc = (c.get("location") or "").lower()
         if comp_loc:
             for term in loc_terms:
-                if term in comp_loc or comp_loc in term:
+                if term in comp_loc:
                     return True
 
         # Check company["location_data"] list-of-dicts field
@@ -562,9 +541,13 @@ async def _batch_fetch_role_jobs(
         t_start = time.monotonic()
         n_batches = 0
 
-        role_or = ",".join(f"title.ilike.%{_sanitize_ilike(t)}%" for t in role_terms if _sanitize_ilike(t))
-        if not role_or:
+        sanitized = [_sanitize_ilike(t) for t in role_terms if _sanitize_ilike(t)]
+        if not sanitized:
             return {}
+        role_or = ",".join(
+            [f"title.ilike.%{s}%" for s in sanitized]
+            + [f"onet_occupation.ilike.%{s}%" for s in sanitized]
+        )
 
         for i in range(0, len(company_ids), _BATCH):
             chunk = company_ids[i : i + _BATCH]
