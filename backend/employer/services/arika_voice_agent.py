@@ -428,7 +428,7 @@ async def employer_arika_agent(ctx: agents.JobContext) -> None:
 server = AgentServer()
 
 
-@server.rtc_session()
+@server.rtc_session(agent_name="arika")
 async def _session_entrypoint(ctx: agents.JobContext) -> None:
     await employer_arika_agent(ctx)
 

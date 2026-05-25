@@ -250,6 +250,31 @@ async def employer_livekit_token(
         raise HTTPException(status_code=404, detail="Role not found")
 
     room_name = f"employer-{org.id}-{body.role_id}"
+
+    # Explicitly create the room and dispatch the Arika agent before issuing the token.
+    # Without explicit dispatch, LiveKit won't know to send the "arika" agent to this room.
+    try:
+        from livekit.api import LiveKitAPI, CreateRoomRequest, RoomAgentDispatch
+        async with LiveKitAPI(
+            url=settings.LIVEKIT_URL,
+            api_key=settings.LIVEKIT_API_KEY,
+            api_secret=settings.LIVEKIT_API_SECRET,
+        ) as lk:
+            await lk.room.create_room(
+                CreateRoomRequest(
+                    name=room_name,
+                    empty_timeout=300,
+                    max_participants=10,
+                    agent_dispatches=[
+                        RoomAgentDispatch(agent_name="arika"),
+                    ],
+                )
+            )
+        logger.info("employer_livekit_token: room created with arika dispatch room=%s", room_name)
+    except Exception as e:
+        # Room may already exist — that's fine, agent is already dispatched
+        logger.info("employer_livekit_token: room create/dispatch note room=%s: %s", room_name, e)
+
     token = (
         api.AccessToken(settings.LIVEKIT_API_KEY, settings.LIVEKIT_API_SECRET)
         .with_identity(user.id)
