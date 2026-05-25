@@ -479,11 +479,11 @@ def _select_best_job(
     if not candidates:
         return None
 
-    def _quality(job: Dict) -> int:
+    def _quality(job: Dict) -> tuple:
         skills = {str(s).lower() for s in (job.get("extracted_skills") or job.get("tags") or [])}
         overlap = len(user_skill_terms & skills) if user_skill_terms else 0
-        tier_bonus = 3 if job.get("_match_class") == "ROLE" else 1
-        return overlap + tier_bonus
+        is_role = 1 if job.get("_match_class") == "role" else 0
+        return (is_role, overlap)
 
     return max(candidates, key=_quality)
 
@@ -777,7 +777,12 @@ async def rank_and_filter(
             )
             job["_match_class"] = match_class.value
             job["_match_reason"] = match_reason
-            job["relevance_reason"] = match_reason if match_reason else "Active role at this company"
+            if match_class == MatchClass.ROLE:
+                job["relevance_reason"] = match_reason or "Role match"
+            elif match_class == MatchClass.SKILLS:
+                job["relevance_reason"] = "Skill-adjacent role"
+            else:
+                job["relevance_reason"] = "Active role at this company"
             if match_class == MatchClass.ROLE:
                 role_match_jobs.append(job)
             elif match_class == MatchClass.SKILLS:

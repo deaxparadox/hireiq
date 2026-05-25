@@ -12,6 +12,7 @@ from services.search.ranker import (
     _sig_location_proximity,
     _sig_industry_alignment,
     _score_company,
+    _select_best_job,
     LMR_INDUSTRY_BOOST,
     compute_unified_score,
     BUCKET_WEIGHTS,
@@ -308,3 +309,53 @@ class TestSigIndustryAlignmentKeys:
         )
         assert score == 0.5
         assert null is True
+
+
+# ── _select_best_job ─────────────────────────────────────────────
+
+
+class TestSelectBestJob:
+    def test_role_job_beats_skill_job_with_more_overlap(self):
+        """Role-matched job must beat skill-matched job even with fewer skill overlaps."""
+        role_job = {
+            "id": "j1",
+            "title": "Marketing Director",
+            "_match_class": "role",
+            "extracted_skills": ["strategy"],  # 1 overlap
+        }
+        skill_job = {
+            "id": "j2",
+            "title": "Sales Trader",
+            "_match_class": "skills",
+            "extracted_skills": ["market analysis", "strategy", "stakeholder management", "negotiation"],  # 4 overlaps
+        }
+        jobs_by_class = {"A": [role_job], "B": [skill_job]}
+        user_skills = {"strategy", "market analysis", "stakeholder management", "negotiation"}
+
+        best = _select_best_job(jobs_by_class, user_skills)
+        assert best["id"] == "j1", "Role job must win over skill job despite fewer overlaps"
+
+    def test_role_bonus_actually_fires(self):
+        """Regression: _match_class='role' (lowercase) must trigger the tier_bonus=3."""
+        role_job = {
+            "id": "j1",
+            "title": "Marketing Manager",
+            "_match_class": "role",
+            "extracted_skills": [],  # 0 overlaps + 3 bonus = 3
+        }
+        skill_job = {
+            "id": "j2",
+            "title": "Business Development Manager",
+            "_match_class": "skills",
+            "extracted_skills": ["strategy", "sales"],  # 2 overlaps + 1 bonus = 3
+        }
+        jobs_by_class = {"A": [role_job], "B": [skill_job]}
+        user_skills = {"strategy", "sales"}
+
+        best = _select_best_job(jobs_by_class, user_skills)
+        # Tie-break: role job is first in candidates list (A before B), max picks first on tie
+        assert best["_match_class"] == "role"
+
+    def test_no_candidates_returns_none(self):
+        assert _select_best_job({"A": [], "B": []}, {"python"}) is None
+        assert _select_best_job({}, {"python"}) is None

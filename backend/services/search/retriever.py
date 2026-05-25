@@ -924,17 +924,28 @@ async def retrieve(
     logger.info("[%s] Phase 3 (dual job fetch): %.2fs", thread_id, t_phase3 - t_phase2)
 
     # Phase 4: Merge + attach deduped jobs + compute aggregates
+    # Tag provenance so downstream (ranker, frontend) can distinguish source
     for company in capped:
         cid = str(company.get("id") or company.get("company_id") or "")
         r_jobs = role_jobs.get(cid, [])
         s_jobs = skill_jobs.get(cid, [])
+        r_jids = {str(j.get("id", "")) for j in r_jobs}
         # Dedup by job ID (same job may match both role and skill)
         seen_jids: Set[str] = set()
         merged_jobs: List[Dict] = []
-        for j in r_jobs + s_jobs:
+        for j in r_jobs:
             jid = str(j.get("id", ""))
             if jid and jid not in seen_jids:
                 seen_jids.add(jid)
+                j["_role_match"] = True
+                j["_skill_match"] = jid in {str(sj.get("id", "")) for sj in s_jobs}
+                merged_jobs.append(j)
+        for j in s_jobs:
+            jid = str(j.get("id", ""))
+            if jid and jid not in seen_jids:
+                seen_jids.add(jid)
+                j["_role_match"] = False
+                j["_skill_match"] = True
                 merged_jobs.append(j)
         company["_jobs"] = merged_jobs
         company["_open_job_count"] = len(merged_jobs)
