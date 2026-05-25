@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, Star, Bookmark, MessageSquare, X, CheckCircle, AlertCircle, MinusCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import SkipReasonDropdown from './SkipReasonDropdown';
+import ArikaChatPanel from './ArikaChatPanel';
 
 interface RequirementVerdict {
   requirement: string;
@@ -80,6 +81,7 @@ export default function CandidateCard({
 }: CandidateCardProps) {
   const [expanded, setExpanded] = useState(false);
   const [showSkipDropdown, setShowSkipDropdown] = useState(false);
+  const [showArikaChat, setShowArikaChat] = useState(false);
   const { candidate, brief, score } = data;
   const hash = candidate.candidate_hash;
 
@@ -225,8 +227,13 @@ export default function CandidateCard({
           </button>
 
           <button
-            onClick={() => onAskArika(hash)}
-            className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors"
+            onClick={() => { onAskArika(hash); setShowArikaChat((v) => !v); }}
+            className={cn(
+              'p-1.5 rounded-md transition-colors',
+              showArikaChat
+                ? 'bg-primary/10 text-primary'
+                : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+            )}
             aria-label="Ask Arika"
           >
             <MessageSquare size={14} />
@@ -240,6 +247,36 @@ export default function CandidateCard({
           {expanded ? <><ChevronUp size={14} /> Less</> : <><ChevronDown size={14} /> Full brief</>}
         </button>
       </div>
+
+      {/* Ask Arika chat panel */}
+      {showArikaChat && (
+        <div className="border-t border-border-light px-4 pb-4 pt-3">
+          <ArikaChatPanel
+            candidateHash={hash}
+            roleId={brief.role_id}
+            matchScore={score}
+            matchedSkills={brief.requirement_match
+              .filter((r) => r.verdict === 'full_match')
+              .map((r) => r.requirement)}
+            missingMustHaves={brief.requirement_match
+              .filter((r) => r.verdict === 'no_match')
+              .map((r) => r.requirement)}
+            candidateData={{
+              skills: candidate.skills,
+              experience_years: candidate.experience_years,
+              seniority: candidate.seniority,
+              location: candidate.location,
+              industry: candidate.industry,
+              work_mode: candidate.work_mode,
+              why_relevant: brief.why_relevant,
+              strengths: brief.strengths,
+              risks: brief.risks,
+              suggested_conversation_angle: brief.suggested_conversation_angle,
+            }}
+            onClose={() => setShowArikaChat(false)}
+          />
+        </div>
+      )}
     </div>
   );
 }

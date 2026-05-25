@@ -387,6 +387,31 @@ async def respond_to_interest(
         interest_id[:8], body.response, body.decline_reason or "",
     )
 
+    # Notify the employer who expressed interest
+    try:
+        from employer.services.notification_service import create_employer_notification
+        org_id = row.get("org_id", "")
+        role_id = row.get("role_id", "")
+        # Fetch org members to notify
+        members = await (
+            db.table("employer_team_members")
+            .select("user_id")
+            .eq("org_id", org_id)
+            .limit(5)
+            .execute()
+        )
+        notif_type = "candidate_accepted" if body.response == "consented" else "candidate_declined"
+        for m in (members.data or []):
+            await create_employer_notification(
+                org_id=org_id,
+                user_id=m["user_id"],
+                notification_type=notif_type,
+                role_id=role_id,
+                role_title="your role",
+            )
+    except Exception as notif_err:
+        logger.warning("INTEREST_RESPONSE: notification failed: %s", notif_err)
+
     return {
         "ok": True,
         "response": body.response,

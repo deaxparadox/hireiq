@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
@@ -11,7 +11,9 @@ import {
   KanbanSquare,
   Settings,
   LogOut,
+  Bell,
 } from 'lucide-react';
+import { apiClient } from '@/lib/apiClient';
 import { useAuth } from '@/hooks/useAuth';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
@@ -28,6 +30,19 @@ export default function EmployerSidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const { signOut } = useAuth();
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    apiClient<{ count: number }>('/api/notifications/unread-count')
+      .then((d) => setUnreadCount(d?.count ?? 0))
+      .catch(() => {});
+    const interval = setInterval(() => {
+      apiClient<{ count: number }>('/api/notifications/unread-count')
+        .then((d) => setUnreadCount(d?.count ?? 0))
+        .catch(() => {});
+    }, 60_000);
+    return () => clearInterval(interval);
+  }, []);
 
   const activeId = NAV_ITEMS.find(
     (item) => pathname === item.href || pathname.startsWith(`${item.href}/`)
@@ -76,6 +91,25 @@ export default function EmployerSidebar() {
             );
           })}
         </nav>
+
+        {/* Notification bell */}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Link
+              href="/employer/notifications"
+              className="relative flex items-center justify-center w-12 h-12 rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+              aria-label="Notifications"
+            >
+              <Bell size={20} />
+              {unreadCount > 0 && (
+                <span className="absolute top-1.5 right-1.5 flex items-center justify-center w-4 h-4 bg-destructive text-destructive-foreground text-[10px] font-bold rounded-full">
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
+            </Link>
+          </TooltipTrigger>
+          <TooltipContent side="right"><p>Notifications</p></TooltipContent>
+        </Tooltip>
 
         <Tooltip>
           <TooltipTrigger asChild>
