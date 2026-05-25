@@ -1,0 +1,53 @@
+'use client';
+
+import React, { useRef, useEffect, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+
+const SKIP_REASONS: { value: string; label: string }[] = [
+  { value: 'too_junior',             label: 'Too junior' },
+  { value: 'too_senior',             label: 'Too senior' },
+  { value: 'wrong_skills',           label: 'Wrong skills' },
+  { value: 'wrong_location',         label: 'Wrong location' },
+  { value: 'compensation_mismatch',  label: 'Compensation mismatch' },
+  { value: 'not_a_fit',              label: 'Not a fit' },
+  { value: 'other',                  label: 'Other' },
+];
+
+interface SkipReasonDropdownProps {
+  onSelect: (reason: string) => void;
+  onCancel: () => void;
+}
+
+export default function SkipReasonDropdown({ onSelect, onCancel }: SkipReasonDropdownProps) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        onCancel();
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [onCancel]);
+
+  return (
+    <div
+      ref={ref}
+      className="absolute z-10 top-full left-0 mt-1 w-52 bg-popover border border-border rounded-lg shadow-md overflow-hidden"
+    >
+      <p className="px-3 py-2 text-xs font-medium text-muted-foreground border-b border-border">
+        Why are you skipping?
+      </p>
+      {SKIP_REASONS.map((r) => (
+        <button
+          key={r.value}
+          onClick={() => onSelect(r.value)}
+          className="w-full text-left px-3 py-2 text-sm text-foreground hover:bg-muted transition-colors"
+        >
+          {r.label}
+        </button>
+      ))}
+    </div>
+  );
+}

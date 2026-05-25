@@ -1,0 +1,245 @@
+"""
+E-MVP-2 Discovery routes — Story 10.
+
+POST /api/employer/discovery/search          Run matching for a role
+GET  /api/employer/discovery/results/{role_id} Cached results
+POST /api/employer/candidates/{hash}/signal  Record skip/save signal
+"""
+
+import logging
+from typing import Any, Dict, List, Optional
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+
+from employer.models.employer import AnonymizedCandidate, CandidateBrief, CandidateSignal
+from employer.services.anonymization_service import anonymize_profile
+from employer.services.candidate_brief_service import get_candidate_brief_service
+from employer.services.org_service import OrgService
+from employer.services.reverse_matching_service import get_reverse_matching_service
+from employer.services.role_service import RoleService
+from middleware.auth import AuthenticatedUser, require_employer
+from utils.db_auth import db_auth_manager
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/api/employer", tags=["employer-discovery"])
+
+
+# ── Request / response models ─────────────────────────────────────────────────
+
+class DiscoverySearchRequest(BaseModel):
+    role_id: str
+    limit: int = Field(default=10, ge=1, le=50)
+    exclude_hashes: List[str] = Field(default_factory=list)
+    skip_verification: bool = False
+
+
+class CandidateCardData(BaseModel):
+    candidate: AnonymizedCandidate
+    brief: CandidateBrief
+    score: float
+
+
+class DiscoverySearchResponse(BaseModel):
+    role_id: str
+    candidates: List[CandidateCardData]
+    total_pool: int
+
+
+class SignalRequest(BaseModel):
+    role_id: str
+    signal: str = Field(..., pattern="^(interested|skipped|saved)$")
+    skip_reason: Optional[str] = None
+
+
+# ── Helpers ───────────────────────────────────────────────────────────────────
+
+async def _get_org_or_raise(user_id: str):
+    org = await OrgService().get_org_for_user(user_id)
+    if org is None:
+        raise HTTPException(status_code=400, detail="No org found for this employer account")
+    return org
+
+
+async def _get_role_or_raise(role_id: str, org_id: str):
+    role = await RoleService().get_role(role_id)
+    if role is None or role.org_id != org_id:
+        raise HTTPException(status_code=404, detail="Role not found")
+    return role
+
+
+# ── Endpoints ─────────────────────────────────────────────────────────────────
+
+@router.post("/discovery/search", response_model=DiscoverySearchResponse)
+async def discovery_search(
+    body: DiscoverySearchRequest,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """
+    Run reverse matching for a role and return anonymized candidates with AI briefs.
+
+    Gate: org must be verified (verification_status = 'verified') unless
+    skip_verification=True (manual override for first 3 employers).
+    """
+    org = await _get_org_or_raise(user.id)
+    role = await _get_role_or_raise(body.role_id, org.id)
+
+    if role.enriched_jd is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Role must have an enriched JD before searching for candidates. "
+                   "Complete the Arika intake session first.",
+        )
+
+    enriched_jd = role.enriched_jd.model_dump()
+
+    try:
+        matching_svc = await get_reverse_matching_service()
+    except RuntimeError as e:
+        logger.error("discovery_search: matching service unavailable: %s", e)
+        raise HTTPException(status_code=503, detail="Matching service temporarily unavailable")
+
+    match_results = await matching_svc.score_candidates_for_role(
+        role_id=body.role_id,
+        org_id=org.id,
+        enriched_jd=enriched_jd,
+        limit=body.limit,
+        exclude_hashes=body.exclude_hashes,
+        skip_verification=body.skip_verification,
+    )
+
+    if not match_results:
+        return DiscoverySearchResponse(
+            role_id=body.role_id,
+            candidates=[],
+            total_pool=0,
+        )
+
+    # Fetch full profiles for brief generation
+    user_ids = [r.user_id for r in match_results]
+    profile_map: Dict[str, Dict[str, Any]] = {}
+
+    try:
+        _BATCH = 100
+        for i in range(0, len(user_ids), _BATCH):
+            chunk = user_ids[i : i + _BATCH]
+            result = await (
+                db_auth_manager.supabase
+                .table("user_profiles")
+                .select("*")
+                .in_("user_id", chunk)
+                .execute()
+            )
+            for p in (result.data or []):
+                profile_map[p["user_id"]] = p
+    except Exception as e:
+        logger.error("discovery_search: profile fetch failed: %s", e)
+        raise HTTPException(status_code=500, detail="Failed to fetch candidate profiles")
+
+    # Anonymize + generate briefs
+    brief_svc = get_candidate_brief_service()
+
+    cards: List[CandidateCardData] = []
+    anon_map: Dict[str, Dict[str, Any]] = {}
+
+    for result in match_results:
+        raw_profile = profile_map.get(result.user_id, {})
+        raw_profile["user_id"] = result.user_id
+        try:
+            anon = anonymize_profile(raw_profile, org.id)
+            anon_map[result.candidate_hash] = anon.model_dump()
+        except Exception as e:
+            logger.warning("discovery_search: anonymize failed user=%s: %s", result.user_id[:8], e)
+            continue
+
+    briefs = await brief_svc.generate_briefs_bulk(
+        enriched_jd=enriched_jd,
+        match_results=match_results,
+        anonymized_candidates=anon_map,
+        role_id=body.role_id,
+    )
+
+    brief_by_hash = {b.candidate_hash: b for b in briefs}
+
+    for result in match_results:
+        if result.candidate_hash not in anon_map:
+            continue
+        anon = AnonymizedCandidate(**anon_map[result.candidate_hash])
+        brief = brief_by_hash.get(
+            result.candidate_hash,
+            CandidateBrief(
+                candidate_hash=result.candidate_hash,
+                role_id=body.role_id,
+                why_relevant="",
+                match_score=result.score,
+            ),
+        )
+        cards.append(CandidateCardData(
+            candidate=anon,
+            brief=brief,
+            score=result.score,
+        ))
+
+    logger.info(
+        "discovery_search org=%s role=%s returned=%d",
+        org.id[:8], body.role_id[:8], len(cards),
+    )
+
+    return DiscoverySearchResponse(
+        role_id=body.role_id,
+        candidates=cards,
+        total_pool=len(cards),
+    )
+
+
+@router.post("/candidates/{candidate_hash}/signal")
+async def record_candidate_signal(
+    candidate_hash: str,
+    body: SignalRequest,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """
+    Record employer reaction to a candidate (interested / skipped / saved).
+    skip_reason required when signal = 'skipped'.
+    """
+    org = await _get_org_or_raise(user.id)
+    await _get_role_or_raise(body.role_id, org.id)
+
+    if body.signal == "skipped" and body.skip_reason:
+        valid_reasons = {
+            "too_junior", "too_senior", "wrong_skills", "wrong_location",
+            "compensation_mismatch", "not_a_fit", "other",
+        }
+        if body.skip_reason not in valid_reasons:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Invalid skip_reason. Must be one of: {', '.join(sorted(valid_reasons))}",
+            )
+
+    try:
+        await (
+            db_auth_manager.supabase
+            .table("employer_candidate_signals")
+            .upsert(
+                {
+                    "org_id": org.id,
+                    "role_id": body.role_id,
+                    "candidate_hash": candidate_hash,
+                    "signal": body.signal,
+                    "skip_reason": body.skip_reason if body.signal == "skipped" else None,
+                },
+                on_conflict="org_id,role_id,candidate_hash",
+            )
+            .execute()
+        )
+    except Exception as e:
+        logger.error("record_signal failed: %s", e)
+        raise HTTPException(status_code=500, detail="Failed to record signal")
+
+    logger.info(
+        "CANDIDATE_SIGNAL org=%s role=%s hash=%s signal=%s reason=%s",
+        org.id[:8], body.role_id[:8], candidate_hash[:12],
+        body.signal, body.skip_reason or "",
+    )
+    return {"ok": True, "signal": body.signal}
