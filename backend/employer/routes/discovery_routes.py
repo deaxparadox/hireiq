@@ -193,6 +193,63 @@ async def discovery_search(
     )
 
 
+@router.get("/candidates/{candidate_hash}/brief")
+async def get_candidate_brief(
+    candidate_hash: str,
+    role_id: str,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """
+    Story 9: GET /api/employer/candidates/{hash}/brief?role_id={id}
+    Generate or return a cached AI brief for a candidate against a role.
+    """
+    org = await _get_org_or_raise(user.id)
+    role = await _get_role_or_raise(role_id, org.id)
+
+    if role.enriched_jd is None:
+        raise HTTPException(status_code=400, detail="Role has no enriched JD")
+
+    enriched_jd = role.enriched_jd.model_dump()
+
+    # Fetch the anonymized candidate profile
+    user_ids_result = await (
+        db_auth_manager.supabase
+        .table("user_profiles")
+        .select("user_id, resume_skills, years_experience, experience_level, "
+                "target_location, target_industry, remote_preference, "
+                "working_language_pref, updated_at")
+        .limit(500)
+        .execute()
+    )
+    from employer.services.anonymization_service import _make_candidate_hash, anonymize_profile
+    profile_data: Dict[str, Any] = {}
+    for p in (user_ids_result.data or []):
+        if _make_candidate_hash(p["user_id"], org.id) == candidate_hash:
+            profile_data = p
+            break
+
+    if not profile_data:
+        raise HTTPException(status_code=404, detail="Candidate not found")
+
+    anon = anonymize_profile(profile_data, org.id)
+
+    from employer.services.reverse_matching_service import CandidateMatchResult
+    dummy_result = CandidateMatchResult(
+        user_id=profile_data.get("user_id", ""),
+        candidate_hash=candidate_hash,
+        score=0.0,
+        skill_match=0.0, experience_fit=0.0, location_match=0.0,
+        assessment_strength=0.0, freshness=0.0,
+    )
+    brief = await get_candidate_brief_service().generate_brief(
+        enriched_jd=enriched_jd,
+        match_result=dummy_result,
+        anonymized_candidate=anon.model_dump(),
+    )
+    brief.role_id = role_id
+    return brief
+
+
 @router.post("/candidates/{candidate_hash}/signal")
 async def record_candidate_signal(
     candidate_hash: str,

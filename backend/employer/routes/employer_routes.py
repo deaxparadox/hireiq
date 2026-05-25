@@ -275,6 +275,65 @@ async def create_role(
     return await RoleService().create_role(org_id=org.id, user_id=user.id, title=body.title)
 
 
+class CreateRoleFromJDRequest(BaseModel):
+    raw_jd: str
+    title: Optional[str] = None
+
+
+@router.post("/roles/from-jd", response_model=EmployerRole)
+async def create_role_from_jd(
+    body: CreateRoleFromJDRequest,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """Story 2: Create a role by pasting an existing JD. Arika parses it in-session."""
+    org = await OrgService().get_org_for_user(user.id)
+    if org is None:
+        raise HTTPException(status_code=400, detail="No org found")
+    title = body.title or "New role (from JD)"
+    role = await RoleService().create_role(org_id=org.id, user_id=user.id, title=title)
+    # Store raw JD so Arika can parse it during intake (HAS_JD branch)
+    from utils.db_auth import db_auth_manager
+    await (
+        db_auth_manager.supabase
+        .table("employer_roles")
+        .update({"raw_jd": body.raw_jd, "intake_branch": "has_jd"})
+        .eq("id", role.id)
+        .execute()
+    )
+    role.raw_jd = body.raw_jd
+    return role
+
+
+@router.post("/roles/clone/{source_role_id}", response_model=EmployerRole)
+async def clone_role(
+    source_role_id: str,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """Story 2: Clone an existing role — Arika asks 'what's different?'."""
+    org = await OrgService().get_org_for_user(user.id)
+    source = await RoleService().get_role(source_role_id)
+    if source is None or (org and source.org_id != org.id):
+        raise HTTPException(status_code=404, detail="Source role not found")
+    cloned_title = f"{source.title} (copy)"
+    new_role = await RoleService().create_role(org_id=org.id, user_id=user.id, title=cloned_title)
+    # Copy enriched_jd from source so Arika has context (RETURNING branch)
+    if source.enriched_jd:
+        from utils.db_auth import db_auth_manager
+        await (
+            db_auth_manager.supabase
+            .table("employer_roles")
+            .update({
+                "enriched_jd": source.enriched_jd.model_dump(),
+                "source_role_id": source_role_id,
+                "intake_branch": "returning",
+            })
+            .eq("id", new_role.id)
+            .execute()
+        )
+    logger.info("ROLE_CLONED source=%s new=%s", source_role_id[:8], new_role.id[:8])
+    return new_role
+
+
 @router.get("/roles", response_model=list[EmployerRole])
 async def list_roles(user: AuthenticatedUser = Depends(require_employer)):
     org = await OrgService().get_org_for_user(user.id)
