@@ -1472,12 +1472,12 @@ class TestClassifyJobWithStructuredKeys:
         )
         assert match_class == MatchClass.ROLE
 
-    def test_no_role_match_with_skills_fallback(self):
-        """No role match via keys, but has skills → SKILLS class."""
-        job = {"title": "Backend Developer", "tags": ["python", "django"]}
+    def test_no_role_match_with_skills_same_family(self):
+        """No role match via keys, but skills + same profession family → SKILLS class."""
+        job = {"title": "Brand Manager", "tags": ["marketing", "strategy"]}
         match_class, reason = classify_job(
-            job=job, target_role=None, user_skills=["python", "django"],
-            target_role_keys=["product_manager"],
+            job=job, target_role=None, user_skills=["marketing", "strategy"],
+            target_role_keys=["marketing_manager"],
         )
         assert match_class == MatchClass.SKILLS
 
@@ -1516,3 +1516,66 @@ class TestStructuredKeysParityWithRawString:
         keys_result = is_role_match(job_title, "", target_role_keys=role_keys)
         assert raw_result == expected, f"Raw path mismatch for '{job_title}' vs '{raw_role}'"
         assert keys_result == expected, f"Keys path mismatch for '{job_title}' vs {role_keys}"
+
+
+class TestProfessionAdjacencyGate:
+    """Tier B requires skill overlap AND profession adjacency (same ISCO family)."""
+
+    def test_same_family_allowed(self):
+        """Brand Manager (1221) is adjacent to Marketing Manager (1221) → Tier B."""
+        job = {"title": "Brand Manager", "extracted_skills": ["marketing", "strategy"]}
+        mc, _ = classify_job(
+            job=job, target_role="Marketing Manager",
+            user_skills=["marketing", "strategy"],
+            target_role_keys=["marketing_manager"],
+        )
+        assert mc == MatchClass.SKILLS
+
+    def test_cross_track_allowed(self):
+        """Growth Hacker (2431) is cross-track compatible with Marketing Manager (1221)."""
+        job = {"title": "Growth Hacker", "extracted_skills": ["marketing", "analytics"]}
+        mc, _ = classify_job(
+            job=job, target_role="Marketing Manager",
+            user_skills=["marketing", "analytics"],
+            target_role_keys=["marketing_manager"],
+        )
+        assert mc == MatchClass.SKILLS
+
+    def test_different_family_denied(self):
+        """Software Engineer (2512) is NOT adjacent to Marketing Manager (1221) → NONE."""
+        job = {"title": "Software Engineer", "extracted_skills": ["strategy", "analytics"]}
+        mc, _ = classify_job(
+            job=job, target_role="Marketing Manager",
+            user_skills=["strategy", "analytics"],
+            target_role_keys=["marketing_manager"],
+        )
+        assert mc == MatchClass.NONE
+
+    def test_trader_denied_for_marketing(self):
+        """Sales Trader / Commodity Trader should NOT get Tier B for Marketing Director."""
+        job = {"title": "Commodity Trader", "extracted_skills": ["market analysis", "risk management"]}
+        mc, _ = classify_job(
+            job=job, target_role="Marketing Director",
+            user_skills=["market analysis", "risk management"],
+            target_role_keys=["marketing_manager"],
+        )
+        assert mc == MatchClass.NONE
+
+    def test_no_target_role_skips_gate(self):
+        """When no target role is set, profession gate is skipped → Tier B allowed."""
+        job = {"title": "Sales Trader", "extracted_skills": ["python", "analytics"]}
+        mc, _ = classify_job(
+            job=job, target_role=None, user_skills=["python", "analytics"],
+            target_role_keys=None,
+        )
+        assert mc == MatchClass.SKILLS
+
+    def test_unresolvable_job_title_denied(self):
+        """Job title that can't be resolved to any profession → denied Tier B."""
+        job = {"title": "Xyzzy Flurbo Specialist", "extracted_skills": ["marketing", "strategy"]}
+        mc, _ = classify_job(
+            job=job, target_role="Marketing Manager",
+            user_skills=["marketing", "strategy"],
+            target_role_keys=["marketing_manager"],
+        )
+        assert mc == MatchClass.NONE

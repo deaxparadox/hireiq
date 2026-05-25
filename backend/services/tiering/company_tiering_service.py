@@ -134,6 +134,115 @@ def is_role_match(
     return any(_match_role_with_ontology(part, job_title, thread_id) for part in parts)
 
 
+# ---------------------------------------------------------------------------
+# Profession adjacency gate for Tier B
+# ---------------------------------------------------------------------------
+# ISCO 2-digit groups that represent the same business domain across
+# the manager (1xxx) and professional (2xxx) / technician (3xxx) tracks.
+_ISCO_CROSS_TRACK = {
+    frozenset({"12", "24"}),  # Commercial managers ↔ Business professionals
+    frozenset({"13", "21"}),  # Production managers ↔ Engineering professionals
+    frozenset({"13", "31"}),  # Production managers ↔ Engineering technicians
+    frozenset({"25", "35"}),  # ICT professionals ↔ ICT technicians
+    frozenset({"11", "12"}),  # Chief executives ↔ Administrative managers
+    frozenset({"22", "32"}),  # Health professionals ↔ Health technicians
+}
+
+
+def _get_isco_prefix(profession_key: str) -> Optional[str]:
+    """Return the 2-digit ISCO prefix for a profession ontology key, or None."""
+    try:
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+        if not cache or not cache.is_loaded():
+            return None
+        entry = cache.profession_taxonomy.get("professions", {}).get(profession_key)
+        if entry:
+            code = entry.get("isco_code", "")
+            return code[:2] if len(code) >= 2 else None
+    except (ImportError, AttributeError, RuntimeError):
+        pass
+    return None
+
+
+def _resolve_job_to_profession_key(job_title: str) -> Optional[str]:
+    """Try to resolve a free-text job title to an ontology profession key."""
+    try:
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+        if not cache or not cache.is_loaded():
+            return None
+        result = cache.lookup_term(job_title, "profession")
+        if result and result.get("key"):
+            return result["key"]
+    except (ImportError, AttributeError, RuntimeError):
+        pass
+    return None
+
+
+def is_profession_adjacent(
+    job_title: str,
+    target_role_keys: Optional[List[str]],
+    target_role: Optional[str] = None,
+) -> bool:
+    """
+    Check if a job title is in the same profession family as the target role.
+
+    Uses ISCO 2-digit codes: same group OR compatible cross-track pair
+    (e.g., marketing managers 12xx ↔ marketing professionals 24xx).
+
+    Returns True if adjacent, False if not (or if either side can't be resolved).
+    When target_role_keys is empty/None and target_role is empty, returns True
+    (no gate to apply).
+    """
+    # No target role → skip the gate entirely
+    if not target_role_keys and not target_role:
+        return True
+
+    # Resolve job title to profession key → ISCO prefix
+    job_prof_key = _resolve_job_to_profession_key(job_title)
+    if not job_prof_key:
+        return False  # Can't identify the job's profession → deny
+
+    job_isco = _get_isco_prefix(job_prof_key)
+    if not job_isco:
+        return False
+
+    # Collect ISCO prefixes for all target role keys
+    target_iscos: Set[str] = set()
+    if target_role_keys:
+        for key in target_role_keys:
+            prefix = _get_isco_prefix(key)
+            if prefix:
+                target_iscos.add(prefix)
+
+    # Fallback: resolve raw target_role string
+    if not target_iscos and target_role:
+        for part in target_role.split(","):
+            part = part.strip()
+            if not part:
+                continue
+            resolved_key = _resolve_job_to_profession_key(part)
+            if resolved_key:
+                prefix = _get_isco_prefix(resolved_key)
+                if prefix:
+                    target_iscos.add(prefix)
+
+    if not target_iscos:
+        return True  # Can't resolve target role → skip gate (don't block)
+
+    # Check: same 2-digit ISCO group
+    if job_isco in target_iscos:
+        return True
+
+    # Check: compatible cross-track pair
+    for t_isco in target_iscos:
+        if frozenset({job_isco, t_isco}) in _ISCO_CROSS_TRACK:
+            return True
+
+    return False
+
+
 def get_adjacent_skills(skill: str) -> Dict[str, Any]:
     """
     Get adjacent/related skills from the ontology.
@@ -358,11 +467,22 @@ def classify_job(
         return MatchClass.ROLE, f"Matches your target role: {target_role or 'target role'}"
 
     # Priority 2: Skills match (no role) → Tier B
-    # Use adjacency-aware matching (SC-1: prefer extracted_skills over tags)
+    # Gate: skill overlap AND profession adjacency (same ISCO family)
     job_skills = job.get("extracted_skills") or job.get("tags") or []
     if job_skills and user_skills:
         match_result = compute_skill_match_score(user_skills, job_skills)
         if match_result["score"] >= 1:
+            # Profession adjacency gate: job must be in the same business
+            # function as target role.  Without this, a Sales Trader with
+            # overlapping "Market Analysis" skill gets Tier B for a
+            # Marketing Director — misleading.
+            if not is_profession_adjacent(job_title, target_role_keys, target_role):
+                logger.debug(
+                    "[%s] Tier B denied for '%s': skills overlap but different profession family",
+                    thread_id, job_title,
+                )
+                return MatchClass.NONE, ""
+
             # Build reason string with exact and adjacent matches
             skills_parts = []
             if match_result["exact_matches"]:
