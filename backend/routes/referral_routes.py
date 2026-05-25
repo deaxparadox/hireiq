@@ -53,12 +53,12 @@ async def referral_click(
 
     svc = get_referral_service()
 
-    if not svc.code_exists(code):
+    if not await svc.code_exists(code):
         # Redirect anyway — don't leak code validity
         return RedirectResponse(url=settings.frontend_url, status_code=302)
 
     ip = request.client.host if request and request.client else None
-    svc.log_click(code, ip)
+    await svc.log_click(code, ip)
     logger.info("REFERRAL_CLICK code=%s", code)
 
     landing_url = f"{settings.frontend_url.rstrip('/')}?ref={code}"
@@ -78,10 +78,10 @@ async def convert_referral(
     from services.referral import get_referral_service
 
     svc = get_referral_service()
-    if not svc.code_exists(body.code):
+    if not await svc.code_exists(body.code):
         raise HTTPException(status_code=404, detail="Referral code not found")
 
-    success = svc.convert(code=body.code, referred_user_id=current_user.id)
+    success = await svc.convert(code=body.code, referred_user_id=current_user.id)
     return {"converted": success}
 
 
@@ -93,5 +93,5 @@ async def convert_referral(
 async def referral_stats(current_user=Depends(require_auth)):
     from services.referral import get_referral_service
 
-    stats = get_referral_service().get_stats(current_user.id)
+    stats = await get_referral_service().get_stats(current_user.id)
     return stats

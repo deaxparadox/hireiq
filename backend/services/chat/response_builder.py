@@ -41,7 +41,7 @@ async def build_chat_response(
     search_summary = {
         "role": search_context.get("target_role"),
         "industry": search_context.get("target_industry"),
-        "location": search_context.get("target_location"),
+        "location": search_context.get("location") or search_context.get("target_location"),
         "count": len(frontend_companies),
     }
 
@@ -122,7 +122,7 @@ def _build_response_prompt(
     count = len(companies)
     role = search_context.get("target_role")
     industry = search_context.get("target_industry")
-    location = search_context.get("target_location")
+    location = search_context.get("location") or search_context.get("target_location")
 
     company_summaries: List[str] = []
     for c in companies[:5]:
@@ -161,7 +161,7 @@ def _no_results_message(search_context: Dict[str, Any]) -> str:
     """
     role = search_context.get("target_role", "")
     industry = search_context.get("target_industry", "")
-    location = search_context.get("location") or search_context.get("target_location") or "Netherlands"
+    location = search_context.get("location") or search_context.get("location") or search_context.get("target_location") or "Netherlands"
 
     if role and industry:
         return (
@@ -195,7 +195,7 @@ def _fallback_response(
 ) -> str:
     industry = search_context.get("target_industry")
     role = search_context.get("target_role")
-    location = search_context.get("target_location")
+    location = search_context.get("location") or search_context.get("target_location")
     descriptor = industry or role or "matching"
     return f"Found {len(companies)} {descriptor} companies in {location or 'the Netherlands'}."
 
@@ -260,7 +260,7 @@ def build_panel_data(
     search_summary = {
         "role": search_context.get("target_role"),
         "industry": search_context.get("target_industry"),
-        "location": search_context.get("target_location"),
+        "location": search_context.get("location") or search_context.get("target_location"),
         "count": len(frontend_companies),
     }
     return {

@@ -10,7 +10,6 @@ Contains 5 endpoints:
 - POST /api/jobs/connect-engage - Generate networking guidance
 """
 
-import asyncio
 import logging
 from typing import Any, Dict, List, Optional
 
@@ -1044,19 +1043,16 @@ You will follow the logic demonstrated in the example below to map the user's ta
                 try:
                     if use_new_client:
                         # Use new official Google genai client
-                        response = await asyncio.to_thread(
-                            client.models.generate_content,
+                        response = await client.aio.models.generate_content(
                             model=settings.llm_model,
                             contents=prompt,
-                            config=config,
+                            config=config
                         )
                         guidance_text = response.text
                         logger.info(f"✅ Grounded search successful using new client for networking guidance")
                     else:
                         # Use legacy GenerativeModel approach
-                        response = await asyncio.to_thread(
-                            model.generate_content, prompt
-                        )
+                        response = await model.generate_content_async(prompt)
                         guidance_text = response.text
                         logger.info(f"✅ Grounded search successful using legacy model for networking guidance")
 

@@ -1109,7 +1109,8 @@ class ContactService:
                 "expires_at": (datetime.now(timezone.utc) + timedelta(hours=24)).isoformat(),
             }
 
-            # Add fetch timestamp
+            # Add fetch timestamp and cache expiry
+            insert_data["expires_at"] = (datetime.now(timezone.utc) + timedelta(days=7)).isoformat()
             if source_provider == "apollo":
                 insert_data["apollo_fetched_at"] = datetime.now(timezone.utc).isoformat()
             elif source_provider == "prospeo":
