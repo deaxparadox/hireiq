@@ -30,6 +30,7 @@ from core.ontology_cache import get_ontology_cache
 from services.search.normalized_context import NormalizedContext
 from services.search.industry_expansion import expand_for_search
 from graph.components.search.utils import get_supabase_client
+from utils.sql import escape_ilike
 
 logger = logging.getLogger(__name__)
 
@@ -38,10 +39,15 @@ logger = logging.getLogger(__name__)
 
 
 def _sanitize_ilike(term: str) -> str:
-    """Strip chars that break PostgREST ILIKE filters."""
+    """Escape ILIKE wildcards and strip PostgREST syntax chars.
+
+    Uses escape_ilike() to backslash-escape %, _, and \\ (ILIKE wildcards),
+    then strips (, ), and , which break PostgREST .or_() filter syntax.
+    """
     if not term:
         return ""
-    return term.replace("%", "").replace("(", "").replace(")", "").replace(",", "")
+    escaped = escape_ilike(term)
+    return escaped.replace("(", "").replace(")", "").replace(",", "")
 
 
 _NON_GEOGRAPHIC = frozenset({
@@ -298,7 +304,9 @@ async def _channel_a_industry(
         query = query.or_(ilike_clauses)
 
         for exc_term in (excluded_industry_terms or []):
-            query = query.not_.ilike("industry", f"%{exc_term}%")
+            safe_exc = _sanitize_ilike(exc_term)
+            if safe_exc:
+                query = query.not_.ilike("industry", f"%{safe_exc}%")
 
         result = await query.limit(cap).execute()
         companies = result.data or []
@@ -426,7 +434,9 @@ async def _channel_c_kg_adjacent(
         query = client.table("companies").select("*").or_(ilike_clauses)
 
         for exc_term in (excluded_industry_terms or []):
-            query = query.not_.ilike("industry", f"%{exc_term}%")
+            safe_exc = _sanitize_ilike(exc_term)
+            if safe_exc:
+                query = query.not_.ilike("industry", f"%{safe_exc}%")
 
         result = await query.limit(cap).execute()
         companies = result.data or []

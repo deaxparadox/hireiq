@@ -361,7 +361,7 @@ def _sig_industry_alignment(
     best_score = 0.2
     for target in target_parts:
         if target == company_industry or target in company_industry or company_industry in target:
-            return 1.0, False
+            return 0.9, False
         try:
             from services.search.industry_expansion import expand_for_search
             target_terms = {t.strip().lower() for t in expand_for_search(target, "industry") if t}

@@ -116,7 +116,7 @@ def clear_expansion_cache() -> None:
 
 
 @lru_cache(maxsize=512)
-def expand_for_search(key: str, taxonomy_type: str, cap: int = 50) -> Tuple[str, ...]:
+def expand_for_search(key: str, taxonomy_type: str, cap: int = 25) -> Tuple[str, ...]:
     """
     Unified expansion for retriever ILIKE queries.
 
