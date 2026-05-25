@@ -16,6 +16,9 @@ from services.tiering.company_tiering_service import (
     compute_company_tiers,
     MatchingContext,
     GENERIC_JOB_FALLBACK,
+    is_role_match,
+    classify_job,
+    MatchClass,
 )
 
 # So tier assignment runs: keep all jobs through FactFilterService (patch in tests).
@@ -1308,3 +1311,85 @@ class TestNoDriftGuards:
 
         assert "_assert_tier_contract" in source, \
             "_build_tiered_company must call _assert_tier_contract for runtime enforcement"
+
+
+class TestIsRoleMatchMultiRole:
+    """Tests for multi-role comma-separated target_role in is_role_match."""
+
+    def test_single_role_still_works(self):
+        """Single role (no comma) should work as before."""
+        assert is_role_match("Software Engineer", "software engineer") is True
+        assert is_role_match("Accountant", "software engineer") is False
+
+    def test_multi_role_matches_first(self):
+        """Job matching the first of two distinct roles should return True."""
+        assert is_role_match(
+            "Software Engineer", "software engineer, marketing manager"
+        ) is True
+
+    def test_multi_role_matches_second(self):
+        """Job matching the second of two distinct roles should return True."""
+        assert is_role_match(
+            "Marketing Manager", "software engineer, marketing manager"
+        ) is True
+
+    def test_multi_role_matches_none(self):
+        """Job matching neither role should return False."""
+        assert is_role_match(
+            "Accountant", "software engineer, marketing manager"
+        ) is False
+
+    def test_multi_role_three_roles(self):
+        """Three comma-separated roles — match on any one."""
+        target = "software engineer, marketing manager, data analyst"
+        assert is_role_match("Data Analyst", target) is True
+        assert is_role_match("Software Engineer", target) is True
+        assert is_role_match("Marketing Manager", target) is True
+        assert is_role_match("Product Designer", target) is False
+
+    def test_empty_inputs(self):
+        """Empty or None inputs should return False."""
+        assert is_role_match("", "software engineer") is False
+        assert is_role_match("Engineer", "") is False
+        assert is_role_match("Engineer", None) is False
+        assert is_role_match(None, "engineer") is False
+
+    def test_whitespace_handling(self):
+        """Extra whitespace around comma-separated parts should be trimmed."""
+        assert is_role_match(
+            "Marketing Manager", "software engineer ,  marketing manager  , data analyst"
+        ) is True
+
+
+class TestClassifyJobMultiRole:
+    """Tests for classify_job with multi-role target_role."""
+
+    def test_tier_a_with_multi_role_first_match(self):
+        """Job matching first role gets Tier A (ROLE class)."""
+        job = {"title": "Software Engineer", "tags": []}
+        match_class, reason = classify_job(
+            job=job,
+            target_role="software engineer, marketing manager",
+            user_skills=[],
+        )
+        assert match_class == MatchClass.ROLE
+
+    def test_tier_a_with_multi_role_second_match(self):
+        """Job matching second role gets Tier A (ROLE class)."""
+        job = {"title": "Marketing Manager", "tags": []}
+        match_class, reason = classify_job(
+            job=job,
+            target_role="software engineer, marketing manager",
+            user_skills=[],
+        )
+        assert match_class == MatchClass.ROLE
+
+    def test_no_match_falls_through(self):
+        """Job matching no role and no skills gets NONE class."""
+        job = {"title": "Accountant", "tags": []}
+        match_class, _ = classify_job(
+            job=job,
+            target_role="software engineer, marketing manager",
+            user_skills=[],
+        )
+        assert match_class == MatchClass.NONE

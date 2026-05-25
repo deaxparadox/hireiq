@@ -96,19 +96,25 @@ def is_role_match(job_title: str, target_role: str, thread_id: str = "unknown") 
     - "Quality Engineer" matches "QA Engineer", "Test Engineer", "SDET"
     - Does NOT match "Backend Engineer", "Android Engineer"
 
+    Multi-role: comma-separated roles use OR semantics — a job matching
+    ANY of the listed roles qualifies. Consistent with how
+    _sig_industry_alignment splits comma-separated industries.
+
     Args:
         job_title: The job's title
-        target_role: User's target role from profile
+        target_role: User's target role(s) from profile (may be comma-separated)
         thread_id: For logging
 
     Returns:
-        True if job title semantically matches target role
+        True if job title semantically matches any target role
     """
     if not job_title or not target_role:
         return False
 
-    # Use existing ontology-based matching (already does semantic synonyms)
-    return _match_role_with_ontology(target_role, job_title, thread_id)
+    # Split comma-separated roles and check each independently (OR semantics).
+    # _match_role_with_ontology handles single-role matching via ontology.
+    parts = [p.strip() for p in target_role.split(",") if p.strip()]
+    return any(_match_role_with_ontology(part, job_title, thread_id) for part in parts)
 
 
 def get_adjacent_skills(skill: str) -> Dict[str, Any]:
