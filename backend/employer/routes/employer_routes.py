@@ -121,6 +121,46 @@ async def employer_me(user: AuthenticatedUser = Depends(require_employer)):
     }
 
 
+@router.get("/org/profile", response_model=EmployerOrg)
+async def get_org_profile(user: AuthenticatedUser = Depends(require_employer)):
+    """GET /api/employer/org/profile — Story 1 spec endpoint."""
+    org = await OrgService().get_org_for_user(user.id)
+    if org is None:
+        raise HTTPException(status_code=404, detail="Org not found")
+    return org
+
+
+@router.put("/org/profile", response_model=EmployerOrg)
+async def update_org_profile(
+    body: dict,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """PUT /api/employer/org/profile — Story 1 spec endpoint."""
+    from utils.db_auth import db_auth_manager
+    org = await OrgService().get_org_for_user(user.id)
+    if org is None:
+        raise HTTPException(status_code=404, detail="Org not found")
+
+    allowed = {"name", "domain", "industry", "company_size", "website",
+               "logo_url", "location", "contact_email", "culture_signals"}
+    update_data = {k: v for k, v in body.items() if k in allowed}
+    if not update_data:
+        raise HTTPException(status_code=400, detail="No valid fields to update")
+
+    result = await (
+        db_auth_manager.supabase
+        .table("employer_orgs")
+        .update(update_data)
+        .eq("id", org.id)
+        .execute()
+    )
+    if not result.data:
+        raise HTTPException(status_code=500, detail="Update failed")
+
+    updated = await OrgService().get_org_for_user(user.id)
+    return updated
+
+
 # ---------------------------------------------------------------------------
 # Role endpoints
 # ---------------------------------------------------------------------------
