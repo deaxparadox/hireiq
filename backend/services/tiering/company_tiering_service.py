@@ -85,7 +85,13 @@ class MatchClass(Enum):
     NONE = "none"           # No match - job doesn't contribute to tier
 
 
-def is_role_match(job_title: str, target_role: str, thread_id: str = "unknown") -> bool:
+def is_role_match(
+    job_title: str,
+    target_role: str,
+    thread_id: str = "unknown",
+    *,
+    target_role_keys: Optional[List[str]] = None,
+) -> bool:
     """
     Determine if job title matches user's target role via ontology.
 
@@ -104,15 +110,26 @@ def is_role_match(job_title: str, target_role: str, thread_id: str = "unknown") 
         job_title: The job's title
         target_role: User's target role(s) from profile (may be comma-separated)
         thread_id: For logging
+        target_role_keys: Pre-resolved ontology keys from L1 normalization.
+                          When provided, iterates over keys directly (no comma-split)
+                          and passes each to _match_role_with_ontology(role_key=...).
 
     Returns:
         True if job title semantically matches any target role
     """
-    if not job_title or not target_role:
+    if not job_title or (not target_role and not target_role_keys):
         return False
 
-    # Split comma-separated roles and check each independently (OR semantics).
-    # _match_role_with_ontology handles single-role matching via ontology.
+    # Structured path: iterate over pre-resolved keys (no comma-split needed)
+    if target_role_keys:
+        return any(
+            _match_role_with_ontology(
+                target_role or "", job_title, thread_id, role_key=key
+            )
+            for key in target_role_keys
+        )
+
+    # Fallback: comma-split raw string (backward compat)
     parts = [p.strip() for p in target_role.split(",") if p.strip()]
     return any(_match_role_with_ontology(part, job_title, thread_id) for part in parts)
 
@@ -308,7 +325,9 @@ def classify_job(
     job: Dict[str, Any],
     target_role: Optional[str],
     user_skills: List[str],
-    thread_id: str = "unknown"
+    thread_id: str = "unknown",
+    *,
+    target_role_keys: Optional[List[str]] = None,
 ) -> Tuple[MatchClass, str]:
     """
     Classify a single job into exactly ONE eligibility class.
@@ -323,6 +342,8 @@ def classify_job(
         target_role: User's target role (can be None)
         user_skills: User's skills list
         thread_id: For logging
+        target_role_keys: Pre-resolved ontology keys from L1 normalization.
+                          Passed through to is_role_match() to skip redundant lookups.
 
     Returns:
         Tuple of (MatchClass, human-readable match reason)
@@ -330,8 +351,11 @@ def classify_job(
     job_title = job.get("title", "")
 
     # Priority 1: Role match → Tier A
-    if target_role and is_role_match(job_title, target_role, thread_id):
-        return MatchClass.ROLE, f"Matches your target role: {target_role}"
+    if (target_role or target_role_keys) and is_role_match(
+        job_title, target_role or "", thread_id,
+        target_role_keys=target_role_keys,
+    ):
+        return MatchClass.ROLE, f"Matches your target role: {target_role or 'target role'}"
 
     # Priority 2: Skills match (no role) → Tier B
     # Use adjacency-aware matching (SC-1: prefer extracted_skills over tags)

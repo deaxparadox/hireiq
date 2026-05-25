@@ -9,7 +9,8 @@ from services.search.job_matching_service import (
     extract_keywords,
     find_keyword_matches,
     compute_job_relevance_reason,
-    compute_batch_relevance_reasons
+    compute_batch_relevance_reasons,
+    _match_role_with_ontology,
 )
 
 
@@ -334,3 +335,35 @@ class TestEdgeCases:
         job = {"title": None, "requirements": None, "description": None}
         reason = compute_job_relevance_reason(job=job, origin=None, search_context=None, user_profile=None)
         assert isinstance(reason, str)
+
+
+class TestMatchRoleWithOntologyRoleKey:
+    """Tests for _match_role_with_ontology with pre-resolved role_key parameter."""
+
+    def test_role_key_skips_lookup(self):
+        """When role_key is provided, should use ontology expansion directly."""
+        result = _match_role_with_ontology(
+            "", "Software Engineer", role_key="software_engineer"
+        )
+        assert result is True
+
+    def test_role_key_none_uses_raw_text(self):
+        """When role_key=None, should fall back to raw text lookup."""
+        result = _match_role_with_ontology(
+            "Software Engineer", "Software Engineer", role_key=None
+        )
+        assert result is True
+
+    def test_role_key_no_match(self):
+        """Role key that doesn't match the job title should return False."""
+        result = _match_role_with_ontology(
+            "", "Product Designer", role_key="software_engineer"
+        )
+        assert result is False
+
+    def test_role_key_with_empty_target_role(self):
+        """Empty target_role but valid role_key should still match via expansion."""
+        result = _match_role_with_ontology(
+            "", "Data Analyst", role_key="data_analyst"
+        )
+        assert result is True

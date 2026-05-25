@@ -61,7 +61,13 @@ STOPWORDS: Set[str] = {
 # Uses profession ontology + boundary-aware regex for precision.
 # ============================================================================
 
-def _match_role_with_ontology(target_role: str, job_title: str, thread_id: str = "unknown") -> bool:
+def _match_role_with_ontology(
+    target_role: str,
+    job_title: str,
+    thread_id: str = "unknown",
+    *,
+    role_key: Optional[str] = None,
+) -> bool:
     """
     Match job title against role using profession ontology synonyms.
 
@@ -81,18 +87,20 @@ def _match_role_with_ontology(target_role: str, job_title: str, thread_id: str =
         target_role: User's target role (e.g., "Quality Engineer")
         job_title: Job title to match against
         thread_id: For logging
+        role_key: Pre-resolved ontology key from L1 normalization.
+                  When provided, skips redundant cache.lookup_term() call.
 
     Returns:
         True if job title semantically matches the target role
     """
-    if not target_role or not job_title:
+    if not job_title or (not target_role and not role_key):
         return False
 
     job_title_lower = job_title.lower()
-    target_role_lower = target_role.lower()
+    target_role_lower = target_role.lower() if target_role else ""
 
-    # Fast path: exact role match
-    if target_role_lower in job_title_lower:
+    # Fast path: exact role match (skip when target_role is empty but role_key is set)
+    if target_role_lower and target_role_lower in job_title_lower:
         return True
 
     # QA/Testing role synonyms - hardcoded because ontology may be incomplete
@@ -125,15 +133,30 @@ def _match_role_with_ontology(target_role: str, job_title: str, thread_id: str =
     # "Investment Banking Analyst") that aren't in the synonym map.
     try:
         from services.search.industry_expansion import expand_for_search
-        from core.ontology_cache import get_cache
 
-        cache = get_cache()
-        result = cache.lookup_term(target_role, "profession")
+        effective_key = role_key  # Pre-resolved by L1, skip lookup
+        synonyms_for_short_check: List[str] = []
 
-        if result and result.get("key"):
+        if effective_key:
+            # Direct taxonomy access — no lookup_term needed
+            from core.ontology_cache import get_ontology_cache
+            cache = get_ontology_cache()
+            professions = cache.profession_taxonomy.get("professions", {})
+            entry = professions.get(effective_key, {})
+            synonyms_for_short_check = entry.get("synonyms", [])
+        else:
+            # Fallback: resolve key from raw text (backward compat)
+            from core.ontology_cache import get_cache
+            cache = get_cache()
+            result = cache.lookup_term(target_role, "profession")
+            if result and result.get("key"):
+                effective_key = result["key"]
+                synonyms_for_short_check = result.get("synonyms", [])
+
+        if effective_key:
             # expand_for_search uses the taxonomy entry directly and returns
             # canonical + db_labels + synonyms (skipping terms < 4 chars)
-            expanded = expand_for_search(result["key"], "profession")
+            expanded = expand_for_search(effective_key, "profession")
             for term in expanded:
                 if not term:
                     continue
@@ -145,7 +168,7 @@ def _match_role_with_ontology(target_role: str, job_title: str, thread_id: str =
 
             # Also check short synonyms (< 4 chars) that expand_for_search skips
             # e.g., "PM", "QE", "SWE" — these are valid role abbreviations
-            for syn in result.get("synonyms", []):
+            for syn in synonyms_for_short_check:
                 if not syn or len(syn) < 2:
                     continue
                 syn_lower = syn.lower()
@@ -161,9 +184,10 @@ def _match_role_with_ontology(target_role: str, job_title: str, thread_id: str =
 
     # Fallback: boundary-aware exact phrase match (no word splitting!)
     # Use regex \b to ensure we match whole phrases, not substrings
-    pattern = r'\b' + re.escape(target_role_lower) + r'\b'
-    if re.search(pattern, job_title_lower):
-        return True
+    if target_role_lower:
+        pattern = r'\b' + re.escape(target_role_lower) + r'\b'
+        if re.search(pattern, job_title_lower):
+            return True
 
     # For non-QA roles, don't do word-splitting fallback
     # This prevents "engineer" from matching everything

@@ -617,6 +617,15 @@ async def rank_and_filter(
     internal_profile = _build_user_profile(ctx)
     user_for_filtering = _build_user_for_filtering(ctx)
     target_role = ctx.role.value if ctx.role else None
+
+    # Extract pre-resolved ontology keys from L1 normalization
+    target_role_keys = ctx.normalized_keys.get("target_role_keys") or []
+    if not target_role_keys:
+        single = ctx.normalized_keys.get("target_role")
+        if single:
+            target_role_keys = [single]
+    target_role_keys = target_role_keys or None  # None = use fallback path
+
     # Skills: prefer ctx.skills (from normalizer), fallback to user_profile.resume_skills
     user_skills = internal_profile.get("resume_skills") or []
     if not user_skills and user_profile:
@@ -723,6 +732,7 @@ async def rank_and_filter(
             match_class, match_reason = classify_job(
                 job=job, target_role=target_role,
                 user_skills=user_skills, thread_id=thread_id,
+                target_role_keys=target_role_keys,
             )
             job["_match_class"] = match_class.value
             job["_match_reason"] = match_reason

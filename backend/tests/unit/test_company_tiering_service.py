@@ -1393,3 +1393,112 @@ class TestClassifyJobMultiRole:
             user_skills=[],
         )
         assert match_class == MatchClass.NONE
+
+
+class TestIsRoleMatchWithStructuredKeys:
+    """Tests for is_role_match with pre-resolved target_role_keys from L1."""
+
+    def test_single_key_matches(self):
+        """Single structured key should match via ontology expansion."""
+        assert is_role_match(
+            "Software Engineer", "",
+            target_role_keys=["software_engineer"],
+        ) is True
+
+    def test_multi_key_or_semantics(self):
+        """Multiple keys use OR semantics — match on any key."""
+        assert is_role_match(
+            "Data Analyst", "",
+            target_role_keys=["data_analyst", "software_engineer"],
+        ) is True
+
+    def test_no_match_with_keys(self):
+        """Job not matching any key should return False."""
+        assert is_role_match(
+            "Product Designer", "",
+            target_role_keys=["software_engineer"],
+        ) is False
+
+    def test_keys_none_falls_back_to_raw(self):
+        """When target_role_keys=None, fallback to raw string path."""
+        assert is_role_match(
+            "Software Engineer", "Software Engineer",
+            target_role_keys=None,
+        ) is True
+
+    def test_empty_keys_list_falls_back(self):
+        """Empty keys list should still fall back to raw string path."""
+        assert is_role_match(
+            "Software Engineer", "Software Engineer",
+            target_role_keys=[],
+        ) is True
+
+    def test_keys_with_empty_raw_role(self):
+        """Keys provided but raw target_role is empty — should still match."""
+        assert is_role_match(
+            "Software Engineer", "",
+            target_role_keys=["software_engineer"],
+        ) is True
+
+    def test_both_empty_returns_false(self):
+        """No raw role and no keys should return False."""
+        assert is_role_match("Software Engineer", "", target_role_keys=None) is False
+        assert is_role_match("Software Engineer", "") is False
+
+
+class TestClassifyJobWithStructuredKeys:
+    """Tests for classify_job with target_role_keys parameter."""
+
+    def test_role_match_via_keys(self):
+        """Job matching via structured keys gets ROLE class (Tier A)."""
+        job = {"title": "Software Engineer", "tags": []}
+        match_class, reason = classify_job(
+            job=job, target_role=None, user_skills=[],
+            target_role_keys=["software_engineer"],
+        )
+        assert match_class == MatchClass.ROLE
+
+    def test_no_role_match_with_skills_fallback(self):
+        """No role match via keys, but has skills → SKILLS class."""
+        job = {"title": "Backend Developer", "tags": ["python", "django"]}
+        match_class, reason = classify_job(
+            job=job, target_role=None, user_skills=["python", "django"],
+            target_role_keys=["product_manager"],
+        )
+        assert match_class == MatchClass.SKILLS
+
+    def test_keys_none_uses_raw_target_role(self):
+        """When keys=None, falls back to raw target_role string."""
+        job = {"title": "Software Engineer", "tags": []}
+        match_class, reason = classify_job(
+            job=job, target_role="Software Engineer", user_skills=[],
+            target_role_keys=None,
+        )
+        assert match_class == MatchClass.ROLE
+
+    def test_keys_and_raw_role_both_none(self):
+        """No keys and no raw role — should skip role check entirely."""
+        job = {"title": "Software Engineer", "tags": ["python"]}
+        match_class, _ = classify_job(
+            job=job, target_role=None, user_skills=["python"],
+            target_role_keys=None,
+        )
+        assert match_class == MatchClass.SKILLS
+
+
+class TestStructuredKeysParityWithRawString:
+    """Parity tests: structured keys path produces same results as raw string path."""
+
+    @pytest.mark.parametrize("job_title,raw_role,role_keys,expected", [
+        ("Software Engineer", "software engineer", ["software_engineer"], True),
+        ("Data Analyst", "data analyst", ["data_analyst"], True),
+        ("Marketing Manager", "marketing manager", ["marketing_manager"], True),
+        ("Accountant", "software engineer", ["software_engineer"], False),
+        ("Product Designer", "data analyst", ["data_analyst"], False),
+    ])
+    def test_parity_single_role(self, job_title, raw_role, role_keys, expected):
+        """Single role: raw string and structured key should agree."""
+        raw_result = is_role_match(job_title, raw_role)
+        keys_result = is_role_match(job_title, "", target_role_keys=role_keys)
+        assert raw_result == expected, f"Raw path mismatch for '{job_title}' vs '{raw_role}'"
+        assert keys_result == expected, f"Keys path mismatch for '{job_title}' vs {role_keys}"
