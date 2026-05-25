@@ -309,14 +309,49 @@ def _sig_hiring_activity(company: Dict) -> float:
 
 def _sig_industry_alignment(
     company: Dict, user_profile: Dict,
+    *, target_industry_keys: Optional[List[str]] = None,
 ) -> Tuple[float, bool]:
     """Score how well the company's industry matches the user's target industry."""
-    target_raw = (user_profile.get("target_industry") or "").strip().lower()
-    if not target_raw:
-        return 0.5, True
-
     company_industry = (company.get("industry") or "").strip().lower()
     if not company_industry:
+        return 0.5, True
+
+    # ── Structured keys path (from L1 normalizer) ──
+    if target_industry_keys:
+        from services.search.industry_expansion import expand_for_search
+        all_target_terms: Set[str] = set()
+        for key in target_industry_keys:
+            for t in expand_for_search(key, "industry"):
+                if t:
+                    all_target_terms.add(t.strip().lower())
+        if not all_target_terms:
+            logger.warning(
+                "target_industry_keys %s produced no expansion terms, falling back to raw string",
+                target_industry_keys,
+            )
+        else:
+            if company_industry in all_target_terms:
+                return 0.9, False
+
+            company_terms = {t.strip().lower() for t in expand_for_search(company_industry, "industry") if t}
+            if not company_terms:
+                company_terms = {company_industry}
+
+            if all_target_terms & company_terms:
+                return 0.8, False
+
+            company_cats = company.get("categories") or []
+            if isinstance(company_cats, (list, tuple)):
+                for cat in company_cats:
+                    cat_lower = str(cat).strip().lower()
+                    if any(cat_lower in t or t in cat_lower for t in all_target_terms):
+                        return 0.7, False
+
+            return 0.2, False
+
+    # ── Raw string path (fallback) ──
+    target_raw = (user_profile.get("target_industry") or "").strip().lower()
+    if not target_raw:
         return 0.5, True
 
     target_parts = [p.strip() for p in target_raw.split(",") if p.strip()]
@@ -329,9 +364,6 @@ def _sig_industry_alignment(
             return 1.0, False
         try:
             from services.search.industry_expansion import expand_for_search
-            # Use expand_for_search — same function the retriever uses for ILIKE.
-            # This ensures companies retrieved by L2 score well in L3.
-            # expand_for_search returns: canonical + parent + db_labels + synonyms + siblings + children.
             target_terms = {t.strip().lower() for t in expand_for_search(target, "industry") if t}
             if not target_terms:
                 target_terms = {target}
@@ -463,6 +495,7 @@ def _score_company(
     user_profile: Dict,
     user_skill_terms: Set[str],
     skills_from_different_role: bool = False,
+    *, target_industry_keys: Optional[List[str]] = None,
 ) -> int:
     """Score a company within its bucket using per-bucket weighted signals. Returns 0-100."""
     weights = BUCKET_WEIGHTS.get(tier, BUCKET_WEIGHTS["C"])
@@ -491,7 +524,7 @@ def _score_company(
         signals["hiring_activity"] = _sig_hiring_activity(company)
 
     if "industry_alignment" in weights:
-        ia, _ = _sig_industry_alignment(company, user_profile)
+        ia, _ = _sig_industry_alignment(company, user_profile, target_industry_keys=target_industry_keys)
         signals["industry_alignment"] = ia
 
     raw = sum(signals.get(k, 0.5) * w for k, w in weights.items())
@@ -625,6 +658,14 @@ async def rank_and_filter(
         if single:
             target_role_keys = [single]
     target_role_keys = target_role_keys or None  # None = use fallback path
+
+    # Extract pre-resolved industry keys from L1 normalization
+    target_industry_keys = ctx.normalized_keys.get("target_industry_keys") or []
+    if not target_industry_keys:
+        single = ctx.normalized_keys.get("target_industry")
+        if single:
+            target_industry_keys = [single]
+    target_industry_keys = target_industry_keys or None
 
     # Skills: prefer ctx.skills (from normalizer), fallback to user_profile.resume_skills
     user_skills = internal_profile.get("resume_skills") or []
@@ -827,6 +868,7 @@ async def rank_and_filter(
         score = _score_company(
             company, best_job, tier, internal_profile,
             user_skill_terms, _skills_from_different_role,
+            target_industry_keys=target_industry_keys,
         )
         company["composite_score"] = score
         company["best_job"] = best_job
@@ -1002,6 +1044,7 @@ def compute_unified_score(
     role_synonyms: Optional[List[str]] = None,
     lmr_favored_industries: Optional[List[str]] = None,
     persona_favored_categories: Optional[List[str]] = None,
+    *, target_industry_keys: Optional[List[str]] = None,
 ) -> Tuple[int, Dict[str, Any]]:
     """Legacy unified composite scorer. Kept for backward-compat with existing tests."""
     deal_breakers = user_profile.get("deal_breakers") or []
@@ -1027,7 +1070,7 @@ def compute_unified_score(
     sk, sk_n = _sig_skill_overlap(best_job, company, skill_terms, skills_from_different_role)
     sal, sal_n = _sig_salary_match(best_job, target_salary)
     sr, sr_n = _sig_seniority_role(best_job, user_profile, profession_key, assessments, role_synonyms=role_synonyms)
-    ia, ia_n = _sig_industry_alignment(company, user_profile)
+    ia, ia_n = _sig_industry_alignment(company, user_profile, target_industry_keys=target_industry_keys)
     lp, lp_n = _sig_location_proximity(company, user_profile)
     ct, ct_n = _sig_company_type(company, user_profile)
 

@@ -306,6 +306,27 @@ async def _execute_core_search_impl(
             normalized_fields = search_input.normalized_fields
             normalized_keys = search_input.normalized_keys or {}
             logger.debug(f"[{thread_id}] Using pre-normalized fields (skip L1): {list(normalized_fields.keys())}")
+
+            if search_input.normalized_context is None:
+                from services.search.normalized_context import NormalizedContext, TaggedField, FieldSource
+                search_input.normalized_context = NormalizedContext(
+                    mode=mode,
+                    thread_id=thread_id,
+                    industry=TaggedField(
+                        value=normalized_fields.get("target_industry"),
+                        source=FieldSource.EXPLICIT if "target_industry" in explicit_fields else FieldSource.PROFILE,
+                    ),
+                    location=TaggedField(
+                        value=normalized_fields.get("location"),
+                        source=FieldSource.EXPLICIT if "location" in explicit_fields else FieldSource.PROFILE,
+                    ),
+                    role=TaggedField(
+                        value=normalized_fields.get("target_role") or normalized_fields.get("current_role"),
+                        source=FieldSource.EXPLICIT if "target_role" in explicit_fields else FieldSource.PROFILE,
+                    ),
+                    normalized_keys=normalized_keys,
+                    explicit_fields=explicit_fields,
+                )
         else:
             # RAW FIELDS path — used by both /chat and /browse
             from services.search.normalizer import normalize as l1_normalize

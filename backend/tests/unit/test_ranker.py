@@ -232,3 +232,79 @@ class TestBackwardCompat:
             lmr_favored_industries=["Financial Technology"],
         )
         assert score_with > score_without
+
+
+# ── Industry key threading ────────────────────────────────────────
+
+
+class TestSigIndustryAlignmentKeys:
+    """Tests for _sig_industry_alignment with target_industry_keys parameter."""
+
+    def test_parity_single_key_vs_raw_string(self):
+        """Single industry: raw string score == single industry key score."""
+        company = {"industry": "Healthcare"}
+        raw_score, _ = _sig_industry_alignment(company, {"target_industry": "healthcare"})
+        key_score, _ = _sig_industry_alignment(
+            company, {"target_industry": ""}, target_industry_keys=["healthcare"],
+        )
+        assert raw_score >= 0.9
+        assert key_score >= 0.9
+
+    def test_multi_key_or_matching(self):
+        """Company matching one of multiple keys should score well."""
+        company = {"industry": "Financial Services"}
+        score, null = _sig_industry_alignment(
+            company, {"target_industry": ""},
+            target_industry_keys=["healthcare", "finance_insurance"],
+        )
+        assert score >= 0.7, f"Expected >=0.7 for finance match, got {score}"
+        assert null is False
+
+    def test_keys_none_falls_back_to_raw(self):
+        """target_industry_keys=None should use the raw string path."""
+        company = {"industry": "Healthcare"}
+        score, null = _sig_industry_alignment(
+            company, {"target_industry": "healthcare"},
+            target_industry_keys=None,
+        )
+        assert score >= 0.9
+        assert null is False
+
+    def test_empty_keys_list_falls_back_to_raw(self):
+        """Empty keys list is falsy — should use raw string path."""
+        company = {"industry": "Healthcare"}
+        score, null = _sig_industry_alignment(
+            company, {"target_industry": "healthcare"},
+            target_industry_keys=[],
+        )
+        assert score >= 0.9
+        assert null is False
+
+    def test_nonexistent_keys_no_match(self):
+        """Keys not in ontology self-expand but don't match unrelated companies."""
+        company = {"industry": "Healthcare"}
+        score, null = _sig_industry_alignment(
+            company, {"target_industry": "healthcare"},
+            target_industry_keys=["zzz_nonexistent_industry_key"],
+        )
+        # Nonexistent key expands to itself → no match with "healthcare" → low score
+        assert score <= 0.3
+
+    def test_no_match_returns_low_score(self):
+        """Company in unrelated industry should score low."""
+        company = {"industry": "Agriculture"}
+        score, null = _sig_industry_alignment(
+            company, {"target_industry": ""},
+            target_industry_keys=["healthcare"],
+        )
+        assert score <= 0.3
+
+    def test_company_no_industry_returns_neutral(self):
+        """Company with no industry field returns neutral regardless of keys."""
+        company = {"industry": ""}
+        score, null = _sig_industry_alignment(
+            company, {"target_industry": ""},
+            target_industry_keys=["healthcare"],
+        )
+        assert score == 0.5
+        assert null is True

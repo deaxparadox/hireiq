@@ -84,13 +84,15 @@ class TestCompanyTieringService:
 
         # Keep all jobs through filter so _get_matching_jobs is called; then mock Tier A
         job = {"id": "job-1", "company_id": "company-uuid-1", "title": "Software Engineer"}
+        batch_data = {"company-uuid-1": [job]}
         with patch("services.filtering.FactFilterService") as MockFact:
             MockFact.return_value.filter.side_effect = _filter_keep_all
-            with patch.object(tiering_service, "_get_matching_jobs", return_value=(1, [job], {"A": [job], "B": []})):
-                result = await tiering_service.compute_company_tiers(
-                    companies=companies,
-                    matching_context=matching_context
-                )
+            with patch.object(tiering_service, "_batch_fetch_jobs", new_callable=AsyncMock, return_value=batch_data):
+                with patch.object(tiering_service, "_get_matching_jobs", return_value=(1, [job], {"A": [job], "B": []})):
+                    result = await tiering_service.compute_company_tiers(
+                        companies=companies,
+                        matching_context=matching_context
+                    )
 
         assert len(result) == 1
         assert result[0]["tier"] == "A"
@@ -214,20 +216,22 @@ class TestCompanyTieringService:
         }
 
         job = {"id": "job-3", "company_id": "company-uuid-3", "title": "Data Engineer"}
+        batch_data = {"company-uuid-3": [job]}
         with patch("services.filtering.FactFilterService") as MockFact:
             MockFact.return_value.filter.side_effect = _filter_keep_all
-            with patch.object(tiering_service, "_get_matching_jobs", side_effect=[
-                (1, [job], {"A": [job], "B": []}),
-                (1, [job], {"A": [], "B": [job]}),
-            ]):
-                chat_result = await tiering_service.compute_company_tiers(
-                    companies=[company.copy()],
-                    matching_context=chat_context
-                )
-                matches_result = await tiering_service.compute_company_tiers(
-                    companies=[company.copy()],
-                    matching_context=matches_context
-                )
+            with patch.object(tiering_service, "_batch_fetch_jobs", new_callable=AsyncMock, return_value=batch_data):
+                with patch.object(tiering_service, "_get_matching_jobs", side_effect=[
+                    (1, [job], {"A": [job], "B": []}),
+                    (1, [job], {"A": [], "B": [job]}),
+                ]):
+                    chat_result = await tiering_service.compute_company_tiers(
+                        companies=[company.copy()],
+                        matching_context=chat_context
+                    )
+                    matches_result = await tiering_service.compute_company_tiers(
+                        companies=[company.copy()],
+                        matching_context=matches_context
+                    )
 
         # Same company, different tiers based on context
         assert chat_result[0]["tier"] == "A"
@@ -273,16 +277,18 @@ class TestCompanyTieringService:
 
         job_a = {"id": "job-a", "company_id": "a-company", "title": "Engineer"}
         job_b = {"id": "job-b", "company_id": "b-company", "title": "Accountant"}
+        batch_data = {"a-company": [job_a], "b-company": [job_b]}
         with patch("services.filtering.FactFilterService") as MockFact:
             MockFact.return_value.filter.side_effect = _filter_keep_all
-            with patch.object(tiering_service, "_get_matching_jobs", side_effect=[
-                (1, [job_b], {"A": [], "B": [job_b]}),   # BCompany -> Tier B
-                (1, [job_a], {"A": [job_a], "B": []}),   # ACompany -> Tier A
-            ]):
-                result = await tiering_service.compute_company_tiers(
-                    companies=companies,
-                    matching_context=matching_context
-                )
+            with patch.object(tiering_service, "_batch_fetch_jobs", new_callable=AsyncMock, return_value=batch_data):
+                with patch.object(tiering_service, "_get_matching_jobs", side_effect=[
+                    (1, [job_b], {"A": [], "B": [job_b]}),   # BCompany -> Tier B
+                    (1, [job_a], {"A": [job_a], "B": []}),   # ACompany -> Tier A
+                ]):
+                    result = await tiering_service.compute_company_tiers(
+                        companies=companies,
+                        matching_context=matching_context
+                    )
 
         # Verify order: A first, then B, then C
         assert result[0]["name"] == "ACompany"
@@ -324,13 +330,15 @@ class TestCompanyTieringService:
         ]
 
         job = {"id": "job-1", "company_id": "verified-id", "title": "Engineer"}
+        batch_data = {"verified-id": [job]}
         with patch("services.filtering.FactFilterService") as MockFact:
             MockFact.return_value.filter.side_effect = _filter_keep_all
-            with patch.object(tiering_service, "_get_matching_jobs", return_value=(1, [job], {"A": [job], "B": []})):
-                result = await tiering_service.compute_company_tiers(
-                    companies=companies,
-                    matching_context={"origin": "chat", "query": "engineer"}
-                )
+            with patch.object(tiering_service, "_batch_fetch_jobs", new_callable=AsyncMock, return_value=batch_data):
+                with patch.object(tiering_service, "_get_matching_jobs", return_value=(1, [job], {"A": [job], "B": []})):
+                    result = await tiering_service.compute_company_tiers(
+                        companies=companies,
+                        matching_context={"origin": "chat", "query": "engineer"}
+                    )
 
         assert result[0]["tier"] == "A"
         assert result[0]["is_verified"] is True
@@ -414,13 +422,15 @@ class TestCompanyTieringService:
         ]
 
         job = {"id": "job-1", "company_id": "with-jobs", "title": "Accountant"}
+        batch_data = {"with-jobs": [job]}
         with patch("services.filtering.FactFilterService") as MockFact:
             MockFact.return_value.filter.side_effect = _filter_keep_all
-            with patch.object(tiering_service, "_get_matching_jobs", return_value=(1, [job], {"A": [], "B": [job]})):
-                result = await tiering_service.compute_company_tiers(
-                    companies=companies,
-                    matching_context={"origin": "chat", "query": "engineer python"}
-                )
+            with patch.object(tiering_service, "_batch_fetch_jobs", new_callable=AsyncMock, return_value=batch_data):
+                with patch.object(tiering_service, "_get_matching_jobs", return_value=(1, [job], {"A": [], "B": [job]})):
+                    result = await tiering_service.compute_company_tiers(
+                        companies=companies,
+                        matching_context={"origin": "chat", "query": "engineer python"}
+                    )
 
         # With-jobs -> Tier B (skills match), no-jobs -> Tier C
         assert len(result) == 2
@@ -465,13 +475,15 @@ class TestCompanyTieringService:
 
         # Only with-skills-match has jobs; _get_matching_jobs is called only once (for that company)
         job = {"id": "job-1", "company_id": "with-skills-match", "title": "Python Developer"}
+        batch_data = {"with-skills-match": [job]}
         with patch("services.filtering.FactFilterService") as MockFact:
             MockFact.return_value.filter.side_effect = _filter_keep_all
-            with patch.object(tiering_service, "_get_matching_jobs", return_value=(1, [job], {"A": [], "B": [job]})):
-                result = await tiering_service.compute_company_tiers(
-                    companies=companies,
-                    matching_context={"origin": "chat", "query": "engineer", "user_profile": {"resume_skills": ["Python"]}}
-                )
+            with patch.object(tiering_service, "_batch_fetch_jobs", new_callable=AsyncMock, return_value=batch_data):
+                with patch.object(tiering_service, "_get_matching_jobs", return_value=(1, [job], {"A": [], "B": [job]})):
+                    result = await tiering_service.compute_company_tiers(
+                        companies=companies,
+                        matching_context={"origin": "chat", "query": "engineer", "user_profile": {"resume_skills": ["Python"]}}
+                    )
 
         # Company with skills-matching job should be Tier B
         skills_match = next(c for c in result if c["name"] == "SkillsMatch")
@@ -861,16 +873,18 @@ class TestContractEnforcementAtBoundaries:
 
         j1 = {"id": "job-1", "company_id": "uuid-1", "title": "Engineer"}
         j2 = {"id": "job-2", "company_id": "uuid-2", "title": "Analyst"}
+        batch_data = {"uuid-1": [j1], "uuid-2": [j2]}
         with patch("services.filtering.FactFilterService") as MockFact:
             MockFact.return_value.filter.side_effect = _filter_keep_all
-            with patch.object(service, "_get_matching_jobs", side_effect=[
-                (1, [j1], {"A": [j1], "B": []}),   # Tier A
-                (1, [j2], {"A": [], "B": [j2]}),   # Tier B
-            ]):
-                result = await service.compute_company_tiers(
-                    companies=companies,
-                    matching_context={"origin": "matches", "query": "engineer", "user_profile": {"resume_skills": ["python"]}}
-                )
+            with patch.object(service, "_batch_fetch_jobs", new_callable=AsyncMock, return_value=batch_data):
+                with patch.object(service, "_get_matching_jobs", side_effect=[
+                    (1, [j1], {"A": [j1], "B": []}),   # Tier A
+                    (1, [j2], {"A": [], "B": [j2]}),   # Tier B
+                ]):
+                    result = await service.compute_company_tiers(
+                        companies=companies,
+                        matching_context={"origin": "matches", "query": "engineer", "user_profile": {"resume_skills": ["python"]}}
+                    )
 
         assert len(result) == 3
 
