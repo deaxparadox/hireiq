@@ -251,29 +251,25 @@ async def employer_livekit_token(
 
     room_name = f"employer-{org.id}-{body.role_id}"
 
-    # Explicitly create the room and dispatch the Arika agent before issuing the token.
-    # Without explicit dispatch, LiveKit won't know to send the "arika" agent to this room.
+    # Explicitly dispatch the Arika agent to this room so it joins when the
+    # employer connects. Without this, LiveKit never knows to send Arika.
     try:
-        from livekit.api import LiveKitAPI, CreateRoomRequest, RoomAgentDispatch
+        from livekit.api import LiveKitAPI, CreateAgentDispatchRequest
         async with LiveKitAPI(
             url=settings.LIVEKIT_URL,
             api_key=settings.LIVEKIT_API_KEY,
             api_secret=settings.LIVEKIT_API_SECRET,
         ) as lk:
-            await lk.room.create_room(
-                CreateRoomRequest(
-                    name=room_name,
-                    empty_timeout=300,
-                    max_participants=10,
-                    agent_dispatches=[
-                        RoomAgentDispatch(agent_name="arika"),
-                    ],
+            await lk.agent_dispatch.create_dispatch(
+                CreateAgentDispatchRequest(
+                    agent_name="arika",
+                    room=room_name,
                 )
             )
-        logger.info("employer_livekit_token: room created with arika dispatch room=%s", room_name)
+        logger.info("employer_livekit_token: arika dispatched to room=%s", room_name)
     except Exception as e:
-        # Room may already exist — that's fine, agent is already dispatched
-        logger.info("employer_livekit_token: room create/dispatch note room=%s: %s", room_name, e)
+        # Log but don't block token issuance — agent may already be in room
+        logger.warning("employer_livekit_token: dispatch failed room=%s: %s", room_name, e)
 
     token = (
         api.AccessToken(settings.LIVEKIT_API_KEY, settings.LIVEKIT_API_SECRET)
