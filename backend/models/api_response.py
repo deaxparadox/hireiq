@@ -20,4 +20,6 @@ class ApiListResponse(BaseModel, Generic[T]):
     data: List[T]
     count: int
     error: Optional[str] = None
+    # Retry transparency: constraints dropped to produce results (empty = no retry)
+    dropped_fields: Optional[List[str]] = None
 

@@ -665,7 +665,11 @@ async def browse_companies(
         logger.info("BROWSE_COMPANIES: returned %d companies", result.total)
 
         # TD1-7: Standardize list endpoints to {data, count}.
-        return ApiListResponse(data=result.companies, count=int(result.total or len(result.companies)))
+        return ApiListResponse(
+            data=result.companies,
+            count=int(result.total or len(result.companies)),
+            dropped_fields=result.dropped_fields or None,
+        )
 
     except HTTPException:
         raise

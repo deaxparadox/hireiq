@@ -119,6 +119,8 @@ class CoreSearchResult:
     # Transparency metadata (GPT 5.2)
     profile_fallback_used: bool = False
     profile_fallback_fields: List[str] = field(default_factory=list)
+    # Retry transparency: which constraints were dropped to get results
+    dropped_fields: List[str] = field(default_factory=list)
 
 
 
@@ -196,12 +198,34 @@ async def execute_core_search_with_retry(
       B. Drop skills  → keep role + location only
       C. Drop role    → keep industry + location (if industry was given)
     Stops at the first retry that returns results.
+
+    When a retry drops fields, they are ALSO removed from the profile copy
+    passed to the normalizer. Without this, profile fallback silently re-adds
+    the dropped field, making the retry identical to the original search.
     """
-    async def _run(rf: Dict, ef: Set) -> CoreSearchResult:
+    # Map from raw_fields key → profile keys that must be removed together.
+    # When we drop "target_industry" from raw_fields, we must also remove
+    # "target_industry" from the profile so the normalizer doesn't re-add it.
+    _PROFILE_KEYS_FOR_FIELD = {
+        "target_industry": ["target_industry"],
+        "target_role": ["target_role", "current_role"],
+        "skills": ["resume_skills"],
+    }
+
+    def _scrub_profile(drop_fields: List[str]) -> Optional[Dict]:
+        if not user_profile:
+            return user_profile
+        scrubbed = dict(user_profile)
+        for f in drop_fields:
+            for pk in _PROFILE_KEYS_FOR_FIELD.get(f, [f]):
+                scrubbed.pop(pk, None)
+        return scrubbed
+
+    async def _run(rf: Dict, ef: Set, profile_override: Optional[Dict] = None) -> CoreSearchResult:
         return await execute_core_search(
             search_input=CoreSearchInput(raw_fields=rf, explicit_fields=ef),
             mode=mode,
-            user_profile=user_profile,
+            user_profile=profile_override if profile_override is not None else user_profile,
             user_preferences=user_preferences,
             limit=limit,
             thread_id=thread_id,
@@ -217,21 +241,31 @@ async def execute_core_search_with_retry(
     target_industry = raw_fields.get("target_industry")
     skills = raw_fields.get("skills")
 
+    # Retry A: drop industry
     if not result.companies and target_industry and (target_role or skills):
         raw_a = {k: v for k, v in raw_fields.items() if k != "target_industry"}
-        result = await _run(raw_a, explicit_fields - {"target_industry"})
+        profile_a = _scrub_profile(["target_industry"])
+        result = await _run(raw_a, explicit_fields - {"target_industry"}, profile_a)
         if result.success and result.companies:
+            result.dropped_fields = ["target_industry"]
             return result
 
+    # Retry B: drop industry + skills
     if not result.companies and skills and target_role:
         raw_b = {k: v for k, v in raw_fields.items() if k not in ("target_industry", "skills")}
-        result = await _run(raw_b, explicit_fields - {"target_industry", "skills"})
+        profile_b = _scrub_profile(["target_industry", "skills"])
+        result = await _run(raw_b, explicit_fields - {"target_industry", "skills"}, profile_b)
         if result.success and result.companies:
+            result.dropped_fields = ["target_industry", "skills"]
             return result
 
+    # Retry C: drop role + skills, keep industry
     if not result.companies and target_industry and target_role:
         raw_c = {k: v for k, v in raw_fields.items() if k not in ("target_role", "skills")}
-        result = await _run(raw_c, explicit_fields - {"target_role", "skills"})
+        profile_c = _scrub_profile(["target_role", "skills"])
+        result = await _run(raw_c, explicit_fields - {"target_role", "skills"}, profile_c)
+        if result.success and result.companies:
+            result.dropped_fields = ["target_role", "skills"]
 
     return result
 

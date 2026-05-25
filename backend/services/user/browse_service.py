@@ -129,6 +129,9 @@ class BrowseResult:
     # Scoring metadata
     score_range: Optional[Tuple[int, int]] = None  # (min_score, max_score)
 
+    # Retry transparency: constraints dropped to get results (e.g. ["target_industry"])
+    dropped_fields: List[str] = field(default_factory=list)
+
     # Processing info
     processing_time: float = 0.0
     error_id: Optional[str] = None
@@ -293,6 +296,7 @@ class BrowseService:
                 industry_key=industry_key,
                 retrieval_method="unified_core_search",
                 score_range=None,
+                dropped_fields=result.dropped_fields,
                 processing_time=processing_time
             )
 

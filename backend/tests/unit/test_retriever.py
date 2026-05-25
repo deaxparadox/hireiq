@@ -152,7 +152,7 @@ class TestBuildRoleTerms:
     def test_raw_plus_expansion(self, mock_expand):
         ctx = _ctx(raw_role="PM", normalized_keys={"target_role": "product_managers"})
         terms = _build_role_terms(ctx)
-        assert "PM" in terms
+        assert "PM" not in terms  # <4 chars filtered by min-length gate
         assert "Product Manager" in terms
         assert "Product Owner" in terms
 
@@ -196,9 +196,9 @@ class TestBuildIndustryTerms:
 
     @patch("services.search.retriever.expand_for_search", return_value=())
     def test_no_artificial_cap(self, _):
-        ctx = _ctx(raw_industry="a,b,c,d,e,f,g,h,i,j")
+        ctx = _ctx(raw_industry="alpha,bravo,charlie,delta,echo,foxtrot,golf,hotel,india,juliet")
         terms = _build_industry_terms(ctx)
-        assert len(terms) == 10
+        assert len(terms) == 10  # all >= 4 chars, no cap
 
 
 # ── _dedupe_by_id ─────────────────────────────────────────────────

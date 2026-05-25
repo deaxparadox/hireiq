@@ -1065,7 +1065,7 @@
             "336111",
             "336112"
           ],
-          "parent_category": "automotive"
+          "parent_industry": "automotive"
         },
         "ev_charging_infrastructure": {
           "canonical_name": "Electric Vehicle Charging Infrastructure",
@@ -1088,7 +1088,7 @@
             "237130",
             "221111"
           ],
-          "parent_category": "automotive"
+          "parent_industry": "automotive"
         },
         "ev_battery_technology": {
           "canonical_name": "Electric Vehicle Battery Technology",
@@ -1112,7 +1112,7 @@
             "335911",
             "335912"
           ],
-          "parent_category": "automotive"
+          "parent_industry": "automotive"
         },
         "traditional_automotive": {
           "canonical_name": "Traditional Automotive Manufacturing",
@@ -1138,7 +1138,7 @@
             "336112",
             "336300"
           ],
-          "parent_category": "automotive"
+          "parent_industry": "automotive"
         },
         "furniture": {
           "canonical_name": "Furniture & Related Product Manufacturing",
@@ -3646,7 +3646,7 @@
           "naics_codes": [
             "541420"
           ],
-          "parent_category": "specialized_design"
+          "parent_industry": "specialized_design"
         },
         "industrial_design": {
           "canonical_name": "Industrial Design",
@@ -3664,7 +3664,7 @@
           "naics_codes": [
             "541420"
           ],
-          "parent_category": "specialized_design"
+          "parent_industry": "specialized_design"
         },
         "graphic_design": {
           "canonical_name": "Graphic Design",
@@ -3680,7 +3680,7 @@
           "naics_codes": [
             "541430"
           ],
-          "parent_category": "specialized_design"
+          "parent_industry": "specialized_design"
         },
         "digital_design": {
           "canonical_name": "Digital Design",
@@ -3702,7 +3702,7 @@
           "naics_codes": [
             "541430"
           ],
-          "parent_category": "specialized_design"
+          "parent_industry": "specialized_design"
         },
         "interior_design": {
           "canonical_name": "Interior Design",
@@ -3718,7 +3718,7 @@
           "naics_codes": [
             "541410"
           ],
-          "parent_category": "specialized_design"
+          "parent_industry": "specialized_design"
         },
         "fashion_design": {
           "canonical_name": "Fashion Design",
@@ -3737,7 +3737,7 @@
           "naics_codes": [
             "541490"
           ],
-          "parent_category": "specialized_design"
+          "parent_industry": "specialized_design"
         },
         "game_design": {
           "canonical_name": "Game Design",
@@ -3757,7 +3757,7 @@
           "naics_codes": [
             "541490"
           ],
-          "parent_category": "specialized_design"
+          "parent_industry": "specialized_design"
         },
         "service_design": {
           "canonical_name": "Service Design",
@@ -3776,7 +3776,7 @@
           "naics_codes": [
             "541490"
           ],
-          "parent_category": "specialized_design"
+          "parent_industry": "specialized_design"
         },
         "brand_design": {
           "canonical_name": "Brand Design",
@@ -3796,7 +3796,7 @@
           "naics_codes": [
             "541430"
           ],
-          "parent_category": "specialized_design"
+          "parent_industry": "specialized_design"
         },
         "architecture_planning": {
           "canonical_name": "Architecture & Planning",
@@ -3816,7 +3816,7 @@
             "541310",
             "541320"
           ],
-          "parent_category": "specialized_design"
+          "parent_industry": "specialized_design"
         },
         "design_technology": {
           "canonical_name": "Design Technology",
@@ -3836,7 +3836,7 @@
           "naics_codes": [
             "541490"
           ],
-          "parent_category": "specialized_design"
+          "parent_industry": "specialized_design"
         },
         "computer_systems": {
           "canonical_name": "Computer Systems Design & Related Services",

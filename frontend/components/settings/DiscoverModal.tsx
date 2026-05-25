@@ -44,6 +44,54 @@ interface DiscoverModalProps {
   backRoute?: string;
 }
 
+function CompanyGrid({
+  companies,
+  keySuffix,
+  onSave,
+  savedCompanyIds,
+}: {
+  companies: Company[];
+  keySuffix: string;
+  onSave: (c: Company) => void;
+  savedCompanyIds: (string | number)[];
+}) {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
+      {companies.map((company, index) => {
+        const companyId = company.company_id || company.id || company.name;
+        const suffix = keySuffix ? `-${keySuffix}` : '';
+        return (
+          <OpportunityCard
+            key={company.id || company.company_id || `${company.name}${suffix}-${index}`}
+            compact
+            opportunity={{
+              ...company,
+              type: 'company',
+              industry: company.industry || 'Unknown',
+              whyYouFit: company.match_reasons?.[0],
+              positioningAdvice: company.positioning_advice,
+            } as Company}
+            onSave={onSave}
+            isSaved={savedCompanyIds.includes(companyId)}
+            showMatchReasonsProminent={true}
+            onCardClick={() => {
+              if (company.website) {
+                window.open(
+                  company.website.startsWith('http')
+                    ? company.website
+                    : `https://${company.website}`,
+                  '_blank',
+                  'noopener,noreferrer'
+                );
+              }
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
 const MATCHES_CACHE_KEY = 'matches_cache';
 const MATCHES_HASH_KEY = 'matches_profile_hash';
 const DISCOVER_MATCHES_CACHE_VERSION = 'v1';
@@ -72,8 +120,10 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
   // State for companies view (no viewMode needed - always show companies directly)
   const [companies, setCompanies] = useState<Company[]>([]);
   const [loading, setLoading] = useState(false);
-  /** False until first load path finishes (cache or network) — avoids empty “No companies” flash before useEffect/fetch. */
+  /** False until first load path finishes (cache or network) — avoids empty "No companies" flash before useEffect/fetch. */
   const [matchesDataReady, setMatchesDataReady] = useState(false);
+  /** Fields dropped by backend retry to produce results (e.g. ["target_industry"]) */
+  const [droppedFields, setDroppedFields] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const profileCtx = useProfileOptional();
   const profile = profileCtx?.profile ?? {};
@@ -378,13 +428,14 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
     try {
       // P3.6: apiClient sends auth via httpOnly session cookie
-      const data = await apiClient<{ data?: Company[] }>('/companies/browse?limit=8&sort=best_match', {
+      const data = await apiClient<{ data?: Company[]; dropped_fields?: string[] }>('/companies/browse?limit=8&sort=best_match', {
         method: 'GET',
         signal,
       });
       // TD1-7: List endpoints return {data, count}.
       const companies = data?.data || [];
       setCompanies(companies);
+      setDroppedFields(data?.dropped_fields || []);
       // Only cache non-empty results — empty arrays would poison the cache for
       // subsequent loads when the profile hasn't finished loading yet.
       if (companies.length > 0) {
@@ -766,43 +817,20 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                   </div>
                 )}
 
+                {/* Dropped-fields notice: when backend retry dropped constraints */}
+                {!matchesShowsLoading && droppedFields.includes('target_industry') && filteredCompanies.length > 0 && (
+                  <div className="mb-4 rounded-lg border border-border bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
+                    <p className="font-medium text-foreground">No companies found in your target industry</p>
+                    <p className="mt-0.5">Showing other companies in your preferred location that are hiring.</p>
+                  </div>
+                )}
+
                 {/* Companies Grid with OpportunityCard - prominent match reasons */}
                 {!matchesShowsLoading && filteredCompanies.length > 0 && (
                   <>
                     {/* Direct matches (Channel A/B) */}
                     {directMatches.length > 0 && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
-                        {directMatches.map((company, index) => {
-                          const companyId = company.company_id || company.id || company.name;
-                          return (
-                            <OpportunityCard
-                              key={company.id || company.company_id || `${company.name}-${index}`}
-                              compact
-                              opportunity={{
-                                ...company,
-                                type: 'company',
-                                industry: company.industry || 'Unknown',
-                                whyYouFit: company.match_reasons?.[0],
-                                positioningAdvice: company.positioning_advice,
-                              } as Company}
-                              onSave={handleSaveCompany}
-                              isSaved={savedCompanyIds.includes(companyId)}
-                              showMatchReasonsProminent={true}
-                              onCardClick={() => {
-                                if (company.website) {
-                                  window.open(
-                                    company.website.startsWith('http')
-                                      ? company.website
-                                      : `https://${company.website}`,
-                                    '_blank',
-                                    'noopener,noreferrer'
-                                  );
-                                }
-                              }}
-                            />
-                          );
-                        })}
-                      </div>
+                      <CompanyGrid companies={directMatches} keySuffix="" onSave={handleSaveCompany} savedCompanyIds={savedCompanyIds} />
                     )}
 
                     {/* Exploratory matches (Channel C) — behind toggle when direct matches exist */}
@@ -819,37 +847,9 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                           <ChevronDown size={14} className={`transition-transform ${showExploratory ? 'rotate-180' : ''}`} />
                         </button>
                         {showExploratory && (
-                          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start opacity-80">
-                            {exploratoryMatches.map((company, index) => {
-                              const companyId = company.company_id || company.id || company.name;
-                              return (
-                                <OpportunityCard
-                                  key={company.id || company.company_id || `${company.name}-exp-${index}`}
-                                  compact
-                                  opportunity={{
-                                    ...company,
-                                    type: 'company',
-                                    industry: company.industry || 'Unknown',
-                                    whyYouFit: company.match_reasons?.[0],
-                                    positioningAdvice: company.positioning_advice,
-                                  } as Company}
-                                  onSave={handleSaveCompany}
-                                  isSaved={savedCompanyIds.includes(companyId)}
-                                  showMatchReasonsProminent={true}
-                                  onCardClick={() => {
-                                    if (company.website) {
-                                      window.open(
-                                        company.website.startsWith('http')
-                                          ? company.website
-                                          : `https://${company.website}`,
-                                        '_blank',
-                                        'noopener,noreferrer'
-                                      );
-                                    }
-                                  }}
-                                />
-                              );
-                            })}
+                          <div className="mt-4 pt-4 border-t border-border">
+                            <p className="text-xs text-muted-foreground mb-3 text-center">Related companies outside your target industry</p>
+                            <CompanyGrid companies={exploratoryMatches} keySuffix="exp" onSave={handleSaveCompany} savedCompanyIds={savedCompanyIds} />
                           </div>
                         )}
                       </div>
@@ -857,38 +857,10 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
                     {/* When all results are exploratory (no direct matches) show them directly */}
                     {directMatches.length === 0 && exploratoryMatches.length > 0 && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start opacity-80">
-                        {exploratoryMatches.map((company, index) => {
-                          const companyId = company.company_id || company.id || company.name;
-                          return (
-                            <OpportunityCard
-                              key={company.id || company.company_id || `${company.name}-fallback-${index}`}
-                              compact
-                              opportunity={{
-                                ...company,
-                                type: 'company',
-                                industry: company.industry || 'Unknown',
-                                whyYouFit: company.match_reasons?.[0],
-                                positioningAdvice: company.positioning_advice,
-                              } as Company}
-                              onSave={handleSaveCompany}
-                              isSaved={savedCompanyIds.includes(companyId)}
-                              showMatchReasonsProminent={true}
-                              onCardClick={() => {
-                                if (company.website) {
-                                  window.open(
-                                    company.website.startsWith('http')
-                                      ? company.website
-                                      : `https://${company.website}`,
-                                    '_blank',
-                                    'noopener,noreferrer'
-                                  );
-                                }
-                              }}
-                            />
-                          );
-                        })}
-                      </div>
+                      <>
+                        <p className="text-xs text-muted-foreground mb-3 text-center">No direct industry matches found — showing related companies</p>
+                        <CompanyGrid companies={exploratoryMatches} keySuffix="fallback" onSave={handleSaveCompany} savedCompanyIds={savedCompanyIds} />
+                      </>
                     )}
                   </>
                 )}

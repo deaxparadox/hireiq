@@ -196,13 +196,18 @@ def _apply_common_filters(
 
 
 def _build_role_terms(ctx: NormalizedContext) -> List[str]:
-    """Build role ILIKE terms from raw_role + profession expansion."""
+    """Build role ILIKE terms from raw_role + profession expansion.
+
+    Min-length gate (4 chars) prevents short abbreviations from wildcard ILIKE
+    matches — same rationale as _build_industry_terms.
+    """
+    _MIN_ILIKE_LEN = 4
     terms: List[str] = []
     seen: Set[str] = set()
 
     def _add(t: str) -> None:
         safe = _sanitize_ilike(t.strip())
-        if safe and safe.lower() not in seen:
+        if safe and len(safe) >= _MIN_ILIKE_LEN and safe.lower() not in seen:
             seen.add(safe.lower())
             terms.append(safe)
 
@@ -227,13 +232,19 @@ def _build_industry_terms(ctx: NormalizedContext) -> List[str]:
 
     No artificial cap — expand_for_search returns all valid terms including
     canonical, parent, db_labels, synonyms, siblings, and children.
+
+    Min-length gate (4 chars) prevents short abbreviations like "EV", "AI", "IT"
+    from producing wildcard ILIKE matches on unrelated industries (e.g. %EV%
+    matching "Events", "Beverages", "Development").  The expanded terms from
+    expand_for_search() already enforce this threshold.
     """
+    _MIN_ILIKE_LEN = 4
     terms: List[str] = []
     seen: Set[str] = set()
 
     def _add(t: str) -> None:
         s = t.strip()
-        if s and s.lower() not in seen:
+        if s and len(s) >= _MIN_ILIKE_LEN and s.lower() not in seen:
             seen.add(s.lower())
             terms.append(s)
 
