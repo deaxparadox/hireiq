@@ -654,17 +654,17 @@ async def rank_and_filter(
     # Extract pre-resolved ontology keys from L1 normalization
     target_role_keys = ctx.normalized_keys.get("target_role_keys") or []
     if not target_role_keys:
-        single = ctx.normalized_keys.get("target_role")
-        if single:
-            target_role_keys = [single]
+        single_role = ctx.normalized_keys.get("target_role")
+        if single_role:
+            target_role_keys = [single_role]
     target_role_keys = target_role_keys or None  # None = use fallback path
 
     # Extract pre-resolved industry keys from L1 normalization
     target_industry_keys = ctx.normalized_keys.get("target_industry_keys") or []
     if not target_industry_keys:
-        single = ctx.normalized_keys.get("target_industry")
-        if single:
-            target_industry_keys = [single]
+        single_industry = ctx.normalized_keys.get("target_industry")
+        if single_industry:
+            target_industry_keys = [single_industry]
     target_industry_keys = target_industry_keys or None
 
     # Skills: prefer ctx.skills (from normalizer), fallback to user_profile.resume_skills

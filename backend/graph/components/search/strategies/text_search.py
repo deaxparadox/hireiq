@@ -17,6 +17,7 @@ from services.search.ontology_translator import (
     translate_industry_to_categories,
     translate_profession_to_onet,
 )
+from utils.sql import escape_ilike
 
 logger = logging.getLogger(__name__)
 
@@ -79,7 +80,7 @@ def _build_location_or_clause(location: str) -> str:
     # matches companies in Netherlands as well as Belgium, not just Belgium.
     seen: set = set()
     for p in raw_parts:
-        term = f"location.ilike.%{p}%"
+        term = f"location.ilike.%{escape_ilike(p)}%"
         if term not in seen:
             seen.add(term)
             terms.append(term)
@@ -163,7 +164,7 @@ async def supabase_text_search(
             ids_csv = ",".join(company_ids)
             or_clauses.append(f"id.in.({ids_csv})")
         if raw_user_term:
-            safe_term = raw_user_term.replace("%", "").replace("(", "").replace(")", "").replace(",", "")
+            safe_term = escape_ilike(raw_user_term).replace("(", "").replace(")", "").replace(",", "")
             or_clauses.append(f"industry.ilike.%{safe_term}%")
         if or_clauses:
             query = query.or_(",".join(or_clauses))
@@ -171,7 +172,7 @@ async def supabase_text_search(
             return []
 
         if company_name:
-            query = query.ilike("name", f"%{company_name}%")
+            query = query.ilike("name", f"%{escape_ilike(company_name)}%")
 
         if location:
             loc_clause = _build_location_or_clause(location)

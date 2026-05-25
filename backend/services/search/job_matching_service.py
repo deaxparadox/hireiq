@@ -146,8 +146,8 @@ def _match_role_with_ontology(
             synonyms_for_short_check = entry.get("synonyms", [])
         else:
             # Fallback: resolve key from raw text (backward compat)
-            from core.ontology_cache import get_cache
-            cache = get_cache()
+            from core.ontology_cache import get_ontology_cache
+            cache = get_ontology_cache()
             result = cache.lookup_term(target_role, "profession")
             if result and result.get("key"):
                 effective_key = result["key"]

@@ -21,6 +21,7 @@ from config.settings import settings
 import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
 from utils.db_auth import get_shared_supabase
+from utils.sql import escape_ilike
 
 logger = logging.getLogger(__name__)
 
@@ -252,7 +253,7 @@ def apply_location_filter(query, location_filter, thread_id: str):
     # Use ilike for case-insensitive matching on location field
     # Build OR conditions for multiple location patterns
     for pattern in location_patterns[:3]:  # Limit to first 3 to avoid query complexity
-        query = query.ilike("location", f"%{pattern}%")
+        query = query.ilike("location", f"%{escape_ilike(pattern)}%")
 
     return query
 
