@@ -121,6 +121,101 @@ async def employer_me(user: AuthenticatedUser = Depends(require_employer)):
     }
 
 
+# ─── Team management (Story 1) ───────────────────────────────────────────────
+
+class InviteTeamMemberRequest(BaseModel):
+    email: str
+    role: str = "member"
+
+
+@router.get("/team")
+async def get_team(user: AuthenticatedUser = Depends(require_employer)):
+    """GET /api/employer/team — list team members."""
+    org = await OrgService().get_org_for_user(user.id)
+    if org is None:
+        raise HTTPException(status_code=400, detail="No org found")
+    from utils.db_auth import db_auth_manager
+    result = await (
+        db_auth_manager.supabase
+        .table("employer_team_members")
+        .select("id, user_id, email, role, joined_at, invited_by")
+        .eq("org_id", org.id)
+        .execute()
+    )
+    return result.data or []
+
+
+@router.post("/team/invite")
+async def invite_team_member(
+    body: InviteTeamMemberRequest,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """POST /api/employer/team/invite — invite by email, creates pending member row."""
+    import secrets
+    from datetime import datetime, timezone, timedelta
+    from utils.db_auth import db_auth_manager
+
+    org = await OrgService().get_org_for_user(user.id)
+    if org is None:
+        raise HTTPException(status_code=400, detail="No org found")
+
+    token = secrets.token_urlsafe(32)
+    expires = (datetime.now(timezone.utc) + timedelta(days=7)).isoformat()
+
+    result = await (
+        db_auth_manager.supabase
+        .table("employer_team_members")
+        .insert({
+            "org_id": org.id,
+            "user_id": f"pending-{token[:8]}",
+            "email": body.email,
+            "role": body.role,
+            "invited_by": user.id,
+            "invite_token": token,
+            "invite_expires_at": expires,
+        })
+        .execute()
+    )
+    if not result.data:
+        raise HTTPException(status_code=500, detail="Failed to create invite")
+
+    logger.info("TEAM_INVITE org=%s email=%s", org.id[:8], body.email)
+    return {"ok": True, "message": f"Invite sent to {body.email}", "invite_token": token}
+
+
+@router.post("/auth/accept-invite/{token}")
+async def accept_invite(token: str, user: AuthenticatedUser = Depends(require_employer)):
+    """Accept a team invite — link the authenticated user to the pending invite."""
+    from datetime import datetime, timezone
+    from utils.db_auth import db_auth_manager
+
+    now = datetime.now(timezone.utc).isoformat()
+    result = await (
+        db_auth_manager.supabase
+        .table("employer_team_members")
+        .select("id, invite_expires_at")
+        .eq("invite_token", token)
+        .limit(1)
+        .execute()
+    )
+    if not result.data:
+        raise HTTPException(status_code=404, detail="Invite not found or already used")
+
+    row = result.data[0]
+    expires = row.get("invite_expires_at")
+    if expires and expires < now:
+        raise HTTPException(status_code=410, detail="Invite has expired")
+
+    await (
+        db_auth_manager.supabase
+        .table("employer_team_members")
+        .update({"user_id": user.id, "accepted_at": now, "invite_token": None})
+        .eq("id", row["id"])
+        .execute()
+    )
+    return {"ok": True, "message": "You have joined the team"}
+
+
 @router.get("/org/profile", response_model=EmployerOrg)
 async def get_org_profile(user: AuthenticatedUser = Depends(require_employer)):
     """GET /api/employer/org/profile — Story 1 spec endpoint."""
@@ -211,6 +306,81 @@ async def patch_role(
         return await RoleService().patch_role(role_id, body)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+# ─── Role lifecycle (Story 15) ────────────────────────────────────────────────
+
+class MarkFilledRequest(BaseModel):
+    hired_candidate_hash: Optional[str] = None
+    final_salary: Optional[int] = None
+
+
+class CloseRoleRequest(BaseModel):
+    reason: Optional[str] = None
+
+
+@router.post("/roles/{role_id}/fill", response_model=EmployerRole)
+async def mark_role_filled(
+    role_id: str,
+    body: MarkFilledRequest,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """Mark a role as filled — optionally capture which candidate and final salary."""
+    org = await OrgService().get_org_for_user(user.id)
+    role = await RoleService().get_role(role_id)
+    if role is None or (org and role.org_id != org.id):
+        raise HTTPException(status_code=404, detail="Role not found")
+
+    from utils.db_auth import db_auth_manager
+    from datetime import datetime, timezone
+    update: dict = {"status": "filled", "updated_at": datetime.now(timezone.utc).isoformat()}
+    if body.hired_candidate_hash:
+        update["metadata"] = {"hired_candidate_hash": body.hired_candidate_hash,
+                              "final_salary": body.final_salary}
+
+    result = await (
+        db_auth_manager.supabase
+        .table("employer_roles")
+        .update(update)
+        .eq("id", role_id)
+        .execute()
+    )
+    if not result.data:
+        raise HTTPException(status_code=500, detail="Failed to mark role as filled")
+    logger.info("ROLE_FILLED role=%s org=%s", role_id[:8], org.id[:8] if org else "")
+    return await RoleService().get_role(role_id)
+
+
+@router.post("/roles/{role_id}/close", response_model=EmployerRole)
+async def close_role(
+    role_id: str,
+    body: CloseRoleRequest,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """Close a role without a hire — capture reason."""
+    org = await OrgService().get_org_for_user(user.id)
+    role = await RoleService().get_role(role_id)
+    if role is None or (org and role.org_id != org.id):
+        raise HTTPException(status_code=404, detail="Role not found")
+
+    from utils.db_auth import db_auth_manager
+    from datetime import datetime, timezone
+    update: dict = {"status": "closed", "updated_at": datetime.now(timezone.utc).isoformat()}
+    if body.reason:
+        update["metadata"] = {"close_reason": body.reason}
+
+    result = await (
+        db_auth_manager.supabase
+        .table("employer_roles")
+        .update(update)
+        .eq("id", role_id)
+        .execute()
+    )
+    if not result.data:
+        raise HTTPException(status_code=500, detail="Failed to close role")
+    logger.info("ROLE_CLOSED role=%s org=%s reason=%s", role_id[:8],
+                org.id[:8] if org else "", body.reason or "")
+    return await RoleService().get_role(role_id)
 
 
 # ---------------------------------------------------------------------------
