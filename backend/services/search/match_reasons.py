@@ -100,9 +100,9 @@ def generate_match_reasons(
             )
         elif company_industry and user_industry:
             reasons.append(
-                f"Related to {user_industry} \u2014 no {target_role or 'matching'} roles yet"
+                f"{company_industry} company \u2014 no {target_role} roles yet"
                 if target_role
-                else f"Industry-aligned \u2014 no matching roles yet"
+                else f"{company_industry} \u2014 aligned with your {user_industry} focus"
             )
         elif target_role:
             reasons.append(f"No {target_role} openings yet \u2014 worth watching")
