@@ -84,30 +84,30 @@ def generate_match_reasons(
         elif company_lower in [t.lower() for t in expanded]:
             reasons.append(f"Related to your target industry via {company_industry}")
 
-    # 8. Tier C fallback: generate a contextual reason from the company's
-    #    actual data instead of echoing tier_reason (which drives the badge).
-    #    Badge and "why you match" serve different purposes and should never
-    #    share the same string.
+    # 8. Tier C fallback: explain WHY this company is relevant to the user,
+    #    not just what it is. Use source channel + user context.
     if not reasons:
-        parts: List[str] = []
-        raw_location = (company.get("location") or "").strip()
-        city = raw_location.split(",")[0].strip() if raw_location else ""
-        if is_exploratory and company_industry:
-            parts.append(f"Exploratory match in {company_industry}")
-            if city:
-                parts.append(f"based in {city}")
+        source_channel = company.get("_source_channel", "")
+        target_role = (ctx.role.value or "") if ctx.role.is_set else ""
+
+        if is_exploratory and company_industry and user_industry:
+            reasons.append(
+                f"Adjacent to your {user_industry} focus via {company_industry}"
+            )
+        elif source_channel == "B" and company_industry:
+            reasons.append(
+                f"Recommended for your career trajectory \u2014 {company_industry} is growing"
+            )
+        elif company_industry and user_industry:
+            reasons.append(
+                f"Related to {user_industry} \u2014 no {target_role or 'matching'} roles yet"
+                if target_role
+                else f"Industry-aligned \u2014 no matching roles yet"
+            )
+        elif target_role:
+            reasons.append(f"No {target_role} openings yet \u2014 worth watching")
         else:
-            if city:
-                parts.append(f"Based in {city}")
-            if company_industry:
-                parts.append(f"active in {company_industry}")
-        total_jobs = company.get("_total_open_jobs", 0) or 0
-        if total_jobs > 0:
-            parts.append(f"{total_jobs} open position{'s' if total_jobs != 1 else ''}")
-        if parts:
-            reasons.append(" \u2014 ".join(parts))
-        else:
-            reasons.append("Company in your search area")
+            reasons.append("Profile-aligned company \u2014 no matching roles currently")
 
     # Return top 3
     return reasons[:3]
