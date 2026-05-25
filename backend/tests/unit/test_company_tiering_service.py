@@ -1492,9 +1492,9 @@ class TestClassifyJobWithStructuredKeys:
 
     def test_keys_and_raw_role_both_none(self):
         """No keys and no raw role — should skip role check entirely."""
-        job = {"title": "Software Engineer", "tags": ["python"]}
+        job = {"title": "Software Engineer", "tags": ["python", "javascript"]}
         match_class, _ = classify_job(
-            job=job, target_role=None, user_skills=["python"],
+            job=job, target_role=None, user_skills=["python", "javascript"],
             target_role_keys=None,
         )
         assert match_class == MatchClass.SKILLS
@@ -1579,3 +1579,193 @@ class TestProfessionAdjacencyGate:
             target_role_keys=["marketing_manager"],
         )
         assert mc == MatchClass.NONE
+
+
+class TestTierBSemanticTightening:
+    """Invariant tests for Tier B semantic contract (SPEC-063).
+
+    These tests encode the product-level tier contract:
+    - Tier A: role match (right job title)
+    - Tier B: skill match + profession adjacency + score >= 2
+    - Tier C: company in pipeline but no matching job
+
+    Violations caught by the audit (2026-05-26):
+    1. ISCO cross-track {12,24} was too broad
+    2. Skill threshold of 1 allowed single generic skills
+    3. No seniority caveat on Tier A
+    """
+
+    # --- Invariant: Sales Trader must NOT be Tier B for Marketing Director ---
+
+    def test_sales_trader_not_tier_b_for_marketing_director(self):
+        """Sales Trader (ISCO 2411) is NOT adjacent to Marketing Director (1221)."""
+        job = {
+            "title": "Sales Trader",
+            "extracted_skills": ["market analysis", "risk management"],
+        }
+        mc, _ = classify_job(
+            job=job, target_role="Marketing Director",
+            user_skills=["market analysis", "risk management"],
+            target_role_keys=["marketing_manager"],
+        )
+        assert mc == MatchClass.NONE
+
+    def test_energy_trader_not_tier_b_for_marketing_director(self):
+        """Energy Trader (ISCO 2411) is NOT adjacent to Marketing Director (1221)."""
+        job = {
+            "title": "Energy Trader",
+            "extracted_skills": ["market analysis", "risk management"],
+        }
+        mc, _ = classify_job(
+            job=job, target_role="Marketing Director",
+            user_skills=["market analysis", "risk management"],
+            target_role_keys=["marketing_manager"],
+        )
+        assert mc == MatchClass.NONE
+
+    # --- Invariant: Single generic skill must NOT create Tier B ---
+
+    def test_single_skill_market_analysis_not_tier_b(self):
+        """One generic skill (Market Analysis) must not qualify Tier B (threshold >= 2)."""
+        job = {
+            "title": "Brand Manager",
+            "extracted_skills": ["market analysis", "brand strategy"],
+        }
+        mc, _ = classify_job(
+            job=job, target_role="Marketing Director",
+            user_skills=["market analysis"],
+            target_role_keys=["marketing_manager"],
+        )
+        assert mc == MatchClass.NONE
+
+    def test_single_skill_project_management_not_tier_b(self):
+        """One generic skill (Project Management) must not qualify Tier B."""
+        job = {
+            "title": "Operations Manager",
+            "extracted_skills": ["project management", "budgeting"],
+        }
+        mc, _ = classify_job(
+            job=job, target_role="Marketing Director",
+            user_skills=["project management"],
+            target_role_keys=["marketing_manager"],
+        )
+        assert mc == MatchClass.NONE
+
+    # --- Invariant: Tier B requires BOTH skill >= 2 AND profession adjacency ---
+
+    def test_tier_b_requires_both_gates(self):
+        """Tier B needs score >= 2 AND profession adjacency. Missing either → NONE."""
+        # High skills but wrong profession
+        job = {
+            "title": "Software Engineer",
+            "extracted_skills": ["strategy", "analytics", "leadership"],
+        }
+        mc, _ = classify_job(
+            job=job, target_role="Marketing Director",
+            user_skills=["strategy", "analytics", "leadership"],
+            target_role_keys=["marketing_manager"],
+        )
+        assert mc == MatchClass.NONE  # Different ISCO family
+
+    def test_tier_b_passes_with_both_gates(self):
+        """Tier B granted when BOTH skill >= 2 AND profession adjacency pass."""
+        job = {
+            "title": "Brand Manager",
+            "extracted_skills": ["marketing", "strategy", "analytics"],
+        }
+        mc, _ = classify_job(
+            job=job, target_role="Marketing Director",
+            user_skills=["marketing", "strategy"],
+            target_role_keys=["marketing_manager"],
+        )
+        assert mc == MatchClass.SKILLS
+
+    # --- Invariant: BDM only Tier B via narrow adjacency + threshold ---
+
+    def test_bdm_tier_b_with_sufficient_skills(self):
+        """BDM (1221) is same ISCO group as Marketing Manager (1221) → Tier B if skills >= 2."""
+        job = {
+            "title": "Business Development Manager",
+            "extracted_skills": ["marketing", "strategy", "partnerships"],
+        }
+        mc, _ = classify_job(
+            job=job, target_role="Marketing Director",
+            user_skills=["marketing", "strategy"],
+            target_role_keys=["marketing_manager"],
+        )
+        assert mc == MatchClass.SKILLS
+
+    def test_bdm_not_tier_b_with_single_skill(self):
+        """BDM with only 1 overlapping skill must NOT be Tier B (threshold)."""
+        job = {
+            "title": "Business Development Manager",
+            "extracted_skills": ["partnerships", "sales", "marketing"],
+        }
+        mc, _ = classify_job(
+            job=job, target_role="Marketing Director",
+            user_skills=["marketing"],
+            target_role_keys=["marketing_manager"],
+        )
+        assert mc == MatchClass.NONE
+
+    # --- Invariant: 4-digit cross-track pairs work correctly ---
+
+    def test_growth_hacker_tier_b_via_4digit_cross_track(self):
+        """Growth Hacker (2431) adjacent to Marketing Manager (1221) via 4-digit pair."""
+        job = {
+            "title": "Growth Hacker",
+            "extracted_skills": ["marketing", "analytics"],
+        }
+        mc, _ = classify_job(
+            job=job, target_role="Marketing Director",
+            user_skills=["marketing", "analytics"],
+            target_role_keys=["marketing_manager"],
+        )
+        assert mc == MatchClass.SKILLS
+
+    def test_financial_analyst_not_adjacent_to_marketing(self):
+        """Financial Analyst (2411) must NOT be adjacent to Marketing Manager (1221)."""
+        job = {
+            "title": "Financial Analyst",
+            "extracted_skills": ["market analysis", "risk management"],
+        }
+        mc, _ = classify_job(
+            job=job, target_role="Marketing Director",
+            user_skills=["market analysis", "risk management"],
+            target_role_keys=["marketing_manager"],
+        )
+        assert mc == MatchClass.NONE
+
+    # --- Seniority caveat on Tier A ---
+
+    def test_tier_a_seniority_caveat_when_job_below_level(self):
+        """Tier A with job seniority well below user level adds caveat."""
+        job = {"title": "Marketing Manager", "seniority": "junior"}
+        mc, reason = classify_job(
+            job=job, target_role="Marketing Manager",
+            user_skills=[], target_role_keys=["marketing_manager"],
+            career_level="director",
+        )
+        assert mc == MatchClass.ROLE
+        assert "below your target level" in reason
+
+    def test_tier_a_no_caveat_when_level_close(self):
+        """Tier A with compatible seniority has no caveat."""
+        job = {"title": "Marketing Manager", "seniority": "director"}
+        mc, reason = classify_job(
+            job=job, target_role="Marketing Manager",
+            user_skills=[], target_role_keys=["marketing_manager"],
+            career_level="director",
+        )
+        assert mc == MatchClass.ROLE
+        assert "below" not in reason
+
+    def test_tier_a_no_caveat_when_no_career_level(self):
+        """Tier A without career_level info has no caveat."""
+        job = {"title": "Marketing Manager", "seniority": "junior"}
+        mc, reason = classify_job(
+            job=job, target_role="Marketing Manager",
+            user_skills=[], target_role_keys=["marketing_manager"],
+        )
+        assert mc == MatchClass.ROLE
+        assert "below" not in reason

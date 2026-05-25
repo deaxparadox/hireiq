@@ -139,8 +139,12 @@ def is_role_match(
 # ---------------------------------------------------------------------------
 # ISCO 2-digit groups that represent the same business domain across
 # the manager (1xxx) and professional (2xxx) / technician (3xxx) tracks.
+#
+# NOTE: {12, 24} (Commercial managers ↔ Business professionals) was
+# intentionally REMOVED — it bridged unrelated roles like Marketing
+# Manager (1221) ↔ Energy Trader (2411).  Narrower 4-digit pairs below
+# replace it for genuine adjacencies.
 _ISCO_CROSS_TRACK = {
-    frozenset({"12", "24"}),  # Commercial managers ↔ Business professionals
     frozenset({"13", "21"}),  # Production managers ↔ Engineering professionals
     frozenset({"13", "31"}),  # Production managers ↔ Engineering technicians
     frozenset({"25", "35"}),  # ICT professionals ↔ ICT technicians
@@ -148,9 +152,21 @@ _ISCO_CROSS_TRACK = {
     frozenset({"22", "32"}),  # Health professionals ↔ Health technicians
 }
 
+# Narrow 4-digit ISCO pairs for commercial/business roles.
+# Only genuine function-adjacent pairs — e.g. Marketing Manager (1221)
+# ↔ Marketing Professional (2431), NOT Marketing Manager ↔ Energy Trader.
+_ISCO_4DIGIT_CROSS_TRACK = {
+    frozenset({"1221", "2431"}),  # Marketing/Sales managers ↔ Marketing/Sales professionals
+    frozenset({"1221", "2432"}),  # Marketing managers ↔ PR/Communications professionals
+    frozenset({"1221", "2422"}),  # Marketing managers ↔ Market research analysts
+    frozenset({"1219", "2421"}),  # Operations/Project managers ↔ Management consultants/analysts
+    frozenset({"1212", "2423"}),  # HR managers ↔ HR professionals
+    frozenset({"1213", "2421"}),  # Strategy/Product managers ↔ Business analysts
+}
 
-def _get_isco_prefix(profession_key: str) -> Optional[str]:
-    """Return the 2-digit ISCO prefix for a profession ontology key, or None."""
+
+def _get_isco_code(profession_key: str) -> Optional[str]:
+    """Return the full ISCO code for a profession ontology key, or None."""
     try:
         from core.ontology_cache import get_ontology_cache
         cache = get_ontology_cache()
@@ -159,10 +175,16 @@ def _get_isco_prefix(profession_key: str) -> Optional[str]:
         entry = cache.profession_taxonomy.get("professions", {}).get(profession_key)
         if entry:
             code = entry.get("isco_code", "")
-            return code[:2] if len(code) >= 2 else None
+            return code if len(code) >= 2 else None
     except (ImportError, AttributeError, RuntimeError):
         pass
     return None
+
+
+def _get_isco_prefix(profession_key: str) -> Optional[str]:
+    """Return the 2-digit ISCO prefix for a profession ontology key, or None."""
+    code = _get_isco_code(profession_key)
+    return code[:2] if code else None
 
 
 def _resolve_job_to_profession_key(job_title: str) -> Optional[str]:
@@ -199,22 +221,25 @@ def is_profession_adjacent(
     if not target_role_keys and not target_role:
         return True
 
-    # Resolve job title to profession key → ISCO prefix
+    # Resolve job title to profession key → ISCO codes
     job_prof_key = _resolve_job_to_profession_key(job_title)
     if not job_prof_key:
         return False  # Can't identify the job's profession → deny
 
-    job_isco = _get_isco_prefix(job_prof_key)
-    if not job_isco:
+    job_isco_full = _get_isco_code(job_prof_key)
+    if not job_isco_full:
         return False
+    job_isco = job_isco_full[:2]
 
-    # Collect ISCO prefixes for all target role keys
+    # Collect ISCO codes (both 2-digit prefixes and full codes) for target roles
     target_iscos: Set[str] = set()
+    target_iscos_full: Set[str] = set()
     if target_role_keys:
         for key in target_role_keys:
-            prefix = _get_isco_prefix(key)
-            if prefix:
-                target_iscos.add(prefix)
+            full = _get_isco_code(key)
+            if full:
+                target_iscos.add(full[:2])
+                target_iscos_full.add(full)
 
     # Fallback: resolve raw target_role string
     if not target_iscos and target_role:
@@ -224,9 +249,10 @@ def is_profession_adjacent(
                 continue
             resolved_key = _resolve_job_to_profession_key(part)
             if resolved_key:
-                prefix = _get_isco_prefix(resolved_key)
-                if prefix:
-                    target_iscos.add(prefix)
+                full = _get_isco_code(resolved_key)
+                if full:
+                    target_iscos.add(full[:2])
+                    target_iscos_full.add(full)
 
     if not target_iscos:
         return True  # Can't resolve target role → skip gate (don't block)
@@ -235,9 +261,14 @@ def is_profession_adjacent(
     if job_isco in target_iscos:
         return True
 
-    # Check: compatible cross-track pair
+    # Check: compatible 2-digit cross-track pair
     for t_isco in target_iscos:
         if frozenset({job_isco, t_isco}) in _ISCO_CROSS_TRACK:
+            return True
+
+    # Check: compatible 4-digit cross-track pair (narrower commercial/business)
+    for t_full in target_iscos_full:
+        if frozenset({job_isco_full, t_full}) in _ISCO_4DIGIT_CROSS_TRACK:
             return True
 
     return False
@@ -437,6 +468,7 @@ def classify_job(
     thread_id: str = "unknown",
     *,
     target_role_keys: Optional[List[str]] = None,
+    career_level: Optional[str] = None,
 ) -> Tuple[MatchClass, str]:
     """
     Classify a single job into exactly ONE eligibility class.
@@ -453,6 +485,9 @@ def classify_job(
         thread_id: For logging
         target_role_keys: Pre-resolved ontology keys from L1 normalization.
                           Passed through to is_role_match() to skip redundant lookups.
+        career_level: User's career level (e.g. "director", "senior").
+                      Used for seniority caveat on Tier A — does NOT block,
+                      only adjusts reason text.
 
     Returns:
         Tuple of (MatchClass, human-readable match reason)
@@ -464,14 +499,26 @@ def classify_job(
         job_title, target_role or "", thread_id,
         target_role_keys=target_role_keys,
     ):
-        return MatchClass.ROLE, f"Matches your target role: {target_role or 'target role'}"
+        reason = f"Matches your target role: {target_role or 'target role'}"
+        # Seniority caveat: if job level is lower than user level, flag it.
+        # Does NOT block Tier A — only adds informational caveat.
+        job_seniority = job.get("seniority")
+        if career_level and job_seniority:
+            user_idx = _resolve_level_idx(career_level)
+            job_idx = _resolve_level_idx(job_seniority)
+            if user_idx >= 0 and job_idx >= 0 and job_idx < user_idx - 1:
+                reason += " (may be below your target level)"
+        return MatchClass.ROLE, reason
 
     # Priority 2: Skills match (no role) → Tier B
     # Gate: skill overlap AND profession adjacency (same ISCO family)
+    # Threshold >= 2: requires at least 2 exact matches (or 4 adjacent).
+    # Prevents a single generic skill (Market Analysis, Risk Management,
+    # Project Management) from creating Tier B on its own.
     job_skills = job.get("extracted_skills") or job.get("tags") or []
     if job_skills and user_skills:
         match_result = compute_skill_match_score(user_skills, job_skills)
-        if match_result["score"] >= 1:
+        if match_result["score"] >= 2:
             # Profession adjacency gate: job must be in the same business
             # function as target role.  Without this, a Sales Trader with
             # overlapping "Market Analysis" skill gets Tier B for a

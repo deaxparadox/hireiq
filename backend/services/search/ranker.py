@@ -774,6 +774,7 @@ async def rank_and_filter(
                 job=job, target_role=target_role,
                 user_skills=user_skills, thread_id=thread_id,
                 target_role_keys=target_role_keys,
+                career_level=career_level,
             )
             job["_match_class"] = match_class.value
             job["_match_reason"] = match_reason
@@ -823,11 +824,13 @@ async def rank_and_filter(
             tier = "C"
             has_matching = False
             matching_jobs = None
-            if target_industry:
-                tier_reason = f"Hiring in {target_industry}"
+            company_industry = (company.get("industry") or "").strip()
+            if company_industry:
+                tier_reason = f"Hiring in {company_industry}"
+            elif target_industry:
+                tier_reason = f"In your target space: {target_industry}"
             else:
-                company_industry = (company.get("industry") or "").strip()
-                tier_reason = f"Hiring in {company_industry}" if company_industry else "Actively hiring"
+                tier_reason = "Actively hiring"
 
         # Industry relevance gate: Channel C companies cannot be Tier A/B
         # when the user has an explicit target industry.  Channel C retrieves
