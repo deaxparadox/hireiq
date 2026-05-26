@@ -552,7 +552,7 @@ Candidate:
 {achievements_text}
 """
         try:
-            response = await llm.ainvoke(prompt)
+            response = await llm.ainvoke(prompt, called_from="tailored_resume")
             content = getattr(response, "content", response)
             if isinstance(content, list):
                 content = "".join(
@@ -700,7 +700,7 @@ CRITICAL RULES:
 - Return the same count of bullets (or fewer if merging makes sense — never pad).
 """
             try:
-                response = await llm.ainvoke(prompt)
+                response = await llm.ainvoke(prompt, called_from="tailored_resume")
                 content = getattr(response, "content", response)
                 if isinstance(content, list):
                     content = "".join(
@@ -833,7 +833,7 @@ Experiences:
 {chr(10).join(exp_input_parts)}
 """
         try:
-            response = await llm.ainvoke(prompt)
+            response = await llm.ainvoke(prompt, called_from="tailored_resume")
             content = getattr(response, "content", response)
             if isinstance(content, list):
                 content = "".join(

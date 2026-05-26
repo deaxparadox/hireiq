@@ -76,7 +76,7 @@ Rules:
         import re
         from core.llm import structured_llm_lite as structured_llm
 
-        response = await structured_llm.ainvoke(prompt)
+        response = await structured_llm.ainvoke(prompt, called_from="skill_extractor")
         
         # Clean response: Gemini often wraps JSON in markdown code fences (```json ... ```)
         content = response.content.strip()

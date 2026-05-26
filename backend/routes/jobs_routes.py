@@ -1107,7 +1107,7 @@ You will follow the logic demonstrated in the example below to map the user's ta
                     # Add disclaimer to the prompt
                     fallback_prompt += "\n\nNOTE: This guidance is based on general knowledge rather than live web search. Recommend the user search LinkedIn directly for current employees."
 
-                    fallback_response = await llm.ainvoke(fallback_prompt)
+                    fallback_response = await llm.ainvoke(fallback_prompt, called_from="grounded_search")
                     guidance_text = fallback_response.content if hasattr(fallback_response, 'content') else str(fallback_response)
                     logger.info(f"✅ Fallback LLM successful for networking guidance")
 

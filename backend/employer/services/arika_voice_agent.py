@@ -146,7 +146,7 @@ Rules:
         )
 
         try:
-            response = await structured_llm.ainvoke(prompt)
+            response = await structured_llm.ainvoke(prompt, called_from="arika_voice")
             content = response.content.strip()
 
             match = re.search(r'```(?:json)?\s*\n?(.*?)\n?```', content, re.DOTALL)

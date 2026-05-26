@@ -229,7 +229,7 @@ async def _generate_response_text(
         return ""
     prompt = _build_response_prompt(companies, message, search_context)
     try:
-        result = await llm.ainvoke(prompt)
+        result = await llm.ainvoke(prompt, called_from="response_builder")
         raw = getattr(result, "content", None) or str(result)
         text = _extract_chunk_text(raw).strip()
         if text:

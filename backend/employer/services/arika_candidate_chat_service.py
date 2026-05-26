@@ -137,7 +137,7 @@ class ArikaCandidateChatService:
         messages.append(HumanMessage(content=question))
 
         try:
-            response = await llm_no_think.ainvoke(messages)
+            response = await llm_no_think.ainvoke(messages, called_from="arika_chat")
             return response.content if hasattr(response, "content") else str(response)
         except Exception as e:
             logger.error("ArikaCandidateChat.ask failed: %s", e)

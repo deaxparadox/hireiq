@@ -198,7 +198,7 @@ class CandidateBriefService:
         prompt = _build_prompt(enriched_jd, match_result, anonymized_candidate)
 
         try:
-            response = await llm_no_think.ainvoke(prompt)
+            response = await llm_no_think.ainvoke(prompt, called_from="candidate_brief")
             raw = response.content if hasattr(response, "content") else str(response)
         except Exception as e:
             logger.error(

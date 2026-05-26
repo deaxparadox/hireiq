@@ -55,7 +55,7 @@ async def detect_branch(
     )
 
     try:
-        response = await structured_llm.ainvoke(prompt)
+        response = await structured_llm.ainvoke(prompt, called_from="arika_branch")
         content = response.content.strip()
 
         # Strip markdown fences if present

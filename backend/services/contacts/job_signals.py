@@ -296,7 +296,7 @@ Return valid JSON only, no markdown."""
         try:
             # 3 second timeout - extraction must never block contact fetching
             response = await asyncio.wait_for(
-                structured_llm.ainvoke(prompt),
+                structured_llm.ainvoke(prompt, called_from="job_signals"),
                 timeout=3.0
             )
 
