@@ -460,7 +460,7 @@ class _LLMProxy:
         self._is_lite = is_lite
         self._no_think = no_think
 
-    def _get_instance(self):
+    def _get_instance(self, temperature_override: Optional[float] = None):
         # Always create a fresh instance - safer for different event loops
         if self._is_structured:
             return ChatGoogleGenerativeAI(
@@ -486,9 +486,10 @@ class _LLMProxy:
                 thinking_budget=0,
             )
         else:
+            temp = temperature_override if temperature_override is not None else settings.temperature
             return ChatGoogleGenerativeAI(
                 model=settings.llm_model,
-                temperature=settings.temperature,
+                temperature=temp,
                 google_api_key=settings.google_api_key,
             )
 

@@ -40,7 +40,7 @@ import logging
 import uuid
 import hashlib
 from dataclasses import dataclass, asdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Literal, Optional, Tuple
 
 import httpx
@@ -1106,6 +1106,7 @@ class ContactService:
                 "source_provider": source_provider,
                 "apollo_person_id": contact.apollo_person_id,
                 "prospeo_person_id": contact.prospeo_person_id,
+                "expires_at": (datetime.now(timezone.utc) + timedelta(hours=24)).isoformat(),
             }
 
             # Add fetch timestamp

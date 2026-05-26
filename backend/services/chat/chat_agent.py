@@ -352,7 +352,7 @@ async def handle_chat_message(
     # Audit B4: forward user_id + called_from so each call is recorded in
     # text_llm_calls under the right owner and can be summed for daily-spend gating.
     chat_user_id = profile.get("user_id")
-    llm_with_tools = llm._get_instance().bind_tools(CHAT_TOOLS)
+    llm_with_tools = llm._get_instance(temperature_override=0.0).bind_tools(CHAT_TOOLS)
     ai_response = await protected_ainvoke(
         llm_with_tools,
         all_messages,
@@ -468,7 +468,7 @@ async def handle_chat_message_stream(
     # without duplicating output), so on failure we fall back to protected_ainvoke.
     # Audit B4: forward user_id + called_from to text_llm_calls.
     chat_user_id = profile.get("user_id")
-    llm_with_tools = llm._get_instance().bind_tools(CHAT_TOOLS)
+    llm_with_tools = llm._get_instance(temperature_override=0.0).bind_tools(CHAT_TOOLS)
 
     # Stream the tool-decision call. With Gemini, when a tool is going to be
     # called the streamed chunks usually carry no content (tool args arrive

@@ -145,7 +145,10 @@ def _sig_skill_overlap(
         expanded_job = {s for s in expanded_user if s in blob}
 
     matched = len(expanded_user & expanded_job)
-    denom = max(len(user_skill_terms), 3)
+    if best_job and raw_job_skills:
+        denom = max(min(len(user_skill_terms), len(raw_job_skills)), 1)
+    else:
+        denom = max(len(user_skill_terms), 1)
     ratio = matched / denom
     if ratio >= 1.0:
         return 1.0, False
