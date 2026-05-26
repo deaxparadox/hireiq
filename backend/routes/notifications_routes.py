@@ -125,6 +125,24 @@ def _user_or_401(request: Request):
 
 # ── /notifications ──────────────────────────────────────────────────────────
 
+@router.get("/notifications/unread-count")
+async def get_unread_count(request: Request):
+    """Return total unread notification count for the sidebar badge."""
+    user = _user_or_401(request)
+    try:
+        result = await (
+            db_auth_manager.supabase.table("notifications")
+            .select("id", count="exact")
+            .eq("user_id", user.id)
+            .is_("read_at", "null")
+            .execute()
+        )
+        return {"count": result.count or 0}
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError):
+        logger.exception("NOTIFICATIONS_UNREAD_COUNT_ERROR user=%s", user.id[:8])
+        return {"count": 0}
+
+
 @router.get("/notifications", response_model=NotificationListResult)
 async def list_notifications(
     request: Request,
