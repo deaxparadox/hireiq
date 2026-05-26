@@ -589,6 +589,7 @@ async def handle_chat_message_stream(
             companies=companies,
             message=message,
             search_context=search_context,
+            user_id=chat_user_id,
         ):
             wrapper_parts.append(chunk)
             yield {"type": "text", "chunk": chunk}

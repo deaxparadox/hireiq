@@ -4,11 +4,12 @@ and generates a conversational response text via Gemini.
 """
 import asyncio
 import logging
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 import httpx
 
-from core.llm import llm
+from config.settings import settings
+from core.llm import llm, protected_astream
 from services.search.company_fields import transform_company_for_frontend
 
 logger = logging.getLogger(__name__)
@@ -273,6 +274,7 @@ async def stream_chat_response(
     companies: List[Dict[str, Any]],
     message: str,
     search_context: Dict[str, Any],
+    user_id: Optional[str] = None,
 ):
     """Async generator yielding text chunks of the conversational wrapper.
 
@@ -286,8 +288,13 @@ async def stream_chat_response(
     prompt = _build_response_prompt(companies, message, search_context)
     streamed_any = False
     try:
-        # Bypass _LLMProxy for streaming; the SSE layer enforces its own deadline.
-        async for chunk in llm._get_instance().astream(prompt):
+        async for chunk in protected_astream(
+            llm._get_instance(),
+            prompt,
+            model_name=settings.llm_model,
+            user_id=user_id,
+            called_from="response_stream",
+        ):
             text = _extract_chunk_text(getattr(chunk, "content", ""))
             if text:
                 streamed_any = True
