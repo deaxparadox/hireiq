@@ -14,7 +14,7 @@ Usage:
 import logging
 from typing import List
 
-from core.llm import structured_llm
+from core.llm import structured_llm_lite as structured_llm
 
 logger = logging.getLogger(__name__)
 
@@ -74,7 +74,7 @@ Rules:
         # fewer.
         import json
         import re
-        from core.llm import structured_llm
+        from core.llm import structured_llm_lite as structured_llm
 
         response = await structured_llm.ainvoke(prompt)
         

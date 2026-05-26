@@ -107,6 +107,7 @@ class Settings(BaseSettings):
     llm_model: str = os.getenv("LLM_MODEL", "gemini-2.5-flash")  # Using full version for grounded search support
     llm_lite_model: str = os.getenv("LLM_LITE_MODEL", "gemini-2.5-flash-lite")
     temperature: float = float(os.getenv("LLM_TEMPERATURE", "0.0"))  # Read from env or default to 0.0 for deterministic extraction
+    llm_enable_pro_fallback: bool = os.getenv("LLM_ENABLE_PRO_FALLBACK", "true").lower() != "false"
 
     # Story 9: LLM concurrency and timeout (tune per Gemini tier: free 5–10, pay 30–50, provisioned 100+)
     @property

@@ -890,7 +890,7 @@ async def generate_networking_guidance(request: Request, connect_request: Connec
             return []
 
         # Use centralized grounded search client (already configured in core/llm.py)
-        from core.llm import grounded_search_client, grounded_search_config, grounded_search_model
+        from core.llm import grounded_search_client, grounded_search_config, grounded_search_model, grounded_ainvoke
 
         # Check if we have the new client or need to use legacy model
         if grounded_search_client and grounded_search_config:
@@ -1043,10 +1043,11 @@ You will follow the logic demonstrated in the example below to map the user's ta
                 try:
                     if use_new_client:
                         # Use new official Google genai client
-                        response = await client.aio.models.generate_content(
+                        response = await grounded_ainvoke(
                             model=settings.llm_model,
                             contents=prompt,
-                            config=config
+                            config=config,
+                            called_from="grounded_search",
                         )
                         guidance_text = response.text
                         logger.info(f"✅ Grounded search successful using new client for networking guidance")

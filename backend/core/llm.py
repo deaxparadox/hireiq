@@ -18,6 +18,14 @@ logger = logging.getLogger(__name__)
 _LLM_MAX_RETRIES = 3
 _LLM_BASE_DELAY = 1.0
 _FALLBACK_MODEL = "gemini-2.5-pro"
+_GROUNDED_SEM_LIMIT = 10
+
+
+class BudgetExceededError(Exception):
+    """Raised when a user has exceeded their daily LLM spend cap."""
+    def __init__(self, user_id: str) -> None:
+        super().__init__(f"Daily LLM budget exceeded for user {user_id[:8]}")
+        self.user_id = user_id
 
 # Audit H8: cap any server-supplied Retry-After to a sane upper bound. Gemini
 # rarely sends > 60s; an upstream config bug or attacker-controlled proxy
@@ -462,7 +470,16 @@ class _LLMProxy:
 
     def _get_instance(self, temperature_override: Optional[float] = None):
         # Always create a fresh instance - safer for different event loops
-        if self._is_structured:
+        if self._is_structured and self._is_lite:
+            return ChatGoogleGenerativeAI(
+                model=settings.llm_lite_model,
+                temperature=0.1,
+                google_api_key=settings.google_api_key,
+                max_output_tokens=1024,
+                top_p=0.8,
+                top_k=10,
+            )
+        elif self._is_structured:
             return ChatGoogleGenerativeAI(
                 model=settings.llm_model,
                 temperature=0.1,
@@ -493,7 +510,9 @@ class _LLMProxy:
                 google_api_key=settings.google_api_key,
             )
 
-    async def ainvoke(self, *args, **kwargs):
+    async def ainvoke(self, *args, user_id: Optional[str] = None, called_from: Optional[str] = None, **kwargs):
+        if user_id and not await check_user_daily_text_budget(user_id):
+            raise BudgetExceededError(user_id)
         sem = _get_llm_semaphore()
         last_error = None
         timeout = settings.llm_timeout_seconds
@@ -516,6 +535,8 @@ class _LLMProxy:
                         duration_ms=(time.perf_counter() - started) * 1000.0,
                         status="ok",
                         response=result,
+                        user_id=user_id,
+                        called_from=called_from,
                     )
                     return result
             except asyncio.TimeoutError:
@@ -557,8 +578,10 @@ class _LLMProxy:
                 await asyncio.sleep(delay)
 
         if last_error and _is_server_error(last_error):
-            logger.warning(
-                "Primary model failed after %s retries. Falling back to %s",
+            if not settings.llm_enable_pro_fallback:
+                raise last_error
+            logger.error(
+                "PRO_FALLBACK_ACTIVATED: primary model failed after %s retries — falling back to %s ($16x cost)",
                 _LLM_MAX_RETRIES, _FALLBACK_MODEL,
             )
             started = time.perf_counter()
@@ -606,6 +629,7 @@ llm = _LLMProxy(is_structured=False)
 structured_llm = _LLMProxy(is_structured=True)
 llm_lite = _LLMProxy(is_structured=False, is_lite=True)
 llm_no_think = _LLMProxy(is_structured=False, no_think=True)
+structured_llm_lite = _LLMProxy(is_structured=True, is_lite=True)
 
 
 # ---------------------------------------------------------------------------
@@ -641,6 +665,8 @@ async def protected_ainvoke(
         row to text_llm_calls so per-user daily spend can be summed.
         called_from is a free-form caller tag (e.g. 'chat', 'cover_letter').
     """
+    if user_id and not await check_user_daily_text_budget(user_id):
+        raise BudgetExceededError(user_id)
     sem = _get_llm_semaphore()
     timeout = settings.llm_timeout_seconds
     last_error: Optional[BaseException] = None
@@ -762,6 +788,76 @@ async def protected_astream(
             called_from=called_from,
         )
         raise
+
+_grounded_semaphore: Optional[asyncio.Semaphore] = None
+
+
+def _get_grounded_semaphore() -> asyncio.Semaphore:
+    global _grounded_semaphore
+    if _grounded_semaphore is None:
+        _grounded_semaphore = asyncio.Semaphore(_GROUNDED_SEM_LIMIT)
+    return _grounded_semaphore
+
+
+async def grounded_ainvoke(
+    model: str,
+    contents: Any,
+    config: Any,
+    *,
+    user_id: Optional[str] = None,
+    called_from: Optional[str] = None,
+) -> Any:
+    """Async grounded search call with semaphore, timeout, cost logging, and budget check.
+
+    Replaces direct client.aio.models.generate_content() calls — routes them
+    through the same enforcement layer as all other LLM calls.
+    """
+    if user_id and not await check_user_daily_text_budget(user_id):
+        raise BudgetExceededError(user_id)
+
+    sem = _get_grounded_semaphore()
+    timeout = settings.llm_timeout_seconds
+    started = time.perf_counter()
+    try:
+        async with sem:
+            result = await asyncio.wait_for(
+                grounded_search_client.aio.models.generate_content(
+                    model=model,
+                    contents=contents,
+                    config=config,
+                ),
+                timeout=timeout,
+            )
+        _log_llm_call(
+            model=model,
+            duration_ms=(time.perf_counter() - started) * 1000.0,
+            status="ok",
+            response=None,
+            user_id=user_id,
+            called_from=called_from or "grounded_search",
+        )
+        return result
+    except asyncio.TimeoutError as e:
+        _log_llm_call(
+            model=model,
+            duration_ms=(time.perf_counter() - started) * 1000.0,
+            status="timeout",
+            error=e,
+            user_id=user_id,
+            called_from=called_from or "grounded_search",
+        )
+        raise
+    except Exception as e:
+        _log_llm_call(
+            model=model,
+            duration_ms=(time.perf_counter() - started) * 1000.0,
+            status="error",
+            error=e,
+            user_id=user_id,
+            called_from=called_from or "grounded_search",
+        )
+        raise
+
 
 # ✅ GROUNDED SEARCH: Exact implementation from official Google documentation
 # Reference: https://ai.google.dev/gemini-api/docs/google-search
