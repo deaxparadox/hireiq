@@ -15,7 +15,7 @@ name: Extracted Skills Backfill Cron
 #   SUPABASE_URL                 — Supabase project URL
 #   SUPABASE_SERVICE_ROLE_KEY    — service-role key (bypasses RLS, needed
 #                                  because the script writes to jobs)
-#   GOOGLE_API_KEY               — Gemini key for extraction
+#   GOOGLE_API_KEY_BACKFILL       — Dedicated Gemini key for backfill (separate quota)
 
 on:
   schedule:
@@ -71,7 +71,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY_BACKFILL }}
           # Manual-dispatch overrides; scheduled runs fall back to the defaults.
           BATCH_SIZE: ${{ github.event.inputs.batch_size || '200' }}
           MAX_BATCHES: ${{ github.event.inputs.max_batches || '5' }}
