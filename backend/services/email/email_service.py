@@ -276,11 +276,11 @@ class EmailService:
                 return True, reason
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError,
                 ValueError, TypeError, KeyError, OSError) as e:
-            # Fail-open for transient errors (network blip, DB timeout) — a hiccup
-            # must not block all outreach. Confirmed suppressions are already returned
-            # above; reaching here means we couldn't query, so allow the send.
-            logger.warning("SUPPRESSION_CHECK_ERROR", extra={"error": str(e), "to_email": mask_email(to_email)})
-            return False, None
+            # Fail-closed: if we can't verify suppression status, block the send.
+            # Sending to a suppressed recipient is a compliance violation (GDPR/CAN-SPAM).
+            # A transient DB error should delay outreach, not bypass suppression.
+            logger.error("SUPPRESSION_CHECK_ERROR", extra={"error": str(e), "to_email": mask_email(to_email)})
+            return True, "Suppression check error"
         return False, None
 
     async def _get_referral_code(self, user_id: str) -> Optional[str]:

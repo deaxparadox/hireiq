@@ -171,6 +171,19 @@ async def chat_stream(
     thread_id = body.thread_id or str(uuid.uuid4())
     user_id = current_user.id if current_user else f"guest_{thread_id}"
 
+    if not is_guest:
+        from core.llm import check_user_daily_text_budget, PER_USER_DAILY_TEXT_CAP_USD
+        if not await check_user_daily_text_budget(user_id):
+            from fastapi import HTTPException
+            logger.warning("CHAT_STREAM_BUDGET_BLOCKED user=%s", user_id[:8])
+            raise HTTPException(
+                status_code=429,
+                detail=(
+                    f"Daily chat usage limit reached "
+                    f"(${PER_USER_DAILY_TEXT_CAP_USD:.2f}/day). Resets at midnight UTC."
+                ),
+            )
+
     profile = (await get_user_profile(user_id) or {}) if not is_guest else {}
     workflow = await get_enhanced_workflow()
     config = {"configurable": {"thread_id": thread_id}}
