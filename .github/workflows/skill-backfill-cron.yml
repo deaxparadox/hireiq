@@ -31,7 +31,7 @@ on:
       max_batches:
         description: "Cap on consecutive batches (default 50)"
         required: false
-        default: "50"
+        default: "5"
 
 concurrency:
   group: skill-backfill-cron
@@ -74,7 +74,7 @@ jobs:
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
           # Manual-dispatch overrides; scheduled runs fall back to the defaults.
           BATCH_SIZE: ${{ github.event.inputs.batch_size || '200' }}
-          MAX_BATCHES: ${{ github.event.inputs.max_batches || '50' }}
+          MAX_BATCHES: ${{ github.event.inputs.max_batches || '5' }}
         run: |
           set -euo pipefail
           if [ -z "${SUPABASE_URL:-}" ] || [ -z "${SUPABASE_SERVICE_ROLE_KEY:-}" ] || [ -z "${GOOGLE_API_KEY:-}" ]; then
