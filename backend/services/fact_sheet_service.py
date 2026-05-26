@@ -71,7 +71,7 @@ async def generate_fact_sheet(
     )
 
     try:
-        response = await llm.ainvoke(prompt, called_from="fact_sheet")
+        response = await llm.ainvoke(prompt, called_from="fact_sheet", user_id=user_id)
         fact_sheet = response.content.strip()
 
         # Persist to user_profiles — use async client, not the dead module-level alias

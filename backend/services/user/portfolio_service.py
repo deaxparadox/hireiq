@@ -1141,7 +1141,7 @@ class PortfolioGeneratorService:
                 prompt = (
                     " ".join(prompt_parts) + f"\n\nProfile:\n{profile_summary}{cv_block}\n\nPitch:"
                 )
-                response = await self.llm.ainvoke(prompt, called_from="portfolio")
+                response = await self.llm.ainvoke(prompt, called_from="portfolio", user_id=user_id)
                 llm_call_count += 1
                 pitch = response.content.strip()
 
