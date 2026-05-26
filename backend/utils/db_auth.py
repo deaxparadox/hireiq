@@ -23,30 +23,6 @@ except ImportError:
 logger = logging.getLogger(__name__)
 
 
-def _legacy_debug_print(*args: Any, **kwargs: Any) -> None:
-    """Legacy print calls are now routed to logger.debug.
-
-    P1.3: Previously this function was a no-op and the module re-bound `print`
-    to it, silencing ALL print output in this privacy-sensitive module. That
-    made production debugging impossible. We now route to logger.debug instead
-    so the calls are preserved at DEBUG level and visible when needed.
-
-    Rather than rewriting every legacy call site to use logger directly, we
-    keep the `print` shadow but route to logger.debug so output is preserved
-    in structured logs (suppressed at INFO+ by default).
-    """
-    try:
-        message = " ".join(str(a) for a in args)
-        if message:
-            logger.debug("db_auth legacy print: %s", message)
-    except Exception:  # noqa: BLE001 — never raise from a logging shim
-        pass
-
-
-# P1.3: Legacy `print()` calls in this module route to logger.debug.
-# They're preserved (visible at DEBUG level) rather than silently dropped.
-print = _legacy_debug_print  # type: ignore[assignment]
-
 # TD1-4: Share a single async Supabase client across backend operations.
 # Initialized at startup via db_auth_manager.initialize(); not available before startup.
 _shared_supabase_client: Optional[AsyncClient] = None
@@ -210,53 +186,38 @@ class DatabaseAuthManager:
     
     async def migrate_anonymous_session(self, thread_id: str, user_id: str) -> bool:
         """Migrate an anonymous session to an authenticated user (PRESERVED)"""
-        print(f"🔄 DB: migrate_anonymous_session called: {thread_id} -> {user_id}")
-        
         if not self.supabase:
-            print(f"❌ DB: Skipping session migration - no Supabase client")
-            logger.warning(f"Skipping session migration - no Supabase client")
+            logger.warning("Skipping session migration - no Supabase client")
             return False
-        
+
         try:
-            print(f"🔄 DB: Migrating session {thread_id} to user {user_id}")
-            logger.info(f"Migrating session {thread_id} to user {user_id}")
-            
-            # Call the database function we created in the migration
+            logger.info("Migrating session %s to user=%s", thread_id, (user_id or "")[:8])
+
             result = await self.supabase.rpc('migrate_anonymous_session', {
                 'p_thread_id': thread_id,
                 'p_user_id': user_id
             }).execute()
-            
-            print(f"🔍 DB: Migration result: {result.data}")
-            
+
             if result.data:
-                print(f"✅ DB: Successfully migrated session {thread_id}")
-                logger.info(f"Successfully migrated session {thread_id}")
+                logger.info("Successfully migrated session %s", thread_id)
                 return True
             else:
-                print(f"⚠️ DB: Session {thread_id} not found or already associated")
-                logger.warning(f"Session {thread_id} not found or already associated")
+                logger.warning("Session %s not found or already associated", thread_id)
                 return False
-                
+
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
-            # TD1-2: Restrict exception handling to expected Supabase/network failures.
-            print(f"❌ DB: Failed to migrate session {thread_id}: {e}")
-            logger.error(f"Failed to migrate session {thread_id}: {e}")
+            logger.error("Failed to migrate session %s: %s", thread_id, e)
             return False
     
     async def create_user_session(self, thread_id: str, user_id: str) -> bool:
         """Create a new authenticated user session (PRESERVED)"""
-        print(f"📝 DB: create_user_session called: {thread_id} for user {user_id}")
-        
         if not self.supabase:
-            print(f"❌ DB: Skipping session creation - no Supabase client")
-            logger.warning(f"Skipping session creation - no Supabase client")
+            logger.warning("Skipping session creation - no Supabase client")
             return False
-        
+
         try:
-            print(f"📝 DB: Creating session {thread_id} for user {user_id}")
-            logger.info(f"Creating session {thread_id} for user {user_id}")
-            
+            logger.info("Creating session %s for user=%s", thread_id, (user_id or "")[:8])
+
             session_data = {
                 'thread_id': thread_id,
                 'user_id': user_id,
@@ -265,28 +226,18 @@ class DatabaseAuthManager:
                 'started_at': datetime.now(timezone.utc).isoformat(),
                 'last_activity': datetime.now(timezone.utc).isoformat()
             }
-            
-            print(f"🔍 DB: Session data: {session_data}")
-            
+
             result = await self.supabase.table('conversation_sessions').insert(session_data).execute()
-            
-            print(f"🔍 DB: Insert result: {result.data}")
-            
+
             if result.data:
-                print(f"✅ DB: Successfully created session {thread_id}")
-                logger.info(f"Successfully created session {thread_id}")
+                logger.info("Successfully created session %s", thread_id)
                 return True
             else:
-                print(f"❌ DB: Failed to create session {thread_id} - no data returned")
-                logger.error(f"Failed to create session {thread_id}")
+                logger.error("Failed to create session %s", thread_id)
                 return False
-                
+
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
-            # TD1-2: Restrict exception handling to expected Supabase/network failures.
-            print(f"❌ DB: Failed to create session {thread_id}: {e}")
-            logger.error(f"Failed to create session {thread_id}: {e}")
-            import traceback
-            traceback.print_exc()
+            logger.error("Failed to create session %s: %s", thread_id, e)
             return False
     
     async def _correct_name_if_needed(self, profile: Dict[str, Any], user_id: str) -> Dict[str, Any]:
@@ -333,28 +284,21 @@ class DatabaseAuthManager:
 
     async def get_user_profile(self, user_id: str) -> Optional[Dict[str, Any]]:
         """Get user profile from database"""
-        print(f"🔍 DB: get_user_profile called for user {user_id}")
-
         if not self.supabase:
-            print(f"❌ DB: No Supabase client for profile fetch")
             return None
 
         try:
             result = await self.supabase.table('user_profiles').select('*').eq('user_id', user_id).execute()
 
             if result.data and len(result.data) > 0:
-                print(f"✅ DB: Found profile for user {user_id}")
                 profile = result.data[0]
                 return await self._correct_name_if_needed(profile, user_id)
-            # No row yet is normal for new users (e.g. before voice onboarding) — not an error
             if logger.isEnabledFor(logging.DEBUG):
-                logger.debug(f"DB: No profile yet for user {user_id} (normal for first-time users)")
+                logger.debug("No profile yet for user=%s (normal for first-time users)", (user_id or "")[:8])
             return None
 
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
-            # TD1-2: Restrict exception handling to expected Supabase/network failures.
-            print(f"❌ DB: Failed to get user profile {user_id}: {e}")
-            logger.error("Failed to get user profile: %s", e)
+            logger.error("Failed to get user profile for user=%s: %s", (user_id or "")[:8], e)
             return None
     
     async def get_user_assessments(self, user_id: str) -> Optional[Dict[str, Any]]:
@@ -374,13 +318,11 @@ class DatabaseAuthManager:
             )
 
             if result.data and len(result.data) > 0:
-                logger.info(f"Found assessment for user {user_id}")
                 return result.data[0]
             return None
 
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
-            # TD1-2: Restrict exception handling to expected Supabase/network failures.
-            logger.error(f"Failed to get user assessments for {user_id}: {e}")
+            logger.error("Failed to get user assessments for user=%s: %s", (user_id or "")[:8], e)
             return None
 
     async def upsert_user_profile(self, user_id: str, email: str, profile_data: Dict[str, Any]) -> bool:
@@ -400,8 +342,7 @@ class DatabaseAuthManager:
             return False
         
         try:
-            print(f"🔄 DB: Syncing expanded profile for user {email}")
-            logger.info("Syncing expanded profile for authenticated user")
+            logger.info("Syncing expanded profile for user=%s", (user_id or "")[:8])
             
             # Map profile_data to DB columns (post 012 profile schema: 20 profile fields + user_id)
             db_profile_data = {
@@ -508,8 +449,6 @@ class DatabaseAuthManager:
                     else:
                         cleaned_profile_data[key] = value
             
-            print(f"🔍 DB: Cleaned profile data ({len(cleaned_profile_data)} fields): {list(cleaned_profile_data.keys())}")
-            
             # FIXED: Use direct upsert instead of RPC function
             # First, check if profile exists. Pull target_role/_industry +
             # the existing LMR cache so we can invalidate on relevant
@@ -550,7 +489,6 @@ class DatabaseAuthManager:
                 # Soft optimistic lock: only apply if row hasn't been updated
                 # since we read it. If 0 rows returned, a concurrent write
                 # landed first — log and let the more recent write win.
-                print(f"🔄 DB: Updating existing profile for {email}")
                 update_query = self.supabase.table('user_profiles').update(
                     cleaned_profile_data
                 ).eq('user_id', user_id)
@@ -564,42 +502,29 @@ class DatabaseAuthManager:
                     )
             else:
                 # Insert new profile
-                print(f"🔄 DB: Creating new profile for {email}")
                 result = await self.supabase.table('user_profiles').insert(
                     cleaned_profile_data
                 ).execute()
             
-            print(f"🔍 DB: Upsert result: {result.data}")
-            
             if result.data and len(result.data) > 0:
-                print(f"✅ DB: Successfully synced expanded profile for {email}")
-                print(f"   - Fields updated: {len(cleaned_profile_data)}")
                 logger.info(
-                    "Successfully synced expanded profile with %s fields",
-                    len(cleaned_profile_data),
+                    "Successfully synced expanded profile with %s fields for user=%s",
+                    len(cleaned_profile_data), (user_id or "")[:8],
                 )
                 return True
             else:
-                print(f"❌ DB: Failed to sync profile for {email} - no data returned")
-                logger.error("Failed to sync profile")
+                logger.error("Failed to sync profile for user=%s", (user_id or "")[:8])
                 return False
-                
+
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
-            # TD1-2: Restrict exception handling to expected Supabase/network failures.
-            print(f"❌ DB: Failed to sync expanded profile for {email}: {e}")
-            logger.error("Failed to sync expanded profile: %s", e)
-            import traceback
-            traceback.print_exc()
+            logger.error("Failed to sync expanded profile for user=%s: %s", (user_id or "")[:8], e)
             return False
     
     async def get_user_conversations(self, user_id: str, limit: int = 10) -> List[Dict[str, Any]]:
         """Get user's recent conversations (PRESERVED)"""
-        print(f"🔍 DB: get_user_conversations called for user {user_id}")
-        
         if not self.supabase:
-            print(f"❌ DB: No Supabase client for conversations fetch")
             return []
-        
+
         try:
             result = await self.supabase.table('conversation_sessions')\
                 .select('thread_id, started_at, last_activity, total_turns')\
@@ -607,74 +532,44 @@ class DatabaseAuthManager:
                 .order('last_activity', desc=True)\
                 .limit(limit)\
                 .execute()
-            
-            print(f"🔍 DB: Conversations result: {result.data}")
+
             return result.data if result.data else []
-            
+
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
-            # TD1-2: Restrict exception handling to expected Supabase/network failures.
-            print(f"❌ DB: Failed to get conversations for user {user_id}: {e}")
-            logger.error(f"Failed to get conversations for user {user_id}: {e}")
+            logger.error("Failed to get conversations for user=%s: %s", (user_id or "")[:8], e)
             return []
     
     async def associate_interaction_with_user(self, thread_id: str, user_id: str) -> bool:
         """Associate existing interaction logs with a user (PRESERVED)"""
-        print(f"🔗 DB: associate_interaction_with_user called: {thread_id} -> {user_id}")
-        
         if not self.supabase:
-            print(f"❌ DB: No Supabase client for interaction association")
             return False
-        
+
         try:
-            # Update interaction logs that don't have a user_id
             result = await self.supabase.table('interaction_logs')\
                 .update({'user_id': user_id})\
                 .eq('thread_id', thread_id)\
                 .is_('user_id', 'null')\
                 .execute()
-            
-            print(f"🔍 DB: Association result: {result.data}")
-            
+
             if result.data:
-                print(f"✅ DB: Associated {len(result.data)} interactions with user {user_id}")
-                logger.info(f"Associated {len(result.data)} interactions with user {user_id}")
-                return True
-            else:
-                print(f"⚠️ DB: No unassociated interactions found for thread {thread_id}")
-                logger.info(f"No unassociated interactions found for thread {thread_id}")
-                return True  # Not an error
-                
+                logger.info("Associated %d interactions for thread=%s", len(result.data), thread_id)
+            return True
+
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
-            # TD1-2: Restrict exception handling to expected Supabase/network failures.
-            print(f"❌ DB: Failed to associate interactions: {e}")
-            logger.error(f"Failed to associate interactions: {e}")
+            logger.error("Failed to associate interactions for thread=%s: %s", thread_id, e)
             return False
     
     async def create_interaction_log(self, interaction_data: Dict[str, Any]) -> bool:
         """Create an interaction log entry (PRESERVED)"""
-        print(f"📝 DB: create_interaction_log called")
-        print(f"🔍 DB: Interaction data: {interaction_data}")
-        
         if not self.supabase:
-            print(f"❌ DB: No Supabase client for interaction log")
             return False
-        
+
         try:
             result = await self.supabase.table('interaction_logs').insert(interaction_data).execute()
-            
-            print(f"🔍 DB: Interaction log result: {result.data}")
-            
-            if result.data:
-                print(f"✅ DB: Created interaction log")
-                return True
-            else:
-                print(f"❌ DB: Failed to create interaction log")
-                return False
-            
+            return bool(result.data)
+
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
-            # TD1-2: Restrict exception handling to expected Supabase/network failures.
-            print(f"❌ DB: Failed to create interaction log: {e}")
-            logger.error(f"Failed to create interaction log: {e}")
+            logger.error("Failed to create interaction log: %s", e)
             return False
     
     async def update_conversation_session(
@@ -692,14 +587,10 @@ class DatabaseAuthManager:
         someone else's data. user_id is a required positional argument —
         callers must supply it from get_current_user(request).id.
         """
-        print(f"🔄 DB: update_conversation_session called for {thread_id}")
-
         if not self.supabase:
-            print(f"❌ DB: No Supabase client for session update")
             return False
 
         try:
-            # Prepare update data with proper field handling
             update_data = {}
 
             # Handle JSONB fields
@@ -724,11 +615,7 @@ class DatabaseAuthManager:
                 if field in updates and updates[field] is not None:
                     update_data[field] = updates[field]
 
-            # Always update last_activity
             update_data['last_activity'] = datetime.now(timezone.utc).isoformat()
-
-            print(f"🔍 DB: Updating session {thread_id} with {len(update_data)} fields")
-            print(f"🔍 DB: Update fields: {list(update_data.keys())}")
 
             result = await self.supabase.table('conversation_sessions')\
                 .update(update_data)\
@@ -737,19 +624,13 @@ class DatabaseAuthManager:
                 .execute()
 
             if result.data:
-                print(f"✅ DB: Successfully updated session {thread_id}")
                 return True
             else:
-                # Empty result here means either the session doesn't exist
-                # or the user_id didn't match — the latter is the
-                # ownership-check denial path. Don't disclose which.
-                print(f"❌ DB: Update matched 0 rows for session {thread_id} (not found or not owned)")
+                logger.debug("Session update matched 0 rows thread=%s (not found or not owned)", thread_id)
                 return False
 
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
-            # TD1-2: Restrict exception handling to expected Supabase/network failures.
-            print(f"❌ DB: Failed to update session {thread_id}: {e}")
-            logger.error(f"Failed to update session {thread_id}: {e}")
+            logger.error("Failed to update session thread=%s: %s", thread_id, e)
             return False
 
     async def end_conversation_session(self, thread_id: str, user_id: str, summary: str = None) -> bool:
@@ -758,15 +639,10 @@ class DatabaseAuthManager:
         Audit fix #43: same ownership scoping as update_conversation_session.
         Both the started_at lookup and the UPDATE filter on (thread_id, user_id).
         """
-        print(f"🏁 DB: end_conversation_session called for {thread_id}")
-
         if not self.supabase:
-            print(f"❌ DB: No Supabase client for session end")
             return False
 
         try:
-            # Get session start time to calculate duration — scoped to owner
-            # so a non-owner can't even read the started_at timestamp.
             session_result = await self.supabase.table('conversation_sessions')\
                 .select('started_at')\
                 .eq('thread_id', thread_id)\
@@ -781,7 +657,6 @@ class DatabaseAuthManager:
             if summary:
                 update_data['conversation_summary'] = summary
 
-            # Calculate session duration if we have start time
             if session_result.data and len(session_result.data) > 0:
                 started_at = session_result.data[0].get('started_at')
                 if started_at:
@@ -796,16 +671,13 @@ class DatabaseAuthManager:
                 .execute()
 
             if result.data:
-                print(f"✅ DB: Successfully ended session {thread_id}")
                 return True
             else:
-                print(f"❌ DB: End matched 0 rows for session {thread_id} (not found or not owned)")
+                logger.debug("End session matched 0 rows thread=%s (not found or not owned)", thread_id)
                 return False
 
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
-            # TD1-2: Restrict exception handling to expected Supabase/network failures.
-            print(f"❌ DB: Failed to end session {thread_id}: {e}")
-            logger.error(f"Failed to end session {thread_id}: {e}")
+            logger.error("Failed to end session thread=%s: %s", thread_id, e)
             return False
 
     # ============================================
@@ -814,12 +686,9 @@ class DatabaseAuthManager:
     
     async def get_user_interaction_history(self, user_id: str, limit: int = 50) -> List[Dict[str, Any]]:
         """Get user's recent interaction history across all sessions (PRESERVED)"""
-        print(f"🔍 DB: get_user_interaction_history called for user {user_id}")
-        
         if not self.supabase:
-            print(f"❌ DB: No Supabase client for interaction history")
             return []
-        
+
         try:
             result = await self.supabase.table('interaction_logs')\
                 .select('*')\
@@ -827,36 +696,30 @@ class DatabaseAuthManager:
                 .order('timestamp', desc=True)\
                 .limit(limit)\
                 .execute()
-            
-            print(f"🔍 DB: Retrieved {len(result.data)} interactions")
+
             return result.data if result.data else []
-            
+
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
-            # TD1-2: Restrict exception handling to expected Supabase/network failures.
-            print(f"❌ DB: Failed to get interaction history: {e}")
+            logger.error("Failed to get interaction history for user=%s: %s", (user_id or "")[:8], e)
             return []
 
     async def get_user_search_patterns(self, user_id: str, days: int = 30) -> Dict[str, Any]:
         """Analyze user's search patterns over time (PRESERVED)"""
-        print(f"🔍 DB: get_user_search_patterns called for user {user_id}")
-        
         if not self.supabase:
             return {"error": "No database connection"}
-        
+
         try:
             cutoff_date = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
-            
-            # Get search-related interactions
+
             result = await self.supabase.table('interaction_logs')\
                 .select('intent, user_message, companies_returned, timestamp, confidence_score')\
                 .eq('user_id', user_id)\
                 .in_('intent', ['search_companies', 'refine_search', 'get_more_results'])\
                 .gte('timestamp', cutoff_date)\
                 .execute()
-            
+
             interactions = result.data if result.data else []
-            
-            # Analyze patterns
+
             patterns = {
                 "total_searches": len(interactions),
                 "avg_companies_per_search": sum(i.get('companies_returned', 0) for i in interactions) / max(len(interactions), 1),
@@ -864,18 +727,15 @@ class DatabaseAuthManager:
                 "avg_confidence": sum(i.get('confidence_score', 0) for i in interactions) / max(len(interactions), 1),
                 "recent_searches": interactions[:10]
             }
-            
-            print(f"🔍 DB: Analyzed {len(interactions)} search interactions")
+
             return patterns
-            
+
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
-            # TD1-2: Restrict exception handling to expected Supabase/network failures.
-            print(f"❌ DB: Failed to analyze search patterns: {e}")
+            logger.error("Failed to analyze search patterns for user=%s: %s", (user_id or "")[:8], e)
             return {"error": str(e)}
     
     async def get_user_industry_patterns(self, user_id: str, days: int = 30) -> Dict[str, Any]:
         """Analyze user's industry interest patterns (PRESERVED)"""
-        print(f"🔍 DB: get_user_industry_patterns called for user {user_id}")
         
         if not self.supabase:
             return {"error": "No database connection"}
@@ -947,13 +807,11 @@ class DatabaseAuthManager:
             
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
             # TD1-2: Restrict exception handling to expected Supabase/network failures.
-            print(f"❌ DB: Failed to analyze industry patterns: {e}")
+            logger.error("Failed to analyze industry patterns for user=%s: %s", (user_id or "")[:8], e)
             return {"error": str(e)}
     
     async def get_user_engagement_metrics(self, user_id: str) -> Dict[str, Any]:
         """Get user engagement patterns and preferences (PRESERVED)"""
-        print(f"🔍 DB: get_user_engagement_metrics called for user {user_id}")
-        
         if not self.supabase:
             return {"error": "No database connection"}
         
@@ -988,27 +846,20 @@ class DatabaseAuthManager:
             # Calculate success rates
             metrics["search_success_rate"] = metrics["successful_searches"] / max(metrics["total_searches"], 1)
             
-            print(f"🔍 DB: Calculated engagement metrics for user {user_id}")
             return metrics
-            
+
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
-            # TD1-2: Restrict exception handling to expected Supabase/network failures.
-            print(f"❌ DB: Failed to get engagement metrics: {e}")
+            logger.error("Failed to get engagement metrics for user=%s: %s", (user_id or "")[:8], e)
             return {"error": str(e)}
     
     async def get_migration_status(self) -> Dict[str, Any]:
         """Get migration status from the database view (PRESERVED)"""
-        print(f"🔍 DB: get_migration_status called")
-        
         if not self.supabase:
-            print(f"❌ DB: No database connection for migration status")
             return {"error": "No database connection"}
-        
+
         try:
             result = await self.supabase.table('migration_status').select('*').execute()
-            
-            print(f"🔍 DB: Migration status result: {result.data}")
-            
+
             status = {}
             for row in result.data:
                 status[row['table_name']] = {
@@ -1016,21 +867,16 @@ class DatabaseAuthManager:
                     'records_with_user_id': row['records_with_user_id'],
                     'anonymous_records': row['anonymous_records']
                 }
-            
-            print(f"✅ DB: Migration status: {status}")
+
             return status
-            
+
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
-            # TD1-2: Restrict exception handling to expected Supabase/network failures.
-            print(f"❌ DB: Failed to get migration status: {e}")
-            logger.error(f"Failed to get migration status: {e}")
+            logger.error("Failed to get migration status: %s", e)
             return {"error": str(e)}
     
     def is_available(self) -> bool:
         """Check if database operations are available (PRESERVED)"""
-        available = self.supabase is not None
-        print(f"🔍 DB: is_available() = {available}")
-        return available
+        return self.supabase is not None
 
 # Global instance (PRESERVED)
 db_auth_manager = DatabaseAuthManager()
@@ -1041,12 +887,10 @@ db_auth_manager = DatabaseAuthManager()
 
 async def migrate_session_to_user(thread_id: str, user_id: str) -> bool:
     """Migrate anonymous session to authenticated user (PRESERVED)"""
-    print(f"🔄 MAIN->DB: migrate_session_to_user({thread_id}, {user_id})")
     return await db_auth_manager.migrate_anonymous_session(thread_id, user_id)
 
 async def create_user_session(thread_id: str, user_id: str) -> bool:
     """Create a new user session record (PRESERVED)"""
-    print(f"📝 MAIN->DB: create_user_session({thread_id}, {user_id})")
     return await db_auth_manager.create_user_session(thread_id, user_id)
 
 async def apply_resume_merge_and_save(
@@ -1080,13 +924,10 @@ async def sync_profile_to_database(user_id: str, email: str, profile_data: Dict[
     ENHANCED: Sync profile data to user_profiles table with all 27+ fields
     FIXED: Proper field mapping to database schema
     """
-    print(f"🔄 MAIN->DB: sync_profile_to_database({user_id}, {email}, {len(profile_data)} fields)")
-    print(f"🔍 MAIN->DB: Fields: {list(profile_data.keys())}")
     return await db_auth_manager.upsert_user_profile(user_id, email, profile_data)
 
 async def get_user_profile(user_id: str) -> Optional[Dict[str, Any]]:
     """Get user profile from database (PRESERVED)"""
-    print(f"🔍 MAIN->DB: get_user_profile({user_id})")
     return await db_auth_manager.get_user_profile(user_id)
 
 async def get_user_assessments(user_id: str) -> Optional[Dict[str, Any]]:
@@ -1095,7 +936,6 @@ async def get_user_assessments(user_id: str) -> Optional[Dict[str, Any]]:
 
 async def get_user_conversations(user_id: str, limit: int = 10) -> List[Dict[str, Any]]:
     """Get user's recent conversations (PRESERVED)"""
-    print(f"🔍 MAIN->DB: get_user_conversations({user_id}, {limit})")
     return await db_auth_manager.get_user_conversations(user_id, limit)
 
 async def log_user_interaction(thread_id: str, user_id: Optional[str], interaction_data: Dict[str, Any]) -> bool:
@@ -1105,7 +945,6 @@ async def log_user_interaction(thread_id: str, user_id: Optional[str], interacti
         _uuid.UUID(str(thread_id))
     except (ValueError, AttributeError, TypeError):
         return False  # guest/non-UUID session — interaction_logs.thread_id is UUID
-    print(f"📝 MAIN->DB: log_user_interaction({thread_id}, {user_id})")
     full_data = {
         'thread_id': thread_id,
         'user_id': user_id,
@@ -1141,8 +980,6 @@ def calculate_profile_completion(profile_data: Dict[str, Any]) -> float:
                 filled_count += 1
     
     percentage = round((filled_count / len(ALL_PROFILE_FIELDS)) * 100, 1)
-    
-    print(f"📊 Profile completion: {filled_count}/{len(ALL_PROFILE_FIELDS)} = {percentage}%")
     
     return percentage
 
@@ -1290,7 +1127,6 @@ async def update_conversation_session(thread_id: str, user_id: str, updates: Dic
     Audit fix #43: user_id is required so the underlying UPDATE is scoped
     to the owner. Pass current_user.id from get_current_user(request).
     """
-    print(f"🔄 MAIN->DB: update_conversation_session({thread_id}, {list(updates.keys())})")
     return await db_auth_manager.update_conversation_session(thread_id, user_id, updates)
 
 async def end_conversation_session(thread_id: str, user_id: str, summary: str = None) -> bool:
@@ -1299,5 +1135,4 @@ async def end_conversation_session(thread_id: str, user_id: str, summary: str = 
     Audit fix #43: user_id is required so the underlying UPDATE is scoped
     to the owner. Pass current_user.id from get_current_user(request).
     """
-    print(f"🏁 MAIN->DB: end_conversation_session({thread_id})")
     return await db_auth_manager.end_conversation_session(thread_id, user_id, summary)
