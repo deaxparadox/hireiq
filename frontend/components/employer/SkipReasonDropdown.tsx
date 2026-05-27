@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useRef, useEffect, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import React, { useRef, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
 
 const SKIP_REASONS: { value: string; label: string }[] = [
   { value: 'too_junior',             label: 'Too junior' },
@@ -40,13 +40,14 @@ export default function SkipReasonDropdown({ onSelect, onCancel }: SkipReasonDro
         Why are you skipping?
       </p>
       {SKIP_REASONS.map((r) => (
-        <button
+        <Button
           key={r.value}
+          variant="ghost"
           onClick={() => onSelect(r.value)}
-          className="w-full text-left px-3 py-2 text-sm text-foreground hover:bg-muted transition-colors"
+          className="w-full justify-start rounded-none px-3 py-2 text-sm font-normal text-foreground"
         >
           {r.label}
-        </button>
+        </Button>
       ))}
     </div>
   );
