@@ -2,9 +2,10 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import AuthPageShell from '@/components/auth/AuthPageShell';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, LockIcon } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 import { syncBackendSessionCookie } from '@/lib/authSession';
 import { Button } from '@/components/ui/button';
@@ -29,6 +30,7 @@ export default function EmployerSignupPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [showIntro, setShowIntro] = useState(true);
 
   const router = useRouter();
 
@@ -99,6 +101,73 @@ export default function EmployerSignupPage() {
           <Link href="/employer/auth/login" className="text-sm text-primary hover:underline">
             Back to sign in
           </Link>
+        </div>
+      </AuthPageShell>
+    );
+  }
+
+  if (showIntro) {
+    return (
+      <AuthPageShell>
+        <div className="w-full max-w-[460px] flex flex-col items-center gap-5 animate-in fade-in slide-in-from-bottom-4 duration-700">
+          <div className="text-center space-y-4 px-4">
+            <div className="flex justify-center">
+              <div className="h-16 w-16 rounded-full border border-primary/15 overflow-hidden shadow-[0_8px_24px_rgba(15,23,42,0.08)] bg-card ring-2 ring-white/80">
+                <Image src="/akira.png" alt="Arika" width={64} height={64} className="object-cover" />
+              </div>
+            </div>
+            <h1 className="text-[32px] md:text-[38px] font-bold tracking-tight leading-tight text-auth-heading">
+              Meet Arika
+            </h1>
+          </div>
+
+          <div className="auth-card w-full p-7 md:p-9">
+            <div className="auth-info-box mb-8 flex items-start gap-3">
+              <div className="mt-0.5 p-1.5 rounded-lg bg-card shadow-sm border border-auth-info-border">
+                <LockIcon size={16} className="text-rose-600" />
+              </div>
+              <p className="text-[13px] leading-relaxed text-rose-700">
+                <span className="font-bold">100% confidential.</span> Source top candidates, define role requirements and connect directly with talent.
+              </p>
+            </div>
+
+            <div className="mx-auto mb-10 flex w-full max-w-[340px] flex-col gap-6">
+              <div className="relative grid grid-cols-[48px_minmax(0,1fr)] items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-border bg-card text-[15px] font-semibold text-auth-heading shadow-[0_2px_10px_rgba(15,23,42,0.04)]">1</div>
+                <p className="text-[14px] font-medium leading-snug text-auth-body">Sign up securely with your work email</p>
+                <span aria-hidden className="absolute left-5 top-[40px] h-12 w-px -translate-x-1/2 bg-border" />
+              </div>
+              <div className="relative grid grid-cols-[48px_minmax(0,1fr)] items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-border bg-card text-[15px] font-semibold text-auth-heading shadow-[0_2px_10px_rgba(15,23,42,0.04)]">2</div>
+                <p className="text-[14px] font-medium leading-snug text-auth-body">Define your hiring requirements with Arika</p>
+                <span aria-hidden className="absolute left-5 top-[40px] h-6 w-px -translate-x-1/2 bg-border" />
+              </div>
+              <div className="grid grid-cols-[48px_minmax(0,1fr)] items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-border bg-card text-[15px] font-semibold text-auth-heading shadow-[0_2px_10px_rgba(15,23,42,0.04)]">3</div>
+                <p className="text-[14px] font-medium leading-snug text-auth-body">Review matched candidates and start hiring</p>
+              </div>
+            </div>
+
+            <Button
+              onClick={() => setShowIntro(false)}
+              className="auth-btn-primary w-full flex items-center justify-center gap-3 hover:shadow-md cursor-pointer"
+            >
+              Sign up
+            </Button>
+            <p className="mt-5 text-center text-[13px] text-auth-body">
+              Already have an account?{' '}
+              <Link href="/employer/auth/login" className="font-bold hover:underline text-primary">Login</Link>
+            </p>
+          </div>
+
+          <div className="text-center px-4">
+            <p className="text-[12px] text-muted-foreground leading-relaxed">
+              By continuing, you agree to our{' '}
+              <Link href="/terms" className="underline hover:text-secondary-foreground">Terms of Service</Link>{' '}
+              and{' '}
+              <Link href="/privacy" className="underline hover:text-secondary-foreground">Privacy Policy</Link>
+            </p>
+          </div>
         </div>
       </AuthPageShell>
     );
