@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import { CheckCircle, XCircle, Briefcase, MapPin, Laptop } from 'lucide-react';
 
 interface InterestDetails {
@@ -21,10 +21,11 @@ const DECLINE_REASONS = [
   { value: 'prefer_not_to_say',          label: 'Prefer not to say' },
 ];
 
-export default function InterestConsentPage({ params }: { params: { id: string } }) {
+export default function InterestConsentPage() {
+  const params = useParams();
   const searchParams = useSearchParams();
   const token = searchParams.get('token') ?? '';
-  const interestId = params.id;
+  const interestId = params?.id as string;
 
   const [details, setDetails] = useState<InterestDetails | null>(null);
   const [loading, setLoading] = useState(true);
