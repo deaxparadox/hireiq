@@ -2,8 +2,8 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import AuthPageShell from '@/components/auth/AuthPageShell';
 import { Eye, EyeOff } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 import { syncBackendSessionCookie } from '@/lib/authSession';
@@ -88,9 +88,8 @@ export default function EmployerSignupPage() {
 
   if (done) {
     return (
-      <div className="min-h-screen bg-auth-bg flex items-center justify-center p-4">
+      <AuthPageShell>
         <div className="w-full max-w-sm flex flex-col items-center gap-4 text-center">
-          <Image src="/Trajectry1.png" alt="Trajectry" width={120} height={40} className="h-10 w-auto" />
           <div className="bg-card rounded-2xl border border-border p-6 shadow-sm flex flex-col gap-3">
             <h1 className="text-auth-heading text-lg font-semibold">Check your email</h1>
             <p className="text-auth-body text-sm">
@@ -101,20 +100,18 @@ export default function EmployerSignupPage() {
             Back to sign in
           </Link>
         </div>
-      </div>
+      </AuthPageShell>
     );
   }
 
   return (
-    <div className="min-h-screen bg-auth-bg flex items-center justify-center p-4">
+    <AuthPageShell>
       <div className="w-full max-w-sm flex flex-col gap-6">
-        <div className="flex flex-col items-center gap-3">
-          <Image src="/Trajectry1.png" alt="Trajectry" width={120} height={40} className="h-10 w-auto" />
-          <p className="text-auth-muted text-sm">Employer portal</p>
-        </div>
-
         <div className="bg-card rounded-2xl border border-border p-6 shadow-sm flex flex-col gap-4">
-          <h1 className="text-auth-heading text-lg font-semibold text-center">Create employer account</h1>
+          <div className="flex flex-col items-center gap-1">
+            <h1 className="text-auth-heading text-lg font-semibold text-center">Create employer account</h1>
+            <p className="text-auth-muted text-sm">Employer portal</p>
+          </div>
 
           {formError && (
             <p className="text-sm text-destructive text-center">{formError}</p>
@@ -211,6 +208,6 @@ export default function EmployerSignupPage() {
           </Link>
         </p>
       </div>
-    </div>
+    </AuthPageShell>
   );
 }
