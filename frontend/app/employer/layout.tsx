@@ -40,7 +40,7 @@ export default function EmployerLayout({ children }: { children: React.ReactNode
     <EmployerArikaProvider>
       <div className="flex h-screen layout-background">
         <EmployerSidebar />
-        <main className="flex flex-1 flex-col min-h-0 min-w-0 overflow-hidden">
+        <main className="flex flex-1 flex-col min-h-0 min-w-0 overflow-hidden ml-20">
           {children}
         </main>
       </div>

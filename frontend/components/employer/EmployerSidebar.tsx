@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
@@ -12,41 +12,94 @@ import {
   Settings,
   LogOut,
   Bell,
+  X,
+  ChevronRight,
 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 import { useAuth } from '@/hooks/useAuth';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuLabel,
+} from '@/components/ui/dropdown-menu';
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', href: '/employer/dashboard', icon: LayoutDashboard },
-  { id: 'roles', label: 'Roles', href: '/employer/roles', icon: Briefcase },
-  { id: 'candidates', label: 'Candidates', href: '/employer/candidates', icon: Users },
-  { id: 'pipeline', label: 'Pipeline', href: '/employer/pipeline', icon: KanbanSquare },
-  { id: 'settings', label: 'Settings', href: '/employer/settings', icon: Settings },
+  { id: 'roles',     label: 'Roles',     href: '/employer/roles',     icon: Briefcase },
+  { id: 'candidates',label: 'Candidates',href: '/employer/candidates', icon: Users },
+  { id: 'pipeline',  label: 'Pipeline',  href: '/employer/pipeline',  icon: KanbanSquare },
+  { id: 'settings',  label: 'Settings',  href: '/employer/settings',  icon: Settings },
 ];
+
+const TAB_HEIGHT = 72;
+
+const navItemBase =
+  'w-full h-18 py-3 flex flex-col items-center justify-center gap-1.5 transition-colors border-l-2 box-border relative z-10';
+const navItemClass = (active: boolean) =>
+  `${navItemBase} border-transparent hover:bg-primary/10 ${
+    active ? 'text-primary' : 'text-black hover:text-primary'
+  }`;
+const navIconClass = 'w-6 h-6 shrink-0';
+const navLabelClass = 'text-[13px] font-medium leading-none text-center';
 
 export default function EmployerSidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { signOut } = useAuth();
+  const { user, signOut } = useAuth();
   const [unreadCount, setUnreadCount] = useState(0);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const notificationsPanelRef = useRef<HTMLDivElement | null>(null);
+  const notificationsTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
-    apiClient<{ count: number }>('/api/notifications/unread-count')
-      .then((d) => setUnreadCount(d?.count ?? 0))
-      .catch(() => {});
-    const interval = setInterval(() => {
+    const fetch = () =>
       apiClient<{ count: number }>('/api/notifications/unread-count')
         .then((d) => setUnreadCount(d?.count ?? 0))
         .catch(() => {});
-    }, 60_000);
+    fetch();
+    const interval = setInterval(fetch, 60_000);
     return () => clearInterval(interval);
   }, []);
 
-  const activeId = NAV_ITEMS.find(
-    (item) => pathname === item.href || pathname.startsWith(`${item.href}/`)
-  )?.id ?? 'dashboard';
+  useEffect(() => {
+    setShowNotifications(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!showNotifications) return;
+    const handlePointerDown = (e: MouseEvent | PointerEvent | TouchEvent) => {
+      const target = e.target as Node;
+      if (
+        notificationsPanelRef.current?.contains(target) ||
+        notificationsTriggerRef.current?.contains(target)
+      ) return;
+      setShowNotifications(false);
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowNotifications(false);
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [showNotifications]);
+
+  const activeId =
+    NAV_ITEMS.find(
+      (item) => pathname === item.href || pathname.startsWith(`${item.href}/`)
+    )?.id ?? 'dashboard';
+
+  const activeIndex = NAV_ITEMS.findIndex((item) => item.id === activeId);
 
   const handleSignOut = async () => {
     await signOut();
@@ -54,80 +107,135 @@ export default function EmployerSidebar() {
   };
 
   return (
-    <TooltipProvider delayDuration={300}>
-      <aside className="flex flex-col items-center w-20 h-screen bg-card border-r border-border py-4 gap-2 shrink-0">
-        <Link href="/employer/dashboard" className="mb-4" aria-label="Trajectry Employer">
+    <aside className="fixed left-0 top-0 h-full w-20 border-r border-landing-border bg-landing-bg z-30 flex flex-col">
+      {/* Logo */}
+      <div className="py-5 flex justify-center">
+        <Link
+          href="/employer/dashboard"
+          className="w-10 h-10 flex cursor-pointer items-center justify-center transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-landing-cta-bg"
+          aria-label="Trajectry Employer"
+        >
           <Image
-            src="/Trajectry1.png"
+            src="/TBlack.png"
             alt="Trajectry"
             width={40}
             height={40}
             className="w-10 h-10 object-contain"
+            priority
           />
         </Link>
+      </div>
 
-        <nav className="flex flex-col items-center gap-1 flex-1">
-          {NAV_ITEMS.map(({ id, label, href, icon: Icon }) => {
-            const isActive = activeId === id;
-            return (
-              <Tooltip key={id}>
-                <TooltipTrigger asChild>
-                  <Link
-                    href={href}
-                    className={`flex items-center justify-center w-12 h-12 rounded-xl transition-colors ${
-                      isActive
-                        ? 'bg-primary text-primary-foreground'
-                        : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-                    }`}
-                    aria-label={label}
-                  >
-                    <Icon size={20} />
-                  </Link>
-                </TooltipTrigger>
-                <TooltipContent side="right">
-                  <p>{label}</p>
-                </TooltipContent>
-              </Tooltip>
-            );
-          })}
-        </nav>
+      {/* Main Navigation */}
+      <nav className="flex-1 flex flex-col w-full relative" aria-label="Employer navigation">
+        {/* Animated active background indicator */}
+        {activeIndex >= 0 && (
+          <div
+            className="absolute left-0 top-0 w-full h-18 border-l-2 transition-transform duration-300 pointer-events-none z-0 ease-in-out bg-border-light border-landing-cta-bg"
+            style={{ transform: `translateY(${activeIndex * TAB_HEIGHT}px)` }}
+          />
+        )}
 
-        {/* Notification bell */}
-        <Tooltip>
-          <TooltipTrigger asChild>
+        {NAV_ITEMS.map(({ id, label, href, icon: Icon }) => {
+          const isActive = activeId === id;
+          return (
             <Link
-              href="/employer/notifications"
-              className="relative flex items-center justify-center w-12 h-12 rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-              aria-label="Notifications"
+              key={id}
+              href={href}
+              className={navItemClass(isActive)}
+              aria-current={isActive ? 'page' : undefined}
             >
-              <Bell size={20} />
-              {unreadCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 flex items-center justify-center w-4 h-4 bg-destructive text-destructive-foreground text-[10px] font-bold rounded-full">
-                  {unreadCount > 9 ? '9+' : unreadCount}
-                </span>
-              )}
+              <Icon className={navIconClass} strokeWidth={1.5} aria-hidden />
+              <span className={navLabelClass}>{label}</span>
             </Link>
-          </TooltipTrigger>
-          <TooltipContent side="right"><p>Notifications</p></TooltipContent>
-        </Tooltip>
+          );
+        })}
+      </nav>
 
-        <Tooltip>
-          <TooltipTrigger asChild>
+      {/* Bottom Section */}
+      <div className="relative py-4 flex flex-col items-center gap-2">
+        {/* Notification bell */}
+        <Button
+          ref={notificationsTriggerRef}
+          variant="ghost"
+          type="button"
+          aria-label="Open notifications"
+          aria-expanded={showNotifications}
+          onClick={() => setShowNotifications((prev) => !prev)}
+          className={`${navItemClass(showNotifications)} rounded-none p-0 cursor-pointer w-full [&_svg]:size-auto relative`}
+        >
+          <Bell className={navIconClass} strokeWidth={1.5} aria-hidden />
+          <span className={`text-[11px] ${navLabelClass}`}>Alerts</span>
+          {unreadCount > 0 && (
+            <span className="absolute top-2 right-2 flex items-center justify-center w-4 h-4 bg-destructive text-destructive-foreground text-[10px] font-bold rounded-full">
+              {unreadCount > 9 ? '9+' : unreadCount}
+            </span>
+          )}
+        </Button>
+
+        {/* Notifications panel */}
+        {showNotifications && (
+          <div
+            ref={notificationsPanelRef}
+            className="absolute left-full bottom-10 ml-4 z-[9999] flex h-[360px] w-[320px] flex-col overflow-hidden rounded-[8px] border border-ui-border-strong bg-card [box-shadow:0_12px_40px_var(--color-panel-shadow-floating)]"
+          >
+            <div className="flex items-center justify-between border-b border-ui-divider-soft px-4 py-3">
+              <div>
+                <h3 className="text-[15px] font-semibold text-foreground">Notifications</h3>
+                <p className="mt-0.5 text-[11px] text-muted-foreground">Candidate activity and updates.</p>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                type="button"
+                onClick={() => setShowNotifications(false)}
+                className="h-8 w-8 rounded-full text-muted-foreground hover:bg-muted [&_svg]:size-auto"
+                aria-label="Close notifications"
+              >
+                <X className="h-4 w-4" strokeWidth={1.7} />
+              </Button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
+              <div className="flex flex-col items-center justify-center px-4 py-10 text-center">
+                <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-primary/[0.08] text-primary">
+                  <Bell className="h-4 w-4" strokeWidth={1.7} />
+                </div>
+                <p className="text-[14px] font-medium text-foreground">No notifications yet</p>
+                <p className="mt-1 max-w-[220px] text-[12px] leading-relaxed text-muted-foreground">
+                  Candidate interest, pipeline updates, and team activity will appear here.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Avatar dropdown */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
             <Button
               variant="ghost"
               size="icon"
-              className="w-12 h-12 rounded-xl text-muted-foreground hover:text-foreground"
-              onClick={handleSignOut}
-              aria-label="Sign out"
+              aria-label="Account menu"
+              className="rounded-full cursor-pointer overflow-hidden border hover:bg-transparent hover:opacity-90 [&_svg]:size-auto bg-border-light border-landing-border text-landing-text"
             >
-              <LogOut size={20} />
+              <span className="text-sm font-medium">
+                {user?.email?.charAt(0).toUpperCase() ?? 'E'}
+              </span>
             </Button>
-          </TooltipTrigger>
-          <TooltipContent side="right">
-            <p>Sign out</p>
-          </TooltipContent>
-        </Tooltip>
-      </aside>
-    </TooltipProvider>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="right" align="end" sideOffset={16} className="z-[9999] w-56">
+            <DropdownMenuLabel className="font-normal">
+              <div className="text-sm font-medium truncate">{user?.email ?? ''}</div>
+              <div className="text-xs text-muted-foreground mt-0.5">Employer</div>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer">
+              <LogOut className="text-muted-foreground" />
+              Log out
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </aside>
   );
 }
