@@ -478,8 +478,8 @@ class TailoredResumeService:
 
         ranked.sort(
             key=lambda item: (
-                item.get("_weighted_score", 0),  # primary: keyword relevance
-                self._sort_year(item),           # secondary: most recent when tied
+                self._sort_year(item),           # primary: most recent first
+                item.get("_weighted_score", 0),  # secondary: relevance when same year
             ),
             reverse=True,
         )
@@ -1155,12 +1155,12 @@ Experiences:
         {self._experience_html(ranked_experience)}
       </section>
 
+      {self._achievements_section_html(enhanced_achievements) if enhanced_achievements else ''}
+
       <section>
         <h2>Skills</h2>
         {self._skills_html(highlighted_skills, all_skills)}
       </section>
-
-      {self._achievements_section_html(enhanced_achievements) if enhanced_achievements else ''}
 
       <section>
         <h2>Education</h2>
