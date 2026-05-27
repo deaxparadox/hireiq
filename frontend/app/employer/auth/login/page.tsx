@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { syncBackendSessionCookie } from '@/lib/authSession';
+import { syncBackendSessionCookie, detectUserPortal } from '@/lib/authSession';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -23,7 +23,13 @@ export default function EmployerLoginPage() {
 
   useEffect(() => {
     if (user && session?.access_token && !loading) {
-      router.replace('/employer/dashboard');
+      detectUserPortal().then((portal) => {
+        if (portal === 'employer') {
+          router.replace('/employer/dashboard');
+        } else {
+          router.replace('/auth/login');
+        }
+      });
     }
   }, [user, session?.access_token, loading, router]);
 
@@ -47,7 +53,12 @@ export default function EmployerLoginPage() {
       const { error: loginErr, session: nextSession } = await signIn(email, password);
       if (!loginErr && nextSession) {
         await syncBackendSessionCookie(nextSession.access_token);
-        router.replace('/employer/dashboard');
+        const portal = await detectUserPortal();
+        if (portal === 'employer') {
+          router.replace('/employer/dashboard');
+        } else {
+          router.replace('/auth/login');
+        }
       }
     } finally {
       setIsSubmitting(false);

@@ -6,7 +6,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '@/hooks/useAuth';
 import { apiClient, isApiAbortError } from '@/lib/apiClient';
-import { syncBackendSessionCookie } from '@/lib/authSession';
+import { syncBackendSessionCookie, detectUserPortal } from '@/lib/authSession';
 import { debugError, debugLog } from '@/lib/debugLog';
 import { Spinner } from '@/components/custom-ui/ios-spinner';
 import ForgotPasswordModal from '@/components/auth/ForgotPasswordModal';
@@ -34,6 +34,11 @@ function LoginContent() {
   const routeAfterLogin = async () => {
     if (returnUrl) {
       router.replace(returnUrl);
+      return;
+    }
+    const portal = await detectUserPortal();
+    if (portal === 'employer') {
+      router.replace('/employer/dashboard');
       return;
     }
     try {
