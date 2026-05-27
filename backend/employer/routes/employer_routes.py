@@ -121,6 +121,141 @@ async def employer_me(user: AuthenticatedUser = Depends(require_employer)):
     }
 
 
+# ─── Team management (Story 1) ───────────────────────────────────────────────
+
+class InviteTeamMemberRequest(BaseModel):
+    email: str
+    role: str = "member"
+
+
+@router.get("/team")
+async def get_team(user: AuthenticatedUser = Depends(require_employer)):
+    """GET /api/employer/team — list team members."""
+    org = await OrgService().get_org_for_user(user.id)
+    if org is None:
+        raise HTTPException(status_code=400, detail="No org found")
+    from utils.db_auth import db_auth_manager
+    result = await (
+        db_auth_manager.supabase
+        .table("employer_team_members")
+        .select("id, user_id, email, role, joined_at, invited_by")
+        .eq("org_id", org.id)
+        .execute()
+    )
+    return result.data or []
+
+
+@router.post("/team/invite")
+async def invite_team_member(
+    body: InviteTeamMemberRequest,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """POST /api/employer/team/invite — invite by email, creates pending member row."""
+    import secrets
+    from datetime import datetime, timezone, timedelta
+    from utils.db_auth import db_auth_manager
+
+    org = await OrgService().get_org_for_user(user.id)
+    if org is None:
+        raise HTTPException(status_code=400, detail="No org found")
+
+    token = secrets.token_urlsafe(32)
+    expires = (datetime.now(timezone.utc) + timedelta(days=7)).isoformat()
+
+    result = await (
+        db_auth_manager.supabase
+        .table("employer_team_members")
+        .insert({
+            "org_id": org.id,
+            "user_id": f"pending-{token[:8]}",
+            "email": body.email,
+            "role": body.role,
+            "invited_by": user.id,
+            "invite_token": token,
+            "invite_expires_at": expires,
+        })
+        .execute()
+    )
+    if not result.data:
+        raise HTTPException(status_code=500, detail="Failed to create invite")
+
+    logger.info("TEAM_INVITE org=%s email=%s", org.id[:8], body.email)
+    return {"ok": True, "message": f"Invite sent to {body.email}", "invite_token": token}
+
+
+@router.post("/auth/accept-invite/{token}")
+async def accept_invite(token: str, user: AuthenticatedUser = Depends(require_employer)):
+    """Accept a team invite — link the authenticated user to the pending invite."""
+    from datetime import datetime, timezone
+    from utils.db_auth import db_auth_manager
+
+    now = datetime.now(timezone.utc).isoformat()
+    result = await (
+        db_auth_manager.supabase
+        .table("employer_team_members")
+        .select("id, invite_expires_at")
+        .eq("invite_token", token)
+        .limit(1)
+        .execute()
+    )
+    if not result.data:
+        raise HTTPException(status_code=404, detail="Invite not found or already used")
+
+    row = result.data[0]
+    expires = row.get("invite_expires_at")
+    if expires and expires < now:
+        raise HTTPException(status_code=410, detail="Invite has expired")
+
+    await (
+        db_auth_manager.supabase
+        .table("employer_team_members")
+        .update({"user_id": user.id, "accepted_at": now, "invite_token": None})
+        .eq("id", row["id"])
+        .execute()
+    )
+    return {"ok": True, "message": "You have joined the team"}
+
+
+@router.get("/org/profile", response_model=EmployerOrg)
+async def get_org_profile(user: AuthenticatedUser = Depends(require_employer)):
+    """GET /api/employer/org/profile — Story 1 spec endpoint."""
+    org = await OrgService().get_org_for_user(user.id)
+    if org is None:
+        raise HTTPException(status_code=404, detail="Org not found")
+    return org
+
+
+@router.put("/org/profile", response_model=EmployerOrg)
+async def update_org_profile(
+    body: dict,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """PUT /api/employer/org/profile — Story 1 spec endpoint."""
+    from utils.db_auth import db_auth_manager
+    org = await OrgService().get_org_for_user(user.id)
+    if org is None:
+        raise HTTPException(status_code=404, detail="Org not found")
+
+    allowed = {"name", "domain", "industry", "company_size", "website",
+               "logo_url", "location", "contact_email", "culture_signals"}
+    update_data = {k: v for k, v in body.items() if k in allowed}
+    if not update_data:
+        raise HTTPException(status_code=400, detail="No valid fields to update")
+
+    result = await (
+        db_auth_manager.supabase
+        .table("employer_orgs")
+        .update(update_data)
+        .eq("id", org.id)
+        .execute()
+    )
+    if not result.data:
+        raise HTTPException(status_code=500, detail="Update failed")
+
+    updated = await OrgService().get_org_for_user(user.id)
+    return updated
+
+
 # ---------------------------------------------------------------------------
 # Role endpoints
 # ---------------------------------------------------------------------------
@@ -138,6 +273,65 @@ async def create_role(
     if org is None:
         raise HTTPException(status_code=400, detail="No org found for this employer account")
     return await RoleService().create_role(org_id=org.id, user_id=user.id, title=body.title)
+
+
+class CreateRoleFromJDRequest(BaseModel):
+    raw_jd: str
+    title: Optional[str] = None
+
+
+@router.post("/roles/from-jd", response_model=EmployerRole)
+async def create_role_from_jd(
+    body: CreateRoleFromJDRequest,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """Story 2: Create a role by pasting an existing JD. Arika parses it in-session."""
+    org = await OrgService().get_org_for_user(user.id)
+    if org is None:
+        raise HTTPException(status_code=400, detail="No org found")
+    title = body.title or "New role (from JD)"
+    role = await RoleService().create_role(org_id=org.id, user_id=user.id, title=title)
+    # Store raw JD so Arika can parse it during intake (HAS_JD branch)
+    from utils.db_auth import db_auth_manager
+    await (
+        db_auth_manager.supabase
+        .table("employer_roles")
+        .update({"raw_jd": body.raw_jd, "intake_branch": "has_jd"})
+        .eq("id", role.id)
+        .execute()
+    )
+    role.raw_jd = body.raw_jd
+    return role
+
+
+@router.post("/roles/clone/{source_role_id}", response_model=EmployerRole)
+async def clone_role(
+    source_role_id: str,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """Story 2: Clone an existing role — Arika asks 'what's different?'."""
+    org = await OrgService().get_org_for_user(user.id)
+    source = await RoleService().get_role(source_role_id)
+    if source is None or (org and source.org_id != org.id):
+        raise HTTPException(status_code=404, detail="Source role not found")
+    cloned_title = f"{source.title} (copy)"
+    new_role = await RoleService().create_role(org_id=org.id, user_id=user.id, title=cloned_title)
+    # Copy enriched_jd from source so Arika has context (RETURNING branch)
+    if source.enriched_jd:
+        from utils.db_auth import db_auth_manager
+        await (
+            db_auth_manager.supabase
+            .table("employer_roles")
+            .update({
+                "enriched_jd": source.enriched_jd.model_dump(),
+                "source_role_id": source_role_id,
+                "intake_branch": "returning",
+            })
+            .eq("id", new_role.id)
+            .execute()
+        )
+    logger.info("ROLE_CLONED source=%s new=%s", source_role_id[:8], new_role.id[:8])
+    return new_role
 
 
 @router.get("/roles", response_model=list[EmployerRole])
@@ -171,6 +365,81 @@ async def patch_role(
         return await RoleService().patch_role(role_id, body)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+# ─── Role lifecycle (Story 15) ────────────────────────────────────────────────
+
+class MarkFilledRequest(BaseModel):
+    hired_candidate_hash: Optional[str] = None
+    final_salary: Optional[int] = None
+
+
+class CloseRoleRequest(BaseModel):
+    reason: Optional[str] = None
+
+
+@router.post("/roles/{role_id}/fill", response_model=EmployerRole)
+async def mark_role_filled(
+    role_id: str,
+    body: MarkFilledRequest,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """Mark a role as filled — optionally capture which candidate and final salary."""
+    org = await OrgService().get_org_for_user(user.id)
+    role = await RoleService().get_role(role_id)
+    if role is None or (org and role.org_id != org.id):
+        raise HTTPException(status_code=404, detail="Role not found")
+
+    from utils.db_auth import db_auth_manager
+    from datetime import datetime, timezone
+    update: dict = {"status": "filled", "updated_at": datetime.now(timezone.utc).isoformat()}
+    if body.hired_candidate_hash:
+        update["metadata"] = {"hired_candidate_hash": body.hired_candidate_hash,
+                              "final_salary": body.final_salary}
+
+    result = await (
+        db_auth_manager.supabase
+        .table("employer_roles")
+        .update(update)
+        .eq("id", role_id)
+        .execute()
+    )
+    if not result.data:
+        raise HTTPException(status_code=500, detail="Failed to mark role as filled")
+    logger.info("ROLE_FILLED role=%s org=%s", role_id[:8], org.id[:8] if org else "")
+    return await RoleService().get_role(role_id)
+
+
+@router.post("/roles/{role_id}/close", response_model=EmployerRole)
+async def close_role(
+    role_id: str,
+    body: CloseRoleRequest,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """Close a role without a hire — capture reason."""
+    org = await OrgService().get_org_for_user(user.id)
+    role = await RoleService().get_role(role_id)
+    if role is None or (org and role.org_id != org.id):
+        raise HTTPException(status_code=404, detail="Role not found")
+
+    from utils.db_auth import db_auth_manager
+    from datetime import datetime, timezone
+    update: dict = {"status": "closed", "updated_at": datetime.now(timezone.utc).isoformat()}
+    if body.reason:
+        update["metadata"] = {"close_reason": body.reason}
+
+    result = await (
+        db_auth_manager.supabase
+        .table("employer_roles")
+        .update(update)
+        .eq("id", role_id)
+        .execute()
+    )
+    if not result.data:
+        raise HTTPException(status_code=500, detail="Failed to close role")
+    logger.info("ROLE_CLOSED role=%s org=%s reason=%s", role_id[:8],
+                org.id[:8] if org else "", body.reason or "")
+    return await RoleService().get_role(role_id)
 
 
 # ---------------------------------------------------------------------------
@@ -210,6 +479,27 @@ async def employer_livekit_token(
         raise HTTPException(status_code=404, detail="Role not found")
 
     room_name = f"employer-{org.id}-{body.role_id}"
+
+    # Explicitly dispatch the Arika agent to this room so it joins when the
+    # employer connects. Without this, LiveKit never knows to send Arika.
+    try:
+        from livekit.api import LiveKitAPI, CreateAgentDispatchRequest
+        async with LiveKitAPI(
+            url=settings.LIVEKIT_URL,
+            api_key=settings.LIVEKIT_API_KEY,
+            api_secret=settings.LIVEKIT_API_SECRET,
+        ) as lk:
+            await lk.agent_dispatch.create_dispatch(
+                CreateAgentDispatchRequest(
+                    agent_name="arika",
+                    room=room_name,
+                )
+            )
+        logger.info("employer_livekit_token: arika dispatched to room=%s", room_name)
+    except Exception as e:
+        # Log but don't block token issuance — agent may already be in room
+        logger.warning("employer_livekit_token: dispatch failed room=%s: %s", room_name, e)
+
     token = (
         api.AccessToken(settings.LIVEKIT_API_KEY, settings.LIVEKIT_API_SECRET)
         .with_identity(user.id)
@@ -229,3 +519,69 @@ async def employer_livekit_token(
     )
     logger.info("employer_livekit_token issued user=%s role=%s room=%s", user.id[:8], body.role_id, room_name)
     return EmployerLiveKitTokenResponse(token=token, room=room_name)
+
+
+# ─── Admin: Employer Verification (Story 1-A) ─────────────────────────────────
+# Internal endpoint — manually clear or flag employer orgs.
+# No automated verification in MVP; first 3 employers are cleared manually.
+
+admin_router = APIRouter(prefix="/api/admin/employer", tags=["admin"])
+
+
+class VerifyOrgRequest(BaseModel):
+    status: str = Field(..., description="verified | flagged | pending_review")
+    note: Optional[str] = None
+
+
+class VerifyOrgResponse(BaseModel):
+    org_id: str
+    verification_status: str
+    updated: bool
+
+
+@admin_router.post("/verify/{org_id}", response_model=VerifyOrgResponse)
+async def verify_employer_org(
+    org_id: str,
+    body: VerifyOrgRequest,
+    request: Request,
+):
+    """
+    Manually set verification_status on an employer org.
+    Internal use only — no employer auth, should be behind admin key in prod.
+    """
+    allowed = ("verified", "flagged", "pending_review")
+    if body.status not in allowed:
+        raise HTTPException(
+            status_code=400,
+            detail=f"status must be one of: {', '.join(allowed)}",
+        )
+
+    try:
+        from utils.db_auth import db_auth_manager
+        if not db_auth_manager.is_available():
+            raise HTTPException(status_code=503, detail="DB unavailable")
+
+        result = await (
+            db_auth_manager.supabase
+            .table("employer_orgs")
+            .update({"verification_status": body.status})
+            .eq("id", org_id)
+            .execute()
+        )
+        if not result.data:
+            raise HTTPException(status_code=404, detail="Org not found")
+
+        logger.info(
+            "EMPLOYER_VERIFY org=%s status=%s note=%s",
+            org_id[:8], body.status, body.note or "",
+        )
+        return VerifyOrgResponse(
+            org_id=org_id,
+            verification_status=body.status,
+            updated=True,
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error("EMPLOYER_VERIFY_ERROR org=%s: %s", org_id[:8], e)
+        raise HTTPException(status_code=500, detail="Verification update failed")

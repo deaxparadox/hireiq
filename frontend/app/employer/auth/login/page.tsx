@@ -2,14 +2,14 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { syncBackendSessionCookie } from '@/lib/authSession';
+import { syncBackendSessionCookie, detectUserPortal } from '@/lib/authSession';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import AuthPageShell from '@/components/auth/AuthPageShell';
 
 export default function EmployerLoginPage() {
   const [email, setEmail] = useState('');
@@ -23,7 +23,13 @@ export default function EmployerLoginPage() {
 
   useEffect(() => {
     if (user && session?.access_token && !loading) {
-      router.replace('/employer/dashboard');
+      detectUserPortal().then((portal) => {
+        if (portal === 'employer') {
+          router.replace('/employer/dashboard');
+        } else {
+          router.replace('/auth/login');
+        }
+      });
     }
   }, [user, session?.access_token, loading, router]);
 
@@ -47,7 +53,12 @@ export default function EmployerLoginPage() {
       const { error: loginErr, session: nextSession } = await signIn(email, password);
       if (!loginErr && nextSession) {
         await syncBackendSessionCookie(nextSession.access_token);
-        router.replace('/employer/dashboard');
+        const portal = await detectUserPortal();
+        if (portal === 'employer') {
+          router.replace('/employer/dashboard');
+        } else {
+          router.replace('/auth/login');
+        }
       }
     } finally {
       setIsSubmitting(false);
@@ -55,15 +66,13 @@ export default function EmployerLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-auth-bg flex items-center justify-center p-4">
+    <AuthPageShell>
       <div className="w-full max-w-sm flex flex-col gap-6">
-        <div className="flex flex-col items-center gap-3">
-          <Image src="/Trajectry1.png" alt="Trajectry" width={120} height={40} className="h-10 w-auto" />
-          <p className="text-auth-muted text-sm">Employer portal</p>
-        </div>
-
         <div className="bg-card rounded-2xl border border-border p-6 shadow-sm flex flex-col gap-4">
-          <h1 className="text-auth-heading text-lg font-semibold text-center">Sign in to your account</h1>
+          <div className="flex flex-col items-center gap-1">
+            <h1 className="text-auth-heading text-lg font-semibold">Sign in to your account</h1>
+            <p className="text-auth-muted text-sm">Employer portal</p>
+          </div>
 
           {(formError || error) && (
             <p className="text-sm text-destructive text-center">{formError ?? error}</p>
@@ -121,6 +130,6 @@ export default function EmployerLoginPage() {
           </Link>
         </p>
       </div>
-    </div>
+    </AuthPageShell>
   );
 }

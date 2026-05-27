@@ -51,7 +51,7 @@ async def _call_llm_with_retry(prompt: str) -> str:
 
     HARDENING: Retries on transient network errors.
     """
-    response = await llm_lite.ainvoke(prompt)
+    response = await llm_lite.ainvoke(prompt, called_from="normalization")
     return response.content.strip()
 
 

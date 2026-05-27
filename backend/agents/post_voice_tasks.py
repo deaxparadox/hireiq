@@ -5,6 +5,7 @@ Runs after the voice session ends to generate persona artifacts that are
 useful for the matches experience without blocking the realtime flow.
 """
 
+import asyncio
 import hashlib
 import json
 import logging
@@ -182,23 +183,28 @@ async def run_post_voice_tasks(user_id: str) -> None:
 
         p_hash = _profile_hash(profile)
 
-        try:
-            persona = await _generate_persona_summary(profile, user_id)
-            await _persist_persona_summary(user_id, _model_to_dict(persona), profile_hash=p_hash)
-            logger.info("POST_VOICE_TASKS: persona persisted for user=%s (hash=%s)", user_id[:8], p_hash)
-        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
-            logger.warning("POST_VOICE_TASKS: persona generation failed for user=%s: %s", user_id[:8], e)
+        async def _persona_task() -> None:
+            try:
+                persona = await _generate_persona_summary(profile, user_id)
+                await _persist_persona_summary(user_id, _model_to_dict(persona), profile_hash=p_hash)
+                logger.info("POST_VOICE_TASKS: persona persisted for user=%s (hash=%s)", user_id[:8], p_hash)
+            except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+                logger.warning("POST_VOICE_TASKS: persona generation failed for user=%s: %s", user_id[:8], e)
 
-        try:
-            await _generate_lmr(user_id, profile)
-        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
-            logger.warning("POST_VOICE_TASKS: LMR generation failed for user=%s: %s", user_id[:8], e)
+        async def _lmr_task() -> None:
+            try:
+                await _generate_lmr(user_id, profile)
+            except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+                logger.warning("POST_VOICE_TASKS: LMR generation failed for user=%s: %s", user_id[:8], e)
 
-        try:
-            from services.referral import get_referral_service
-            await get_referral_service().ensure_code(user_id)
-        except Exception as e:
-            logger.warning("POST_VOICE_TASKS: referral code generation failed for user=%s: %s", user_id[:8], e)
+        async def _referral_task() -> None:
+            try:
+                from services.referral import get_referral_service
+                await get_referral_service().ensure_code(user_id)
+            except Exception as e:
+                logger.warning("POST_VOICE_TASKS: referral code generation failed for user=%s: %s", user_id[:8], e)
+
+        await asyncio.gather(_persona_task(), _lmr_task(), _referral_task())
 
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         logger.warning("POST_VOICE_TASKS: setup failed for user=%s: %s", user_id[:8], e)

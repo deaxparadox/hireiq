@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import pytest
 from typing import Any, Dict, List, Optional
+from unittest.mock import AsyncMock
 
 
 class _Result:
@@ -55,7 +56,7 @@ class _FakeTable:
         self._filters.append(("gte", col, val))
         return self
 
-    def execute(self):
+    async def execute(self):
         if self._op == "insert_done":
             return _Result([])
         if self.raise_on_select is not None:
@@ -90,7 +91,7 @@ def fake_supabase(monkeypatch):
     client = _FakeClient()
     monkeypatch.setattr(
         "utils.db_auth.get_shared_supabase_service_role",
-        lambda: (client, None),
+        AsyncMock(return_value=(client, None)),
     )
     return client
 
@@ -99,7 +100,7 @@ def fake_supabase(monkeypatch):
 def no_supabase(monkeypatch):
     monkeypatch.setattr(
         "utils.db_auth.get_shared_supabase_service_role",
-        lambda: (None, "no client"),
+        AsyncMock(return_value=(None, "no client")),
     )
 
 

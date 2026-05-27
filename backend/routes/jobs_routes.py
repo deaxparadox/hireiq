@@ -10,7 +10,6 @@ Contains 5 endpoints:
 - POST /api/jobs/connect-engage - Generate networking guidance
 """
 
-import asyncio
 import logging
 from typing import Any, Dict, List, Optional
 
@@ -891,7 +890,7 @@ async def generate_networking_guidance(request: Request, connect_request: Connec
             return []
 
         # Use centralized grounded search client (already configured in core/llm.py)
-        from core.llm import grounded_search_client, grounded_search_config, grounded_search_model
+        from core.llm import grounded_search_client, grounded_search_config, grounded_search_model, grounded_ainvoke
 
         # Check if we have the new client or need to use legacy model
         if grounded_search_client and grounded_search_config:
@@ -1044,19 +1043,17 @@ You will follow the logic demonstrated in the example below to map the user's ta
                 try:
                     if use_new_client:
                         # Use new official Google genai client
-                        response = await asyncio.to_thread(
-                            client.models.generate_content,
+                        response = await grounded_ainvoke(
                             model=settings.llm_model,
                             contents=prompt,
                             config=config,
+                            called_from="grounded_search",
                         )
                         guidance_text = response.text
                         logger.info(f"✅ Grounded search successful using new client for networking guidance")
                     else:
                         # Use legacy GenerativeModel approach
-                        response = await asyncio.to_thread(
-                            model.generate_content, prompt
-                        )
+                        response = await model.generate_content_async(prompt)
                         guidance_text = response.text
                         logger.info(f"✅ Grounded search successful using legacy model for networking guidance")
 
@@ -1110,7 +1107,7 @@ You will follow the logic demonstrated in the example below to map the user's ta
                     # Add disclaimer to the prompt
                     fallback_prompt += "\n\nNOTE: This guidance is based on general knowledge rather than live web search. Recommend the user search LinkedIn directly for current employees."
 
-                    fallback_response = await llm.ainvoke(fallback_prompt)
+                    fallback_response = await llm.ainvoke(fallback_prompt, called_from="grounded_search")
                     guidance_text = fallback_response.content if hasattr(fallback_response, 'content') else str(fallback_response)
                     logger.info(f"✅ Fallback LLM successful for networking guidance")
 

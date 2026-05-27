@@ -49,9 +49,11 @@ LLM_MODEL_VOICE = os.getenv("ARIKA_EMPLOYER_LLM_MODEL", "gpt-4o-mini")
 CARTESIA_TTS_MODEL = os.getenv("ARIKA_EMPLOYER_CARTESIA_MODEL", "sonic-3")
 CARTESIA_VOICE_ID = os.getenv("ARIKA_EMPLOYER_CARTESIA_VOICE_ID", "f786b574-daa5-4673-aa0c-cbe3e8534c02")
 
-VAD_THRESHOLD = float(os.getenv("ARIKA_EMPLOYER_VAD_THRESHOLD", "0.7"))
-VAD_SILENCE_DURATION_MS = float(os.getenv("ARIKA_EMPLOYER_VAD_SILENCE_MS", "850"))
-VAD_PREFIX_PADDING_MS = float(os.getenv("ARIKA_EMPLOYER_VAD_PREFIX_MS", "500"))
+# Lower threshold (0.4) so speech is detected more easily locally.
+# The silero "slower than realtime" warning means frames are dropped at 0.7.
+VAD_THRESHOLD = float(os.getenv("ARIKA_EMPLOYER_VAD_THRESHOLD", "0.4"))
+VAD_SILENCE_DURATION_MS = float(os.getenv("ARIKA_EMPLOYER_VAD_SILENCE_MS", "600"))
+VAD_PREFIX_PADDING_MS = float(os.getenv("ARIKA_EMPLOYER_VAD_PREFIX_MS", "300"))
 
 # Room prefix that this worker handles — never collides with candidate rooms
 ROOM_PREFIX = "employer-"
@@ -144,7 +146,7 @@ Rules:
         )
 
         try:
-            response = await structured_llm.ainvoke(prompt)
+            response = await structured_llm.ainvoke(prompt, called_from="arika_voice")
             content = response.content.strip()
 
             match = re.search(r'```(?:json)?\s*\n?(.*?)\n?```', content, re.DOTALL)
@@ -428,7 +430,7 @@ async def employer_arika_agent(ctx: agents.JobContext) -> None:
 server = AgentServer()
 
 
-@server.rtc_session()
+@server.rtc_session(agent_name="arika")
 async def _session_entrypoint(ctx: agents.JobContext) -> None:
     await employer_arika_agent(ctx)
 

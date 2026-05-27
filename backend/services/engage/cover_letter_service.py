@@ -262,7 +262,7 @@ class CoverLetterService:
                 f"role's primary need. Do not mention the company or role name in the output. "
                 f"Output: one sentence only."
             )
-            thesis_resp = await llm.ainvoke(thesis_prompt)
+            thesis_resp = await llm.ainvoke(thesis_prompt, called_from="cover_letter", user_id=user_id)
             thesis_raw = getattr(thesis_resp, "content", thesis_resp)
             if isinstance(thesis_raw, list):
                 thesis_raw = "".join(
@@ -341,7 +341,7 @@ Candidate additional context:
 """
 
         try:
-            response = await llm.ainvoke(prompt)
+            response = await llm.ainvoke(prompt, called_from="cover_letter", user_id=user_id)
             content = getattr(response, "content", response)
             if isinstance(content, list):
                 content = "".join(

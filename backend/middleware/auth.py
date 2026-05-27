@@ -465,7 +465,7 @@ def require_employer(request: Request) -> AuthenticatedUser:
     user = require_auth(request)
     app_meta = user.raw_claims.get("app_metadata", {})
     user_meta = user.raw_claims.get("user_metadata", {})
-    if app_meta.get("role") != "employer" and user_meta.get("role") != "employer":
+    if app_meta.get("role") != "employer":
         raise HTTPException(status_code=403, detail="Employer access required")
     return user
 

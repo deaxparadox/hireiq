@@ -291,8 +291,8 @@ class TestRankExperience:
         ranked = self.svc._rank_experience(profile, self._job())
         assert ranked[0]["company"] == "New Co"
 
-    def test_highly_relevant_old_role_beats_less_relevant_current(self):
-        # Old role has 3 keyword hits; current role has 1 — old should win despite 1.5x
+    def test_current_role_beats_old_role_regardless_of_relevance(self):
+        # Date is primary sort key — current role (Present) always comes before 2010 role.
         profile = self._profile([
             {"company": "Old Co", "role": "Python Engineer Developer", "endYear": "2010",
              "description": ["Python engineer developer work done"]},
@@ -301,15 +301,15 @@ class TestRankExperience:
         ])
         job = self._job(title="Python Engineer Developer", requirements="Python engineer developer")
         ranked = self.svc._rank_experience(profile, job)
-        assert ranked[0]["company"] == "Old Co"
+        assert ranked[0]["company"] == "New Co"
 
     def test_roles_with_achievements_boosted_over_equal_roles_without(self):
-        # Two old roles with identical text overlap; AchCo has 2 achievements → should rank higher.
+        # Same year, same text overlap — AchCo has 2 achievements → should rank higher as tiebreaker.
         profile = {
             "resume_work_experience": [
                 {"company": "NoAchCo", "role": "Python Engineer", "endYear": "2018",
                  "description": ["Python engineering work"]},
-                {"company": "AchCo", "role": "Python Engineer", "endYear": "2016",
+                {"company": "AchCo", "role": "Python Engineer", "endYear": "2018",
                  "description": ["Python engineering work"]},
             ],
             "quantified_achievements": [

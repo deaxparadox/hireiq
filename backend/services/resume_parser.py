@@ -233,7 +233,7 @@ RESUME TEXT:
 """
 
     try:
-        response = await _resume_llm.ainvoke(prompt)
+        response = await _resume_llm.ainvoke(prompt, called_from="resume_parser")
         raw = response.content if hasattr(response, "content") else str(response)
     except (asyncio.TimeoutError, httpx.HTTPError, ConnectionError, RuntimeError, ValueError, TypeError) as e:
         logger.warning("resume_parser: Gemini call failed (%s) — returning empty parse", type(e).__name__)

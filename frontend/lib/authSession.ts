@@ -1,6 +1,7 @@
 import type { AuthError } from '@supabase/supabase-js';
 
 import { BACKEND_URL } from './config';
+import { apiClient } from './apiClient';
 
 type SignOutScope = 'global' | 'local' | 'others';
 
@@ -39,6 +40,15 @@ export async function syncBackendSessionCookie(
     }
 
     throw new Error(`Session sync failed (${response.status}): ${await response.text()}`);
+  }
+}
+
+export async function detectUserPortal(): Promise<'employer' | 'candidate'> {
+  try {
+    await apiClient('/api/employer/me');
+    return 'employer';
+  } catch {
+    return 'candidate';
   }
 }
 

@@ -266,7 +266,7 @@ class JobSignalExtractor:
         - Exceptions return empty JobSignals, never raise
         - No confidence scoring - use boolean flags downstream
         """
-        from core.llm import structured_llm
+        from core.llm import structured_llm_lite as structured_llm
 
         # Truncate job description to avoid overly long prompts
         truncated_desc = job_description[:3000] if job_description else ""
@@ -296,7 +296,7 @@ Return valid JSON only, no markdown."""
         try:
             # 3 second timeout - extraction must never block contact fetching
             response = await asyncio.wait_for(
-                structured_llm.ainvoke(prompt),
+                structured_llm.ainvoke(prompt, called_from="job_signals"),
                 timeout=3.0
             )
 

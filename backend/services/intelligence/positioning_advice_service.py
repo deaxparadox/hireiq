@@ -333,7 +333,7 @@ Their interview process emphasizes system design so prepare to whiteboard a high
 YOUR OUTPUT (2 plain lines only, no formatting, no preamble):"""
 
         try:
-            response = await llm.ainvoke(prompt)
+            response = await llm.ainvoke(prompt, called_from="positioning")
             generated = response.content.strip()
 
             # Parse response - ROBUST CLEANUP

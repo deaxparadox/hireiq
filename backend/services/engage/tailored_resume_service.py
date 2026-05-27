@@ -478,8 +478,8 @@ class TailoredResumeService:
 
         ranked.sort(
             key=lambda item: (
-                item.get("_weighted_score", 0),  # primary: keyword relevance
-                self._sort_year(item),           # secondary: most recent when tied
+                self._sort_year(item),           # primary: most recent first
+                item.get("_weighted_score", 0),  # secondary: relevance when same year
             ),
             reverse=True,
         )
@@ -552,7 +552,7 @@ Candidate:
 {achievements_text}
 """
         try:
-            response = await llm.ainvoke(prompt)
+            response = await llm.ainvoke(prompt, called_from="tailored_resume", user_id=profile.get("user_id"))
             content = getattr(response, "content", response)
             if isinstance(content, list):
                 content = "".join(
@@ -700,7 +700,7 @@ CRITICAL RULES:
 - Return the same count of bullets (or fewer if merging makes sense — never pad).
 """
             try:
-                response = await llm.ainvoke(prompt)
+                response = await llm.ainvoke(prompt, called_from="tailored_resume", user_id=profile.get("user_id"))
                 content = getattr(response, "content", response)
                 if isinstance(content, list):
                     content = "".join(
@@ -833,7 +833,7 @@ Experiences:
 {chr(10).join(exp_input_parts)}
 """
         try:
-            response = await llm.ainvoke(prompt)
+            response = await llm.ainvoke(prompt, called_from="tailored_resume", user_id=profile.get("user_id"))
             content = getattr(response, "content", response)
             if isinstance(content, list):
                 content = "".join(
@@ -1155,12 +1155,12 @@ Experiences:
         {self._experience_html(ranked_experience)}
       </section>
 
+      {self._achievements_section_html(enhanced_achievements) if enhanced_achievements else ''}
+
       <section>
         <h2>Skills</h2>
         {self._skills_html(highlighted_skills, all_skills)}
       </section>
-
-      {self._achievements_section_html(enhanced_achievements) if enhanced_achievements else ''}
 
       <section>
         <h2>Education</h2>

@@ -156,15 +156,17 @@ class TestRequireEmployer:
         user = self._call(req)
         assert user.id == "u1"
 
-    def test_user_metadata_employer_accepted(self):
-        """E-MVP-0 transitional accounts: role in user_metadata."""
+    def test_user_metadata_employer_rejected(self):
+        """user_metadata is client-writable — must NOT grant employer access."""
+        from fastapi import HTTPException
         req = self._make_request({
             "sub": "u1", "email": "e@e.com", "exp": 9999999999,
             "app_metadata": {},
             "user_metadata": {"role": "employer"},
         })
-        user = self._call(req)
-        assert user.id == "u1"
+        with pytest.raises(HTTPException) as exc:
+            self._call(req)
+        assert exc.value.status_code == 403
 
     def test_candidate_role_rejected_with_403(self):
         from fastapi import HTTPException

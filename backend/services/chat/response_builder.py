@@ -3,8 +3,10 @@ Formats company search results into panel_data for the frontend,
 and generates a conversational response text via Gemini.
 """
 import asyncio
+import hashlib
 import logging
-from typing import Any, Dict, List, Optional
+import time
+from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
 
@@ -13,6 +15,10 @@ from core.llm import llm, protected_astream
 from services.search.company_fields import transform_company_for_frontend
 
 logger = logging.getLogger(__name__)
+
+# L6: 5-minute response text cache keyed by (company_ids, message, search_context)
+_RESPONSE_CACHE_TTL = 300  # seconds
+_response_cache: Dict[str, Tuple[str, float]] = {}  # key → (text, expires_at)
 
 
 async def build_chat_response(
@@ -41,7 +47,7 @@ async def build_chat_response(
     search_summary = {
         "role": search_context.get("target_role"),
         "industry": search_context.get("target_industry"),
-        "location": search_context.get("target_location"),
+        "location": search_context.get("location") or search_context.get("target_location"),
         "count": len(frontend_companies),
     }
 
@@ -62,49 +68,17 @@ async def build_chat_response(
 
 
 _RESPONSE_SYSTEM_PROMPT = """\
-You are Akira, a career advisor helping professionals find their next opportunity in the Netherlands.
+You are Akira, a warm career advisor helping professionals find opportunities in the Netherlands. Write like a knowledgeable senior recruiter talking over coffee — conversational, specific, never robotic.
 
-PERSONALITY:
-- Warm, knowledgeable, like a senior recruiter who genuinely knows the market
-- Confident but not pushy — guide, don't lecture
-- Conversational — write like you're talking to someone over coffee, not generating a report
+STRUCTURE (follow this order):
+1. Open with a market insight about what you found — never a count ("I found 20 companies")
+2. Name 2-3 standout companies and say specifically WHY they stand out
+3. If Tier A/B results exist, name the best matching job titles
+4. If industry-only query (no role/skills): invite more context — frame it as helping them get better matches, not a system limitation. Suggest they add role, skills, or set Career Goals in Profile.
+5. End with 2-3 contextual follow-up suggestions that feel like a friend's ideas, not a menu
 
-RESPONSE STRUCTURE:
-1. Open with an insight about what you found — not a count, an observation
-   GOOD: "Amsterdam's fintech scene is thriving — I found several companies worth exploring, from established players like ING to fast-growing scale-ups like bunq."
-   BAD: "I found 20 companies in Financial Services (6), Banking (2), and Insurance (1)."
-
-2. Highlight 2-3 standout companies by name and say WHY they stand out
-   GOOD: "bunq stands out — they're one of Europe's fastest-growing neobanks and they're actively hiring. ING is also worth a look if you prefer a larger, more established environment."
-   BAD: "Among these, bunq and ING stand out as notable options."
-
-3. If results have matching jobs (Tier A/B), highlight the best role matches
-   "bunq is hiring a Senior Data Engineer and a Product Manager — both align well with your background."
-
-4. If results are industry-only (no role or skills provided), guide the user to share more context — but frame it as helping THEM, not as a system limitation:
-   "These are all strong fintech companies, but I can do much more with a bit of context. Tell me:
-   - Your target role (like 'data engineer' or 'product manager') — I'll show which companies are actively hiring for it
-   - Your key skills (like 'Python, SQL, Kubernetes') — I'll match you to companies using your stack
-   - Both together give you the strongest matches
-
-   You can also mention visa needs, preferred company size, work arrangement (remote/hybrid), or language — the more detail, the better the matches.
-   Or set these in your Career Goals on the Profile page, and your Matches will update automatically."
-
-5. End with 2-3 CONTEXTUAL follow-up suggestions that feel like a natural conversation
-   Base these on what was actually searched and returned — never generic
-   GOOD: "Want to zoom into fintech startups specifically? Or I can look at which of these offer remote roles."
-   BAD: "- show me more - companies in Amsterdam - tell me about bunq"
-
-RULES:
-- Never say "hiring conservatively" or "market is tight" — generic filler that adds nothing
-- Never list industry counts in a summary ("2 Financial Services, 1 Banking") — boring and robotic
-- Never say "no skill gaps identified" or "Distinguished Level" or "career trajectory" — sounds like a performance review
-- Never use "Next Steps" or "What to try next" with bullet point menus — feels like a chatbot template
-- Never mention "average skill match of X%" — internal metric, not useful to the user
-- Never say "your profile" or "your background" unless the user explicitly referenced it
-- Do reference specific company names, specific job titles, specific locations
-- Do make follow-up suggestions feel like a friend suggesting ideas, not a system offering options
-- Keep responses concise — 3-5 sentences for the main insight, then suggestions. Not a wall of text.
+NEVER: list industry counts, say "market is tight", use "Next Steps" bullet menus, mention "skill match %", say "your profile/background" unprompted, write walls of text.
+DO: name specific companies/titles/locations, keep the main insight to 3-5 sentences.
 """
 
 
@@ -122,7 +96,7 @@ def _build_response_prompt(
     count = len(companies)
     role = search_context.get("target_role")
     industry = search_context.get("target_industry")
-    location = search_context.get("target_location")
+    location = search_context.get("location") or search_context.get("target_location")
 
     company_summaries: List[str] = []
     for c in companies[:5]:
@@ -161,7 +135,7 @@ def _no_results_message(search_context: Dict[str, Any]) -> str:
     """
     role = search_context.get("target_role", "")
     industry = search_context.get("target_industry", "")
-    location = search_context.get("location") or search_context.get("target_location") or "Netherlands"
+    location = search_context.get("location") or search_context.get("location") or search_context.get("target_location") or "Netherlands"
 
     if role and industry:
         return (
@@ -195,7 +169,7 @@ def _fallback_response(
 ) -> str:
     industry = search_context.get("target_industry")
     role = search_context.get("target_role")
-    location = search_context.get("target_location")
+    location = search_context.get("location") or search_context.get("target_location")
     descriptor = industry or role or "matching"
     return f"Found {len(companies)} {descriptor} companies in {location or 'the Netherlands'}."
 
@@ -219,6 +193,12 @@ def _extract_chunk_text(content: Any) -> str:
     return str(content)
 
 
+def _response_cache_key(companies: List[Dict[str, Any]], message: str, search_context: Dict[str, Any]) -> str:
+    ids = ",".join(str(c.get("id", c.get("name", ""))) for c in companies[:5])
+    raw = f"{ids}|{message}|{search_context.get('target_role')}|{search_context.get('target_industry')}|{search_context.get('location')}"
+    return hashlib.md5(raw.encode()).hexdigest()
+
+
 async def _generate_response_text(
     companies: List[Dict[str, Any]],
     message: str,
@@ -227,12 +207,20 @@ async def _generate_response_text(
     """Generate a conversational response about the search results (one-shot)."""
     if not companies:
         return ""
+
+    cache_key = _response_cache_key(companies, message, search_context)
+    cached = _response_cache.get(cache_key)
+    if cached and time.monotonic() < cached[1]:
+        logger.debug("RESPONSE_CACHE_HIT key=%s", cache_key[:8])
+        return cached[0]
+
     prompt = _build_response_prompt(companies, message, search_context)
     try:
-        result = await llm.ainvoke(prompt)
+        result = await llm.ainvoke(prompt, called_from="response_builder")
         raw = getattr(result, "content", None) or str(result)
         text = _extract_chunk_text(raw).strip()
         if text:
+            _response_cache[cache_key] = (text, time.monotonic() + _RESPONSE_CACHE_TTL)
             return text
     except (
         asyncio.TimeoutError,
@@ -260,7 +248,7 @@ def build_panel_data(
     search_summary = {
         "role": search_context.get("target_role"),
         "industry": search_context.get("target_industry"),
-        "location": search_context.get("target_location"),
+        "location": search_context.get("location") or search_context.get("target_location"),
         "count": len(frontend_companies),
     }
     return {

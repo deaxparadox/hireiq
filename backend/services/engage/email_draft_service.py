@@ -76,7 +76,7 @@ class EmailDraftService:
         prompt = get_prompt(context)
 
         try:
-            response = await llm.ainvoke(prompt)
+            response = await llm.ainvoke(prompt, called_from="email_draft")
             content = response.content if hasattr(response, 'content') else str(response)
             subject, body = self._parse_response(content)
 
