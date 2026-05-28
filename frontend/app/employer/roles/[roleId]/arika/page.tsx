@@ -6,7 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, Mic, MicOff, Loader2, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useEmployerLiveKit } from '@/hooks/employer/useEmployerLiveKit';
+import { useEmployerLiveKit, type TranscriptEntry } from '@/hooks/employer/useEmployerLiveKit';
 import { useEmployerPostVoice } from '@/hooks/employer/useEmployerPostVoice';
 import { useAuth } from '@/hooks/useAuth';
 import { apiClient } from '@/lib/apiClient';
@@ -31,6 +31,7 @@ export default function ArikaIntakePage() {
 
   const [roleTitle, setRoleTitle] = useState('');
   const [log, setLog] = useState<LogEntry[]>([]);
+  const [pendingText, setPendingText] = useState<{ speaker: 'user' | 'arika'; text: string } | null>(null);
   const [sessionEnded, setSessionEnded] = useState(false);
   const logBottomRef = useRef<HTMLDivElement>(null);
   const transcriptBottomRef = useRef<HTMLDivElement>(null);
@@ -42,8 +43,18 @@ export default function ArikaIntakePage() {
     setLog((prev) => [...prev, mkEntry(text, speaker)]);
   }
 
+  const handleTranscript = (entry: TranscriptEntry) => {
+    if (entry.final) {
+      setPendingText(null);
+      setLog((prev) => [...prev, mkEntry(entry.text, entry.speaker)]);
+    } else {
+      setPendingText({ speaker: entry.speaker, text: entry.text });
+    }
+  };
+
   const handleSessionEnd = (rid: string) => {
     setSessionEnded(true);
+    setPendingText(null);
     appendLog('Session ended. Processing your role requirements…', 'system');
     startPolling(rid);
   };
@@ -52,7 +63,7 @@ export default function ArikaIntakePage() {
     isConnected, isConnecting, error,
     isMuted, isSpeaking, isAgentSpeaking,
     connect, disconnect, toggleMicrophone,
-  } = useEmployerLiveKit(handleSessionEnd);
+  } = useEmployerLiveKit(handleSessionEnd, handleTranscript);
 
   // Load role title
   useEffect(() => {
@@ -155,21 +166,56 @@ export default function ArikaIntakePage() {
         <div className="flex flex-col flex-1 min-w-0 border-r border-border">
           <div className="flex-1 overflow-y-auto px-6 py-5 flex flex-col gap-4">
 
-            {/* Arika messages (speaker = arika) */}
-            {log.filter(e => e.speaker === 'arika').map((entry) => (
-              <div key={entry.id} className="flex items-start gap-3 max-w-lg">
-                <div className="h-8 w-8 rounded-full overflow-hidden border border-border shrink-0">
-                  <Image src="/akira.png" alt="Arika" width={32} height={32} className="object-cover" />
+            {/* Chat messages — all finalized transcript entries */}
+            {log.filter(e => e.speaker !== 'system').map((entry) => (
+              entry.speaker === 'arika' ? (
+                <div key={entry.id} className="flex items-start gap-3 max-w-lg">
+                  <div className="h-8 w-8 rounded-full overflow-hidden border border-border shrink-0">
+                    <Image src="/akira.png" alt="Arika" width={32} height={32} className="object-cover" />
+                  </div>
+                  <div className="bg-card border border-border rounded-2xl rounded-tl-none px-4 py-2.5">
+                    <p className="text-xs font-semibold text-primary mb-1">Arika</p>
+                    <p className="text-sm text-foreground leading-relaxed">{entry.text}</p>
+                  </div>
                 </div>
-                <div className="bg-card border border-border rounded-2xl rounded-tl-none px-4 py-2.5">
-                  <p className="text-xs font-semibold text-primary mb-1">Arika</p>
-                  <p className="text-sm text-foreground leading-relaxed">{entry.text}</p>
+              ) : (
+                <div key={entry.id} className="flex items-start gap-3 max-w-lg self-end flex-row-reverse">
+                  <div className="h-8 w-8 rounded-full bg-muted border border-border flex items-center justify-center text-xs font-semibold text-muted-foreground shrink-0">
+                    You
+                  </div>
+                  <div className="bg-primary text-primary-foreground rounded-2xl rounded-tr-none px-4 py-2.5">
+                    <p className="text-sm leading-relaxed">{entry.text}</p>
+                  </div>
                 </div>
-              </div>
+              )
             ))}
 
-            {/* Voice activity indicator */}
-            {isConnected && !sessionEnded && (
+            {/* In-progress (non-final) transcript */}
+            {pendingText && (
+              pendingText.speaker === 'arika' ? (
+                <div className="flex items-start gap-3 max-w-lg opacity-60">
+                  <div className="h-8 w-8 rounded-full overflow-hidden border border-border shrink-0">
+                    <Image src="/akira.png" alt="Arika" width={32} height={32} className="object-cover" />
+                  </div>
+                  <div className="bg-card border border-border rounded-2xl rounded-tl-none px-4 py-2.5">
+                    <p className="text-xs font-semibold text-primary mb-1">Arika</p>
+                    <p className="text-sm text-foreground leading-relaxed italic">{pendingText.text}</p>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-start gap-3 max-w-lg self-end flex-row-reverse opacity-60">
+                  <div className="h-8 w-8 rounded-full bg-muted border border-border flex items-center justify-center text-xs font-semibold text-muted-foreground shrink-0">
+                    You
+                  </div>
+                  <div className="bg-primary text-primary-foreground rounded-2xl rounded-tr-none px-4 py-2.5">
+                    <p className="text-sm leading-relaxed italic">{pendingText.text}</p>
+                  </div>
+                </div>
+              )
+            )}
+
+            {/* Voice activity indicator when no pending text */}
+            {isConnected && !sessionEnded && !pendingText && (
               <div className="flex items-center gap-2 ml-11">
                 {isAgentSpeaking ? (
                   <div className="flex items-center gap-1.5 text-xs text-primary">
@@ -253,18 +299,23 @@ export default function ArikaIntakePage() {
           <div className="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-2">
             {log.map((entry) => (
               <div key={entry.id} className="text-xs leading-relaxed">
-                {entry.speaker === 'arika' && (
-                  <span className="font-semibold text-primary">Arika  </span>
-                )}
-                {entry.speaker === 'user' && (
-                  <span className="font-semibold text-foreground">You  </span>
-                )}
+                {entry.speaker === 'arika' && <span className="font-semibold text-primary">Arika  </span>}
+                {entry.speaker === 'user' && <span className="font-semibold text-foreground">You  </span>}
                 <span className={entry.speaker === 'system' ? 'text-muted-foreground italic' : 'text-foreground'}>
                   {entry.text}
                 </span>
               </div>
             ))}
-            {isConnected && !sessionEnded && (
+            {pendingText && (
+              <div className="text-xs leading-relaxed opacity-60 italic">
+                {pendingText.speaker === 'arika'
+                  ? <span className="font-semibold text-primary not-italic">Arika  </span>
+                  : <span className="font-semibold text-foreground not-italic">You  </span>
+                }
+                <span className="text-foreground">{pendingText.text}</span>
+              </div>
+            )}
+            {isConnected && !sessionEnded && !pendingText && (
               <p className="text-xs text-muted-foreground italic animate-pulse mt-1">Listening…</p>
             )}
             <div ref={transcriptBottomRef} />
