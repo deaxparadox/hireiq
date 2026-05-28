@@ -154,7 +154,7 @@ export default function CandidatesPage() {
   );
 
   return (
-    <div className="flex flex-col gap-4 p-6 max-w-2xl">
+    <div className="flex flex-col gap-4 p-6 w-full h-full overflow-y-auto">
 
       {/* Role selector */}
       <div className="flex items-center gap-3">

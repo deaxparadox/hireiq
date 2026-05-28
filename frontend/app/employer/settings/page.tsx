@@ -82,7 +82,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6 p-6 max-w-2xl">
+    <div className="flex flex-col gap-6 p-6 w-full h-full overflow-y-auto">
       <div>
         <h1 className="text-base font-semibold text-foreground">Settings</h1>
         {org.verification_status && (

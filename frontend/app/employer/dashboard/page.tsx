@@ -129,7 +129,7 @@ export default function EmployerDashboard() {
   }
 
   return (
-    <div className="flex flex-col gap-5 p-6 max-w-2xl">
+    <div className="flex flex-col gap-5 p-6 w-full h-full overflow-y-auto">
 
       {/* Greeting + org */}
       <div className="flex items-start justify-between gap-4">

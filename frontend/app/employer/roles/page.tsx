@@ -135,7 +135,7 @@ export default function RolesPage() {
   }
 
   return (
-    <div className="flex flex-col flex-1 p-6 gap-5 max-w-5xl">
+    <div className="flex flex-col flex-1 p-6 gap-5 w-full h-full overflow-y-auto">
 
       {/* Header */}
       <div className="flex items-center justify-between">

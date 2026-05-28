@@ -149,7 +149,7 @@ export default function RoleDetailPage() {
   ].filter(Boolean).join(' ');
 
   return (
-    <div className="flex flex-col flex-1 p-6 gap-6 max-w-3xl">
+    <div className="flex flex-col flex-1 p-6 gap-6 w-full h-full overflow-y-auto">
 
       {/* Back */}
       <Link
