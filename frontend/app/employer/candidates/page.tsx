@@ -1,10 +1,12 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { RefreshCw, Users, ChevronDown } from 'lucide-react';
+import { RefreshCw, Users } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 import { debugError } from '@/lib/debugLog';
 import CandidateCard, { type CandidateCardData } from '@/components/employer/CandidateCard';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
 
 interface Role {
   id: string;
@@ -154,25 +156,33 @@ export default function CandidatesPage() {
   );
 
   return (
-    <div className="flex flex-col gap-4 p-6 w-full h-full overflow-y-auto">
+    <div className="flex flex-col gap-5 p-6 w-full h-full overflow-y-auto">
 
-      {/* Role selector */}
-      <div className="flex items-center gap-3">
-        <div className="relative flex-1 max-w-xs">
-          <select
-            value={selectedRoleId}
-            onChange={(e) => setSelectedRoleId(e.target.value)}
-            className="w-full appearance-none bg-card border border-border-light text-foreground text-sm rounded-lg px-3 py-2 pr-8 focus:outline-none focus:border-primary"
-          >
-            {roles.map((r) => (
-              <option key={r.id} value={r.id}>{r.title}</option>
-            ))}
-          </select>
-          <ChevronDown size={14} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+      {/* Header */}
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-lg font-semibold text-foreground">Top introductions</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">Anonymous candidates hand-picked by Arika</p>
         </div>
-        <p className="text-xs text-muted-foreground">
-          {loading ? 'Searching…' : `${visibleCandidates.length} candidate${visibleCandidates.length !== 1 ? 's' : ''}`}
-        </p>
+        <div className="flex items-center gap-2 shrink-0">
+          {roles.length > 1 && (
+            <Select value={selectedRoleId} onValueChange={setSelectedRoleId}>
+              <SelectTrigger className="h-9 w-56 text-sm">
+                <SelectValue placeholder="Select role" />
+              </SelectTrigger>
+              <SelectContent>
+                {roles.map((r) => (
+                  <SelectItem key={r.id} value={r.id}>{r.title}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+          {!loading && (
+            <span className="text-xs text-muted-foreground whitespace-nowrap">
+              {visibleCandidates.length} candidate{visibleCandidates.length !== 1 ? 's' : ''}
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Error */}
@@ -193,11 +203,12 @@ export default function CandidatesPage() {
 
       {/* Candidate cards */}
       {!loading && visibleCandidates.length > 0 && (
-        <div className="flex flex-col gap-3">
-          {visibleCandidates.map((data) => (
+        <div className="flex flex-col gap-4">
+          {visibleCandidates.map((data, idx) => (
             <CandidateCard
               key={data.candidate.candidate_hash}
               data={data}
+              index={idx}
               onExpressInterest={handleExpressInterest}
               onSkip={handleSkip}
               onSave={handleSave}
@@ -217,13 +228,10 @@ export default function CandidatesPage() {
 
       {/* Find more */}
       {!loading && !error && (
-        <button
-          onClick={handleFindMore}
-          className="flex items-center justify-center gap-2 px-4 py-2.5 border border-border-light text-sm text-muted-foreground hover:text-foreground hover:border-primary/30 rounded-lg transition-colors"
-        >
+        <Button variant="outline" onClick={handleFindMore} className="gap-2 self-start">
           <RefreshCw size={14} />
           Find more candidates
-        </button>
+        </Button>
       )}
     </div>
   );
