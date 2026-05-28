@@ -29,6 +29,14 @@ export type LoginFormProps = {
   authError: string | null
   isEmailConfirmed: boolean
   canSubmit?: boolean
+  /** Optional eyebrow pill shown above the heading (e.g. "Employer portal"). */
+  badge?: string
+  heading?: string
+  subheading?: string
+  emailLabel?: string
+  signupPrompt?: string
+  signupHref?: string
+  signupLabel?: string
 }
 
 export function LoginForm({
@@ -46,6 +54,13 @@ export function LoginForm({
   authError,
   isEmailConfirmed,
   canSubmit,
+  badge,
+  heading = "Welcome back",
+  subheading = "Use your Trajectry email and password.",
+  emailLabel = "Email",
+  signupPrompt = "Don't have an account?",
+  signupHref = "/auth/signup",
+  signupLabel = "Create profile",
 }: LoginFormProps) {
   const allowed =
     canSubmit ??
@@ -55,11 +70,16 @@ export function LoginForm({
     <div className={cn("w-full flex flex-col gap-6", className)}>
       <div className="auth-card w-full overflow-hidden rounded-[28px] p-0">
         <header className="space-y-1.5 pb-4 pt-7 text-center md:pt-9 px-7 md:px-9">
+          {badge && (
+            <span className="mb-1 inline-flex items-center rounded-full border border-auth-info-border bg-auth-info-bg px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-primary">
+              {badge}
+            </span>
+          )}
           <h2 className="font-bold text-xl text-auth-heading md:text-[1.35rem]">
-            Welcome back
+            {heading}
           </h2>
           <p className="text-[15px] font-medium leading-relaxed text-auth-body">
-            Use your Trajectry email and password.
+            {subheading}
           </p>
         </header>
 
@@ -77,7 +97,7 @@ export function LoginForm({
           <form onSubmit={onSubmit}>
             <FieldGroup className="gap-5">
               <Field>
-                <FieldLabel htmlFor="login-email">Email</FieldLabel>
+                <FieldLabel htmlFor="login-email">{emailLabel}</FieldLabel>
                 <Input
                   id="login-email"
                   type="email"
@@ -144,12 +164,12 @@ export function LoginForm({
                   {isSubmitting ? <Spinner size="sm" /> : "Sign in"}
                 </Button>
                 <FieldDescription className="mt-5 text-center text-auth-body">
-                  Don&apos;t have an account?{" "}
+                  {signupPrompt}{" "}
                   <Link
-                    href="/auth/signup"
+                    href={signupHref}
                     className="font-bold text-primary hover:underline"
                   >
-                    Create profile
+                    {signupLabel}
                   </Link>
                 </FieldDescription>
               </Field>

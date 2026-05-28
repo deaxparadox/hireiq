@@ -75,30 +75,37 @@ You are extracting a structured job description from an employer intake conversa
 Conversation:
 {transcript}
 
-Extract all available information and return a JSON object with these exact fields:
+Return ONLY a valid JSON object — no markdown, no code fences, no comments, no trailing commas.
+Use JSON null (not None), JSON true/false (not True/False).
+
 {{
   "title": "string",
   "seniority_level": "junior|mid|senior|lead|head",
   "employment_type": "full_time|part_time|contract",
   "location": "string",
   "remote_policy": "onsite|hybrid|remote",
-  "required_skills": ["string"],
-  "preferred_skills": ["string"],
-  "required_experience_years": integer,
-  "required_industries": ["string"],
-  "salary_range": {{"min": number, "max": number, "currency": "string"}} or null,
-  "key_responsibilities": ["string"],
-  "team_context": "string or null",
-  "intake_branch": "string",
-  "confidence": float between 0.0 and 1.0
+  "required_skills": [],
+  "preferred_skills": [],
+  "required_experience_years": 0,
+  "required_industries": [],
+  "salary_range": null,
+  "key_responsibilities": [],
+  "dealbreakers": [],
+  "culture_signals": [],
+  "team_context": null,
+  "first_90_days": null,
+  "what_great_looks_like": null,
+  "intake_branch": "{intake_branch}",
+  "confidence": 0.0
 }}
 
 Rules:
 - Extract only what was explicitly stated. Do not infer or embellish.
 - confidence: 1.0 = all required fields present and clear; 0.0 = almost nothing known
-- required_experience_years: integer (0 if not mentioned)
-- intake_branch: the conversation branch used ({intake_branch})
-- Return JSON only, no markdown fences.
+- required_experience_years must be an integer, 0 if not mentioned
+- salary_range must be {{"min": number, "max": number, "currency": "USD"}} or null
+- All list fields must be arrays even if empty
+- Return the JSON object only, starting with {{ and ending with }}
 """
 
     def _placeholder(self, state: ArikaConversationState):
@@ -149,21 +156,46 @@ Rules:
             response = await structured_llm.ainvoke(prompt, called_from="arika_voice")
             content = response.content.strip()
 
-            match = re.search(r'```(?:json)?\s*\n?(.*?)\n?```', content, re.DOTALL)
-            if match:
-                content = match.group(1).strip()
-
-            data = json.loads(content)
+            data = self._parse_json(content)
 
             # Ensure intake_branch is set from state if LLM omits it
             if not data.get("intake_branch"):
                 data["intake_branch"] = state.intake_branch or "unknown"
+
+            # required_experience_years must be int
+            if "required_experience_years" in data:
+                try:
+                    data["required_experience_years"] = int(data["required_experience_years"] or 0)
+                except (TypeError, ValueError):
+                    data["required_experience_years"] = 0
 
             return EnrichedJD(**data)
 
         except Exception as e:
             logger.error("arika_jd_extractor: extraction failed: %s", e)
             return self._placeholder(state)
+
+    @staticmethod
+    def _parse_json(content: str) -> dict:
+        """Robust JSON extraction — handles fences, Python literals, comments, trailing commas."""
+        # 1. Strip markdown fences
+        m = re.search(r'```(?:json)?\s*\n?(.*?)\n?```', content, re.DOTALL)
+        if m:
+            content = m.group(1).strip()
+
+        # 2. Extract outermost {...} block
+        m = re.search(r'\{.*\}', content, re.DOTALL)
+        if m:
+            content = m.group(0)
+
+        # 3. Fix common LLM mistakes
+        content = re.sub(r':\s*None\b', ': null', content)      # Python None → null
+        content = re.sub(r':\s*True\b', ': true', content)       # Python True → true
+        content = re.sub(r':\s*False\b', ': false', content)     # Python False → false
+        content = re.sub(r'//[^\n]*', '', content)               # Strip // comments
+        content = re.sub(r',(\s*[}\]])', r'\1', content)         # Trailing commas
+
+        return json.loads(content)
 
 
 # ---------------------------------------------------------------------------

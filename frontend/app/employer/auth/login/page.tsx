@@ -2,36 +2,42 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { syncBackendSessionCookie, detectUserPortal } from '@/lib/authSession';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import AuthPageShell from '@/components/auth/AuthPageShell';
+import { debugError } from '@/lib/debugLog';
+import AuthPageShell from '@/components/shared/auth/AuthPageShell';
+import AuthPortalSwitch from '@/components/shared/auth/AuthPortalSwitch';
+import { LoginForm } from '@/components/shared/auth/LoginForm';
+import ForgotPasswordModal from '@/components/shared/auth/ForgotPasswordModal';
 
 export default function EmployerLoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isForgotPasswordOpen, setIsForgotPasswordOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
   const { signIn, user, session, loading, error, clearError } = useAuth();
   const router = useRouter();
 
+  const routeAfterLogin = async () => {
+    const portal = await detectUserPortal();
+    if (portal === 'employer') {
+      router.replace('/employer/dashboard');
+    } else {
+      router.replace('/auth/login');
+    }
+  };
+
   useEffect(() => {
     if (user && session?.access_token && !loading) {
-      detectUserPortal().then((portal) => {
-        if (portal === 'employer') {
-          router.replace('/employer/dashboard');
-        } else {
-          router.replace('/auth/login');
-        }
-      });
+      routeAfterLogin();
     }
-  }, [user, session?.access_token, loading, router]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, session?.access_token, loading]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -53,83 +59,77 @@ export default function EmployerLoginPage() {
       const { error: loginErr, session: nextSession } = await signIn(email, password);
       if (!loginErr && nextSession) {
         await syncBackendSessionCookie(nextSession.access_token);
-        const portal = await detectUserPortal();
-        if (portal === 'employer') {
-          router.replace('/employer/dashboard');
-        } else {
-          router.replace('/auth/login');
-        }
+        await routeAfterLogin();
       }
+    } catch (err) {
+      debugError('Employer login error:', err);
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <AuthPageShell>
-      <div className="w-full max-w-sm flex flex-col gap-6">
-        <div className="bg-card rounded-2xl border border-border p-6 shadow-sm flex flex-col gap-4">
-          <div className="flex flex-col items-center gap-1">
-            <h1 className="text-auth-heading text-lg font-semibold">Sign in to your account</h1>
-            <p className="text-auth-muted text-sm">Employer portal</p>
-          </div>
-
-          {(formError || error) && (
-            <p className="text-sm text-destructive text-center">{formError ?? error}</p>
-          )}
-
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="email">Work email</Label>
-              <Input
-                id="email"
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@company.com"
-                disabled={isSubmitting}
+    <AuthPageShell logoHref="/for-employers">
+      <div className="w-full max-w-[460px] flex flex-col items-center gap-5 animate-in fade-in slide-in-from-bottom-4 duration-700">
+        <div className="text-center space-y-4 px-4">
+          <div className="flex justify-center">
+            <div className="h-16 w-16 rounded-full overflow-hidden border border-primary/15 shadow-[0_8px_24px_rgba(15,23,42,0.08)] bg-card ring-2 ring-white/80">
+              <Image
+                src="/akira.png"
+                alt="Arika"
+                width={64}
+                height={64}
+                className="object-cover"
               />
             </div>
-
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="password">Password</Label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  disabled={isSubmitting}
-                  className="pr-10"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                  tabIndex={-1}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
-              </div>
-            </div>
-
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? 'Signing in…' : 'Sign in'}
-            </Button>
-          </form>
+          </div>
         </div>
 
-        <p className="text-center text-sm text-auth-muted">
-          No account?{' '}
-          <Link href="/employer/auth/signup" className="text-primary hover:underline font-medium">
-            Create one
-          </Link>
-        </p>
+        <LoginForm
+          badge="Employer portal"
+          subheading="Use your work email and password."
+          emailLabel="Work email"
+          signupPrompt="Don't have an employer account?"
+          signupHref="/employer/auth/signup"
+          signupLabel="Create account"
+          email={email}
+          password={password}
+          showPassword={showPassword}
+          onEmailChange={setEmail}
+          onPasswordChange={setPassword}
+          onToggleShowPassword={() => setShowPassword((v) => !v)}
+          onSubmit={handleSubmit}
+          onOpenForgotPassword={() => setIsForgotPasswordOpen(true)}
+          isSubmitting={isSubmitting}
+          formError={formError}
+          authError={error}
+          isEmailConfirmed={false}
+        />
+
+        <div className="text-center px-4">
+          <p className="text-[12px] text-muted-foreground">
+            By continuing, you agree to our{' '}
+            <Link
+              href="/privacy"
+              className="underline hover:text-secondary-foreground"
+            >
+              Privacy Policy
+            </Link>
+          </p>
+        </div>
+
+        <AuthPortalSwitch
+          prompt="Looking for a job?"
+          href="/auth/login"
+          label="Go to candidate side"
+        />
       </div>
+
+      <ForgotPasswordModal
+        isOpen={isForgotPasswordOpen}
+        onClose={() => setIsForgotPasswordOpen(false)}
+        onBackToLogin={() => setIsForgotPasswordOpen(false)}
+      />
     </AuthPageShell>
   );
 }

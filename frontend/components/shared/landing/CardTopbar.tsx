@@ -1,5 +1,5 @@
 import React from 'react';
-import { GlobeIcon } from '../icons/LandingIcons';
+import { GlobeIcon } from './LandingIcons';
 
 export default function CardTopbar({ label }: { label: string }) {
   return (

@@ -1,26 +1,22 @@
 'use client';
 
 import { Mic } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { useEmployerArika } from '@/contexts/EmployerArikaContext';
 
 interface TalkToArikaButtonProps {
-  roleId: string;  // required, not optional (ISSUE-05)
+  roleId: string;
 }
 
 export function TalkToArikaButton({ roleId }: TalkToArikaButtonProps) {
-  const { open, sessionStatus } = useEmployerArika();
-  const isActive = sessionStatus === 'connecting' || sessionStatus === 'active';
-
+  const router = useRouter();
   return (
     <Button
-      size="sm"
-      onClick={() => open(roleId)}
-      disabled={isActive}
+      onClick={() => router.push(`/employer/roles/${roleId}/arika`)}
       className="gap-1.5"
     >
       <Mic size={14} />
-      {isActive ? 'Session active…' : 'Talk to Arika'}
+      Talk to Arika
     </Button>
   );
 }

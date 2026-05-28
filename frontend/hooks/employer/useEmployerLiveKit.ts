@@ -26,8 +26,11 @@ export interface UseEmployerLiveKitReturn {
 const POLL_INTERVAL_MS = 5_000;
 const POLL_TIMEOUT_MS = 60_000;
 
+export type TranscriptEntry = { speaker: 'user' | 'arika'; text: string; final: boolean };
+
 export function useEmployerLiveKit(
-  onSessionEnd?: (roleId: string) => void
+  onSessionEnd?: (roleId: string) => void,
+  onTranscript?: (entry: TranscriptEntry) => void
 ): UseEmployerLiveKitReturn {
   const [isConnected, setIsConnected] = useState(false);
   const [isConnecting, setIsConnecting] = useState(false);
@@ -141,6 +144,14 @@ export function useEmployerLiveKit(
         };
 
         room.on(RoomEvent.TrackSubscribed, attachAudio);
+
+        room.on(RoomEvent.TranscriptionReceived, (segments, participant) => {
+          segments.forEach((seg) => {
+            if (!seg.text?.trim()) return;
+            const speaker = participant?.isLocal ? 'user' : 'arika';
+            onTranscript?.({ speaker, text: seg.text.trim(), final: seg.final });
+          });
+        });
 
         await room.connect(livekitUrl, tokenData.token);
 

@@ -1,8 +1,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { fadeIn } from '../data/landingData';
-import { ArrowDownIcon } from '../icons/LandingIcons';
-import CardTopbar from './CardTopbar';
+import { ArrowDownIcon } from '@/components/shared/landing/LandingIcons';
+import CardTopbar from '@/components/shared/landing/CardTopbar';
 
 export default function StepSmartPipeline() {
   return (

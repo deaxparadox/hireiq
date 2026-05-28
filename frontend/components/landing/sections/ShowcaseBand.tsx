@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowUpIcon } from '../icons/LandingIcons';
+import { ArrowUpIcon } from '@/components/shared/landing/LandingIcons';
 
 export default function ShowcaseBand() {
   return (
