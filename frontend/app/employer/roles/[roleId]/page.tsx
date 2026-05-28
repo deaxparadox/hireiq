@@ -2,12 +2,20 @@
 
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft, AlertCircle, CheckCircle2, Clock, XCircle, Pencil } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowLeft, Pencil, XCircle, DollarSign, Target, TrendingUp, FileText, MapPin, Rocket } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { debugError } from '@/lib/debugLog';
 import { TalkToArikaButton } from '@/components/employer/TalkToArikaButton';
+
+interface SalaryRange {
+  min?: number;
+  max?: number;
+  currency?: string;
+}
 
 interface EnrichedJD {
   title: string;
@@ -19,9 +27,13 @@ interface EnrichedJD {
   preferred_skills: string[];
   required_experience_years: number;
   required_industries: string[];
-  salary_range: { min: number; max: number; currency: string } | null;
+  salary_range: SalaryRange | null;
   key_responsibilities: string[];
+  dealbreakers: string[];
+  culture_signals: string[];
   team_context: string | null;
+  first_90_days: string | null;
+  what_great_looks_like: string | null;
   intake_branch: string;
   confidence: number;
 }
@@ -29,18 +41,38 @@ interface EnrichedJD {
 interface EmployerRole {
   id: string;
   title: string;
-  status: 'draft' | 'active' | 'filled' | 'closed';
+  status: 'draft' | 'pending_review' | 'active' | 'paused' | 'filled' | 'closed';
   raw_jd: string | null;
   intake_branch: string | null;
   enriched_jd: EnrichedJD | null;
 }
 
-const STATUS_CONFIG = {
-  draft:  { label: 'Draft',  icon: Clock,        className: 'bg-muted text-muted-foreground' },
-  active: { label: 'Active', icon: CheckCircle2,  className: 'bg-green-100 text-green-700' },
-  filled: { label: 'Filled', icon: CheckCircle2,  className: 'bg-blue-100 text-blue-700' },
-  closed: { label: 'Closed', icon: XCircle,       className: 'bg-muted text-muted-foreground' },
+const STATUS_CONFIG: Record<EmployerRole['status'], { label: string; badgeClass: string }> = {
+  draft:          { label: 'Draft',             badgeClass: 'bg-muted text-muted-foreground' },
+  pending_review: { label: 'Ready for review',  badgeClass: 'bg-green-100 text-green-700' },
+  active:         { label: 'Live',              badgeClass: 'bg-green-100 text-green-700' },
+  paused:         { label: 'Paused',            badgeClass: 'bg-amber-100 text-amber-700' },
+  filled:         { label: 'Filled',            badgeClass: 'bg-blue-100 text-blue-700' },
+  closed:         { label: 'Closed',            badgeClass: 'bg-muted text-muted-foreground' },
 };
+
+function formatSalary(range: SalaryRange): string {
+  const fmt = (n: number) =>
+    new Intl.NumberFormat('en-US', { style: 'currency', currency: range.currency ?? 'USD', maximumFractionDigits: 0 }).format(n);
+  if (range.min && range.max) return `${fmt(range.min)} – ${fmt(range.max)}`;
+  if (range.min) return `From ${fmt(range.min)}`;
+  if (range.max) return `Up to ${fmt(range.max)}`;
+  return '—';
+}
+
+function SectionHeader({ icon, title }: { icon: React.ReactNode; title: string }) {
+  return (
+    <div className="flex items-center gap-2 mb-3">
+      <span className="text-muted-foreground">{icon}</span>
+      <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+    </div>
+  );
+}
 
 export default function RoleDetailPage() {
   const params = useParams();
@@ -52,6 +84,7 @@ export default function RoleDetailPage() {
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState('');
   const [saving, setSaving] = useState(false);
+  const [statusUpdating, setStatusUpdating] = useState(false);
 
   useEffect(() => {
     if (!roleId) return;
@@ -81,6 +114,22 @@ export default function RoleDetailPage() {
     }
   };
 
+  const updateStatus = async (newStatus: 'pending_review' | 'active') => {
+    if (!role) return;
+    setStatusUpdating(true);
+    try {
+      const updated = await apiClient<EmployerRole>(`/api/employer/roles/${roleId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: newStatus }),
+      });
+      setRole(updated);
+    } catch (e) {
+      debugError('role status update', e);
+    } finally {
+      setStatusUpdating(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex flex-1 items-center justify-center">
@@ -91,36 +140,42 @@ export default function RoleDetailPage() {
 
   if (!role) return null;
 
-  const status = STATUS_CONFIG[role.status];
-  const StatusIcon = status.icon;
+  const statusCfg = STATUS_CONFIG[role.status];
+  const jd = role.enriched_jd;
+
+  const marketIntel = [
+    jd?.what_great_looks_like,
+    ...(jd?.culture_signals ?? []),
+  ].filter(Boolean).join(' ');
 
   return (
     <div className="flex flex-col flex-1 p-6 gap-6 max-w-3xl">
-      <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" className="shrink-0" onClick={() => router.push('/employer/roles')}>
-          <ArrowLeft size={18} />
-        </Button>
-        <span className="text-sm text-muted-foreground">Roles</span>
-      </div>
 
-      {/* Header */}
+      {/* Back */}
+      <Link
+        href="/employer/roles"
+        className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors w-fit"
+      >
+        <ArrowLeft size={16} />
+        Roles
+      </Link>
+
+      {/* Title + status */}
       <div className="flex items-start gap-3">
         <div className="flex-1 min-w-0">
           {editingTitle ? (
-            <div className="flex gap-2">
-              <input
-                autoFocus
-                value={titleDraft}
-                onChange={(e) => setTitleDraft(e.target.value)}
-                onBlur={saveTitle}
-                onKeyDown={(e) => { if (e.key === 'Enter') saveTitle(); if (e.key === 'Escape') setEditingTitle(false); }}
-                className="flex-1 text-xl font-semibold bg-transparent border-b border-primary outline-none"
-                disabled={saving}
-              />
-            </div>
+            <input
+              autoFocus
+              value={titleDraft}
+              onChange={(e) => setTitleDraft(e.target.value)}
+              onBlur={saveTitle}
+              onKeyDown={(e) => { if (e.key === 'Enter') saveTitle(); if (e.key === 'Escape') setEditingTitle(false); }}
+              className="w-full text-xl font-bold bg-transparent border-b border-primary outline-none text-foreground"
+              disabled={saving}
+            />
           ) : (
             <div className="flex items-center gap-2 group">
-              <h1 className="text-xl font-semibold text-foreground">{role.title}</h1>
+              <h1 className="text-xl font-bold text-foreground">{role.title}</h1>
               <button
                 onClick={() => setEditingTitle(true)}
                 className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-foreground"
@@ -130,91 +185,164 @@ export default function RoleDetailPage() {
               </button>
             </div>
           )}
+
+          {jd && (
+            <p className="text-sm text-muted-foreground mt-1 flex items-center gap-1.5">
+              <MapPin size={13} className="shrink-0" />
+              {[jd.location, jd.employment_type?.replace('_', '-')].filter(Boolean).join(' · ')}
+            </p>
+          )}
         </div>
-        <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full shrink-0 ${status.className}`}>
-          <StatusIcon size={12} />
-          {status.label}
+
+        <span className={`inline-flex items-center text-xs font-medium px-2.5 py-1 rounded-full shrink-0 ${statusCfg.badgeClass}`}>
+          {statusCfg.label}
         </span>
       </div>
 
-      {/* Enriched JD — present */}
-      {role.enriched_jd ? (
-        <div className="flex flex-col gap-5">
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {[
-              { label: 'Seniority', value: role.enriched_jd.seniority_level },
-              { label: 'Type', value: role.enriched_jd.employment_type.replace('_', ' ') },
-              { label: 'Location', value: role.enriched_jd.location },
-              { label: 'Remote', value: role.enriched_jd.remote_policy },
-            ].map(({ label, value }) => (
-              <div key={label} className="bg-muted/50 rounded-lg p-3">
-                <p className="text-xs text-muted-foreground mb-1">{label}</p>
-                <p className="text-sm font-medium text-foreground capitalize">{value}</p>
-              </div>
-            ))}
+      {/* Pre-intake state */}
+      {!jd && (
+        <div className="flex flex-col items-center gap-5 py-12 text-center bg-card border border-border rounded-xl">
+          <div className="h-16 w-16 rounded-full overflow-hidden border border-border shadow-sm">
+            <Image src="/akira.png" alt="Arika" width={64} height={64} className="object-cover" />
           </div>
+          <div>
+            <h2 className="font-semibold text-foreground">Role Intake with Arika</h2>
+            <p className="text-sm text-muted-foreground mt-1.5 max-w-xs mx-auto">
+              Our AI hiring partner will guide you through a few questions to build a high-quality role brief.
+            </p>
+          </div>
+          <TalkToArikaButton roleId={roleId} />
+        </div>
+      )}
 
-          {role.enriched_jd.required_experience_years > 0 && (
-            <div>
-              <p className="text-xs font-medium text-muted-foreground mb-2">Experience</p>
-              <p className="text-sm text-foreground">{role.enriched_jd.required_experience_years}+ years</p>
-            </div>
-          )}
+      {/* Post-intake brief */}
+      {jd && (
+        <div className="flex flex-col gap-5">
 
-          {role.enriched_jd.required_skills.length > 0 && (
-            <div>
-              <p className="text-xs font-medium text-muted-foreground mb-2">Required skills</p>
+          {/* Must-haves */}
+          {jd.required_skills.length > 0 && (
+            <div className="bg-card border border-border rounded-xl p-5">
+              <SectionHeader icon={<Target size={15} />} title="Must-haves" />
               <div className="flex flex-wrap gap-1.5">
-                {role.enriched_jd.required_skills.map((s) => (
+                {jd.required_skills.map((s) => (
                   <Badge key={s} variant="secondary">{s}</Badge>
                 ))}
               </div>
+              {jd.preferred_skills.length > 0 && (
+                <div className="mt-3 pt-3 border-t border-border">
+                  <p className="text-xs text-muted-foreground font-medium mb-2">Nice to have</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {jd.preferred_skills.map((s) => (
+                      <Badge key={s} variant="outline">{s}</Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
-          {role.enriched_jd.preferred_skills.length > 0 && (
-            <div>
-              <p className="text-xs font-medium text-muted-foreground mb-2">Preferred skills</p>
-              <div className="flex flex-wrap gap-1.5">
-                {role.enriched_jd.preferred_skills.map((s) => (
-                  <Badge key={s} variant="outline">{s}</Badge>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {role.enriched_jd.key_responsibilities.length > 0 && (
-            <div>
-              <p className="text-xs font-medium text-muted-foreground mb-2">Key responsibilities</p>
-              <ul className="flex flex-col gap-1.5">
-                {role.enriched_jd.key_responsibilities.map((r, i) => (
+          {/* Dealbreakers */}
+          {jd.dealbreakers.length > 0 && (
+            <div className="bg-card border border-border rounded-xl p-5">
+              <SectionHeader icon={<XCircle size={15} />} title="Dealbreakers" />
+              <ul className="flex flex-col gap-2">
+                {jd.dealbreakers.map((d, i) => (
                   <li key={i} className="flex gap-2 text-sm text-foreground">
-                    <span className="text-muted-foreground shrink-0">·</span>
-                    {r}
+                    <XCircle size={14} className="text-destructive shrink-0 mt-0.5" />
+                    {d}
                   </li>
                 ))}
               </ul>
             </div>
           )}
 
-          {role.enriched_jd.team_context && (
-            <div>
-              <p className="text-xs font-medium text-muted-foreground mb-2">Team context</p>
-              <p className="text-sm text-foreground">{role.enriched_jd.team_context}</p>
+          {/* Salary range */}
+          {jd.salary_range && (
+            <div className="bg-card border border-border rounded-xl p-5">
+              <SectionHeader icon={<DollarSign size={15} />} title="Salary range" />
+              <p className="text-sm font-semibold text-foreground">{formatSalary(jd.salary_range)}</p>
+              {jd.required_experience_years > 0 && (
+                <p className="text-xs text-muted-foreground mt-1">{jd.required_experience_years}+ years experience required</p>
+              )}
             </div>
           )}
-        </div>
-      ) : (
-        /* Enriched JD — null: intake needed (ISSUE-12 fix) */
-        <div className="flex flex-col items-center gap-4 py-12 text-center bg-muted/30 rounded-xl border border-dashed border-border">
-          <AlertCircle size={28} className="text-amber-500" />
-          <div>
-            <p className="font-medium text-foreground">Role requirements not defined yet</p>
-            <p className="text-sm text-muted-foreground mt-1 max-w-xs">
-              Talk to Arika to define this role. She'll extract skills, experience, location, and more.
-            </p>
+
+          {/* 90-day goals */}
+          {jd.first_90_days && (
+            <div className="bg-card border border-border rounded-xl p-5">
+              <SectionHeader icon={<Target size={15} />} title="90-day goals" />
+              <p className="text-sm text-foreground leading-relaxed">{jd.first_90_days}</p>
+            </div>
+          )}
+
+          {/* Market intel */}
+          {marketIntel && (
+            <div className="bg-card border border-border rounded-xl p-5">
+              <SectionHeader icon={<TrendingUp size={15} />} title="Market intel" />
+              <p className="text-sm text-foreground leading-relaxed">{marketIntel}</p>
+            </div>
+          )}
+
+          {/* Role summary */}
+          {jd.key_responsibilities.length > 0 && (
+            <div className="bg-card border border-border rounded-xl p-5">
+              <SectionHeader icon={<FileText size={15} />} title="Role summary" />
+              <ul className="flex flex-col gap-2">
+                {jd.key_responsibilities.map((r, i) => (
+                  <li key={i} className="flex gap-2 text-sm text-foreground">
+                    <span className="text-muted-foreground shrink-0 mt-0.5">·</span>
+                    {r}
+                  </li>
+                ))}
+              </ul>
+              {jd.team_context && (
+                <p className="text-sm text-muted-foreground mt-3 pt-3 border-t border-border leading-relaxed">{jd.team_context}</p>
+              )}
+            </div>
+          )}
+
+          {/* Meta row */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[
+              { label: 'Level', value: jd.seniority_level },
+              { label: 'Type', value: jd.employment_type?.replace('_', ' ') },
+              { label: 'Location', value: jd.location },
+              { label: 'Remote', value: jd.remote_policy },
+            ].map(({ label, value }) => (
+              <div key={label} className="bg-muted/40 rounded-lg p-3">
+                <p className="text-xs text-muted-foreground mb-1">{label}</p>
+                <p className="text-sm font-medium text-foreground capitalize">{value}</p>
+              </div>
+            ))}
           </div>
-          <TalkToArikaButton roleId={roleId} />
+
+          {/* Action buttons */}
+          <div className="flex gap-3 pt-2">
+            {role.status === 'draft' && (
+              <Button
+                variant="outline"
+                onClick={() => updateStatus('pending_review')}
+                disabled={statusUpdating}
+                className="flex-1"
+              >
+                {statusUpdating ? 'Updating…' : 'Share for review'}
+              </Button>
+            )}
+            {(role.status === 'draft' || role.status === 'pending_review') && (
+              <Button
+                onClick={() => updateStatus('active')}
+                disabled={statusUpdating}
+                className="flex-1 gap-2"
+              >
+                <Rocket size={14} />
+                {statusUpdating ? 'Updating…' : 'Go live'}
+              </Button>
+            )}
+            {(role.status === 'active' || role.status === 'paused' || role.status === 'filled' || role.status === 'closed') && (
+              <TalkToArikaButton roleId={roleId} />
+            )}
+          </div>
+
         </div>
       )}
     </div>
