@@ -80,22 +80,20 @@ export default function NewRolePage() {
         </div>
 
         {/* Start with Arika */}
-        <div className="bg-card border border-border rounded-xl p-5 flex flex-col gap-4">
-          <div className="flex items-start gap-4">
-            <div className="h-12 w-12 rounded-full overflow-hidden border border-border shrink-0">
-              <Image src="/akira.png" alt="Arika" width={48} height={48} className="object-cover" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-foreground">Start with Arika ✦</p>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Our AI hiring partner will guide you through a few questions to build a high-quality role brief.
-              </p>
-            </div>
+        <div className="bg-primary/5 border border-primary/20 rounded-2xl p-7 flex flex-col items-center gap-5 text-center">
+          <div className="h-20 w-20 rounded-full overflow-hidden border-2 border-primary/20 ring-4 ring-primary/10 shadow-md shrink-0">
+            <Image src="/akira.png" alt="Arika" width={80} height={80} className="object-cover" />
+          </div>
+          <div className="flex flex-col gap-1">
+            <p className="text-base font-semibold text-foreground">Start with Arika ✦</p>
+            <p className="text-sm text-muted-foreground max-w-xs">
+              Our AI hiring partner will guide you through a few questions to build a high-quality role brief.
+            </p>
           </div>
           <Button
             onClick={() => handleCreate(true)}
             disabled={creating || !title.trim()}
-            className="w-full"
+            className="px-8"
           >
             {creating ? 'Creating…' : 'Start with Arika'}
           </Button>
