@@ -10,7 +10,8 @@ import { Spinner } from '@/components/custom-ui/ios-spinner';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import AuthPageShell from '@/components/auth/AuthPageShell';
+import AuthPageShell from '@/components/shared/auth/AuthPageShell';
+import AuthPortalSwitch from '@/components/shared/auth/AuthPortalSwitch';
 import { getPasswordStrength, isPasswordAcceptable, PASSWORD_MIN_LENGTH } from '@/lib/passwordStrength';
 
 function SignupSuccessIllustration() {
@@ -433,6 +434,14 @@ function SignupContent() {
               </Link>
             </p>
           </div>
+        )}
+
+        {!successMessage && (
+          <AuthPortalSwitch
+            prompt="Hiring?"
+            href="/employer/auth/signup"
+            label="Go to employer side"
+          />
         )}
         </div>
         )}

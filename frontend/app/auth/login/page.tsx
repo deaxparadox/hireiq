@@ -9,9 +9,10 @@ import { apiClient, isApiAbortError } from '@/lib/apiClient';
 import { syncBackendSessionCookie, detectUserPortal } from '@/lib/authSession';
 import { debugError, debugLog } from '@/lib/debugLog';
 import { Spinner } from '@/components/custom-ui/ios-spinner';
-import ForgotPasswordModal from '@/components/auth/ForgotPasswordModal';
-import AuthPageShell from '@/components/auth/AuthPageShell';
-import { LoginForm } from '@/components/auth/LoginForm';
+import ForgotPasswordModal from '@/components/shared/auth/ForgotPasswordModal';
+import AuthPageShell from '@/components/shared/auth/AuthPageShell';
+import AuthPortalSwitch from '@/components/shared/auth/AuthPortalSwitch';
+import { LoginForm } from '@/components/shared/auth/LoginForm';
 
 function LoginContent() {
   const [email, setEmail] = useState('');
@@ -166,6 +167,12 @@ function LoginContent() {
             </Link>
           </p>
         </div>
+
+        <AuthPortalSwitch
+          prompt="Hiring?"
+          href="/employer/auth/login"
+          label="Go to employer side"
+        />
       </div>
 
       <ForgotPasswordModal

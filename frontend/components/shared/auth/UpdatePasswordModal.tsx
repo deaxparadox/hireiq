@@ -2,12 +2,12 @@ import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { debugError } from '@/lib/debugLog';
 import { X, Lock, Eye, EyeOff, CheckCircle2, ShieldCheck } from 'lucide-react';
-import { Spinner } from '../custom-ui/ios-spinner';
+import { Spinner } from '@/components/custom-ui/ios-spinner';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import AuthModalShell from './AuthModalShell';
-import ErrorAlert from '../custom-ui/ErrorAlert';
+import ErrorAlert from '@/components/custom-ui/ErrorAlert';
 
 interface UpdatePasswordModalProps {
   isOpen: boolean;

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import Lenis from 'lenis';
-import UpdatePasswordModal from '@/components/auth/UpdatePasswordModal';
+import UpdatePasswordModal from '@/components/shared/auth/UpdatePasswordModal';
 
 interface LandingLayoutProps {
   children: React.ReactNode;
@@ -74,7 +74,7 @@ function LandingLayout({ children }: LandingLayoutProps) {
             <Link href="#faq" className="landing-nav-link hidden md:inline">
               FAQ
             </Link>
-            <Link href="/employer/auth/login" className="landing-nav-link hidden md:inline">
+            <Link href="/for-employers" className="landing-nav-link hidden md:inline">
               For Employers
             </Link>
             {!user && (

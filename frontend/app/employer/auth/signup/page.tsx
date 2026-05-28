@@ -4,7 +4,8 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import AuthPageShell from '@/components/auth/AuthPageShell';
+import AuthPageShell from '@/components/shared/auth/AuthPageShell';
+import AuthPortalSwitch from '@/components/shared/auth/AuthPortalSwitch';
 import { Eye, EyeOff, LockIcon } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 import { syncBackendSessionCookie } from '@/lib/authSession';
@@ -90,7 +91,7 @@ export default function EmployerSignupPage() {
 
   if (done) {
     return (
-      <AuthPageShell>
+      <AuthPageShell logoHref="/for-employers">
         <div className="w-full max-w-sm flex flex-col items-center gap-4 text-center">
           <div className="bg-card rounded-2xl border border-border p-6 shadow-sm flex flex-col gap-3">
             <h1 className="text-auth-heading text-lg font-semibold">Check your email</h1>
@@ -108,7 +109,7 @@ export default function EmployerSignupPage() {
 
   if (showIntro) {
     return (
-      <AuthPageShell>
+      <AuthPageShell logoHref="/for-employers">
         <div className="w-full max-w-[460px] flex flex-col items-center gap-5 animate-in fade-in slide-in-from-bottom-4 duration-700">
           <div className="text-center space-y-4 px-4">
             <div className="flex justify-center">
@@ -168,40 +169,60 @@ export default function EmployerSignupPage() {
               <Link href="/privacy" className="underline hover:text-secondary-foreground">Privacy Policy</Link>
             </p>
           </div>
+
+          <AuthPortalSwitch
+            prompt="Looking for a job?"
+            href="/auth/signup"
+            label="Go to candidate side"
+          />
         </div>
       </AuthPageShell>
     );
   }
 
   return (
-    <AuthPageShell>
-      <div className="w-full max-w-sm flex flex-col gap-6">
-        <div className="bg-card rounded-2xl border border-border p-6 shadow-sm flex flex-col gap-4">
-          <div className="flex flex-col items-center gap-1">
-            <h1 className="text-auth-heading text-lg font-semibold text-center">Create employer account</h1>
-            <p className="text-auth-muted text-sm">Employer portal</p>
+    <AuthPageShell logoHref="/for-employers">
+      <div className="w-full max-w-[460px] flex flex-col items-center gap-5 animate-in fade-in slide-in-from-bottom-4 duration-700">
+        <div className="text-center space-y-4 px-4">
+          <div className="flex justify-center">
+            <div className="h-16 w-16 rounded-full border border-primary/15 overflow-hidden shadow-[0_8px_24px_rgba(15,23,42,0.08)] bg-card ring-2 ring-white/80">
+              <Image src="/akira.png" alt="Arika" width={64} height={64} className="object-cover" />
+            </div>
+          </div>
+          <h1 className="text-[32px] md:text-[38px] font-bold tracking-tight leading-tight text-auth-heading">
+            Meet Arika
+          </h1>
+        </div>
+
+        <div className="auth-card w-full p-7 md:p-9">
+          <div className="mb-6 flex flex-col items-center gap-2 text-center">
+            <span className="inline-flex items-center rounded-full border border-auth-info-border bg-auth-info-bg px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-primary">
+              Employer portal
+            </span>
+            <h2 className="text-[18px] font-bold text-auth-heading">Create your employer account</h2>
           </div>
 
           {formError && (
-            <p className="text-sm text-destructive text-center">{formError}</p>
+            <div className="auth-error mb-6">{formError}</div>
           )}
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="org_name">Company name</Label>
+          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+            <div className="space-y-2">
+              <Label htmlFor="org_name" className="auth-field-label">Company name</Label>
               <Input
                 id="org_name"
                 value={orgName}
                 onChange={(e) => setOrgName(e.target.value)}
                 placeholder="Acme Inc."
+                className="auth-input"
                 disabled={isSubmitting}
               />
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="industry">Industry</Label>
+            <div className="space-y-2">
+              <Label htmlFor="industry" className="auth-field-label">Industry</Label>
               <Select value={industry} onValueChange={setIndustry} disabled={isSubmitting}>
-                <SelectTrigger id="industry">
+                <SelectTrigger id="industry" className="auth-input">
                   <SelectValue placeholder="Select industry" />
                 </SelectTrigger>
                 <SelectContent>
@@ -212,10 +233,10 @@ export default function EmployerSignupPage() {
               </Select>
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="company_size">Company size</Label>
+            <div className="space-y-2">
+              <Label htmlFor="company_size" className="auth-field-label">Company size</Label>
               <Select value={companySize} onValueChange={setCompanySize} disabled={isSubmitting}>
-                <SelectTrigger id="company_size">
+                <SelectTrigger id="company_size" className="auth-input">
                   <SelectValue placeholder="Select size" />
                 </SelectTrigger>
                 <SelectContent>
@@ -226,8 +247,8 @@ export default function EmployerSignupPage() {
               </Select>
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="email">Work email</Label>
+            <div className="space-y-2">
+              <Label htmlFor="email" className="auth-field-label">Work email</Label>
               <Input
                 id="email"
                 type="email"
@@ -235,12 +256,13 @@ export default function EmployerSignupPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@company.com"
+                className="auth-input"
                 disabled={isSubmitting}
               />
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="password">Password</Label>
+            <div className="space-y-2">
+              <Label htmlFor="password" className="auth-field-label">Password</Label>
               <div className="relative">
                 <Input
                   id="password"
@@ -250,7 +272,7 @@ export default function EmployerSignupPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Min. 8 characters"
                   disabled={isSubmitting}
-                  className="pr-10"
+                  className="auth-input pr-12"
                 />
                 <button
                   type="button"
@@ -264,18 +286,28 @@ export default function EmployerSignupPage() {
               </div>
             </div>
 
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="auth-btn-primary w-full flex items-center justify-center mt-2"
+            >
               {isSubmitting ? 'Creating account…' : 'Create account'}
             </Button>
+
+            <p className="text-center text-[13px] text-auth-body">
+              Already have an account?{' '}
+              <Link href="/employer/auth/login" className="font-bold hover:underline text-primary">
+                Login
+              </Link>
+            </p>
           </form>
         </div>
 
-        <p className="text-center text-sm text-auth-muted">
-          Already have an account?{' '}
-          <Link href="/employer/auth/login" className="text-primary hover:underline font-medium">
-            Sign in
-          </Link>
-        </p>
+        <AuthPortalSwitch
+          prompt="Looking for a job?"
+          href="/auth/signup"
+          label="Go to candidate side"
+        />
       </div>
     </AuthPageShell>
   );

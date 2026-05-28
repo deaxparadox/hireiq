@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { fadeIn } from '../data/landingData';
-import CardTopbar from './CardTopbar';
+import CardTopbar from '@/components/shared/landing/CardTopbar';
 
 export default function StepOutreach() {
   return (

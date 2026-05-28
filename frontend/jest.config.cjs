@@ -9,7 +9,7 @@ const config = {
   collectCoverageFrom: [
     'lib/**/*.{ts,tsx}',
     'hooks/**/*.{ts,tsx}',
-    'components/auth/**/*.{ts,tsx}',
+    'components/shared/auth/**/*.{ts,tsx}',
     'components/opportunities/TierBadge.tsx',
     '!**/*.d.ts',
     '!**/__tests__/**',
