@@ -118,6 +118,26 @@ async def create_token(
             expiry_ts.isoformat(),
         )
 
+        # Dispatch the Akira agent to this room so it joins when the user connects.
+        # Without this, LiveKit never knows to route the session to the akira worker.
+        try:
+            from livekit.api import LiveKitAPI, CreateAgentDispatchRequest
+            async with LiveKitAPI(
+                url=settings.LIVEKIT_URL,
+                api_key=settings.LIVEKIT_API_KEY,
+                api_secret=settings.LIVEKIT_API_SECRET,
+            ) as lk:
+                await lk.agent_dispatch.create_dispatch(
+                    CreateAgentDispatchRequest(
+                        agent_name="akira",
+                        room=room,
+                    )
+                )
+            logger.info("livekit_token: akira dispatched to room=%s", room)
+        except Exception as e:
+            # Log but don't block token issuance — agent may already be in room
+            logger.warning("livekit_token: akira dispatch failed room=%s: %s", room, e)
+
         # Log profile data that will be available to the voice agent
         try:
             from utils.db_auth import get_user_profile
