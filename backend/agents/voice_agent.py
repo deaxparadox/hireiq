@@ -427,7 +427,9 @@ async def _generate_session_summary(
 # Main session handler
 # ---------------------------------------------------------------------------
 
-server = AgentServer()
+server = AgentServer(
+    num_idle_processes=1,  # prod default is 12 — exhausts Railway container PID limit
+)
 
 
 @server.rtc_session()
