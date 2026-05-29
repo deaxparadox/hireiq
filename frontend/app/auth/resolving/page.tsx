@@ -115,19 +115,15 @@ function ResolvingContent() {
 
       if (!profileData) {
         // All retries failed — safe fallback
-        router.replace('/app');
+        router.replace('/app/onboarding');
         return;
       }
 
-      const missing = profileData.missing_required?.length ?? 0;
-      const totalRequired = 9;
-
-      if (missing >= totalRequired - 1) {
-        router.replace('/app/onboarding');
-      } else if (profileData.can_proceed_to_matches) {
+      if (profileData.can_proceed_to_matches) {
         router.replace('/app/matches');
       } else {
-        router.replace('/app/profile?incomplete=true');
+        // Profile incomplete (new user or missing gate fields) → guided onboarding
+        router.replace('/app/onboarding');
       }
     } finally {
       clearTimeout(slowTimer);
