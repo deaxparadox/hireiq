@@ -337,12 +337,10 @@ async def get_user_role(request: Request):
     if not current_user:
         raise HTTPException(status_code=401, detail="Authentication required")
 
-    # Role is already in the JWT payload — same pattern as require_employer().
-    # app_metadata is set by backend signup (employer); user_metadata is the
-    # legacy fallback for accounts created before that flow existed.
+    # app_metadata is service-role-controlled (set by backend signup only).
+    # user_metadata is client-writable — never trust it for role resolution.
     app_meta = current_user.raw_claims.get("app_metadata", {}) or {}
-    user_meta = current_user.raw_claims.get("user_metadata", {}) or {}
-    role = app_meta.get("role") or user_meta.get("role") or "user"
+    role = app_meta.get("role", "user")
 
     return {"role": role, "user_id": current_user.id, "source": "jwt"}
 
