@@ -585,7 +585,7 @@ async def my_agent(ctx: agents.JobContext) -> None:
         # already loaded as the agent's instructions; this generate_reply
         # call just tells the LLM what to say first.
         await session.generate_reply(
-            instructions=f'Greet the user with this exact opener (you may rephrase very lightly to sound natural): "{greeting}"',
+            instructions=f'Say EXACTLY this as your opening line, word for word. Do not rephrase, summarise, or add anything: "{greeting}"',
             allow_interruptions=True,
         )
 
