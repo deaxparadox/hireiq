@@ -15,4 +15,4 @@ COPY backend /app/backend
 # Raise fd + process limits before starting so livekit-agents can spawn
 # worker processes without hitting the container default (256 threads).
 # RuntimeError: can't start new thread is caused by exhausting ulimit -u.
-CMD ["/bin/sh", "-c", "ulimit -n 65536; ulimit -u 4096; exec python backend/agents/voice_agent.py start"]
+CMD ["/bin/sh", "-c", "ulimit -n 65536; ulimit -u 4096; exec python backend/agents/voice_agent.py dev"]
