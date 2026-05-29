@@ -1,12 +1,3 @@
-livekit-agents==1.5.1
-livekit-plugins-openai==1.5.1
-livekit-plugins-noise-cancellation==0.2.5
-livekit-plugins-silero
-# pydantic-settings==2.13.1
-# python-dotenv==1.2.2
-# supabase==2.16.0
-
-
 # requirements.txt (Updated for your project)
 # ========================================
 # Career Advisor Bot - Core Requirements
@@ -100,7 +91,7 @@ cryptography>=46.0.6
 pillow>=12.1.1
 
 # Sprint 3 Story 15: resume PDF/DOCX extraction
-PyPDF2>=3.0.0
+PyMuPDF>=1.24.0
 python-docx>=1.0.0
 spacy>=3.7.0
 
@@ -113,10 +104,23 @@ httpx>=0.28.0
 stripe==15.0.1
 
 livekit
-# livekit-agents
+livekit-agents
 livekit-api
-# livekit-plugins-openai
-# livekit-plugins-noise-cancellation
+livekit-plugins-openai
+livekit-plugins-deepgram
+livekit-plugins-cartesia
+livekit-plugins-noise-cancellation
+
+# Redis (optional — distributed cache and token blacklist; graceful fallback if absent)
+redis>=5.0.0
+
+# Svix webhook signature verification (Resend webhooks ride on Svix)
+svix>=1.0.0
+
+# HTML sanitization for user-drafted outreach emails (Rust-backed,
+# replaces unmaintained bleach). Strips scripts / event handlers /
+# style attrs / tracking pixels before content reaches Resend.
+nh3>=0.2.17
 
 # ========================================
 # Error Tracking (Sentry)
@@ -161,6 +165,3 @@ pytest-asyncio>=0.21.0
 # Optional ML dependencies for enhanced semantic understanding
 scikit-learn>=1.0.0            # Machine learning utilities (optional)
 torch --index-url https://download.pytorch.org/whl/cpu
-
-
-livekit-plugins-deepgram
