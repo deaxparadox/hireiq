@@ -5,9 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '@/hooks/useAuth';
-import { apiClient, isApiAbortError } from '@/lib/apiClient';
-import { syncBackendSessionCookie, detectUserPortal } from '@/lib/authSession';
-import { debugError, debugLog } from '@/lib/debugLog';
+import { syncBackendSessionCookie } from '@/lib/authSession';
+import { debugError } from '@/lib/debugLog';
 import { Spinner } from '@/components/custom-ui/ios-spinner';
 import ForgotPasswordModal from '@/components/shared/auth/ForgotPasswordModal';
 import AuthPageShell from '@/components/shared/auth/AuthPageShell';
@@ -30,56 +29,12 @@ function LoginContent() {
       ? rawReturnUrl
       : '';
   const isEmailConfirmed = searchParams?.get('email_confirmed') === 'true';
-  const routeControllerRef = useRef<AbortController | null>(null);
-
-  const routeAfterLogin = async () => {
-    if (returnUrl) {
-      router.replace(returnUrl);
-      return;
-    }
-    const portal = await detectUserPortal();
-    if (portal === 'employer') {
-      router.replace('/employer/dashboard');
-      return;
-    }
-    try {
-      routeControllerRef.current?.abort();
-      const controller = new AbortController();
-      routeControllerRef.current = controller;
-      const data = await apiClient<{
-        missing_required?: string[];
-        can_proceed_to_matches?: boolean;
-      }>('/user/profile-completeness', {
-        signal: controller.signal,
-      });
-      const missingRequired: string[] = data.missing_required || [];
-      const totalRequired = 9;
-
-      if (missingRequired.length >= totalRequired - 1) {
-        debugLog('Post-login: new user → /app/onboarding');
-        router.replace('/app/onboarding');
-      } else if (data.can_proceed_to_matches) {
-        debugLog('Post-login: profile complete → /app/matches');
-        router.replace('/app/matches');
-      } else {
-        debugLog(
-          'Post-login: profile incomplete → /app/profile?incomplete=true'
-        );
-        router.replace('/app/profile?incomplete=true');
-      }
-    } catch (err) {
-      if (isApiAbortError(err)) return;
-      router.replace('/app');
-    } finally {
-      routeControllerRef.current = null;
-    }
+  const routeAfterLogin = () => {
+    const resolveUrl = returnUrl
+      ? `/auth/resolving?returnUrl=${encodeURIComponent(returnUrl)}`
+      : '/auth/resolving';
+    router.replace(resolveUrl);
   };
-
-  useEffect(() => {
-    return () => {
-      routeControllerRef.current?.abort();
-    };
-  }, []);
 
   useEffect(() => {
     // Gate on !authLoading: onAuthStateChange sets loading=true while syncing

@@ -332,25 +332,17 @@ async def update_user_profile_endpoint(request: Request):
 
 @router.get("/user/role")
 async def get_user_role(request: Request):
-    """Get the current user's role from app_metadata."""
+    """Get the current user's role from JWT claims — no admin API call needed."""
     current_user = get_current_user(request)
     if not current_user:
         raise HTTPException(status_code=401, detail="Authentication required")
-    try:
-        # TD1-4: Reuse shared service-role Supabase client (avoid per-request AsyncClient).
-        from utils.db_auth import get_shared_supabase_service_role
-        admin_client, err = await get_shared_supabase_service_role()
-        if not admin_client:
-            return {"role": "user", "source": "fallback", "error": err}
-        user_data = await admin_client.auth.admin.get_user_by_id(current_user.id)
-        if user_data.user:
-            role = user_data.user.app_metadata.get('role', 'user')
-            return {"role": role, "user_id": current_user.id, "source": "app_metadata"}
-        return {"role": "user", "source": "default"}
-    except (ImportError, AttributeError, PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
-        # TD1-2: Avoid blind exception handling; admin role fetch can fail for expected dependency/transport issues.
-        logger.error(f"❌ GET_USER_ROLE FAILED: {str(e)}")
-        return {"role": "user", "source": "error_fallback"}
+
+    # app_metadata is service-role-controlled (set by backend signup only).
+    # user_metadata is client-writable — never trust it for role resolution.
+    app_meta = current_user.raw_claims.get("app_metadata", {}) or {}
+    role = app_meta.get("role", "user")
+
+    return {"role": role, "user_id": current_user.id, "source": "jwt"}
 
 
 @router.get("/user/conversations")
