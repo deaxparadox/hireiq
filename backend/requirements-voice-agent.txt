@@ -1,3 +1,14 @@
+livekit-agents==1.5.1
+livekit-plugins-openai==1.5.1
+livekit-plugins-noise-cancellation==0.2.5
+livekit-plugins-silero
+livekit-plugins-deepgram
+livekit-plugins-cartesia
+# pydantic-settings==2.13.1
+# python-dotenv==1.2.2
+# supabase==2.16.0
+
+
 # requirements.txt (Updated for your project)
 # ========================================
 # Career Advisor Bot - Core Requirements
