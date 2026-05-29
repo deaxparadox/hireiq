@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
-import { syncBackendSessionCookie, detectUserPortal } from '@/lib/authSession';
+import { syncBackendSessionCookie } from '@/lib/authSession';
 import { debugError } from '@/lib/debugLog';
 import AuthPageShell from '@/components/shared/auth/AuthPageShell';
 import AuthPortalSwitch from '@/components/shared/auth/AuthPortalSwitch';
@@ -23,13 +23,8 @@ export default function EmployerLoginPage() {
   const { signIn, user, session, loading, error, clearError } = useAuth();
   const router = useRouter();
 
-  const routeAfterLogin = async () => {
-    const portal = await detectUserPortal();
-    if (portal === 'employer') {
-      router.replace('/employer/dashboard');
-    } else {
-      router.replace('/auth/login');
-    }
+  const routeAfterLogin = () => {
+    router.replace('/auth/resolving');
   };
 
   useEffect(() => {
