@@ -44,38 +44,33 @@ def _returning_greeting(ctx: dict) -> str:
     first_name = ctx.get("first_name") or ""
     target_role = ctx.get("target_role") or ""
     target_industry = ctx.get("target_industry") or ""
-    missing_display = ctx.get("missing_display") or []
     is_complete = ctx.get("is_complete", False)
 
-    # Name greeting
     name_part = f", {first_name}" if first_name else ""
 
-    # What we discussed
+    # Brief reference to last session for personalisation
     if target_role and target_industry:
-        context_part = f"Last time we discussed {target_role} roles in {target_industry}."
+        last_session_part = f"Last time we were talking about {target_role} roles in {target_industry}."
     elif target_role:
-        context_part = f"Last time we discussed {target_role} roles."
+        last_session_part = f"Last time we were talking about {target_role} roles."
     else:
-        context_part = "We've spoken before."
+        last_session_part = ""
 
-    # Missing fields or complete
     if is_complete:
-        status_part = "Your profile looks complete."
-    elif missing_display:
-        if len(missing_display) <= 3:
-            fields_text = ", ".join(missing_display)
-        else:
-            fields_text = f"{', '.join(missing_display[:3])}, and a few more things"
-        status_part = f"We still need your {fields_text} to get you fully matched."
+        # Profile complete — open-ended, no agenda
+        parts = [
+            f"Welcome back{name_part}!",
+            last_session_part,
+            "What's on your mind today?",
+        ]
     else:
-        status_part = ""
-
-    parts = [
-        f"Welcome back{name_part}!",
-        context_part,
-        status_part,
-        "What would you like to talk about today?",
-    ]
+        # Profile incomplete — warm offer to continue, no specific fields mentioned
+        parts = [
+            f"Welcome back{name_part}!",
+            last_session_part,
+            "We still have a few things to sort out to get you fully matched.",
+            "Want to pick up where we left off, or is there something else on your mind?",
+        ]
 
     return " ".join(p for p in parts if p)
 
