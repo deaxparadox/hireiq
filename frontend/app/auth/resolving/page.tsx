@@ -44,6 +44,13 @@ function ResolvingContent() {
   const [stage, setStage] = useState<Stage>('waiting');
   const [attempt, setAttempt] = useState(0);
   const startedRef = useRef(false);
+  const mountedRef = useRef(true);
+
+  // Track unmount so async work doesn't setState on dead component
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
 
   useEffect(() => {
     if (authLoading || !user || !session?.access_token) return;
@@ -55,21 +62,22 @@ function ResolvingContent() {
   }, [authLoading, user, session?.access_token]);
 
   async function resolve() {
-    // Slow indicator
-    const slowTimer = setTimeout(() => setStage('slow'), SLOW_THRESHOLD_MS);
-    // Hard timeout
-    const hardTimer = setTimeout(() => setStage('error'), TOTAL_TIMEOUT_MS);
+    const safeSetStage = (s: Stage) => { if (mountedRef.current) setStage(s); };
+    const safeSetAttempt = (n: number) => { if (mountedRef.current) setAttempt(n); };
+
+    const slowTimer = setTimeout(() => safeSetStage('slow'), SLOW_THRESHOLD_MS);
+    const hardTimer = setTimeout(() => safeSetStage('error'), TOTAL_TIMEOUT_MS);
 
     try {
       // 0. returnUrl shortcut — skip detection entirely
       if (returnUrl && returnUrl.startsWith('/') && !returnUrl.startsWith('//')) {
-        setStage('routing');
+        safeSetStage('routing');
         router.replace(returnUrl);
         return;
       }
 
       // 1. Employer check — never hard-errors, failure = candidate
-      setStage('checking_role');
+      safeSetStage('checking_role');
       let isEmployer = false;
       try {
         const resp = await fetchWithTimeout(`${API_URL}/api/employer/me`, ROLE_CHECK_TIMEOUT_MS);
@@ -80,17 +88,17 @@ function ResolvingContent() {
       }
 
       if (isEmployer) {
-        setStage('routing');
+        safeSetStage('routing');
         router.replace('/employer/dashboard');
         return;
       }
 
       // 2. Profile check — retry up to MAX_PROFILE_RETRIES times
-      setStage('checking_profile');
+      safeSetStage('checking_profile');
       let profileData: { missing_required?: string[]; can_proceed_to_matches?: boolean } | null = null;
 
       for (let i = 0; i < MAX_PROFILE_RETRIES; i++) {
-        setAttempt(i + 1);
+        safeSetAttempt(i + 1);
         try {
           const resp = await fetchWithTimeout(`${API_URL}/user/profile-completeness`, PROFILE_CHECK_TIMEOUT_MS);
           if (resp.ok) {
@@ -103,7 +111,7 @@ function ResolvingContent() {
         if (i < MAX_PROFILE_RETRIES - 1) await sleep(RETRY_DELAY_MS);
       }
 
-      setStage('routing');
+      safeSetStage('routing');
 
       if (!profileData) {
         // All retries failed — safe fallback
