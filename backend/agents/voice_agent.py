@@ -432,7 +432,7 @@ server = AgentServer(
 )
 
 
-@server.rtc_session()
+@server.rtc_session(agent_name="akira")
 async def my_agent(ctx: agents.JobContext) -> None:
     # SPEC-065: Only handle candidate rooms — employer rooms go to arika_voice_agent.py
     if ctx.room.name.startswith("employer-"):
