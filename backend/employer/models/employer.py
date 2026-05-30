@@ -115,6 +115,7 @@ class CandidateBrief(BaseModel):
     suggested_roles: List[str] = Field(default_factory=list)
     communication_quality: Optional[str] = None
     timeline_fit: Optional[str] = None
+    urgency: Optional[str] = None
 
 
 class CandidateSignal(BaseModel):
