@@ -96,8 +96,7 @@ export default function CandidatesPage() {
 
   async function handleExpressInterest(hash: string) {
     setActionedHashes((prev) => new Set(prev).add(hash));
-    await recordSignal(hash, 'interested');
-    // Navigate to express interest flow (Story 11)
+    // Backend express_interest endpoint records the signal — no duplicate needed here
     window.location.href = `/employer/interest/express?role_id=${selectedRoleId}&hash=${hash}`;
   }
 
