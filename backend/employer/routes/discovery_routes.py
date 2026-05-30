@@ -153,6 +153,23 @@ async def discovery_search(
             logger.warning("discovery_search: anonymize failed user=%s: %s", result.user_id[:8], e)
             continue
 
+    # Populate hash lookup so express_interest can do O(1) resolution
+    if anon_map:
+        try:
+            lookup_rows = [
+                {"candidate_hash": r.candidate_hash, "org_id": org.id, "user_id": r.user_id}
+                for r in match_results
+                if r.candidate_hash in anon_map
+            ]
+            await (
+                db_auth_manager.supabase
+                .table("candidate_hash_lookup")
+                .upsert(lookup_rows, on_conflict="candidate_hash,org_id")
+                .execute()
+            )
+        except Exception as _le:
+            logger.warning("discovery_search: hash lookup upsert failed: %s", _le)
+
     briefs = await brief_svc.generate_briefs_bulk(
         enriched_jd=enriched_jd,
         match_results=match_results,
@@ -212,21 +229,34 @@ async def get_candidate_brief(
     enriched_jd = role.enriched_jd.model_dump()
 
     # Fetch the anonymized candidate profile
-    user_ids_result = await (
-        db_auth_manager.supabase
-        .table("user_profiles")
-        .select("user_id, resume_skills, years_experience, experience_level, "
-                "target_location, target_industry, remote_preference, "
-                "working_language_pref, updated_at")
-        .limit(500)
-        .execute()
-    )
-    from employer.services.anonymization_service import _make_candidate_hash, anonymize_profile
+    # O(1) lookup via candidate_hash_lookup table (populated by discovery_search)
+    from employer.services.anonymization_service import anonymize_profile
     profile_data: Dict[str, Any] = {}
-    for p in (user_ids_result.data or []):
-        if _make_candidate_hash(p["user_id"], org.id) == candidate_hash:
-            profile_data = p
-            break
+    try:
+        lookup = await (
+            db_auth_manager.supabase
+            .table("candidate_hash_lookup")
+            .select("user_id")
+            .eq("candidate_hash", candidate_hash)
+            .eq("org_id", org.id)
+            .limit(1)
+            .execute()
+        )
+        if lookup.data:
+            user_id = lookup.data[0]["user_id"]
+            p_result = await (
+                db_auth_manager.supabase
+                .table("user_profiles")
+                .select("user_id, resume_skills, years_experience, experience_level, "
+                        "target_location, target_industry, remote_preference, "
+                        "working_language_pref, updated_at")
+                .eq("user_id", user_id)
+                .limit(1)
+                .execute()
+            )
+            profile_data = p_result.data[0] if p_result.data else {}
+    except Exception as _le:
+        logger.warning("get_candidate_brief: hash lookup failed: %s", _le)
 
     if not profile_data:
         raise HTTPException(status_code=404, detail="Candidate not found")

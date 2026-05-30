@@ -169,22 +169,33 @@ async def express_interest(
             detail=f"Daily interest limit reached ({_MAX_INTERESTS_PER_DAY}/day). Try again tomorrow.",
         )
 
-    # Resolve candidate user_id from hash
-    candidate_result = await (
-        db_auth_manager.supabase.table("user_profiles")
-        .select("user_id, resume_email")
-        .limit(500)
-        .execute()
-    )
+    # O(1) lookup via candidate_hash_lookup (populated by discovery_search)
     candidate_user_id: Optional[str] = None
     candidate_email: Optional[str] = None
-
-    for profile in (candidate_result.data or []):
-        uid = profile.get("user_id", "")
-        if _make_candidate_hash(uid, org.id) == body.candidate_hash:
-            candidate_user_id = uid
-            candidate_email = profile.get("resume_email") or profile.get("email")
-            break
+    try:
+        lookup = await (
+            db_auth_manager.supabase
+            .table("candidate_hash_lookup")
+            .select("user_id")
+            .eq("candidate_hash", body.candidate_hash)
+            .eq("org_id", org.id)
+            .limit(1)
+            .execute()
+        )
+        if lookup.data:
+            candidate_user_id = lookup.data[0]["user_id"]
+            email_row = await (
+                db_auth_manager.supabase
+                .table("user_profiles")
+                .select("resume_email")
+                .eq("user_id", candidate_user_id)
+                .limit(1)
+                .execute()
+            )
+            if email_row.data:
+                candidate_email = email_row.data[0].get("resume_email")
+    except Exception as _le:
+        logger.warning("express_interest: hash lookup failed: %s", _le)
 
     if not candidate_user_id:
         raise HTTPException(status_code=404, detail="Candidate not found")
