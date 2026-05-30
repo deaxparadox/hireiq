@@ -12,6 +12,7 @@ from typing import Optional
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
+from config.settings import settings
 
 from employer.services.anonymization_service import _make_candidate_hash
 from employer.services.org_service import OrgService
@@ -232,7 +233,7 @@ async def express_interest(
     # Send notification email if we have candidate email
     email_sent = False
     if candidate_email:
-        base_url = str(request.base_url).rstrip("/").replace("8000", "3000")
+        base_url = settings.FRONTEND_URL.rstrip("/")
         email_sent = await _send_candidate_notification(
             interest_id=interest_id,
             consent_token=consent_token,

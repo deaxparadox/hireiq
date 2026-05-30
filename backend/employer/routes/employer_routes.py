@@ -346,7 +346,7 @@ async def list_roles(user: AuthenticatedUser = Depends(require_employer)):
 async def get_role(role_id: str, user: AuthenticatedUser = Depends(require_employer)):
     org = await OrgService().get_org_for_user(user.id)
     role = await RoleService().get_role(role_id)
-    if role is None or (org and role.org_id != org.id):
+    if role is None or org is None or role.org_id != org.id:
         raise HTTPException(status_code=404, detail="Role not found")
     return role
 
@@ -359,7 +359,7 @@ async def patch_role(
 ):
     org = await OrgService().get_org_for_user(user.id)
     role = await RoleService().get_role(role_id)
-    if role is None or (org and role.org_id != org.id):
+    if role is None or org is None or role.org_id != org.id:
         raise HTTPException(status_code=404, detail="Role not found")
     try:
         return await RoleService().patch_role(role_id, body)
@@ -387,7 +387,7 @@ async def mark_role_filled(
     """Mark a role as filled — optionally capture which candidate and final salary."""
     org = await OrgService().get_org_for_user(user.id)
     role = await RoleService().get_role(role_id)
-    if role is None or (org and role.org_id != org.id):
+    if role is None or org is None or role.org_id != org.id:
         raise HTTPException(status_code=404, detail="Role not found")
 
     from utils.db_auth import db_auth_manager
@@ -419,7 +419,7 @@ async def close_role(
     """Close a role without a hire — capture reason."""
     org = await OrgService().get_org_for_user(user.id)
     role = await RoleService().get_role(role_id)
-    if role is None or (org and role.org_id != org.id):
+    if role is None or org is None or role.org_id != org.id:
         raise HTTPException(status_code=404, detail="Role not found")
 
     from utils.db_auth import db_auth_manager

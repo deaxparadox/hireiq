@@ -8,10 +8,12 @@ logger = logging.getLogger(__name__)
 
 # Forward-only status transitions (ISSUE-09 fix)
 _VALID_TRANSITIONS: dict[str, set[str]] = {
-    "draft":  {"active", "closed"},
-    "active": {"filled", "closed"},
-    "filled": set(),
-    "closed": set(),
+    "draft":          {"pending_review", "active", "closed"},
+    "pending_review": {"active", "draft", "closed"},
+    "active":         {"paused", "filled", "closed"},
+    "paused":         {"active", "closed"},
+    "filled":         set(),
+    "closed":         set(),
 }
 
 
