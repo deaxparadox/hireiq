@@ -242,6 +242,19 @@ async def express_interest(
 
     interest_id = insert_result.data[0]["id"]
 
+    # S2-08: Record first_interest_at on the role for time-to-first-intro tracking
+    try:
+        await (
+            db_auth_manager.supabase
+            .table("employer_roles")
+            .update({"first_interest_at": now})
+            .eq("id", body.role_id)
+            .is_("first_interest_at", "null")
+            .execute()
+        )
+    except Exception:
+        pass  # best-effort timestamp — never block the main flow
+
     # Send notification email if we have candidate email
     email_sent = False
     if candidate_email:
@@ -447,6 +460,35 @@ async def respond_to_interest(
             .execute()
         )
         notif_type = "candidate_accepted" if body.response == "consented" else "candidate_declined"
+
+        # S2-05: On consent, reveal candidate identity (name + email) to employer
+        candidate_name: Optional[str] = None
+        candidate_reveal_email: Optional[str] = None
+        if body.response == "consented" and candidate_hash:
+            try:
+                id_row = await (
+                    db.table("candidate_hash_lookup")
+                    .select("user_id")
+                    .eq("candidate_hash", candidate_hash)
+                    .eq("org_id", org_id)
+                    .limit(1)
+                    .execute()
+                )
+                if id_row.data:
+                    uid = id_row.data[0]["user_id"]
+                    profile_row = await (
+                        db.table("user_profiles")
+                        .select("resume_full_name, resume_email")
+                        .eq("user_id", uid)
+                        .limit(1)
+                        .execute()
+                    )
+                    if profile_row.data:
+                        candidate_name = profile_row.data[0].get("resume_full_name")
+                        candidate_reveal_email = profile_row.data[0].get("resume_email")
+            except Exception as _pe:
+                logger.warning("INTEREST_RESPONSE: PII reveal lookup failed: %s", _pe)
+
         for m in (members.data or []):
             await create_employer_notification(
                 org_id=org_id,
@@ -454,6 +496,8 @@ async def respond_to_interest(
                 notification_type=notif_type,
                 role_id=role_id,
                 role_title=role_title,
+                **({"candidate_name": candidate_name, "candidate_email": candidate_reveal_email}
+                   if candidate_name else {}),
             )
     except Exception as notif_err:
         logger.warning("INTEREST_RESPONSE: notification failed: %s", notif_err)
