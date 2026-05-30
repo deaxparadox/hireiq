@@ -218,7 +218,8 @@ async def express_interest(
             "org_id": org.id,
             "role_id": body.role_id,
             "candidate_hash": body.candidate_hash,
-            "candidate_id": candidate_user_id,
+            # candidate_id intentionally omitted — raw user_id must not be stored
+            # in employer-accessible tables (BUG-09). candidate_hash is the identifier.
             "status": "interested",
             "expressed_at": now,
             "consent_token": consent_token,
