@@ -388,12 +388,45 @@ async def respond_to_interest(
         interest_id[:8], body.response, body.decline_reason or "",
     )
 
+    org_id = row.get("org_id", "")
+    role_id = row.get("role_id", "")
+    candidate_hash = row.get("candidate_hash", "")
+
+    # When consented: auto-add candidate to pipeline as CANDIDATE_ACCEPTED
+    if body.response == "consented" and candidate_hash:
+        try:
+            await (
+                db.table("employer_pipeline")
+                .upsert(
+                    {
+                        "org_id": org_id,
+                        "role_id": role_id,
+                        "candidate_hash": candidate_hash,
+                        "stage": "CANDIDATE_ACCEPTED",
+                        "added_at": now,
+                        "moved_at": now,
+                    },
+                    on_conflict="org_id,role_id,candidate_hash",
+                )
+                .execute()
+            )
+            logger.info(
+                "INTEREST_RESPONSE: candidate added to pipeline interest=%s",
+                interest_id[:8],
+            )
+        except Exception as pipeline_err:
+            logger.warning("INTEREST_RESPONSE: pipeline upsert failed: %s", pipeline_err)
+
     # Notify the employer who expressed interest
     try:
         from employer.services.notification_service import create_employer_notification
-        org_id = row.get("org_id", "")
-        role_id = row.get("role_id", "")
-        # Fetch org members to notify
+
+        # Fetch actual role title for the notification
+        role_row = await (
+            db.table("employer_roles").select("title").eq("id", role_id).limit(1).execute()
+        )
+        role_title = role_row.data[0]["title"] if role_row.data else "your role"
+
         members = await (
             db.table("employer_team_members")
             .select("user_id")
@@ -408,7 +441,7 @@ async def respond_to_interest(
                 user_id=m["user_id"],
                 notification_type=notif_type,
                 role_id=role_id,
-                role_title="your role",
+                role_title=role_title,
             )
     except Exception as notif_err:
         logger.warning("INTEREST_RESPONSE: notification failed: %s", notif_err)
