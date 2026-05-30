@@ -105,7 +105,15 @@ class RoleService:
     async def update_enriched_jd(self, role_id: str, enriched_jd: EnrichedJD) -> EmployerRole:
         """Write enriched_jd, intake_branch, and status atomically (ISSUE-06 fix)."""
         db = await self._client()
-        new_status = "active" if enriched_jd.confidence >= 0.7 else "draft"
+
+        # Only promote draft → active. Never reactivate closed/filled/paused roles.
+        current = await self.get_role(role_id)
+        current_status = current.status if current else "draft"
+        if current_status == "draft":
+            new_status = "active" if enriched_jd.confidence >= 0.7 else "draft"
+        else:
+            new_status = current_status  # preserve closed/filled/paused/pending_review
+
         result = await db.table("employer_roles").update({
             "enriched_jd": enriched_jd.model_dump(),
             "intake_branch": enriched_jd.intake_branch,
