@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { ShieldCheck, AlertCircle, UserPlus, Building2 } from 'lucide-react';
+import { ShieldCheck, AlertCircle, UserPlus, Building2, Bell } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 import { debugError } from '@/lib/debugLog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -21,6 +21,15 @@ interface OrgProfile {
   contact_email?: string;
   verification_status?: string;
 }
+
+type NotifPrefs = Record<string, { email: boolean; in_app: boolean }>;
+
+const NOTIF_EVENT_LABELS: Record<string, { label: string; description: string }> = {
+  candidate_accepted:  { label: 'Candidate accepted',  description: 'A candidate consented to your introduction.' },
+  candidate_declined:  { label: 'Candidate declined',  description: 'A candidate declined your introduction.' },
+  pipeline_stale:      { label: 'Pipeline stale',      description: 'Candidates have not moved stage in 14+ days.' },
+  role_matches_ready:  { label: 'New matches ready',   description: 'Fresh candidates matched for one of your roles.' },
+};
 
 interface TeamMember {
   id: string;
@@ -52,17 +61,21 @@ export default function SettingsPage() {
   const [showInviteForm, setShowInviteForm] = useState(false);
   const [inviting, setInviting] = useState(false);
   const [inviteMsg, setInviteMsg] = useState<string | null>(null);
+  const [notifPrefs, setNotifPrefs] = useState<NotifPrefs>({});
+  const [savingNotif, setSavingNotif] = useState<string | null>(null);
 
   useEffect(() => {
     async function load() {
       try {
-        const [orgData, teamData] = await Promise.all([
+        const [orgData, teamData, notifData] = await Promise.all([
           apiClient<OrgProfile>('/api/employer/org/profile'),
           apiClient<TeamMember[]>('/api/employer/team').catch(() => []),
+          apiClient<NotifPrefs>('/api/employer/notification-preferences').catch(() => ({})),
         ]);
         setOrg(orgData);
         setDraft(orgData);
         setTeam(Array.isArray(teamData) ? teamData as TeamMember[] : []);
+        setNotifPrefs(notifData ?? {});
       } catch (e) {
         debugError('Settings: load failed', e);
       } finally {
@@ -121,6 +134,24 @@ export default function SettingsPage() {
     }
   }
 
+  async function toggleNotif(event: string, channel: 'email' | 'in_app', value: boolean) {
+    const key = `${event}:${channel}`;
+    setSavingNotif(key);
+    const optimistic = { ...notifPrefs, [event]: { ...(notifPrefs[event] ?? { email: true, in_app: true }), [channel]: value } };
+    setNotifPrefs(optimistic);
+    try {
+      await apiClient('/api/employer/notification-preferences', {
+        method: 'PATCH',
+        body: JSON.stringify({ [event]: { [channel]: value } }),
+      });
+    } catch (e) {
+      setNotifPrefs(notifPrefs); // revert on error
+      debugError('Settings: notif pref save failed', e);
+    } finally {
+      setSavingNotif(null);
+    }
+  }
+
   if (loading) {
     return (
       <div className="flex flex-1 items-center justify-center p-8">
@@ -140,6 +171,7 @@ export default function SettingsPage() {
         <TabsList className="mb-6">
           <TabsTrigger value="organization">Organization</TabsTrigger>
           <TabsTrigger value="team">Team</TabsTrigger>
+          <TabsTrigger value="notifications">Notifications</TabsTrigger>
           <TabsTrigger value="verification">Verification</TabsTrigger>
         </TabsList>
 
@@ -262,6 +294,55 @@ export default function SettingsPage() {
                 })}
               </ul>
             )}
+          </div>
+        </TabsContent>
+
+        {/* ── Notifications tab ── */}
+        <TabsContent value="notifications" className="flex flex-col gap-4">
+          <div>
+            <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <Bell size={15} className="text-muted-foreground" />
+              Notification preferences
+            </h2>
+            <p className="text-xs text-muted-foreground mt-1">
+              Choose how you want to be notified for each event.
+            </p>
+          </div>
+
+          <div className="bg-card border border-border rounded-xl overflow-hidden">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-border bg-muted/30">
+                  <th className="text-left text-xs font-medium text-muted-foreground uppercase tracking-wide py-3 px-5">Event</th>
+                  <th className="text-center text-xs font-medium text-muted-foreground uppercase tracking-wide py-3 px-5 w-24">Email</th>
+                  <th className="text-center text-xs font-medium text-muted-foreground uppercase tracking-wide py-3 px-5 w-24">In-app</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(NOTIF_EVENT_LABELS).map(([event, { label, description }], idx, arr) => {
+                  const prefs = notifPrefs[event] ?? { email: true, in_app: true };
+                  return (
+                    <tr key={event} className={idx < arr.length - 1 ? 'border-b border-border' : ''}>
+                      <td className="py-4 px-5">
+                        <p className="text-sm font-medium text-foreground">{label}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
+                      </td>
+                      {(['email', 'in_app'] as const).map((channel) => (
+                        <td key={channel} className="py-4 px-5 text-center">
+                          <input
+                            type="checkbox"
+                            checked={prefs[channel]}
+                            disabled={savingNotif === `${event}:${channel}`}
+                            onChange={(e) => toggleNotif(event, channel, e.target.checked)}
+                            className="w-4 h-4 accent-primary cursor-pointer disabled:cursor-wait"
+                          />
+                        </td>
+                      ))}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         </TabsContent>
 
