@@ -6,6 +6,7 @@ GET  /api/employer/discovery/results/{role_id} Cached results
 POST /api/employer/candidates/{hash}/signal  Record skip/save signal
 """
 
+import asyncio
 import logging
 from typing import Any, Dict, List, Optional
 
@@ -198,16 +199,76 @@ async def discovery_search(
             score=result.score,
         ))
 
+    response = DiscoverySearchResponse(
+        role_id=body.role_id,
+        candidates=cards,
+        total_pool=len(cards),
+    )
+
+    # Persist cache asynchronously so GET /discovery/results/{role_id} can reload
+    # without re-running matching + brief generation (fire-and-forget).
+    async def _persist_cache() -> None:
+        try:
+            await (
+                db_auth_manager.supabase
+                .table("employer_roles")
+                .update({
+                    "discovery_cache": response.model_dump(),
+                    "discovery_cache_at": "now()",
+                })
+                .eq("id", body.role_id)
+                .execute()
+            )
+        except Exception as _ce:
+            logger.warning("discovery_search: cache persist failed role=%s: %s", body.role_id[:8], _ce)
+
+    asyncio.create_task(_persist_cache())
+
     logger.info(
         "discovery_search org=%s role=%s returned=%d",
         org.id[:8], body.role_id[:8], len(cards),
     )
 
-    return DiscoverySearchResponse(
-        role_id=body.role_id,
-        candidates=cards,
-        total_pool=len(cards),
-    )
+    return response
+
+
+@router.get("/discovery/results/{role_id}", response_model=DiscoverySearchResponse)
+async def get_discovery_results(
+    role_id: str,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """
+    Return cached discovery results for a role.
+    Results are persisted by POST /discovery/search — no re-scoring or LLM calls.
+    Returns 404 if the employer hasn't run a search for this role yet.
+    """
+    org = await _get_org_or_raise(user.id)
+    await _get_role_or_raise(role_id, org.id)
+
+    try:
+        result = await (
+            db_auth_manager.supabase
+            .table("employer_roles")
+            .select("discovery_cache")
+            .eq("id", role_id)
+            .limit(1)
+            .execute()
+        )
+    except Exception as e:
+        logger.error("get_discovery_results: DB read failed role=%s: %s", role_id[:8], e)
+        raise HTTPException(status_code=500, detail="Failed to load cached results")
+
+    row = result.data[0] if result.data else {}
+    cache = row.get("discovery_cache")
+
+    if not cache:
+        raise HTTPException(status_code=404, detail="No results cached yet for this role")
+
+    try:
+        return DiscoverySearchResponse(**cache)
+    except Exception as e:
+        logger.error("get_discovery_results: cache deserialize failed role=%s: %s", role_id[:8], e)
+        raise HTTPException(status_code=500, detail="Cached results are malformed — run a new search")
 
 
 @router.get("/candidates/{candidate_hash}/brief")
