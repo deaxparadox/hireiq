@@ -60,14 +60,15 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 STT_PROVIDER = os.getenv("AKIRA_STT_PROVIDER", "deepgram")  # "deepgram" or "openai"
 STT_MODEL_DEEPGRAM = os.getenv("AKIRA_STT_MODEL_DEEPGRAM", "nova-3")
 STT_MODEL_OPENAI = os.getenv("AKIRA_STT_MODEL", "gpt-4o-mini-transcribe")
-LLM_MODEL_VOICE = os.getenv("AKIRA_LLM_MODEL_VOICE", "gpt-4o-mini")
+LLM_MODEL_VOICE = os.getenv("AKIRA_LLM_MODEL_VOICE", "gpt-4.1")
 # Cartesia TTS — sonic-3 is their latest model (lower latency than OpenAI tts-1)
 CARTESIA_TTS_MODEL = os.getenv("AKIRA_CARTESIA_MODEL", "sonic-3")
 # Default voice: "Gabriella" (warm, professional female) — override via env var
 # with any Cartesia voice ID from https://play.cartesia.ai/voices
 CARTESIA_VOICE_ID = os.getenv("AKIRA_CARTESIA_VOICE_ID", "f786b574-daa5-4673-aa0c-cbe3e8534c02")
-# TTS speed: "slowest" | "slow" | "normal" | "fast" | "fastest" (default: normal)
-CARTESIA_TTS_SPEED = os.getenv("AKIRA_TTS_SPEED", "normal")
+# TTS speed for sonic-3: float where 0.0 = normal, -1.0 = slowest, 1.0 = fastest
+# Good values to try: -0.3 (slightly slow/warm), 0.0 (normal), 0.3 (brisk)
+CARTESIA_TTS_SPEED = float(os.getenv("AKIRA_TTS_SPEED", "0.0"))
 
 # VAD tuning -- previous defaults (0.5 / 300 / 500) were too sensitive.
 # Live testing showed VAD triggering on ambient noise, cutting Akira off
