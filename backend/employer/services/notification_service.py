@@ -67,7 +67,6 @@ async def create_employer_notification(
                     "role_id": role_id,
                     **{k: str(v) for k, v in template_vars.items()},
                 },
-                "is_read": False,
             })
             .execute()
         )

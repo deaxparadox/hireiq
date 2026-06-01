@@ -52,6 +52,8 @@ export default function EmployerSidebar() {
   const { user, signOut } = useAuth();
   const [unreadCount, setUnreadCount] = useState(0);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [sidebarNotifs, setSidebarNotifs] = useState<Array<{ id: string; message: string; read_at: string | null; created_at: string }>>([]);
+  const [notifsLoading, setNotifsLoading] = useState(false);
   const notificationsPanelRef = useRef<HTMLDivElement | null>(null);
   const notificationsTriggerRef = useRef<HTMLButtonElement | null>(null);
 
@@ -64,6 +66,26 @@ export default function EmployerSidebar() {
     const interval = setInterval(fetch, 60_000);
     return () => clearInterval(interval);
   }, []);
+
+  useEffect(() => {
+    if (!showNotifications) return;
+    setNotifsLoading(true);
+    apiClient<{ data: Array<{ id: string; message: string; read_at: string | null; created_at: string }> }>(
+      '/api/notifications?limit=10'
+    )
+      .then((d) => setSidebarNotifs(d?.data ?? []))
+      .catch(() => {})
+      .finally(() => setNotifsLoading(false));
+  }, [showNotifications]);
+
+  async function markSidebarNotifRead(id: string) {
+    try {
+      await apiClient(`/api/notifications/${id}/read`, { method: 'PATCH' });
+      const now = new Date().toISOString();
+      setSidebarNotifs((prev) => prev.map((n) => n.id === id ? { ...n, read_at: now } : n));
+      setUnreadCount((c) => Math.max(0, c - 1));
+    } catch { /* best-effort */ }
+  }
 
   useEffect(() => {
     setShowNotifications(false);
@@ -196,15 +218,41 @@ export default function EmployerSidebar() {
               </Button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
-              <div className="flex flex-col items-center justify-center px-4 py-10 text-center">
-                <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-primary/[0.08] text-primary">
-                  <Bell className="h-4 w-4" strokeWidth={1.7} />
+              {notifsLoading ? (
+                <div className="flex items-center justify-center py-10">
+                  <div className="auth-spinner w-5 h-5" />
                 </div>
-                <p className="text-[14px] font-medium text-foreground">No notifications yet</p>
-                <p className="mt-1 max-w-[220px] text-[12px] leading-relaxed text-muted-foreground">
-                  Candidate interest, pipeline updates, and team activity will appear here.
-                </p>
-              </div>
+              ) : sidebarNotifs.length === 0 ? (
+                <div className="flex flex-col items-center justify-center px-4 py-10 text-center">
+                  <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-primary/[0.08] text-primary">
+                    <Bell className="h-4 w-4" strokeWidth={1.7} />
+                  </div>
+                  <p className="text-[14px] font-medium text-foreground">No notifications yet</p>
+                  <p className="mt-1 max-w-[220px] text-[12px] leading-relaxed text-muted-foreground">
+                    Candidate interest, pipeline updates, and team activity will appear here.
+                  </p>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-0.5">
+                  {sidebarNotifs.map((n) => (
+                    <button
+                      key={n.id}
+                      onClick={() => { if (!n.read_at) markSidebarNotifRead(n.id); }}
+                      className={`w-full text-left flex items-start gap-2.5 px-3 py-2.5 rounded-md transition-colors ${
+                        n.read_at ? 'opacity-50' : 'hover:bg-muted'
+                      }`}
+                    >
+                      <span className={`mt-1.5 w-1.5 h-1.5 rounded-full shrink-0 ${n.read_at ? 'bg-muted-foreground/30' : 'bg-primary'}`} />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[13px] leading-snug text-foreground">{n.message}</p>
+                        <p className="text-[11px] text-muted-foreground mt-0.5">
+                          {new Date(n.created_at).toLocaleDateString()}
+                        </p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         )}

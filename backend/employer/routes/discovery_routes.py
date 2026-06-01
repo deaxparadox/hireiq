@@ -224,6 +224,31 @@ async def discovery_search(
 
     asyncio.create_task(_persist_cache())
 
+    # Notify all org members that new matches are ready (fire-and-forget).
+    if cards:
+        async def _notify_matches() -> None:
+            try:
+                from employer.services.notification_service import create_employer_notification
+                members = await (
+                    db_auth_manager.supabase
+                    .table("employer_team_members")
+                    .select("user_id")
+                    .eq("org_id", org.id)
+                    .execute()
+                )
+                for m in (members.data or []):
+                    await create_employer_notification(
+                        org_id=org.id,
+                        user_id=m["user_id"],
+                        notification_type="role_matches_ready",
+                        role_id=body.role_id,
+                        role_title=role.title,
+                    )
+            except Exception as _ne:
+                logger.warning("discovery_search: matches notification failed: %s", _ne)
+
+        asyncio.create_task(_notify_matches())
+
     logger.info(
         "discovery_search org=%s role=%s returned=%d",
         org.id[:8], body.role_id[:8], len(cards),
