@@ -60,7 +60,7 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 STT_PROVIDER = os.getenv("AKIRA_STT_PROVIDER", "deepgram")  # "deepgram" or "openai"
 STT_MODEL_DEEPGRAM = os.getenv("AKIRA_STT_MODEL_DEEPGRAM", "nova-3")
 STT_MODEL_OPENAI = os.getenv("AKIRA_STT_MODEL", "gpt-4o-mini-transcribe")
-LLM_MODEL_VOICE = os.getenv("AKIRA_LLM_MODEL_VOICE", "gpt-4.1")
+LLM_MODEL_VOICE = os.getenv("AKIRA_LLM_MODEL_VOICE", "gpt-4o")
 # Cartesia TTS — sonic-3 is their latest model (lower latency than OpenAI tts-1)
 CARTESIA_TTS_MODEL = os.getenv("AKIRA_CARTESIA_MODEL", "sonic-3")
 # Default voice: "Gabriella" (warm, professional female) — override via env var
