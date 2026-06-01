@@ -12,12 +12,18 @@
 -- Solution: scope to user_id = auth.uid() for RLS.
 -- The backend service key bypasses RLS for admin-level queries (listing all members).
 
-ALTER TABLE employer_team_members ENABLE ROW LEVEL SECURITY;
+-- Drop ALL policies on employer_team_members (unknown name would survive IF EXISTS drops)
+DO $$
+DECLARE
+  r RECORD;
+BEGIN
+  FOR r IN (SELECT policyname FROM pg_policies WHERE tablename = 'employer_team_members') LOOP
+    EXECUTE 'DROP POLICY ' || quote_ident(r.policyname) || ' ON employer_team_members';
+  END LOOP;
+END
+$$;
 
-DROP POLICY IF EXISTS employer_team_members_org_isolation ON employer_team_members;
-DROP POLICY IF EXISTS team_members_org_isolation ON employer_team_members;
-DROP POLICY IF EXISTS employer_team_members_policy ON employer_team_members;
-DROP POLICY IF EXISTS employer_team_members_access ON employer_team_members;
+ALTER TABLE employer_team_members ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY employer_team_members_access ON employer_team_members
   FOR ALL USING (user_id = auth.uid());
