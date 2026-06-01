@@ -428,7 +428,6 @@ async def respond_to_interest(
                         "role_id": role_id,
                         "candidate_hash": candidate_hash,
                         "stage": "CANDIDATE_ACCEPTED",
-                        "added_at": now,
                         "moved_at": now,
                     },
                     on_conflict="org_id,role_id,candidate_hash",

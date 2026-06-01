@@ -10,7 +10,7 @@ interface Notification {
   id: string;
   notification_type: string;
   message: string;
-  is_read: boolean;
+  read_at: string | null;
   created_at: string;
   metadata?: Record<string, string>;
 }
@@ -28,9 +28,9 @@ export default function NotificationsPage() {
 
   async function markRead(id: string) {
     try {
-      await apiClient(`/api/notifications/${id}/read`, { method: 'POST' });
+      await apiClient(`/api/notifications/${id}/read`, { method: 'PATCH' });
       setNotifications((prev) =>
-        prev.map((n) => (n.id === id ? { ...n, is_read: true } : n))
+        prev.map((n) => (n.id === id ? { ...n, read_at: new Date().toISOString() } : n))
       );
     } catch (e) {
       debugError('Mark read failed:', e);
@@ -40,13 +40,14 @@ export default function NotificationsPage() {
   async function markAllRead() {
     try {
       await apiClient('/api/notifications/read-all', { method: 'POST' });
-      setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
+      const now = new Date().toISOString();
+      setNotifications((prev) => prev.map((n) => ({ ...n, read_at: n.read_at ?? now })));
     } catch (e) {
       debugError('Mark all read failed:', e);
     }
   }
 
-  const unread = notifications.filter((n) => !n.is_read).length;
+  const unread = notifications.filter((n) => !n.read_at).length;
 
   if (loading) {
     return (
@@ -91,19 +92,19 @@ export default function NotificationsPage() {
               key={n.id}
               className={cn(
                 'flex items-start gap-3 px-4 py-3 rounded-lg border transition-colors',
-                n.is_read
+                !!n.read_at
                   ? 'bg-card border-border-light text-muted-foreground'
                   : 'bg-primary/5 border-primary/20 text-foreground'
               )}
             >
-              <div className={cn('w-2 h-2 rounded-full mt-1.5 shrink-0', n.is_read ? 'bg-muted' : 'bg-primary')} />
+              <div className={cn('w-2 h-2 rounded-full mt-1.5 shrink-0', !!n.read_at ? 'bg-muted' : 'bg-primary')} />
               <div className="flex-1 min-w-0">
                 <p className="text-sm leading-snug">{n.message}</p>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   {new Date(n.created_at).toLocaleDateString()}
                 </p>
               </div>
-              {!n.is_read && (
+              {!!!n.read_at && (
                 <button
                   onClick={() => markRead(n.id)}
                   className="text-xs text-muted-foreground hover:text-foreground shrink-0"
