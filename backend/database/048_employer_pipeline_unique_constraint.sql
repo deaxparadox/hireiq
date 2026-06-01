@@ -3,6 +3,5 @@
 -- Without this constraint the upsert throws "no unique constraint matching ON CONFLICT"
 -- and silently fails -- pipeline table stays empty after candidate consent.
 
-ALTER TABLE employer_pipeline
-  ADD CONSTRAINT IF NOT EXISTS employer_pipeline_org_role_candidate_unique
-  UNIQUE (org_id, role_id, candidate_hash);
+CREATE UNIQUE INDEX IF NOT EXISTS employer_pipeline_org_role_candidate_unique
+  ON employer_pipeline (org_id, role_id, candidate_hash);
