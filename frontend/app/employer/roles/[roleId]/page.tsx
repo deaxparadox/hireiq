@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, Pencil, XCircle, DollarSign, Target, TrendingUp, FileText, MapPin, Rocket } from 'lucide-react';
+import { ArrowLeft, Pencil, XCircle, DollarSign, Target, TrendingUp, FileText, MapPin, Rocket, CheckCircle2 } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -111,6 +111,38 @@ export default function RoleDetailPage() {
     } finally {
       setSaving(false);
       setEditingTitle(false);
+    }
+  };
+
+  const fillRole = async () => {
+    if (!role || !confirm('Mark this role as filled? This will remove it from active search.')) return;
+    setStatusUpdating(true);
+    try {
+      const updated = await apiClient<EmployerRole>(`/api/employer/roles/${roleId}/fill`, {
+        method: 'POST',
+        body: JSON.stringify({}),
+      });
+      setRole(updated);
+    } catch (e) {
+      debugError('role fill', e);
+    } finally {
+      setStatusUpdating(false);
+    }
+  };
+
+  const closeRole = async () => {
+    if (!role || !confirm('Close this role without a hire?')) return;
+    setStatusUpdating(true);
+    try {
+      const updated = await apiClient<EmployerRole>(`/api/employer/roles/${roleId}/close`, {
+        method: 'POST',
+        body: JSON.stringify({}),
+      });
+      setRole(updated);
+    } catch (e) {
+      debugError('role close', e);
+    } finally {
+      setStatusUpdating(false);
     }
   };
 
@@ -317,7 +349,7 @@ export default function RoleDetailPage() {
           </div>
 
           {/* Action buttons */}
-          <div className="flex gap-3 pt-2">
+          <div className="flex flex-wrap gap-3 pt-2">
             {role.status === 'draft' && (
               <Button
                 variant="outline"
@@ -340,6 +372,28 @@ export default function RoleDetailPage() {
             )}
             {(role.status === 'active' || role.status === 'paused' || role.status === 'filled' || role.status === 'closed') && (
               <TalkToArikaButton roleId={roleId} />
+            )}
+            {(role.status === 'active' || role.status === 'paused') && (
+              <Button
+                variant="outline"
+                onClick={fillRole}
+                disabled={statusUpdating}
+                className="gap-2"
+              >
+                <CheckCircle2 size={14} />
+                Mark as filled
+              </Button>
+            )}
+            {(role.status === 'active' || role.status === 'paused') && (
+              <Button
+                variant="outline"
+                onClick={closeRole}
+                disabled={statusUpdating}
+                className="gap-2 text-destructive hover:text-destructive border-destructive/30 hover:border-destructive/60"
+              >
+                <XCircle size={14} />
+                Close role
+              </Button>
             )}
           </div>
 
