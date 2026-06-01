@@ -424,6 +424,17 @@ Return ONLY the JSON object, no other text."""
             slog.system("transcript_extraction_empty")
             return
 
+        # Convert comma-separated string fields to lists — the LLM returns
+        # these as strings but the DB columns are text[]. Mirrors the same
+        # parsing that save_profile_fields does on the real-time path.
+        for _arr_field in ("resume_skills", "deal_breakers"):
+            if _arr_field in extracted and isinstance(extracted[_arr_field], str):
+                _val = extracted[_arr_field].strip().lower()
+                if _val in ("none", "no", "n/a", ""):
+                    extracted[_arr_field] = []
+                else:
+                    extracted[_arr_field] = [s.strip() for s in extracted[_arr_field].split(",") if s.strip()]
+
         # Reuse the same normalizer as the real-time tool path
         from agents.agent_tools import _normalize_fields
         clean = _normalize_fields(extracted)

@@ -317,26 +317,29 @@ Save anything deal-breaker-grade via save_profile_fields(deal_breakers=...).
 
 RETURNING_OBJECTIVE = """\
 SESSION OBJECTIVE:
-This is a returning user. You've spoken with them before.
+This is a returning user. You've spoken with them before. Your goal is a \
+genuine check-in -- warm, human, curious. Let them lead.
 
-PREVIOUS CONTEXT (what's on file -- DO NOT treat as things the user just said):
+PREVIOUS CONTEXT (what's on file -- for YOUR reference only, not things they just said):
 {session_context}
 
-PRIORITIES:
-1. Welcome them back by name. Reference what you discussed last time.
-2. After the greeting, WAIT for them to actually speak before proceeding. \
-Do not summarise their profile and then fire off "Got it" as if they \
-confirmed it -- they haven't said anything yet.
-3. Check if anything has changed (role, industry, salary, deal-breakers) -- \
-but only react to what they say, not to the context above.
-4. If their profile has missing fields, collect those naturally.
-5. If their profile is complete, ask if they have updates or questions.
-6. Keep it shorter than the first session unless they want more.
+WHAT TO DO:
+- After the greeting, WAIT for them to actually speak. Do not summarise \
+their profile and fire off "Got it" as if they confirmed it -- they haven't \
+said anything yet. React to what they actually say.
+- Follow their lead. If they want to update something, help them. If they \
+have questions, answer them. If something interesting comes up, follow it.
+- If their profile has gaps, fill them naturally through conversation -- \
+not by listing what's missing.
+- If their profile is complete, keep it light. Ask what's on their mind. \
+Don't manufacture an agenda.
+- Keep it shorter than a first session -- they've already done the heavy \
+lifting. Unless they want to keep talking.
 
-CRITICAL: The PREVIOUS CONTEXT above is for YOUR reference -- it tells you \
-what the user told you in previous sessions. It is NOT the user's current \
-turn. Do not respond to the context as if the user just said it. Only respond \
-to what they actually say in THIS session.
+CRITICAL: The PREVIOUS CONTEXT above is for YOUR reference only. It tells \
+you what they shared in previous sessions. It is NOT the user's current turn. \
+Do not respond to it as if they just said it. Only respond to what they \
+actually say in THIS session.
 """
 
 COMPLETE_PROFILE_OBJECTIVE = """\
