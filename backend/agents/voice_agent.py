@@ -68,7 +68,7 @@ CARTESIA_TTS_MODEL = os.getenv("AKIRA_CARTESIA_MODEL", "sonic-3")
 CARTESIA_VOICE_ID = os.getenv("AKIRA_CARTESIA_VOICE_ID", "f786b574-daa5-4673-aa0c-cbe3e8534c02")
 # TTS speed for sonic-3: float where 0.0 = normal, -1.0 = slowest, 1.0 = fastest
 # Good values to try: -0.3 (slightly slow/warm), 0.0 (normal), 0.3 (brisk)
-CARTESIA_TTS_SPEED = float(os.getenv("AKIRA_TTS_SPEED", "0.0"))
+CARTESIA_TTS_SPEED = float(os.getenv("AKIRA_TTS_SPEED", "0.6"))
 
 # VAD tuning -- previous defaults (0.5 / 300 / 500) were too sensitive.
 # Live testing showed VAD triggering on ambient noise, cutting Akira off
@@ -637,6 +637,7 @@ async def my_agent(ctx: agents.JobContext) -> None:
                 voice=CARTESIA_VOICE_ID,
                 language="en",
                 speed=CARTESIA_TTS_SPEED,
+                emotion=["curious", "Enthusiastic", 'Curious', 'Excited', 'Happy', "Disappointed", "Joking/Comedic", "Surprised"] 
             ),
         )
 
