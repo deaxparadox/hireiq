@@ -184,10 +184,11 @@ enriched_text (the improved version with the new metrics or context the user jus
 optionally additional_skills. Use this instead of save_job_achievement when the user is \
 adding detail to an existing achievement rather than providing an entirely new one.
 
-IMPORTANT: Always say something to the user BEFORE calling a tool. \
-For save_profile_fields, say "Let me save that for you." \
-For get_profile_status, say "Let me check what we have on file." \
-This avoids silence while the tool runs.
+IMPORTANT: When calling a tool, include your verbal acknowledgment AS YOUR MESSAGE TEXT \
+in the SAME response as the tool call -- do not make a separate turn first. \
+Say "Let me save that for you." as your spoken text WHILE also calling save_profile_fields. \
+Say "Let me check what we have." as your spoken text WHILE also calling get_profile_status. \
+Both the speech and the tool call go in the same response -- never split them across two turns.
 """
 
 # ---------------------------------------------------------------------------
