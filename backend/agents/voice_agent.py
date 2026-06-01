@@ -66,6 +66,8 @@ CARTESIA_TTS_MODEL = os.getenv("AKIRA_CARTESIA_MODEL", "sonic-3")
 # Default voice: "Gabriella" (warm, professional female) — override via env var
 # with any Cartesia voice ID from https://play.cartesia.ai/voices
 CARTESIA_VOICE_ID = os.getenv("AKIRA_CARTESIA_VOICE_ID", "f786b574-daa5-4673-aa0c-cbe3e8534c02")
+# TTS speed: "slowest" | "slow" | "normal" | "fast" | "fastest" (default: normal)
+CARTESIA_TTS_SPEED = os.getenv("AKIRA_TTS_SPEED", "normal")
 
 # VAD tuning -- previous defaults (0.5 / 300 / 500) were too sensitive.
 # Live testing showed VAD triggering on ambient noise, cutting Akira off
@@ -633,6 +635,7 @@ async def my_agent(ctx: agents.JobContext) -> None:
                 model=CARTESIA_TTS_MODEL,
                 voice=CARTESIA_VOICE_ID,
                 language="en",
+                speed=CARTESIA_TTS_SPEED,
             ),
         )
 
