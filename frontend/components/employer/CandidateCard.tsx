@@ -129,6 +129,13 @@ export default function CandidateCard({
           </span>
         </div>
 
+        {/* Why relevant — always visible one-liner */}
+        {brief.why_relevant && (
+          <p className="text-xs text-muted-foreground italic mb-3 leading-relaxed">
+            {brief.why_relevant}
+          </p>
+        )}
+
         {/* Skills */}
         {topSkills.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mb-4">

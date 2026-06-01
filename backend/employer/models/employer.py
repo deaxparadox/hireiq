@@ -86,7 +86,7 @@ class AnonymizedCandidate(BaseModel):
     experience_years: Optional[int] = None
     seniority: Optional[str] = None
     location: Optional[str] = None          # city only, no company/school
-    languages: Optional[str] = None
+    languages: Optional[List[str]] = None
     assessment_summary: Optional[str] = None
     industry: Optional[str] = None
     work_mode: Optional[str] = None
@@ -112,6 +112,10 @@ class CandidateBrief(BaseModel):
     suggested_conversation_angle: str = ""
     requirement_match: List[RequirementVerdict] = Field(default_factory=list)
     match_score: float = 0.0
+    suggested_roles: List[str] = Field(default_factory=list)
+    communication_quality: Optional[str] = None
+    timeline_fit: Optional[str] = None
+    urgency: Optional[str] = None
 
 
 class CandidateSignal(BaseModel):

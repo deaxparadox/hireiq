@@ -28,12 +28,75 @@ _project_root = Path(__file__).resolve().parent.parent.parent.parent
 load_dotenv(_project_root / ".env")
 
 from livekit import agents, rtc
-from livekit.agents import AgentServer, AgentSession, room_io
+from livekit.agents import AgentServer, AgentSession, room_io, function_tool
 from livekit.plugins import openai, cartesia, noise_cancellation, silero
 
 from employer.services.arika_state import ArikaConversationState
 from employer.services.arika_branch_detector import detect_branch
 from employer.services.arika_prompts import BRANCH_SYSTEM_PROMPTS, BRANCH_GREETINGS
+
+
+# ---------------------------------------------------------------------------
+# ArikaEmployerAgent — Agent subclass with function tools (S1-03)
+# ---------------------------------------------------------------------------
+
+class ArikaEmployerAgent(agents.Agent):
+    """Arika employer intake agent with real-time save tools."""
+
+    def __init__(self, state: ArikaConversationState, instructions: str) -> None:
+        super().__init__(instructions=instructions)
+        self._state = state
+
+    @function_tool()
+    async def save_requirement(self, field: str, value: str) -> str:
+        """Save a confirmed role requirement during the intake conversation.
+        Call this immediately after the employer confirms a value.
+        field: requirement name (e.g. 'title', 'location', 'required_skills',
+               'employment_type', 'remote_policy', 'seniority_level',
+               'required_experience_years', 'dealbreakers', 'first_90_days')
+        value: the confirmed value as a string"""
+        if not field or not value:
+            return '{"status": "error", "message": "field and value required"}'
+        # Update in-memory state (post-session extractor uses this as base)
+        if self._state.enriched_jd is None:
+            self._state.enriched_jd = {}
+        self._state.enriched_jd[field] = value
+        # Best-effort partial DB write so data survives connection drops
+        try:
+            from utils.db_auth import db_auth_manager
+            if db_auth_manager.is_available() and self._state.role_id:
+                current = await (
+                    db_auth_manager.supabase
+                    .table("employer_roles")
+                    .select("enriched_jd")
+                    .eq("id", self._state.role_id)
+                    .limit(1)
+                    .execute()
+                )
+                existing = {}
+                if current.data and current.data[0].get("enriched_jd"):
+                    existing = current.data[0]["enriched_jd"]
+                existing[field] = value
+                await (
+                    db_auth_manager.supabase
+                    .table("employer_roles")
+                    .update({"enriched_jd": existing})
+                    .eq("id", self._state.role_id)
+                    .execute()
+                )
+        except Exception as e:
+            logger.warning("save_requirement DB write failed field=%s: %s", field, e)
+        logger.info("arika_save_requirement field=%s role=%s", field, self._state.role_id)
+        return f'{{"status": "saved", "field": "{field}"}}'
+
+    @function_tool()
+    async def mark_jd_complete(self) -> str:
+        """Mark the role JD as complete once all requirements are confirmed.
+        Call this when the intake conversation is finished and all key fields
+        have been collected."""
+        self._state.jd_complete = True
+        logger.info("arika_jd_marked_complete role=%s", self._state.role_id)
+        return '{"status": "complete"}'
 
 logger = logging.getLogger(__name__)
 logging.getLogger("hpack").setLevel(logging.WARNING)
@@ -157,6 +220,13 @@ Rules:
             content = response.content.strip()
 
             data = self._parse_json(content)
+
+            # Merge in fields already saved by tool calls during session —
+            # tool-saved values take precedence over LLM extraction (confirmed by employer)
+            if state.enriched_jd:
+                for k, v in state.enriched_jd.items():
+                    if v is not None and v != "" and v != []:
+                        data[k] = v
 
             # Ensure intake_branch is set from state if LLM omits it
             if not data.get("intake_branch"):
@@ -403,7 +473,7 @@ async def employer_arika_agent(ctx: agents.JobContext) -> None:
 
         await session.start(
             room=ctx.room,
-            agent=agents.Agent(instructions=initial_prompt),
+            agent=ArikaEmployerAgent(state=state, instructions=initial_prompt),
             room_options=room_io.RoomOptions(
                 audio_input=room_io.AudioInputOptions(
                     noise_cancellation=lambda params: (

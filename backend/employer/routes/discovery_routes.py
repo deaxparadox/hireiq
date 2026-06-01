@@ -6,6 +6,7 @@ GET  /api/employer/discovery/results/{role_id} Cached results
 POST /api/employer/candidates/{hash}/signal  Record skip/save signal
 """
 
+import asyncio
 import logging
 from typing import Any, Dict, List, Optional
 
@@ -153,6 +154,23 @@ async def discovery_search(
             logger.warning("discovery_search: anonymize failed user=%s: %s", result.user_id[:8], e)
             continue
 
+    # Populate hash lookup so express_interest can do O(1) resolution
+    if anon_map:
+        try:
+            lookup_rows = [
+                {"candidate_hash": r.candidate_hash, "org_id": org.id, "user_id": r.user_id}
+                for r in match_results
+                if r.candidate_hash in anon_map
+            ]
+            await (
+                db_auth_manager.supabase
+                .table("candidate_hash_lookup")
+                .upsert(lookup_rows, on_conflict="candidate_hash,org_id")
+                .execute()
+            )
+        except Exception as _le:
+            logger.warning("discovery_search: hash lookup upsert failed: %s", _le)
+
     briefs = await brief_svc.generate_briefs_bulk(
         enriched_jd=enriched_jd,
         match_results=match_results,
@@ -181,16 +199,101 @@ async def discovery_search(
             score=result.score,
         ))
 
+    response = DiscoverySearchResponse(
+        role_id=body.role_id,
+        candidates=cards,
+        total_pool=len(cards),
+    )
+
+    # Persist cache asynchronously so GET /discovery/results/{role_id} can reload
+    # without re-running matching + brief generation (fire-and-forget).
+    async def _persist_cache() -> None:
+        try:
+            await (
+                db_auth_manager.supabase
+                .table("employer_roles")
+                .update({
+                    "discovery_cache": response.model_dump(),
+                    "discovery_cache_at": "now()",
+                })
+                .eq("id", body.role_id)
+                .execute()
+            )
+        except Exception as _ce:
+            logger.warning("discovery_search: cache persist failed role=%s: %s", body.role_id[:8], _ce)
+
+    asyncio.create_task(_persist_cache())
+
+    # Notify all org members that new matches are ready (fire-and-forget).
+    if cards:
+        async def _notify_matches() -> None:
+            try:
+                from employer.services.notification_service import create_employer_notification
+                members = await (
+                    db_auth_manager.supabase
+                    .table("employer_team_members")
+                    .select("user_id")
+                    .eq("org_id", org.id)
+                    .execute()
+                )
+                for m in (members.data or []):
+                    await create_employer_notification(
+                        org_id=org.id,
+                        user_id=m["user_id"],
+                        notification_type="role_matches_ready",
+                        role_id=body.role_id,
+                        role_title=role.title,
+                    )
+            except Exception as _ne:
+                logger.warning("discovery_search: matches notification failed: %s", _ne)
+
+        asyncio.create_task(_notify_matches())
+
     logger.info(
         "discovery_search org=%s role=%s returned=%d",
         org.id[:8], body.role_id[:8], len(cards),
     )
 
-    return DiscoverySearchResponse(
-        role_id=body.role_id,
-        candidates=cards,
-        total_pool=len(cards),
-    )
+    return response
+
+
+@router.get("/discovery/results/{role_id}", response_model=DiscoverySearchResponse)
+async def get_discovery_results(
+    role_id: str,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """
+    Return cached discovery results for a role.
+    Results are persisted by POST /discovery/search — no re-scoring or LLM calls.
+    Returns 404 if the employer hasn't run a search for this role yet.
+    """
+    org = await _get_org_or_raise(user.id)
+    await _get_role_or_raise(role_id, org.id)
+
+    try:
+        result = await (
+            db_auth_manager.supabase
+            .table("employer_roles")
+            .select("discovery_cache")
+            .eq("id", role_id)
+            .limit(1)
+            .execute()
+        )
+    except Exception as e:
+        logger.error("get_discovery_results: DB read failed role=%s: %s", role_id[:8], e)
+        raise HTTPException(status_code=500, detail="Failed to load cached results")
+
+    row = result.data[0] if result.data else {}
+    cache = row.get("discovery_cache")
+
+    if not cache:
+        raise HTTPException(status_code=404, detail="No results cached yet for this role")
+
+    try:
+        return DiscoverySearchResponse(**cache)
+    except Exception as e:
+        logger.error("get_discovery_results: cache deserialize failed role=%s: %s", role_id[:8], e)
+        raise HTTPException(status_code=500, detail="Cached results are malformed — run a new search")
 
 
 @router.get("/candidates/{candidate_hash}/brief")
@@ -212,21 +315,34 @@ async def get_candidate_brief(
     enriched_jd = role.enriched_jd.model_dump()
 
     # Fetch the anonymized candidate profile
-    user_ids_result = await (
-        db_auth_manager.supabase
-        .table("user_profiles")
-        .select("user_id, resume_skills, years_experience, experience_level, "
-                "target_location, target_industry, remote_preference, "
-                "working_language_pref, updated_at")
-        .limit(500)
-        .execute()
-    )
-    from employer.services.anonymization_service import _make_candidate_hash, anonymize_profile
+    # O(1) lookup via candidate_hash_lookup table (populated by discovery_search)
+    from employer.services.anonymization_service import anonymize_profile
     profile_data: Dict[str, Any] = {}
-    for p in (user_ids_result.data or []):
-        if _make_candidate_hash(p["user_id"], org.id) == candidate_hash:
-            profile_data = p
-            break
+    try:
+        lookup = await (
+            db_auth_manager.supabase
+            .table("candidate_hash_lookup")
+            .select("user_id")
+            .eq("candidate_hash", candidate_hash)
+            .eq("org_id", org.id)
+            .limit(1)
+            .execute()
+        )
+        if lookup.data:
+            user_id = lookup.data[0]["user_id"]
+            p_result = await (
+                db_auth_manager.supabase
+                .table("user_profiles")
+                .select("user_id, resume_skills, years_experience, experience_level, "
+                        "target_location, target_industry, remote_preference, "
+                        "working_language_pref, updated_at")
+                .eq("user_id", user_id)
+                .limit(1)
+                .execute()
+            )
+            profile_data = p_result.data[0] if p_result.data else {}
+    except Exception as _le:
+        logger.warning("get_candidate_brief: hash lookup failed: %s", _le)
 
     if not profile_data:
         raise HTTPException(status_code=404, detail="Candidate not found")

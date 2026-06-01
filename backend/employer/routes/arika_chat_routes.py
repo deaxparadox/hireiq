@@ -116,7 +116,7 @@ async def _fetch_history(org_id: str, candidate_hash: str) -> List[Dict[str, str
             db_auth_manager.supabase
             .table("interaction_logs")
             .select("metadata")
-            .eq("session_id", f"arika-{org_id[:8]}-{candidate_hash[:12]}")
+            .eq("session_id", f"arika-{org_id}-{candidate_hash}")
             .order("created_at", desc=False)
             .limit(_MAX_HISTORY)
             .execute()
@@ -150,7 +150,7 @@ async def _save_turn(
             db_auth_manager.supabase
             .table("interaction_logs")
             .insert({
-                "session_id": f"arika-{org_id[:8]}-{candidate_hash[:12]}",
+                "session_id": f"arika-{org_id}-{candidate_hash}",
                 "interaction_type": "employer_arika_chat",
                 "metadata": {
                     "org_id": org_id,

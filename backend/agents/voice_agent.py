@@ -60,12 +60,15 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 STT_PROVIDER = os.getenv("AKIRA_STT_PROVIDER", "deepgram")  # "deepgram" or "openai"
 STT_MODEL_DEEPGRAM = os.getenv("AKIRA_STT_MODEL_DEEPGRAM", "nova-3")
 STT_MODEL_OPENAI = os.getenv("AKIRA_STT_MODEL", "gpt-4o-mini-transcribe")
-LLM_MODEL_VOICE = os.getenv("AKIRA_LLM_MODEL_VOICE", "gpt-4o-mini")
+LLM_MODEL_VOICE = os.getenv("AKIRA_LLM_MODEL_VOICE", "gpt-4o")
 # Cartesia TTS — sonic-3 is their latest model (lower latency than OpenAI tts-1)
 CARTESIA_TTS_MODEL = os.getenv("AKIRA_CARTESIA_MODEL", "sonic-3")
 # Default voice: "Gabriella" (warm, professional female) — override via env var
 # with any Cartesia voice ID from https://play.cartesia.ai/voices
 CARTESIA_VOICE_ID = os.getenv("AKIRA_CARTESIA_VOICE_ID", "f786b574-daa5-4673-aa0c-cbe3e8534c02")
+# TTS speed for sonic-3: float where 0.0 = normal, -1.0 = slowest, 1.0 = fastest
+# Good values to try: -0.3 (slightly slow/warm), 0.0 (normal), 0.3 (brisk)
+CARTESIA_TTS_SPEED = float(os.getenv("AKIRA_TTS_SPEED", "0.6"))
 
 # VAD tuning -- previous defaults (0.5 / 300 / 500) were too sensitive.
 # Live testing showed VAD triggering on ambient noise, cutting Akira off
@@ -330,8 +333,19 @@ async def _run_post_session_tasks(
             chars=len(result) if result else 0,
         )
 
-    # Run all three concurrently -- each with 12s timeout
-    for name, coro in [("assessment", _assessment()), ("summary", _summary()), ("fact_sheet", _fact_sheet())]:
+    # SPEC-106: If LLM never called save_profile_fields during the session,
+    # extract fields from the transcript as a fallback (same approach as
+    # employer ArikaEmployerAgent post-session extraction).
+    fields_collected = len(state.collected_this_session) if state else 0
+
+    async def _field_extraction_fallback() -> None:
+        if fields_collected > 0:
+            slog.system("transcript_extraction_skipped", reason="fields_already_saved", count=fields_collected)
+            return
+        await _extract_fields_from_transcript(user_id, transcript_text, slog)
+
+    # Run all four concurrently -- each with 12s timeout
+    for name, coro in [("assessment", _assessment()), ("summary", _summary()), ("fact_sheet", _fact_sheet()), ("field_extraction_fallback", _field_extraction_fallback())]:
         try:
             await asyncio.wait_for(coro, timeout=12)
         except asyncio.TimeoutError:
@@ -342,6 +356,104 @@ async def _run_post_session_tasks(
     # NOTE: post_voice_tasks (persona, LMR) intentionally NOT run here.
     # They import core.llm -> ontology_cache -> knowledge_graph (10+ sec, 800MB).
     # Those tasks will run when the user next accesses their profile via the main backend.
+
+
+async def _extract_fields_from_transcript(
+    user_id: str,
+    transcript_text: str,
+    slog: SessionLogger,
+) -> None:
+    """
+    Post-session safety net: if the LLM never called save_profile_fields during
+    the session (fields_collected=0), extract confirmed field values from the
+    transcript and save them directly.
+
+    Only runs when fields_collected==0. Uses gpt-4o-mini with a structured
+    extraction prompt — same approach as the employer ArikaEmployerAgent's
+    post-session EnrichedJD extraction.
+    """
+    import json as _json
+    import openai as openai_lib
+    from agents.database import async_upsert_profile
+
+    _EXTRACTION_PROMPT = """\
+Extract career profile fields from this voice conversation transcript.
+Only extract values the user CLEARLY STATED. Do not infer, guess, or fill in defaults.
+If a field is ambiguous or not mentioned, omit it.
+
+Fields to extract (include only ones clearly stated):
+- resume_full_name: user's full name
+- current_role: their current job title
+- target_role: the job title they are looking for
+- target_industry: target industry
+- target_company_type: "Startup", "Scaleup", or "Corporate"
+- target_location: preferred city or region
+- remote_preference: one of "remote", "hybrid", "onsite", "flexible"
+- availability_to_start: one of "immediately", "2_weeks", "1_month", "2_months", "3_months"
+- deal_breakers: comma-separated list of deal-breakers, or "none" if user said they have none
+- resume_skills: comma-separated list of technical/professional skills
+- min_salary_fulltime: integer minimum annual salary (numbers only, no currency symbols)
+- target_salary: integer target annual salary
+- working_language_pref: preferred working language (e.g. "English")
+
+TRANSCRIPT:
+{transcript}
+
+Respond with a JSON object containing only the fields clearly stated by the user.
+Example: {{"target_role": "Software Engineer", "target_industry": "Fintech"}}
+If nothing can be extracted: {{}}
+Return ONLY the JSON object, no other text."""
+
+    try:
+        client = openai_lib.AsyncOpenAI()
+        response = await client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[
+                {"role": "system", "content": "You are a data extractor. Return only valid JSON."},
+                {"role": "user", "content": _EXTRACTION_PROMPT.format(transcript=transcript_text[:8000])},
+            ],
+            temperature=0.0,
+            max_tokens=500,
+        )
+        raw = (response.choices[0].message.content or "").strip()
+
+        # Strip markdown fences if present
+        if raw.startswith("```"):
+            lines = raw.splitlines()
+            raw = "\n".join(l for l in lines if not l.startswith("```")).strip()
+
+        extracted = _json.loads(raw)
+        if not isinstance(extracted, dict) or not extracted:
+            slog.system("transcript_extraction_empty")
+            return
+
+        # Convert comma-separated string fields to lists — the LLM returns
+        # these as strings but the DB columns are text[]. Mirrors the same
+        # parsing that save_profile_fields does on the real-time path.
+        for _arr_field in ("resume_skills", "deal_breakers"):
+            if _arr_field in extracted and isinstance(extracted[_arr_field], str):
+                _val = extracted[_arr_field].strip().lower()
+                if _val in ("none", "no", "n/a", ""):
+                    extracted[_arr_field] = []
+                else:
+                    extracted[_arr_field] = [s.strip() for s in extracted[_arr_field].split(",") if s.strip()]
+
+        # Reuse the same normalizer as the real-time tool path
+        from agents.agent_tools import _normalize_fields
+        clean = _normalize_fields(extracted)
+        if not clean:
+            slog.system("transcript_extraction_normalization_empty", raw_fields=list(extracted.keys()))
+            return
+
+        success = await async_upsert_profile(user_id, clean)
+        slog.system(
+            "transcript_extraction_saved" if success else "transcript_extraction_save_failed",
+            fields=list(clean.keys()),
+        )
+
+    except Exception as e:
+        slog.system("transcript_extraction_error", error=str(e))
+        logger.warning("VOICE: transcript field extraction failed: %s", e)
 
 
 async def _generate_session_summary(
@@ -524,6 +636,8 @@ async def my_agent(ctx: agents.JobContext) -> None:
                 model=CARTESIA_TTS_MODEL,
                 voice=CARTESIA_VOICE_ID,
                 language="en",
+                speed=CARTESIA_TTS_SPEED,
+                emotion=["curious", "Enthusiastic", 'Curious', 'Excited', 'Happy', "Disappointed", "Joking/Comedic", "Surprised"] 
             ),
         )
 

@@ -13,4 +13,4 @@ RUN pip install --no-cache-dir -r /app/backend/requirements-voice-agent.txt
 COPY backend /app/backend
 
 # Run employer Arika LiveKit worker in production mode.
-CMD ["python", "backend/employer/services/arika_voice_agent.py", "start"]
+CMD ["python", "backend/employer/services/arika_voice_agent.py", "dev"]

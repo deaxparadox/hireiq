@@ -346,7 +346,7 @@ async def list_roles(user: AuthenticatedUser = Depends(require_employer)):
 async def get_role(role_id: str, user: AuthenticatedUser = Depends(require_employer)):
     org = await OrgService().get_org_for_user(user.id)
     role = await RoleService().get_role(role_id)
-    if role is None or (org and role.org_id != org.id):
+    if role is None or org is None or role.org_id != org.id:
         raise HTTPException(status_code=404, detail="Role not found")
     return role
 
@@ -359,7 +359,7 @@ async def patch_role(
 ):
     org = await OrgService().get_org_for_user(user.id)
     role = await RoleService().get_role(role_id)
-    if role is None or (org and role.org_id != org.id):
+    if role is None or org is None or role.org_id != org.id:
         raise HTTPException(status_code=404, detail="Role not found")
     try:
         return await RoleService().patch_role(role_id, body)
@@ -387,7 +387,7 @@ async def mark_role_filled(
     """Mark a role as filled — optionally capture which candidate and final salary."""
     org = await OrgService().get_org_for_user(user.id)
     role = await RoleService().get_role(role_id)
-    if role is None or (org and role.org_id != org.id):
+    if role is None or org is None or role.org_id != org.id:
         raise HTTPException(status_code=404, detail="Role not found")
 
     from utils.db_auth import db_auth_manager
@@ -419,7 +419,7 @@ async def close_role(
     """Close a role without a hire — capture reason."""
     org = await OrgService().get_org_for_user(user.id)
     role = await RoleService().get_role(role_id)
-    if role is None or (org and role.org_id != org.id):
+    if role is None or org is None or role.org_id != org.id:
         raise HTTPException(status_code=404, detail="Role not found")
 
     from utils.db_auth import db_auth_manager
@@ -440,6 +440,96 @@ async def close_role(
     logger.info("ROLE_CLOSED role=%s org=%s reason=%s", role_id[:8],
                 org.id[:8] if org else "", body.reason or "")
     return await RoleService().get_role(role_id)
+
+
+# ---------------------------------------------------------------------------
+# Notification preferences (Story 16 / U3)
+# ---------------------------------------------------------------------------
+
+_NOTIF_EVENT_TYPES = frozenset({
+    "candidate_accepted",
+    "candidate_declined",
+    "pipeline_stale",
+    "role_matches_ready",
+})
+
+_DEFAULT_PREFS = {"email": True, "in_app": True}
+
+
+class NotifPrefUpdate(BaseModel):
+    email: Optional[bool] = None
+    in_app: Optional[bool] = None
+
+
+@router.get("/notification-preferences")
+async def get_notification_preferences(
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """Return this user's per-event notification preferences. Missing rows default to all-on."""
+    org = await OrgService().get_org_for_user(user.id)
+    if org is None:
+        raise HTTPException(status_code=400, detail="No org found")
+
+    from utils.db_auth import db_auth_manager
+    result = await (
+        db_auth_manager.supabase
+        .table("employer_notification_preferences")
+        .select("event_type, email_enabled, in_app_enabled")
+        .eq("user_id", user.id)
+        .execute()
+    )
+    stored = {row["event_type"]: row for row in (result.data or [])}
+
+    return {
+        event: {
+            "email": stored[event]["email_enabled"] if event in stored else True,
+            "in_app": stored[event]["in_app_enabled"] if event in stored else True,
+        }
+        for event in sorted(_NOTIF_EVENT_TYPES)
+    }
+
+
+@router.patch("/notification-preferences")
+async def update_notification_preferences(
+    body: dict,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """Upsert per-event notification preferences. Body: {event_type: {email?, in_app?}}."""
+    org = await OrgService().get_org_for_user(user.id)
+    if org is None:
+        raise HTTPException(status_code=400, detail="No org found")
+
+    from utils.db_auth import db_auth_manager
+    from datetime import datetime, timezone
+
+    now = datetime.now(timezone.utc).isoformat()
+    rows = []
+    for event_type, prefs in body.items():
+        if event_type not in _NOTIF_EVENT_TYPES:
+            continue
+        if not isinstance(prefs, dict):
+            continue
+        row: dict = {
+            "org_id": org.id,
+            "user_id": user.id,
+            "event_type": event_type,
+            "updated_at": now,
+        }
+        if "email" in prefs:
+            row["email_enabled"] = bool(prefs["email"])
+        if "in_app" in prefs:
+            row["in_app_enabled"] = bool(prefs["in_app"])
+        rows.append(row)
+
+    if rows:
+        await (
+            db_auth_manager.supabase
+            .table("employer_notification_preferences")
+            .upsert(rows, on_conflict="user_id,event_type")
+            .execute()
+        )
+
+    return {"ok": True, "updated": len(rows)}
 
 
 # ---------------------------------------------------------------------------

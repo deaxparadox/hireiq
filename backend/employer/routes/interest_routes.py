@@ -12,6 +12,7 @@ from typing import Optional
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
+from config.settings import settings
 
 from employer.services.anonymization_service import _make_candidate_hash
 from employer.services.org_service import OrgService
@@ -168,22 +169,33 @@ async def express_interest(
             detail=f"Daily interest limit reached ({_MAX_INTERESTS_PER_DAY}/day). Try again tomorrow.",
         )
 
-    # Resolve candidate user_id from hash
-    candidate_result = await (
-        db_auth_manager.supabase.table("user_profiles")
-        .select("user_id, resume_email")
-        .limit(500)
-        .execute()
-    )
+    # O(1) lookup via candidate_hash_lookup (populated by discovery_search)
     candidate_user_id: Optional[str] = None
     candidate_email: Optional[str] = None
-
-    for profile in (candidate_result.data or []):
-        uid = profile.get("user_id", "")
-        if _make_candidate_hash(uid, org.id) == body.candidate_hash:
-            candidate_user_id = uid
-            candidate_email = profile.get("resume_email") or profile.get("email")
-            break
+    try:
+        lookup = await (
+            db_auth_manager.supabase
+            .table("candidate_hash_lookup")
+            .select("user_id")
+            .eq("candidate_hash", body.candidate_hash)
+            .eq("org_id", org.id)
+            .limit(1)
+            .execute()
+        )
+        if lookup.data:
+            candidate_user_id = lookup.data[0]["user_id"]
+            email_row = await (
+                db_auth_manager.supabase
+                .table("user_profiles")
+                .select("resume_email")
+                .eq("user_id", candidate_user_id)
+                .limit(1)
+                .execute()
+            )
+            if email_row.data:
+                candidate_email = email_row.data[0].get("resume_email")
+    except Exception as _le:
+        logger.warning("express_interest: hash lookup failed: %s", _le)
 
     if not candidate_user_id:
         raise HTTPException(status_code=404, detail="Candidate not found")
@@ -217,7 +229,8 @@ async def express_interest(
             "org_id": org.id,
             "role_id": body.role_id,
             "candidate_hash": body.candidate_hash,
-            "candidate_id": candidate_user_id,
+            # candidate_id intentionally omitted — raw user_id must not be stored
+            # in employer-accessible tables (BUG-09). candidate_hash is the identifier.
             "status": "interested",
             "expressed_at": now,
             "consent_token": consent_token,
@@ -229,10 +242,23 @@ async def express_interest(
 
     interest_id = insert_result.data[0]["id"]
 
+    # S2-08: Record first_interest_at on the role for time-to-first-intro tracking
+    try:
+        await (
+            db_auth_manager.supabase
+            .table("employer_roles")
+            .update({"first_interest_at": now})
+            .eq("id", body.role_id)
+            .is_("first_interest_at", "null")
+            .execute()
+        )
+    except Exception:
+        pass  # best-effort timestamp — never block the main flow
+
     # Send notification email if we have candidate email
     email_sent = False
     if candidate_email:
-        base_url = str(request.base_url).rstrip("/").replace("8000", "3000")
+        base_url = settings.FRONTEND_URL.rstrip("/")
         email_sent = await _send_candidate_notification(
             interest_id=interest_id,
             consent_token=consent_token,
@@ -387,12 +413,44 @@ async def respond_to_interest(
         interest_id[:8], body.response, body.decline_reason or "",
     )
 
+    org_id = row.get("org_id", "")
+    role_id = row.get("role_id", "")
+    candidate_hash = row.get("candidate_hash", "")
+
+    # When consented: auto-add candidate to pipeline as CANDIDATE_ACCEPTED
+    if body.response == "consented" and candidate_hash:
+        try:
+            await (
+                db.table("employer_pipeline")
+                .upsert(
+                    {
+                        "org_id": org_id,
+                        "role_id": role_id,
+                        "candidate_hash": candidate_hash,
+                        "stage": "CANDIDATE_ACCEPTED",
+                        "moved_at": now,
+                    },
+                    on_conflict="org_id,role_id,candidate_hash",
+                )
+                .execute()
+            )
+            logger.info(
+                "INTEREST_RESPONSE: candidate added to pipeline interest=%s",
+                interest_id[:8],
+            )
+        except Exception as pipeline_err:
+            logger.warning("INTEREST_RESPONSE: pipeline upsert failed: %s", pipeline_err)
+
     # Notify the employer who expressed interest
     try:
         from employer.services.notification_service import create_employer_notification
-        org_id = row.get("org_id", "")
-        role_id = row.get("role_id", "")
-        # Fetch org members to notify
+
+        # Fetch actual role title for the notification
+        role_row = await (
+            db.table("employer_roles").select("title").eq("id", role_id).limit(1).execute()
+        )
+        role_title = role_row.data[0]["title"] if role_row.data else "your role"
+
         members = await (
             db.table("employer_team_members")
             .select("user_id")
@@ -401,13 +459,44 @@ async def respond_to_interest(
             .execute()
         )
         notif_type = "candidate_accepted" if body.response == "consented" else "candidate_declined"
+
+        # S2-05: On consent, reveal candidate identity (name + email) to employer
+        candidate_name: Optional[str] = None
+        candidate_reveal_email: Optional[str] = None
+        if body.response == "consented" and candidate_hash:
+            try:
+                id_row = await (
+                    db.table("candidate_hash_lookup")
+                    .select("user_id")
+                    .eq("candidate_hash", candidate_hash)
+                    .eq("org_id", org_id)
+                    .limit(1)
+                    .execute()
+                )
+                if id_row.data:
+                    uid = id_row.data[0]["user_id"]
+                    profile_row = await (
+                        db.table("user_profiles")
+                        .select("resume_full_name, resume_email")
+                        .eq("user_id", uid)
+                        .limit(1)
+                        .execute()
+                    )
+                    if profile_row.data:
+                        candidate_name = profile_row.data[0].get("resume_full_name")
+                        candidate_reveal_email = profile_row.data[0].get("resume_email")
+            except Exception as _pe:
+                logger.warning("INTEREST_RESPONSE: PII reveal lookup failed: %s", _pe)
+
         for m in (members.data or []):
             await create_employer_notification(
                 org_id=org_id,
                 user_id=m["user_id"],
                 notification_type=notif_type,
                 role_id=role_id,
-                role_title="your role",
+                role_title=role_title,
+                **({"candidate_name": candidate_name, "candidate_email": candidate_reveal_email}
+                   if candidate_name else {}),
             )
     except Exception as notif_err:
         logger.warning("INTEREST_RESPONSE: notification failed: %s", notif_err)

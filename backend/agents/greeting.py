@@ -57,19 +57,16 @@ def _returning_greeting(ctx: dict) -> str:
         last_session_part = ""
 
     if is_complete:
-        # Profile complete — open-ended, no agenda
         parts = [
-            f"Welcome back{name_part}!",
+            f"Hey{name_part}, good to hear from you!",
             last_session_part,
-            "What's on your mind today?",
+            "How's everything going?",
         ]
     else:
-        # Profile incomplete — warm offer to continue, no specific fields mentioned
         parts = [
-            f"Welcome back{name_part}!",
+            f"Hey{name_part}, good to hear from you!",
             last_session_part,
-            "We still have a few things to sort out to get you fully matched.",
-            "Want to pick up where we left off, or is there something else on your mind?",
+            "Want to pick up where we left off, or is there something on your mind?",
         ]
 
     return " ".join(p for p in parts if p)

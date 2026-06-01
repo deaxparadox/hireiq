@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Users, UserPlus, CheckCircle2, MessageCircle, FileCheck, Trophy, BarChart2 } from 'lucide-react';
+import { Users, UserPlus, CheckCircle2, MessageCircle, FileCheck, Trophy, BarChart2, ChevronRight } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 import { debugError } from '@/lib/debugLog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 
 const STAGES = ['INTERESTED', 'CANDIDATE_ACCEPTED', 'INTERVIEWING', 'OFFERED', 'HIRED'] as const;
 type Stage = typeof STAGES[number];
@@ -15,36 +16,11 @@ const STAGE_META: Record<Stage, {
   icon: React.ReactNode;
   countClass: string;
 }> = {
-  INTERESTED: {
-    label: 'Interested',
-    description: "You've expressed interest.",
-    icon: <UserPlus size={16} />,
-    countClass: 'bg-blue-100 text-blue-700',
-  },
-  CANDIDATE_ACCEPTED: {
-    label: 'Candidate accepted',
-    description: "They've accepted to move forward.",
-    icon: <CheckCircle2 size={16} />,
-    countClass: 'bg-teal-100 text-teal-700',
-  },
-  INTERVIEWING: {
-    label: 'Interviewing',
-    description: 'In conversations and evaluations.',
-    icon: <MessageCircle size={16} />,
-    countClass: 'bg-amber-100 text-amber-700',
-  },
-  OFFERED: {
-    label: 'Offered',
-    description: 'Offer extended.',
-    icon: <FileCheck size={16} />,
-    countClass: 'bg-purple-100 text-purple-700',
-  },
-  HIRED: {
-    label: 'Hired',
-    description: 'Welcome to the team! 🎉',
-    icon: <Trophy size={16} />,
-    countClass: 'bg-green-100 text-green-700',
-  },
+  INTERESTED:         { label: 'Interested',         description: "You've expressed interest.",          icon: <UserPlus size={16} />,      countClass: 'bg-blue-100 text-blue-700' },
+  CANDIDATE_ACCEPTED: { label: 'Candidate accepted',  description: "They've accepted to move forward.",   icon: <CheckCircle2 size={16} />,  countClass: 'bg-teal-100 text-teal-700' },
+  INTERVIEWING:       { label: 'Interviewing',        description: 'In conversations and evaluations.',   icon: <MessageCircle size={16} />, countClass: 'bg-amber-100 text-amber-700' },
+  OFFERED:            { label: 'Offered',             description: 'Offer extended.',                     icon: <FileCheck size={16} />,     countClass: 'bg-purple-100 text-purple-700' },
+  HIRED:              { label: 'Hired',               description: 'Welcome to the team! 🎉',             icon: <Trophy size={16} />,        countClass: 'bg-green-100 text-green-700' },
 };
 
 interface PipelineEntry {
@@ -67,6 +43,8 @@ export default function PipelinePage() {
   const [entries, setEntries] = useState<PipelineEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const [rolesLoading, setRolesLoading] = useState(true);
+  const [expandedStages, setExpandedStages] = useState<Set<Stage>>(new Set(['CANDIDATE_ACCEPTED']));
+  const [movingId, setMovingId] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadRoles() {
@@ -93,6 +71,30 @@ export default function PipelinePage() {
       .finally(() => setLoading(false));
   }, [selectedRoleId]);
 
+  function toggleStage(stage: Stage) {
+    setExpandedStages((prev) => {
+      const next = new Set(prev);
+      if (next.has(stage)) next.delete(stage);
+      else next.add(stage);
+      return next;
+    });
+  }
+
+  async function moveStage(entryId: string, newStage: Stage) {
+    setMovingId(entryId);
+    try {
+      const updated = await apiClient<PipelineEntry>(`/api/employer/pipeline/${entryId}/move`, {
+        method: 'PATCH',
+        body: JSON.stringify({ stage: newStage }),
+      });
+      setEntries((prev) => prev.map((e) => e.id === entryId ? { ...e, stage: updated.stage, moved_at: updated.moved_at } : e));
+    } catch (e) {
+      debugError('Pipeline: move stage failed', e);
+    } finally {
+      setMovingId(null);
+    }
+  }
+
   if (rolesLoading) {
     return (
       <div className="flex flex-1 items-center justify-center p-8">
@@ -111,9 +113,9 @@ export default function PipelinePage() {
   }
 
   const selectedRole = roles.find((r) => r.id === selectedRoleId);
-  const stageCounts = Object.fromEntries(
-    STAGES.map((s) => [s, entries.filter((e) => e.stage === s).length])
-  ) as Record<Stage, number>;
+  const byStage = Object.fromEntries(
+    STAGES.map((s) => [s, entries.filter((e) => e.stage === s)])
+  ) as Record<Stage, PipelineEntry[]>;
 
   return (
     <div className="flex flex-col gap-5 p-6 w-full h-full overflow-y-auto">
@@ -142,50 +144,84 @@ export default function PipelinePage() {
         )}
       </div>
 
-      {/* Stage table */}
       {loading ? (
         <div className="flex justify-center py-8">
           <div className="auth-spinner w-5 h-5" />
         </div>
       ) : (
         <div className="bg-card border border-border rounded-xl overflow-hidden">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-border bg-muted/30">
-                <th className="text-left text-xs font-medium text-muted-foreground uppercase tracking-wide py-3 px-5">Stage</th>
-                <th className="text-left text-xs font-medium text-muted-foreground uppercase tracking-wide py-3 px-5">Candidates</th>
-                <th className="text-left text-xs font-medium text-muted-foreground uppercase tracking-wide py-3 px-5">Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              {STAGES.map((stage) => {
-                const meta = STAGE_META[stage];
-                const count = stageCounts[stage];
-                return (
-                  <tr key={stage} className="border-b border-border last:border-0 hover:bg-muted/20 transition-colors">
-                    <td className="py-4 px-5">
-                      <div className="flex items-center gap-2.5 text-sm font-medium text-foreground">
-                        <span className="text-muted-foreground">{meta.icon}</span>
-                        {meta.label}
-                      </div>
-                    </td>
-                    <td className="py-4 px-5">
-                      <span className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold ${meta.countClass}`}>
-                        {count}
-                      </span>
-                    </td>
-                    <td className="py-4 px-5 text-sm text-muted-foreground">
-                      {meta.description}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          {STAGES.map((stage, idx) => {
+            const meta = STAGE_META[stage];
+            const stageEntries = byStage[stage];
+            const isExpanded = expandedStages.has(stage);
+            const hasEntries = stageEntries.length > 0;
+
+            return (
+              <React.Fragment key={stage}>
+                {/* Stage header row */}
+                <button
+                  onClick={() => hasEntries && toggleStage(stage)}
+                  className={cn(
+                    'w-full flex items-center gap-4 py-4 px-5 text-left transition-colors',
+                    idx < STAGES.length - 1 && 'border-b border-border',
+                    hasEntries ? 'hover:bg-muted/20 cursor-pointer' : 'cursor-default',
+                    isExpanded && hasEntries && 'bg-muted/10',
+                  )}
+                >
+                  <ChevronRight
+                    size={14}
+                    className={cn('text-muted-foreground/50 transition-transform shrink-0', isExpanded && hasEntries && 'rotate-90')}
+                  />
+                  <span className="text-muted-foreground">{meta.icon}</span>
+                  <span className="text-sm font-medium text-foreground flex-1">{meta.label}</span>
+                  <span className={cn('inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-semibold shrink-0', meta.countClass)}>
+                    {stageEntries.length}
+                  </span>
+                  <span className="text-sm text-muted-foreground hidden sm:block w-52 shrink-0">{meta.description}</span>
+                </button>
+
+                {/* Candidate rows */}
+                {isExpanded && hasEntries && stageEntries.map((entry) => (
+                  <div
+                    key={entry.id}
+                    className={cn(
+                      'flex items-center gap-4 py-3 px-5 pl-14 bg-muted/5 border-t border-border/50',
+                    )}
+                  >
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm text-foreground font-mono">
+                        Candidate {entry.candidate_hash.slice(0, 8).toUpperCase()}
+                      </p>
+                      {entry.moved_at && (
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                          Since {new Date(entry.moved_at).toLocaleDateString()}
+                        </p>
+                      )}
+                    </div>
+                    <Select
+                      value={entry.stage}
+                      onValueChange={(v) => moveStage(entry.id, v as Stage)}
+                      disabled={movingId === entry.id}
+                    >
+                      <SelectTrigger className="h-8 w-44 text-xs shrink-0">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {STAGES.map((s) => (
+                          <SelectItem key={s} value={s} className="text-xs">
+                            {STAGE_META[s].label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                ))}
+              </React.Fragment>
+            );
+          })}
         </div>
       )}
 
-      {/* Analytics link */}
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground/50">
         <BarChart2 size={13} />
         <span>Pipeline analytics — coming soon</span>

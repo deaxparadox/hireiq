@@ -8,10 +8,12 @@ logger = logging.getLogger(__name__)
 
 # Forward-only status transitions (ISSUE-09 fix)
 _VALID_TRANSITIONS: dict[str, set[str]] = {
-    "draft":  {"active", "closed"},
-    "active": {"filled", "closed"},
-    "filled": set(),
-    "closed": set(),
+    "draft":          {"pending_review", "active", "closed"},
+    "pending_review": {"active", "draft", "closed"},
+    "active":         {"paused", "filled", "closed"},
+    "paused":         {"active", "closed"},
+    "filled":         set(),
+    "closed":         set(),
 }
 
 
@@ -103,7 +105,15 @@ class RoleService:
     async def update_enriched_jd(self, role_id: str, enriched_jd: EnrichedJD) -> EmployerRole:
         """Write enriched_jd, intake_branch, and status atomically (ISSUE-06 fix)."""
         db = await self._client()
-        new_status = "active" if enriched_jd.confidence >= 0.7 else "draft"
+
+        # Only promote draft → active. Never reactivate closed/filled/paused roles.
+        current = await self.get_role(role_id)
+        current_status = current.status if current else "draft"
+        if current_status == "draft":
+            new_status = "active" if enriched_jd.confidence >= 0.7 else "draft"
+        else:
+            new_status = current_status  # preserve closed/filled/paused/pending_review
+
         result = await db.table("employer_roles").update({
             "enriched_jd": enriched_jd.model_dump(),
             "intake_branch": enriched_jd.intake_branch,
