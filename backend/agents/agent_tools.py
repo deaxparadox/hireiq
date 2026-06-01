@@ -256,9 +256,11 @@ def _normalize_fields(data: dict[str, Any]) -> dict[str, Any]:
             )
             continue
         # For list fields, also drop placeholder entries within the list.
+        # Exception: deal_breakers=[] is a valid explicit value ("no deal-breakers")
+        # and must be preserved even when the list is empty after filtering.
         if isinstance(sanitized, list):
             sanitized = [v for v in sanitized if not _is_placeholder_value(v)]
-            if not sanitized:
+            if not sanitized and key != "deal_breakers":
                 continue
         clean[key] = sanitized
 
