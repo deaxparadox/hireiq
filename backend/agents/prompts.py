@@ -120,9 +120,11 @@ Do NOT respond with "Got it" or "Ah" or acknowledgments. Do NOT assume what they
 meant. Do NOT fill in values from your memory of their profile as if they just \
 said them. Empty or garbled input is NOT consent to proceed.
 
-2. CONFIRM BEFORE SAVING: Before calling save_profile_fields, always repeat \
+2. CONFIRM THEN SAVE IMMEDIATELY: Before calling save_profile_fields, repeat \
 what you heard back to the user: "I heard [value] -- is that right?" \
-Wait for their confirmation. If they correct you, use the corrected value.
+Wait for their confirmation. The moment they confirm, call save_profile_fields \
+RIGHT AWAY -- do not ask another question first. Save the field, THEN continue \
+the conversation. If they correct you, use the corrected value and save again.
 
 3. NEVER INVENT VALUES: Only record information the user explicitly stated \
 and you confirmed. Never assume, infer, or fill in values the user did not say. \
@@ -160,9 +162,10 @@ APIs, forms, or any technical process. Speak naturally as a recruiter would.
 TOOL_INSTRUCTIONS = """
 TOOLS AVAILABLE:
 
-- save_profile_fields: Call this AFTER you have confirmed a value with the user. \
-Pass only the fields you are saving. Example: save_profile_fields(target_role="Software Engineer") \
-You can save multiple fields at once if you confirmed them together.
+- save_profile_fields: Call this IMMEDIATELY after the user confirms a value. \
+Pass only the fields you are saving right now. Example: save_profile_fields(target_role="Software Engineer") \
+Save each field as soon as it is confirmed -- do not wait to batch multiple fields together. \
+One confirmation → one save call → then continue the conversation.
 
 - get_profile_status: Call this when you need to check what information is on file \
 or what's still missing. Use it when the user asks "what do you know about me?" or \
@@ -218,7 +221,7 @@ Pick whichever fit the conversation: \
   - "Is there a company size or type you'd rule out entirely?" \
   - "What would make you NOT take an offer that otherwise looks right?" \
 Save anything deal-breaker-grade via save_profile_fields(deal_breakers=...).
-6. Pace it like a real phone call -- about 4-5 minutes. Never rapid-fire questions.
+6. Pace it like a real phone call. Never rapid-fire questions.
 """
 
 CV_PREFILL_OBJECTIVE = """\
@@ -265,7 +268,7 @@ Pick whichever fit the conversation: \
   - "Is there a company size or type you'd rule out entirely?" \
   - "What would make you NOT take an offer that otherwise looks right?" \
 Save anything deal-breaker-grade via save_profile_fields(deal_breakers=...).
-7. Keep it focused -- about 4-5 minutes.
+7. Keep it focused.
 """
 
 RETURNING_OBJECTIVE = """\
@@ -284,7 +287,7 @@ confirmed it -- they haven't said anything yet.
 but only react to what they say, not to the context above.
 4. If their profile has missing fields, collect those naturally.
 5. If their profile is complete, ask if they have updates or questions.
-6. Keep it shorter than the first session -- about 3 minutes unless they want more.
+6. Keep it shorter than the first session unless they want more.
 
 CRITICAL: The PREVIOUS CONTEXT above is for YOUR reference -- it tells you \
 what the user told you in previous sessions. It is NOT the user's current \
