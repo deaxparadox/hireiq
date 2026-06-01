@@ -6,20 +6,18 @@
 --   USING (org_id IN (SELECT org_id FROM employer_team_members WHERE user_id = auth.uid()))
 -- This creates infinite recursion — evaluating the policy requires the policy to run again.
 --
--- Fix: replace with a non-recursive policy:
---   - user_id = auth.uid()         → members can see their own row
---   - org created_by = auth.uid()  → org owner can see all members of their org
+-- Fix: replace with a non-recursive policy.
+-- employer_orgs has no created_by column; org ownership is tracked via
+-- employer_team_members.role = 'owner' — but using that here is recursive.
+-- Solution: scope to user_id = auth.uid() for RLS.
+-- The backend service key bypasses RLS for admin-level queries (listing all members).
 
 ALTER TABLE employer_team_members ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS employer_team_members_org_isolation ON employer_team_members;
 DROP POLICY IF EXISTS team_members_org_isolation ON employer_team_members;
 DROP POLICY IF EXISTS employer_team_members_policy ON employer_team_members;
+DROP POLICY IF EXISTS employer_team_members_access ON employer_team_members;
 
 CREATE POLICY employer_team_members_access ON employer_team_members
-  FOR ALL USING (
-    user_id = auth.uid()
-    OR org_id IN (
-      SELECT id FROM employer_orgs WHERE created_by = auth.uid()
-    )
-  );
+  FOR ALL USING (user_id = auth.uid());
