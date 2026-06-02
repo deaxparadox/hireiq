@@ -29,7 +29,7 @@ load_dotenv(_project_root / ".env")
 
 from livekit import agents, rtc
 from livekit.agents import AgentServer, AgentSession, room_io, function_tool
-from livekit.plugins import openai, cartesia, noise_cancellation, silero
+from livekit.plugins import openai, cartesia, noise_cancellation, silero, turn_detector
 
 from employer.services.arika_state import ArikaConversationState
 from employer.services.arika_branch_detector import detect_branch
@@ -428,6 +428,16 @@ async def employer_arika_agent(ctx: agents.JobContext) -> None:
                 voice=CARTESIA_VOICE_ID,
                 language="en",
             ),
+            turn_handling={
+                "turn_detection": turn_detector.EnglishModel(),
+                "interruption": {
+                    "mode": "adaptive",
+                    "min_duration": 0.2,
+                },
+                "endpointing": {
+                    "min_delay": 0.5,
+                },
+            },
         )
 
         # Wire transcript events — branch detection on first user message

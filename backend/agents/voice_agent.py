@@ -36,7 +36,7 @@ load_dotenv(_project_root / ".env")
 
 from livekit import agents, rtc
 from livekit.agents import AgentServer, AgentSession, room_io
-from livekit.plugins import openai, deepgram, cartesia, noise_cancellation, silero
+from livekit.plugins import openai, deepgram, cartesia, noise_cancellation, silero, turn_detector
 
 from config.settings import settings
 from agents.conversation_state import ConversationState, FIELD_DISPLAY_NAMES
@@ -637,8 +637,18 @@ async def my_agent(ctx: agents.JobContext) -> None:
                 voice=CARTESIA_VOICE_ID,
                 language="en",
                 speed=CARTESIA_TTS_SPEED,
-                emotion=["curious", "Enthusiastic", 'Curious', 'Excited', 'Happy', "Disappointed", "Joking/Comedic", "Surprised"] 
+                emotion=["curious", "Enthusiastic", 'Curious', 'Excited', 'Happy', "Disappointed", "Joking/Comedic", "Surprised"]
             ),
+            turn_handling={
+                "turn_detection": turn_detector.EnglishModel(),
+                "interruption": {
+                    "mode": "adaptive",
+                    "min_duration": 0.2,
+                },
+                "endpointing": {
+                    "min_delay": 0.5,
+                },
+            },
         )
 
         # 6. Wire up transcript events
