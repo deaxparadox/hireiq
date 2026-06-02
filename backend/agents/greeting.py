@@ -17,26 +17,18 @@ if TYPE_CHECKING:
 
 def _new_user_greeting() -> str:
     return (
-        "Welcome to Trajectry! I'm Akira, your career advisor. "
-        "I'm here to understand what you're looking for so we can match you "
-        "with the right companies and roles. "
-        "Let's start -- what do you currently do for work?"
+        "Hey! Akira here from Trajectry. "
+        "So -- are you actively looking right now, or more just keeping an eye out?"
     )
 
 
 def _cv_prefill_greeting(ctx: dict) -> str:
-    current_role = ctx.get("current_role") or "your field"
-    skills_summary = ctx.get("skills_summary") or ""
-
-    role_part = f"I can see you're a {current_role}"
-    if skills_summary:
-        role_part += f" with experience in {skills_summary}"
+    current_role = ctx.get("current_role") or "your background"
 
     return (
-        f"Welcome to Trajectry! I'm Akira, your career advisor. "
-        f"I've had a look at your CV -- {role_part}. "
-        f"Now I'd like to understand what you're looking for next. "
-        f"What kind of role are you targeting?"
+        f"Hey, Akira from Trajectry -- I had a look at your CV, "
+        f"{current_role} background, nice. "
+        f"So what's actually got you thinking about making a move right now?"
     )
 
 
