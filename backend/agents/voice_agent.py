@@ -640,7 +640,7 @@ async def my_agent(ctx: agents.JobContext) -> None:
                 emotion=["curious", "Enthusiastic", 'Curious', 'Excited', 'Happy', "Disappointed", "Joking/Comedic", "Surprised"]
             ),
             turn_handling={
-                "turn_detection": turn_detector.EnglishModel(),
+                "turn_detection": turn_detector.english.EnglishModel(),
                 "interruption": {
                     "mode": "adaptive",
                     "min_duration": 0.2,

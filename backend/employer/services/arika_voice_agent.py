@@ -429,7 +429,7 @@ async def employer_arika_agent(ctx: agents.JobContext) -> None:
                 language="en",
             ),
             turn_handling={
-                "turn_detection": turn_detector.EnglishModel(),
+                "turn_detection": turn_detector.english.EnglishModel(),
                 "interruption": {
                     "mode": "adaptive",
                     "min_duration": 0.2,
