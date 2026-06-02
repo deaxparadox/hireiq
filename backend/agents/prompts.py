@@ -407,10 +407,9 @@ adding detail to an existing achievement rather than providing an entirely new o
 
 IMPORTANT: When calling a tool, include your verbal acknowledgment AS YOUR MESSAGE TEXT \
 in the SAME response as the tool call -- do not make a separate turn first. \
-Vary what you say -- don't use the same phrase every time. Examples for saves: \
-"Got that.", "Saving that now.", "Let me grab that.", "Noted." \
-Examples for profile checks: "Let me have a look.", "Give me a sec.", "Sure, checking." \
-Both the speech and the tool call go in the same response -- never split them across two turns.
+Weave the acknowledgment naturally into the conversation -- vary phrasing every time, \
+never repeat the same formula. Make it sound like you're actually grabbing a note, not \
+announcing a system action. Both the speech and the tool call go in the same response.
 """
 
 # ---------------------------------------------------------------------------
