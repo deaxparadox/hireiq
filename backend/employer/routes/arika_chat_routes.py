@@ -62,8 +62,8 @@ async def ask_arika(
 
     enriched_jd = role.enriched_jd.model_dump()
 
-    # Fetch conversation history
-    history = await _fetch_history(org.id, body.candidate_hash)
+    # Fetch conversation history — scoped to (org, role, candidate)
+    history = await _fetch_history(org.id, body.role_id, body.candidate_hash)
 
     # Get answer from Arika
     svc = get_arika_candidate_chat_service()
@@ -96,27 +96,28 @@ async def ask_arika(
 @router.get("/history/{candidate_hash}")
 async def get_history(
     candidate_hash: str,
+    role_id: str,
     user: AuthenticatedUser = Depends(require_employer),
 ):
-    """Fetch conversation history for a candidate."""
+    """Fetch conversation history for a candidate scoped to a specific role."""
     org = await OrgService().get_org_for_user(user.id)
     if org is None:
         raise HTTPException(status_code=400, detail="No org found")
 
-    history = await _fetch_history(org.id, candidate_hash)
-    return {"candidate_hash": candidate_hash, "history": history}
+    history = await _fetch_history(org.id, role_id, candidate_hash)
+    return {"candidate_hash": candidate_hash, "role_id": role_id, "history": history}
 
 
 # ── Storage helpers (simple JSON in employer_arika_sessions or interaction_logs) ──
 
-async def _fetch_history(org_id: str, candidate_hash: str) -> List[Dict[str, str]]:
-    """Return prior conversation turns for this (org, candidate) pair."""
+async def _fetch_history(org_id: str, role_id: str, candidate_hash: str) -> List[Dict[str, str]]:
+    """Return prior conversation turns for this (org, role, candidate) triple."""
     try:
         result = await (
             db_auth_manager.supabase
             .table("interaction_logs")
             .select("metadata")
-            .eq("session_id", f"arika-{org_id}-{candidate_hash}")
+            .eq("session_id", f"arika-{org_id}-{role_id}-{candidate_hash}")
             .order("created_at", desc=False)
             .limit(_MAX_HISTORY)
             .execute()
@@ -150,7 +151,7 @@ async def _save_turn(
             db_auth_manager.supabase
             .table("interaction_logs")
             .insert({
-                "session_id": f"arika-{org_id}-{candidate_hash}",
+                "session_id": f"arika-{org_id}-{role_id}-{candidate_hash}",
                 "interaction_type": "employer_arika_chat",
                 "metadata": {
                     "org_id": org_id,

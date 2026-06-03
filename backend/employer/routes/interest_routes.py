@@ -460,9 +460,9 @@ async def respond_to_interest(
         )
         notif_type = "candidate_accepted" if body.response == "consented" else "candidate_declined"
 
-        # S2-05: On consent, reveal candidate identity (name + email) to employer
+        # S2-05: On consent, reveal candidate identity (name, email, phone, LinkedIn)
         candidate_name: Optional[str] = None
-        candidate_reveal_email: Optional[str] = None
+        pii_reveal: str = ""
         if body.response == "consented" and candidate_hash:
             try:
                 id_row = await (
@@ -477,14 +477,22 @@ async def respond_to_interest(
                     uid = id_row.data[0]["user_id"]
                     profile_row = await (
                         db.table("user_profiles")
-                        .select("resume_full_name, resume_email")
+                        .select("resume_full_name, resume_email, phone, linkedin_url")
                         .eq("user_id", uid)
                         .limit(1)
                         .execute()
                     )
                     if profile_row.data:
-                        candidate_name = profile_row.data[0].get("resume_full_name")
-                        candidate_reveal_email = profile_row.data[0].get("resume_email")
+                        p = profile_row.data[0]
+                        candidate_name = p.get("resume_full_name")
+                        pii_parts = []
+                        if p.get("resume_email"):
+                            pii_parts.append(f"Email: {p['resume_email']}")
+                        if p.get("phone"):
+                            pii_parts.append(f"Phone: {p['phone']}")
+                        if p.get("linkedin_url"):
+                            pii_parts.append(f"LinkedIn: {p['linkedin_url']}")
+                        pii_reveal = " | ".join(pii_parts)
             except Exception as _pe:
                 logger.warning("INTEREST_RESPONSE: PII reveal lookup failed: %s", _pe)
 
@@ -495,8 +503,8 @@ async def respond_to_interest(
                 notification_type=notif_type,
                 role_id=role_id,
                 role_title=role_title,
-                **({"candidate_name": candidate_name, "candidate_email": candidate_reveal_email}
-                   if candidate_name else {}),
+                candidate_name=candidate_name or "A candidate",
+                pii_reveal=pii_reveal,
             )
     except Exception as notif_err:
         logger.warning("INTEREST_RESPONSE: notification failed: %s", notif_err)

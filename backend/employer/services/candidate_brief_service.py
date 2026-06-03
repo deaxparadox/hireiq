@@ -63,6 +63,9 @@ Write the brief as a JSON object with these exact keys:
   "motivation_signals": "What is likely driving their job search based on profile signals",
   "compensation_alignment": "Whether their profile suggests salary expectations align with the range",
   "suggested_conversation_angle": "The most productive opening question for the hiring manager",
+  "suggested_roles": ["Alternative role title if candidate also fits, e.g. 'Data Lead'. Empty list if no close alternative."],
+  "communication_quality": "Profile clarity assessment as proxy for communication: e.g. 'Strong — detailed profile with quantified achievements' or 'Limited — sparse profile, hard to assess'",
+  "timeline_fit": "Whether candidate's work mode preference and location align with role requirements. E.g. 'Good fit — remote preferred, role is fully remote' or 'Potential friction — onsite required, candidate listed hybrid preference'",
   "requirement_match": [
     {{"requirement": "Python", "verdict": "full_match", "evidence": "Listed in top skills"}},
     {{"requirement": "Team leadership", "verdict": "partial_match", "evidence": "Inferred from seniority level"}},
@@ -166,6 +169,9 @@ def _parse_brief_response(
         compensation_alignment=str(data.get("compensation_alignment", "")),
         availability=data.get("availability"),
         suggested_conversation_angle=str(data.get("suggested_conversation_angle", "")),
+        suggested_roles=[str(r) for r in (data.get("suggested_roles") or [])[:3]],
+        communication_quality=str(data.get("communication_quality", "")) or None,
+        timeline_fit=str(data.get("timeline_fit", "")) or None,
         requirement_match=requirement_match,
         match_score=match_score,
     )

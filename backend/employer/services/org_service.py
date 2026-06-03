@@ -23,29 +23,19 @@ class OrgService:
     ) -> EmployerOrg:
         db = await self._client()
 
-        org_row = await db.table("employer_orgs").insert({
-            "name": name,
-            "industry": industry,
-            "company_size": company_size,
+        # Atomic: both INSERTs run in one Postgres transaction via RPC.
+        # If either fails, both roll back — no orphaned org rows possible.
+        result = await db.rpc("create_employer_org_atomic", {
+            "p_user_id": user_id,
+            "p_name": name,
+            "p_industry": industry,
+            "p_company_size": company_size,
         }).execute()
-        org = org_row.data[0]
 
-        try:
-            await db.table("employer_team_members").insert({
-                "org_id": org["id"],
-                "user_id": user_id,
-                "role": "owner",
-                "invited_by": None,
-            }).execute()
-        except Exception as e:
-            # Roll back org row to avoid orphan — Supabase has no client-side transactions
-            logger.error("create_org: team member insert failed, rolling back org %s: %s", org["id"], e)
-            try:
-                await db.table("employer_orgs").delete().eq("id", org["id"]).execute()
-            except Exception as rb_err:
-                logger.error("create_org: org rollback also failed %s: %s", org["id"], rb_err)
-            raise
+        if not result.data:
+            raise RuntimeError("create_employer_org_atomic returned no data")
 
+        org = result.data[0]
         logger.info("employer_org_created org_id=%s user=%s", org["id"], user_id[:8])
         return EmployerOrg(**org)
 

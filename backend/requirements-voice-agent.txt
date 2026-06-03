@@ -4,6 +4,7 @@ livekit-plugins-noise-cancellation==0.2.5
 livekit-plugins-silero
 livekit-plugins-deepgram
 livekit-plugins-cartesia
+livekit-plugins-turn-detector==1.5.11
 # pydantic-settings==2.13.1
 # python-dotenv==1.2.2
 # supabase==2.16.0

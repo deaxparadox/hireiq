@@ -28,10 +28,17 @@ class PipelineEntry(BaseModel):
     org_id: str
     role_id: str
     candidate_hash: str
-    candidate_id: Optional[str] = None
     stage: str
     moved_at: Optional[str] = None
     notes: Optional[str] = None
+    # PII — only populated for consented stages (CANDIDATE_ACCEPTED+)
+    candidate_name: Optional[str] = None
+    candidate_email: Optional[str] = None
+    candidate_phone: Optional[str] = None
+    candidate_linkedin: Optional[str] = None
+
+
+CONSENTED_STAGES = {"CANDIDATE_ACCEPTED", "INTERVIEWING", "OFFERED", "HIRED"}
 
 
 class MoveStageRequest(BaseModel):
@@ -42,7 +49,6 @@ class MoveStageRequest(BaseModel):
 class AddToPipelineRequest(BaseModel):
     role_id: str
     candidate_hash: str
-    candidate_id: Optional[str] = None
     stage: str = "INTERESTED"
 
 
@@ -51,7 +57,9 @@ async def get_pipeline(
     role_id: str,
     user: AuthenticatedUser = Depends(require_employer),
 ):
-    """List all candidates in pipeline for a role, ordered by stage."""
+    """List all candidates in pipeline for a role, ordered by stage.
+    Consented candidates (CANDIDATE_ACCEPTED+) include real identity fields.
+    """
     org = await OrgService().get_org_for_user(user.id)
     if org is None:
         raise HTTPException(status_code=400, detail="No org found")
@@ -65,7 +73,47 @@ async def get_pipeline(
         .order("moved_at", desc=False)
         .execute()
     )
-    return result.data or []
+    rows: list[dict] = result.data or []
+
+    # Enrich consented entries with real identity — batch queries, no N+1
+    consented_rows = [r for r in rows if r.get("stage") in CONSENTED_STAGES]
+    if consented_rows:
+        hashes = [r["candidate_hash"] for r in consented_rows]
+
+        lookup = await (
+            db_auth_manager.supabase
+            .table("candidate_hash_lookup")
+            .select("candidate_hash, user_id")
+            .eq("org_id", org.id)
+            .in_("candidate_hash", hashes)
+            .execute()
+        )
+        hash_to_uid = {r["candidate_hash"]: r["user_id"] for r in (lookup.data or [])}
+
+        uid_list = list(hash_to_uid.values())
+        if uid_list:
+            profiles_result = await (
+                db_auth_manager.supabase
+                .table("user_profiles")
+                .select("user_id, resume_full_name, resume_email, phone, linkedin_url")
+                .in_("user_id", uid_list)
+                .execute()
+            )
+            uid_to_profile = {p["user_id"]: p for p in (profiles_result.data or [])}
+        else:
+            uid_to_profile = {}
+
+        for row in rows:
+            if row.get("stage") in CONSENTED_STAGES:
+                uid = hash_to_uid.get(row["candidate_hash"])
+                profile = uid_to_profile.get(uid) if uid else None
+                if profile:
+                    row["candidate_name"]     = profile.get("resume_full_name")
+                    row["candidate_email"]    = profile.get("resume_email")
+                    row["candidate_phone"]    = profile.get("phone")
+                    row["candidate_linkedin"] = profile.get("linkedin_url")
+
+    return rows
 
 
 @router.post("", response_model=PipelineEntry)
@@ -105,7 +153,6 @@ async def add_to_pipeline(
             "org_id": org.id,
             "role_id": body.role_id,
             "candidate_hash": body.candidate_hash,
-            "candidate_id": body.candidate_id,
             "stage": body.stage,
             "moved_by": user.id,
             "moved_at": now,
