@@ -205,7 +205,7 @@ export default function PipelinePage() {
                             {entry.candidate_phone && (
                               <span className="text-xs text-muted-foreground">{entry.candidate_phone}</span>
                             )}
-                            {entry.candidate_linkedin && (
+                            {entry.candidate_linkedin && /^https?:\/\//i.test(entry.candidate_linkedin) && (
                               <a href={entry.candidate_linkedin} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline">
                                 LinkedIn ↗
                               </a>
