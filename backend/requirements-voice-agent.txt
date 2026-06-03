@@ -1,9 +1,9 @@
-livekit-agents==1.5.1
+livekit-agents==1.5.11
 livekit-plugins-openai==1.5.1
 livekit-plugins-noise-cancellation==0.2.5
-livekit-plugins-silero
-livekit-plugins-deepgram
-livekit-plugins-cartesia
+livekit-plugins-silero==1.5.7
+livekit-plugins-deepgram==1.5.11
+livekit-plugins-cartesia==1.5.8
 livekit-plugins-turn-detector==1.5.11
 # pydantic-settings==2.13.1
 # python-dotenv==1.2.2
