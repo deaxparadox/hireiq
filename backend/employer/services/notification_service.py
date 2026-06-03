@@ -18,7 +18,7 @@ from typing import Optional
 logger = logging.getLogger(__name__)
 
 _TEMPLATES = {
-    "candidate_accepted": "A candidate has accepted your introduction for {role_title}.",
+    "candidate_accepted": "{candidate_name} accepted your introduction for {role_title}. {pii_reveal}",
     "candidate_declined": "A candidate declined your introduction for {role_title}.",
     "pipeline_stale":     "{candidate_count} candidate(s) in {role_title} haven't moved in 14+ days.",
     "role_matches_ready": "New candidates matched for {role_title} — check your recommendations.",
@@ -31,13 +31,11 @@ _TEMPLATES = {
 
 def render_template(template_key: str, **kwargs) -> str:
     """Render a notification template with variables."""
+    from collections import defaultdict
     tpl = _TEMPLATES.get(template_key)
     if not tpl:
         return template_key
-    try:
-        return tpl.format(**kwargs)
-    except KeyError:
-        return tpl
+    return tpl.format_map(defaultdict(str, **kwargs))
 
 
 async def create_employer_notification(
