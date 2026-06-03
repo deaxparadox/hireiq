@@ -606,7 +606,7 @@ class OntologyCache:
 
         Structure:
         {
-            "SK001": [  # Python
+            "python": [
                 {
                     "profession_key": "software_engineer",
                     "profession_name": "Software Engineer",
@@ -649,7 +649,7 @@ class OntologyCache:
                 for skill_entry in level_data.get("required_skills", []):
                     if not isinstance(skill_entry, dict):
                         continue
-                    skill_key = skill_entry.get("to_key", "").upper()
+                    skill_key = skill_entry.get("to_key", "")
                     skill_name = skill_entry.get("to_name", "")
                     if not skill_key:
                         continue
@@ -668,7 +668,7 @@ class OntologyCache:
                 for skill_entry in level_data.get("preferred_skills", []):
                     if not isinstance(skill_entry, dict):
                         continue
-                    skill_key = skill_entry.get("to_key", "").upper()
+                    skill_key = skill_entry.get("to_key", "")
                     skill_name = skill_entry.get("to_name", "")
                     if not skill_key:
                         continue
@@ -687,7 +687,7 @@ class OntologyCache:
                 for skill_entry in level_data.get("nice_to_have_skills", []):
                     if not isinstance(skill_entry, dict):
                         continue
-                    skill_key = skill_entry.get("to_key", "").upper()
+                    skill_key = skill_entry.get("to_key", "")
                     skill_name = skill_entry.get("to_name", "")
                     if not skill_key:
                         continue
@@ -721,6 +721,21 @@ class OntologyCache:
 
         self._skill_to_profession_index = index
         logger.info(f"   ✅ S→P reverse index: {skills_indexed:,} skills → {professions_indexed:,} professions")
+
+        # Validate: every indexed skill key should exist in skills.json
+        all_skill_ids: set = set()
+        for cat in self.skills.get("categories", {}).values():
+            for sub in cat.get("subcategories", {}).values():
+                for skill in sub.get("skills", []):
+                    all_skill_ids.add(skill.get("id", ""))
+        orphan_keys = set(index.keys()) - all_skill_ids
+        if orphan_keys:
+            logger.error(
+                f"ONTOLOGY INTEGRITY: {len(orphan_keys)} SPM skill keys "
+                f"not found in skills.json: {sorted(list(orphan_keys))[:10]}..."
+            )
+        else:
+            logger.info("   ✅ S→P integrity: all indexed keys exist in skills.json")
 
     def _build_education_to_profession_index(self):
         """
@@ -1154,7 +1169,7 @@ class OntologyCache:
         Week 2 Feature: S→P reverse index for profession suggestions.
 
         Args:
-            skill_key: Normalized skill key (e.g., "SK001" for Python, "SK100" for SQL)
+            skill_key: Skill slug key (e.g., "python", "sql")
 
         Returns:
             List of profession entries, each containing:
@@ -1165,7 +1180,7 @@ class OntologyCache:
             - career_levels: ["IC1", "IC2", ...]
 
         Example:
-            >>> cache.get_professions_for_skill("SK001")  # Python
+            >>> cache.get_professions_for_skill("python")
             [
                 {"profession_key": "software_engineer", "profession_name": "Software Engineer", ...},
                 {"profession_key": "data_engineer", "profession_name": "Data Engineer", ...},
@@ -1173,7 +1188,7 @@ class OntologyCache:
         """
         if not self._loaded:
             raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
-        return self._skill_to_profession_index.get(skill_key.upper(), [])
+        return self._skill_to_profession_index.get(skill_key, [])
 
     def get_professions_for_skills(
         self,
@@ -1187,7 +1202,7 @@ class OntologyCache:
         Useful for "What roles match my skills?" queries.
 
         Args:
-            skill_keys: List of skill keys (e.g., ["SK001", "SK100"])
+            skill_keys: List of skill slug keys (e.g., ["python", "sql"])
             min_core_skills: Minimum required/high-importance skills to include (default: 0)
 
         Returns:
@@ -1200,12 +1215,12 @@ class OntologyCache:
             - match_strength: "strong", "moderate", "emerging"
 
         Example:
-            >>> cache.get_professions_for_skills(["SK001", "SK100", "SK050"])
+            >>> cache.get_professions_for_skills(["python", "sql", "git"])
             [
                 {
                     "profession_key": "software_engineer",
                     "profession_name": "Software Engineer",
-                    "matching_skills": ["SK001", "SK100", "SK050"],
+                    "matching_skills": ["python", "sql", "git"],
                     "core_skill_count": 2,
                     "total_skill_count": 3,
                     "match_strength": "strong"
@@ -1220,8 +1235,7 @@ class OntologyCache:
         profession_scores: Dict[str, Dict[str, Any]] = {}
 
         for skill_key in skill_keys:
-            # Normalize to uppercase (skill keys are typically uppercase)
-            normalized_key = skill_key.upper() if skill_key else ""
+            normalized_key = skill_key if skill_key else ""
             professions = self._skill_to_profession_index.get(normalized_key, [])
 
             for profession in professions:
@@ -1904,9 +1918,9 @@ class OntologyCache:
                         'demand_trend': skill.get('demand_trend', 'unknown')
                     }
 
-                    # Index the skill name and ID
-                    self._skill_synonyms[skill_name.lower()] = {**entry, 'method': 'exact'}
+                    # Index the skill ID first, then name (name takes priority on collision)
                     self._skill_synonyms[skill_id.lower()] = {**entry, 'method': 'key'}
+                    self._skill_synonyms[skill_name.lower()] = {**entry, 'method': 'exact'}
 
                     # Index all synonyms
                     for syn in synonyms:

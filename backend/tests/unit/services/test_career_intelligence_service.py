@@ -33,18 +33,18 @@ def mock_ontology_cache():
                 'career_levels': {
                     'IC2': {
                         'required_skills': [
-                            {'to_name': 'Product Discovery', 'to_key': 'SK901'},
-                            {'to_name': 'User Research', 'to_key': 'SK902'},
-                            {'to_name': 'Roadmapping', 'to_key': 'SK903'},
-                            {'to_name': 'Product Strategy', 'to_key': 'SK904'},
-                            {'to_name': 'Prioritization Frameworks', 'to_key': 'SK905'},
-                            {'to_name': 'Stakeholder Management', 'to_key': 'SK906'},
-                            {'to_name': 'Data Analysis', 'to_key': 'SK907'}
+                            {'to_name': 'Product Discovery', 'to_key': 'product_discovery'},
+                            {'to_name': 'User Research', 'to_key': 'user_research'},
+                            {'to_name': 'Roadmapping', 'to_key': 'roadmapping'},
+                            {'to_name': 'Product Strategy', 'to_key': 'product_strategy'},
+                            {'to_name': 'Prioritization Frameworks', 'to_key': 'prioritization_frameworks'},
+                            {'to_name': 'Stakeholder Management', 'to_key': 'stakeholder_management'},
+                            {'to_name': 'Data Analysis', 'to_key': 'data_analysis'}
                         ],
                         'preferred_skills': [
-                            {'to_name': 'A/B Testing', 'to_key': 'SK908'},
-                            {'to_name': 'UX Design', 'to_key': 'SK909'},
-                            {'to_name': 'SQL', 'to_key': 'SK100'}
+                            {'to_name': 'A/B Testing', 'to_key': 'a_b_testing'},
+                            {'to_name': 'UX Design', 'to_key': 'ux_design'},
+                            {'to_name': 'SQL', 'to_key': 'sql'}
                         ]
                     }
                 }

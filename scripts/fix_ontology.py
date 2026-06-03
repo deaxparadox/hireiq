@@ -599,40 +599,32 @@ def task7_fix_skill_synonyms():
                         return skill
         return None
 
-    # Fix 1: Remove "NoSQL" from SQL (SK015) synonyms
-    sql_skill, sql_path = find_skill(skills, "SK015")
+    # Fix 1: Remove "NoSQL" from SQL synonyms
+    sql_skill, sql_path = find_skill(skills, "sql")
     if sql_skill:
         syns = sql_skill.get("synonyms", [])
         new_syns = [s for s in syns if s.lower() != "nosql"]
         if len(new_syns) < len(syns):
             sql_skill["synonyms"] = new_syns
             fixes += 1
-            print("  Removed 'NoSQL' from SQL (SK015) synonyms")
+            print("  Removed 'NoSQL' from SQL synonyms")
 
-    # Fix 2: Remove "C" and "C language" from C++ (SK007) synonyms
-    cpp_skill, cpp_path = find_skill(skills, "SK007")
+    # Fix 2: Remove "C" and "C language" from C++ synonyms
+    cpp_skill, cpp_path = find_skill(skills, "c_plus_plus")
     if cpp_skill:
         syns = cpp_skill.get("synonyms", [])
         new_syns = [s for s in syns if s.lower() not in ("c", "c language")]
         if len(new_syns) < len(syns):
             cpp_skill["synonyms"] = new_syns
             fixes += 1
-            print("  Removed 'C'/'C language' from C++ (SK007) synonyms")
+            print("  Removed 'C'/'C language' from C++ synonyms")
 
     # Create separate "C" skill if it doesn't exist
     c_skill = find_skill_by_name(skills, "C")
     if not c_skill:
         # Find max numeric ID
-        max_n = 0
-        for cat_val in skills.get("categories", {}).values():
-            for sub_val in cat_val.get("subcategories", {}).values():
-                for skill in sub_val.get("skills", []):
-                    sid = skill.get("id", "")
-                    if sid.startswith("SK") and sid[2:].isdigit():
-                        max_n = max(max_n, int(sid[2:]))
-
         new_c_skill = {
-            "id": f"SK{max_n + 1:04d}",
+            "id": "c",
             "name": "C",
             "type": "technical",
             "synonyms": ["C language", "C programming", "ANSI C"],
@@ -647,15 +639,15 @@ def task7_fix_skill_synonyms():
             fixes += 1
             print(f"  Created 'C' skill entry ({new_c_skill['id']})")
 
-    # Fix 3: Remove "pandas" from Python (SK001) synonyms
-    py_skill, py_path = find_skill(skills, "SK001")
+    # Fix 3: Remove "pandas" from Python synonyms
+    py_skill, py_path = find_skill(skills, "python")
     if py_skill:
         syns = py_skill.get("synonyms", [])
         new_syns = [s for s in syns if s.lower() != "pandas"]
         if len(new_syns) < len(syns):
             py_skill["synonyms"] = new_syns
             fixes += 1
-            print("  Removed 'pandas' from Python (SK001) synonyms")
+            print("  Removed 'pandas' from Python synonyms")
 
     # Ensure pandas exists as its own skill
     pandas_skill = find_skill_by_name(skills, "pandas")

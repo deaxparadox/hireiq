@@ -82,7 +82,7 @@ No mapping file defines its own schema.
 |---------|------------|---------|
 | **Taxonomy** | Nouns - things that exist | "Software Engineer", "Finance Industry", "Python" |
 | **Mapping** | Edges - connections between things | "Software Engineer → Information Industry" |
-| **Key** | Stable identifier for traversal | `software_developer`, `information`, `SK001` |
+| **Key** | Stable identifier for traversal | `software_developer`, `information`, `python` |
 | **Name** | Human-readable label for UI | "Software Developers", "Information Technology" |
 
 ---

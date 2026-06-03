@@ -108,24 +108,45 @@ def clean_skill_name(name: str) -> str:
     return name
 
 
+def _make_slug(name: str) -> str:
+    """Convert a skill name to a deterministic slug key."""
+    import re as _re
+    s = name.strip()
+    s = s.replace("C++", "c_plus_plus").replace("c++", "c_plus_plus")
+    s = s.replace("C#", "c_sharp").replace("c#", "c_sharp")
+    s = s.replace(".NET", "dot_net").replace(".net", "dot_net")
+    s = s.lower()
+    s = _re.sub(r'\.js\b', '_js', s)
+    s = _re.sub(r'\.ts\b', '_ts', s)
+    s = _re.sub(r'\.py\b', '_py', s)
+    s = s.replace('.', '_')
+    s = _re.sub(r'[\s\-/\\&]+', '_', s)
+    s = _re.sub(r'[^a-z0-9_]', '', s)
+    s = _re.sub(r'_+', '_', s)
+    s = s.strip('_')
+    return s or "unnamed_skill"
+
+
 def build_skill_entries(skills_data: Dict[str, Any], start_key: int = 9000) -> Tuple[List[Dict], List[Dict]]:
     """Convert Gemini output to the file's skill entry format."""
     required = []
     for i, s in enumerate(skills_data.get("required_skills", [])):
+        name = clean_skill_name(s["name"])
         required.append({
             "min_proficiency": "intermediate" if s.get("importance") == "critical" else "basic",
             "importance": s.get("importance", "high"),
-            "to_name": clean_skill_name(s["name"]),
-            "to_key": f"SK{start_key + i:04d}",
+            "to_name": name,
+            "to_key": _make_slug(name),
         })
 
     preferred = []
     for i, s in enumerate(skills_data.get("preferred_skills", [])):
+        name = clean_skill_name(s["name"])
         preferred.append({
             "min_proficiency": "basic",
             "importance": s.get("importance", "medium"),
-            "to_name": clean_skill_name(s["name"]),
-            "to_key": f"SK{start_key + len(required) + i:04d}",
+            "to_name": name,
+            "to_key": _make_slug(name),
         })
 
     return required, preferred

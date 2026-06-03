@@ -59,9 +59,8 @@ class GraphInsightsService:
     def __init__(self) -> None:
         self._kg: Optional[KnowledgeGraph] = None
         # Reverse index: normalized canonical_name -> list of node_ids
-        # Maps to a list because 94 skill names collide (e.g. "docker" ->
-        # [SK051, SK310] with different profession edges). We return all
-        # matches so no edges are silently dropped.
+        # Maps to a list because some skill names may resolve to multiple
+        # graph nodes. We return all matches so no edges are silently dropped.
         self._skill_name_to_ids: Optional[Dict[str, List[str]]] = None
 
     def _get_kg(self) -> KnowledgeGraph:
@@ -75,10 +74,10 @@ class GraphInsightsService:
 
         Indexes BOTH canonical names from KG nodes AND synonyms from skills.json.
         This lets users type informal names like "statistics", "node_js", "linux"
-        and still resolve to the correct graph nodes (SK101, SK024, SK420).
+        and still resolve to the correct graph nodes.
 
-        Maps to a list because some names collide across different skill codes
-        (e.g. "docker" -> [SK051, SK310]). Returning all ensures no edges are lost.
+        Maps to a list because some names may collide across nodes.
+        Returning all ensures no edges are lost.
         """
         if self._skill_name_to_ids is None:
             kg = self._get_kg()
@@ -130,7 +129,7 @@ class GraphInsightsService:
 
         Tries direct node lookup first (skill:{key}), then falls back
         to the name+synonym index. Returns ALL matching node_ids for
-        colliding names (e.g. "docker" resolves to both SK051 and SK310).
+        colliding names (e.g. "docker" may resolve to multiple graph nodes).
 
         Returns list of valid, deduplicated skill node_ids.
         """
@@ -238,9 +237,9 @@ class GraphInsightsService:
             }
 
         # Compute gap: exact node ID match first, then name-prefix for compound skills.
-        # The KG has compound skills like "Team Leadership & Coaching" (SK5530)
+        # The KG has compound skills like "Team Leadership & Coaching"
         # while users report simpler terms like "Team Leadership" which resolve to
-        # a different node (SK6599). Prefix matching bridges this gap.
+        # a different node. Prefix matching bridges this gap.
         matched = user_skill_node_ids & set(required.keys())
 
         if len(matched) < len(required):

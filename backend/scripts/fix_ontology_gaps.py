@@ -633,108 +633,108 @@ class OntologyGapFixer:
             "chef": {
                 "IC1": {
                     "required_skills": [
-                        {"skill_name": "Food Safety", "to_key": "SK_DOM_FOOD_001", "importance": "critical"},
-                        {"skill_name": "Culinary Arts", "to_key": "SK_DOM_FOOD_002", "importance": "critical"},
-                        {"skill_name": "Time Management", "to_key": "SK_SOFT_031", "importance": "high"},
+                        {"skill_name": "Food Safety", "to_key": "food_safety", "importance": "critical"},
+                        {"skill_name": "Culinary Arts", "to_key": "culinary_arts", "importance": "critical"},
+                        {"skill_name": "Time Management", "to_key": "decision_making", "importance": "high"},
                     ],
                     "preferred_skills": [
-                        {"skill_name": "Menu Planning", "to_key": "SK_DOM_FOOD_003", "importance": "medium"},
-                        {"skill_name": "Inventory Management", "to_key": "SK_BUS_015", "importance": "medium"},
+                        {"skill_name": "Menu Planning", "to_key": "menu_planning", "importance": "medium"},
+                        {"skill_name": "Inventory Management", "to_key": "inventory_management", "importance": "medium"},
                     ],
                 },
                 "IC2": {
                     "required_skills": [
-                        {"skill_name": "Kitchen Management", "to_key": "SK_DOM_FOOD_004", "importance": "critical"},
-                        {"skill_name": "Leadership", "to_key": "SK_SOFT_001", "importance": "high"},
-                        {"skill_name": "Cost Control", "to_key": "SK_FIN_010", "importance": "high"},
+                        {"skill_name": "Kitchen Management", "to_key": "kitchen_management", "importance": "critical"},
+                        {"skill_name": "Leadership", "to_key": "emotional_intelligence", "importance": "high"},
+                        {"skill_name": "Cost Control", "to_key": "cost_control", "importance": "high"},
                     ],
                 },
             },
             "hotel_manager": {
                 "IC2": {
                     "required_skills": [
-                        {"skill_name": "Hospitality Management", "to_key": "SK_DOM_HOSP_001", "importance": "critical"},
-                        {"skill_name": "Customer Service", "to_key": "SK_SOFT_010", "importance": "critical"},
-                        {"skill_name": "Revenue Management", "to_key": "SK_FIN_015", "importance": "high"},
-                        {"skill_name": "Staff Management", "to_key": "SK_HR_001", "importance": "high"},
+                        {"skill_name": "Hospitality Management", "to_key": "hospitality_management", "importance": "critical"},
+                        {"skill_name": "Customer Service", "to_key": "negotiation", "importance": "critical"},
+                        {"skill_name": "Revenue Management", "to_key": "revenue_management", "importance": "high"},
+                        {"skill_name": "Staff Management", "to_key": "staff_management", "importance": "high"},
                     ],
                     "preferred_skills": [
-                        {"skill_name": "Property Management Systems", "to_key": "SK_TOOL_HOSP_001", "importance": "medium"},
-                        {"skill_name": "Marketing", "to_key": "SK_MKT_001", "importance": "medium"},
+                        {"skill_name": "Property Management Systems", "to_key": "property_management_systems", "importance": "medium"},
+                        {"skill_name": "Marketing", "to_key": "marketing", "importance": "medium"},
                     ],
                 },
             },
             "logistics_manager": {
                 "IC2": {
                     "required_skills": [
-                        {"skill_name": "Supply Chain Management", "to_key": "SK_DOM_LOG_001", "importance": "critical"},
-                        {"skill_name": "Inventory Management", "to_key": "SK_BUS_015", "importance": "critical"},
-                        {"skill_name": "Data Analysis", "to_key": "SK_DATA_001", "importance": "high"},
-                        {"skill_name": "ERP Systems", "to_key": "SK_TOOL_ERP_001", "importance": "high"},
+                        {"skill_name": "Supply Chain Management", "to_key": "supply_chain_management", "importance": "critical"},
+                        {"skill_name": "Inventory Management", "to_key": "inventory_management", "importance": "critical"},
+                        {"skill_name": "Data Analysis", "to_key": "data_analysis", "importance": "high"},
+                        {"skill_name": "ERP Systems", "to_key": "erp_systems", "importance": "high"},
                     ],
                     "preferred_skills": [
-                        {"skill_name": "Lean Six Sigma", "to_key": "SK_CERT_LSS", "importance": "medium"},
-                        {"skill_name": "Negotiation", "to_key": "SK_SOFT_025", "importance": "medium"},
+                        {"skill_name": "Lean Six Sigma", "to_key": "lean_six_sigma", "importance": "medium"},
+                        {"skill_name": "Negotiation", "to_key": "negotiation", "importance": "medium"},
                     ],
                 },
             },
             "retail_store_manager": {
                 "IC2": {
                     "required_skills": [
-                        {"skill_name": "Retail Operations", "to_key": "SK_DOM_RET_001", "importance": "critical"},
-                        {"skill_name": "Sales Management", "to_key": "SK_SALES_001", "importance": "critical"},
-                        {"skill_name": "Customer Service", "to_key": "SK_SOFT_010", "importance": "critical"},
-                        {"skill_name": "Inventory Management", "to_key": "SK_BUS_015", "importance": "high"},
+                        {"skill_name": "Retail Operations", "to_key": "retail_operations", "importance": "critical"},
+                        {"skill_name": "Sales Management", "to_key": "sales_management", "importance": "critical"},
+                        {"skill_name": "Customer Service", "to_key": "negotiation", "importance": "critical"},
+                        {"skill_name": "Inventory Management", "to_key": "inventory_management", "importance": "high"},
                     ],
                     "preferred_skills": [
-                        {"skill_name": "Visual Merchandising", "to_key": "SK_DOM_RET_002", "importance": "medium"},
-                        {"skill_name": "POS Systems", "to_key": "SK_TOOL_RET_001", "importance": "medium"},
+                        {"skill_name": "Visual Merchandising", "to_key": "visual_merchandising", "importance": "medium"},
+                        {"skill_name": "POS Systems", "to_key": "pos_systems", "importance": "medium"},
                     ],
                 },
             },
             "journalist": {
                 "IC1": {
                     "required_skills": [
-                        {"skill_name": "Writing", "to_key": "SK_SOFT_040", "importance": "critical"},
-                        {"skill_name": "Research", "to_key": "SK_SOFT_041", "importance": "critical"},
-                        {"skill_name": "Interviewing", "to_key": "SK_DOM_MEDIA_001", "importance": "high"},
+                        {"skill_name": "Writing", "to_key": "time_management", "importance": "critical"},
+                        {"skill_name": "Research", "to_key": "prioritization", "importance": "critical"},
+                        {"skill_name": "Interviewing", "to_key": "interviewing", "importance": "high"},
                     ],
                     "preferred_skills": [
-                        {"skill_name": "Digital Media", "to_key": "SK_DOM_MEDIA_002", "importance": "medium"},
-                        {"skill_name": "Social Media", "to_key": "SK_MKT_005", "importance": "medium"},
+                        {"skill_name": "Digital Media", "to_key": "digital_media", "importance": "medium"},
+                        {"skill_name": "Social Media", "to_key": "social_media", "importance": "medium"},
                     ],
                 },
                 "IC2": {
                     "required_skills": [
-                        {"skill_name": "Investigative Journalism", "to_key": "SK_DOM_MEDIA_003", "importance": "critical"},
-                        {"skill_name": "Editorial Judgment", "to_key": "SK_DOM_MEDIA_004", "importance": "high"},
+                        {"skill_name": "Investigative Journalism", "to_key": "investigative_journalism", "importance": "critical"},
+                        {"skill_name": "Editorial Judgment", "to_key": "editorial_judgment", "importance": "high"},
                     ],
                 },
             },
             "photographer": {
                 "IC1": {
                     "required_skills": [
-                        {"skill_name": "Photography", "to_key": "SK_DOM_PHOTO_001", "importance": "critical"},
-                        {"skill_name": "Adobe Photoshop", "to_key": "SK_TOOL_ADOBE_001", "importance": "high"},
-                        {"skill_name": "Adobe Lightroom", "to_key": "SK_TOOL_ADOBE_002", "importance": "high"},
+                        {"skill_name": "Photography", "to_key": "photography", "importance": "critical"},
+                        {"skill_name": "Adobe Photoshop", "to_key": "adobe_photoshop", "importance": "high"},
+                        {"skill_name": "Adobe Lightroom", "to_key": "adobe_lightroom", "importance": "high"},
                     ],
                     "preferred_skills": [
-                        {"skill_name": "Lighting", "to_key": "SK_DOM_PHOTO_002", "importance": "medium"},
-                        {"skill_name": "Composition", "to_key": "SK_DOM_PHOTO_003", "importance": "medium"},
+                        {"skill_name": "Lighting", "to_key": "lighting", "importance": "medium"},
+                        {"skill_name": "Composition", "to_key": "composition", "importance": "medium"},
                     ],
                 },
             },
             "farm_manager": {
                 "IC2": {
                     "required_skills": [
-                        {"skill_name": "Agricultural Management", "to_key": "SK_DOM_AGR_001", "importance": "critical"},
-                        {"skill_name": "Crop Science", "to_key": "SK_DOM_AGR_002", "importance": "high"},
-                        {"skill_name": "Equipment Operation", "to_key": "SK_DOM_AGR_003", "importance": "high"},
-                        {"skill_name": "Financial Management", "to_key": "SK_FIN_001", "importance": "high"},
+                        {"skill_name": "Agricultural Management", "to_key": "agricultural_management", "importance": "critical"},
+                        {"skill_name": "Crop Science", "to_key": "crop_science", "importance": "high"},
+                        {"skill_name": "Equipment Operation", "to_key": "equipment_operation", "importance": "high"},
+                        {"skill_name": "Financial Management", "to_key": "financial_management", "importance": "high"},
                     ],
                     "preferred_skills": [
-                        {"skill_name": "Precision Agriculture", "to_key": "SK_DOM_AGR_004", "importance": "medium"},
-                        {"skill_name": "Sustainability", "to_key": "SK_DOM_AGR_005", "importance": "medium"},
+                        {"skill_name": "Precision Agriculture", "to_key": "precision_agriculture", "importance": "medium"},
+                        {"skill_name": "Sustainability", "to_key": "sustainability", "importance": "medium"},
                     ],
                 },
             },

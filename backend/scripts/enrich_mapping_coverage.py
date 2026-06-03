@@ -88,7 +88,7 @@ def build_text_signatures(cache) -> Dict[str, Dict[str, str]]:
             "profession": { "software_engineer": "Software Engineer | ...", ... },
             "industry":   { "information": "Information | ...", ... },
             "education":  { "computer_science": "Computer Science | ...", ... },
-            "skill":      { "SK001": "Python | ...", ... },
+            "skill":      { "python": "Python | ...", ... },
         }
     """
     sigs: Dict[str, Dict[str, str]] = {

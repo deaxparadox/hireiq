@@ -44,6 +44,23 @@ def clean_skill_name(name):
     return name.rstrip(":").strip()
 
 
+def _make_slug(name: str) -> str:
+    s = name.strip()
+    s = s.replace("C++", "c_plus_plus").replace("c++", "c_plus_plus")
+    s = s.replace("C#", "c_sharp").replace("c#", "c_sharp")
+    s = s.replace(".NET", "dot_net").replace(".net", "dot_net")
+    s = s.lower()
+    s = re.sub(r'\.js\b', '_js', s)
+    s = re.sub(r'\.ts\b', '_ts', s)
+    s = re.sub(r'\.py\b', '_py', s)
+    s = s.replace('.', '_')
+    s = re.sub(r'[\s\-/\\&]+', '_', s)
+    s = re.sub(r'[^a-z0-9_]', '', s)
+    s = re.sub(r'_+', '_', s)
+    s = s.strip('_')
+    return s or "unnamed_skill"
+
+
 def call_gemini(canonical_name):
     prompt = PROMPT_TEMPLATE.format(canonical_name=canonical_name)
     response = _model.generate_content(prompt)
@@ -82,19 +99,21 @@ def main():
             skills_data = call_gemini(canonical_name)
             required = []
             for j, s in enumerate(skills_data.get("required_skills", [])):
+                name = clean_skill_name(s["name"])
                 required.append({
                     "min_proficiency": "intermediate" if s.get("importance") == "critical" else "basic",
                     "importance": s.get("importance", "high"),
-                    "to_name": clean_skill_name(s["name"]),
-                    "to_key": f"SK{9000 + j:04d}",
+                    "to_name": name,
+                    "to_key": _make_slug(name),
                 })
             preferred = []
             for j, s in enumerate(skills_data.get("preferred_skills", [])):
+                name = clean_skill_name(s["name"])
                 preferred.append({
                     "min_proficiency": "basic",
                     "importance": s.get("importance", "medium"),
-                    "to_name": clean_skill_name(s["name"]),
-                    "to_key": f"SK{9000 + len(required) + j:04d}",
+                    "to_name": name,
+                    "to_key": _make_slug(name),
                 })
             entry["career_levels"]["IC2"]["required_skills"] = required
             entry["career_levels"]["IC2"]["preferred_skills"] = preferred
