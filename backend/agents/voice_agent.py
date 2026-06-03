@@ -36,7 +36,7 @@ load_dotenv(_project_root / ".env")
 
 from livekit import agents, rtc
 from livekit.agents import AgentServer, AgentSession, room_io
-from livekit.plugins import openai, deepgram, cartesia, noise_cancellation, silero
+from livekit.plugins import openai, deepgram, cartesia, noise_cancellation, silero, turn_detector
 
 from config.settings import settings
 from agents.conversation_state import ConversationState, FIELD_DISPLAY_NAMES
@@ -68,7 +68,7 @@ CARTESIA_TTS_MODEL = os.getenv("AKIRA_CARTESIA_MODEL", "sonic-3")
 CARTESIA_VOICE_ID = os.getenv("AKIRA_CARTESIA_VOICE_ID", "f786b574-daa5-4673-aa0c-cbe3e8534c02")
 # TTS speed for sonic-3: float where 0.0 = normal, -1.0 = slowest, 1.0 = fastest
 # Good values to try: -0.3 (slightly slow/warm), 0.0 (normal), 0.3 (brisk)
-CARTESIA_TTS_SPEED = float(os.getenv("AKIRA_TTS_SPEED", "0.6"))
+CARTESIA_TTS_SPEED = float(os.getenv("AKIRA_TTS_SPEED", "0.8"))
 
 # VAD tuning -- previous defaults (0.5 / 300 / 500) were too sensitive.
 # Live testing showed VAD triggering on ambient noise, cutting Akira off
@@ -637,8 +637,19 @@ async def my_agent(ctx: agents.JobContext) -> None:
                 voice=CARTESIA_VOICE_ID,
                 language="en",
                 speed=CARTESIA_TTS_SPEED,
-                emotion=["curious", "Enthusiastic", 'Curious', 'Excited', 'Happy', "Disappointed", "Joking/Comedic", "Surprised"] 
+                emotion=["curious", "Enthusiastic", 'Curious', 'Excited', 'Happy', "Disappointed", "Joking/Comedic", "Surprised"]
             ),
+            turn_handling={
+                "turn_detection": turn_detector.english.EnglishModel(),
+                "interruption": {
+                    "mode": "adaptive",
+                    "min_duration": 0.2,
+                    "false_interruption_timeout": 0.8
+                },
+                "endpointing": {
+                    "min_delay": 0.5,
+                },
+            },
         )
 
         # 6. Wire up transcript events

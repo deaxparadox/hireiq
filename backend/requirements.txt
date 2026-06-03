@@ -110,6 +110,7 @@ livekit-plugins-openai
 livekit-plugins-deepgram
 livekit-plugins-cartesia
 livekit-plugins-noise-cancellation
+livekit-plugins-turn-detector==1.5.11
 
 # Redis (optional — distributed cache and token blacklist; graceful fallback if absent)
 redis>=5.0.0
