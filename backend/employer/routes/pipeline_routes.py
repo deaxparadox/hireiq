@@ -28,7 +28,6 @@ class PipelineEntry(BaseModel):
     org_id: str
     role_id: str
     candidate_hash: str
-    candidate_id: Optional[str] = None
     stage: str
     moved_at: Optional[str] = None
     notes: Optional[str] = None
@@ -42,7 +41,6 @@ class MoveStageRequest(BaseModel):
 class AddToPipelineRequest(BaseModel):
     role_id: str
     candidate_hash: str
-    candidate_id: Optional[str] = None
     stage: str = "INTERESTED"
 
 
@@ -105,7 +103,6 @@ async def add_to_pipeline(
             "org_id": org.id,
             "role_id": body.role_id,
             "candidate_hash": body.candidate_hash,
-            "candidate_id": body.candidate_id,
             "stage": body.stage,
             "moved_by": user.id,
             "moved_at": now,
