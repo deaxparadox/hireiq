@@ -627,41 +627,37 @@ def _create_edu_profession_edges(
             skipped += 1
             continue
 
-        pathways = edu_data.get("pathways", {})
-        for _pw_key, pw_data in pathways.items():
-            if not isinstance(pw_data, dict):
+        for prof in edu_data.get("professions", []):
+            if not isinstance(prof, dict):
                 continue
-            for prof in pw_data.get("professions", []):
-                if not isinstance(prof, dict):
-                    continue
-                prof_key = prof.get("to_key", "")
-                dst = _resolve_profession_node(graph, prof_key)
-                if dst is None:
-                    skipped += 1
-                    continue
+            prof_key = prof.get("to_key", "")
+            dst = _resolve_profession_node(graph, prof_key)
+            if dst is None:
+                skipped += 1
+                continue
 
-                weight = _clamp(float(prof.get("confidence", 0.5)))
+            weight = _clamp(float(prof.get("confidence", 0.5)))
 
-                # Forward: education -> profession
-                graph.add_edge(Edge(
-                    src=src, dst=dst,
-                    edge_type=EdgeType.EDU_PROFESSION,
-                    weight=weight,
-                    attrs={
-                        "pathway_type": prof.get("pathway_type", ""),
-                        "entry_level": prof.get("entry_level", ""),
-                    },
-                ))
+            # Forward: education -> profession
+            graph.add_edge(Edge(
+                src=src, dst=dst,
+                edge_type=EdgeType.EDU_PROFESSION,
+                weight=weight,
+                attrs={
+                    "pathway_type": prof.get("pathway_type", ""),
+                    "entry_level": prof.get("entry_level", ""),
+                },
+            ))
 
-                # Reverse: profession -> education
-                graph.add_edge(Edge(
-                    src=dst, dst=src,
-                    edge_type=EdgeType.PROFESSION_EDU,
-                    weight=weight,
-                    attrs={
-                        "pathway_type": prof.get("pathway_type", ""),
-                    },
-                ))
+            # Reverse: profession -> education
+            graph.add_edge(Edge(
+                src=dst, dst=src,
+                edge_type=EdgeType.PROFESSION_EDU,
+                weight=weight,
+                attrs={
+                    "pathway_type": prof.get("pathway_type", ""),
+                },
+            ))
 
     return skipped
 
@@ -815,36 +811,32 @@ def _create_edu_industry_edges(
             skipped += 1
             continue
 
-        pathways = edu_data.get("industry_pathways", {})
-        for _pw_key, pw_data in pathways.items():
-            if not isinstance(pw_data, dict):
+        for ind in edu_data.get("industries", []):
+            if not isinstance(ind, dict):
                 continue
-            for ind in pw_data.get("industries", []):
-                if not isinstance(ind, dict):
-                    continue
-                ind_key = ind.get("to_key", "")
-                dst = f"industry:{ind_key}"
-                if not graph.has_node(dst):
-                    skipped += 1
-                    continue
+            ind_key = ind.get("to_key", "")
+            dst = f"industry:{ind_key}"
+            if not graph.has_node(dst):
+                skipped += 1
+                continue
 
-                weight = _clamp(float(ind.get("relevance", 0.5)))
+            weight = _clamp(float(ind.get("relevance", 0.5)))
 
-                # Forward: education -> industry
-                graph.add_edge(Edge(
-                    src=src, dst=dst,
-                    edge_type=EdgeType.EDU_INDUSTRY,
-                    weight=weight,
-                    attrs={},
-                ))
+            # Forward: education -> industry
+            graph.add_edge(Edge(
+                src=src, dst=dst,
+                edge_type=EdgeType.EDU_INDUSTRY,
+                weight=weight,
+                attrs={},
+            ))
 
-                # Reverse: industry -> education
-                graph.add_edge(Edge(
-                    src=dst, dst=src,
-                    edge_type=EdgeType.INDUSTRY_EDU,
-                    weight=weight,
-                    attrs={},
-                ))
+            # Reverse: industry -> education
+            graph.add_edge(Edge(
+                src=dst, dst=src,
+                edge_type=EdgeType.INDUSTRY_EDU,
+                weight=weight,
+                attrs={},
+            ))
 
     return skipped
 

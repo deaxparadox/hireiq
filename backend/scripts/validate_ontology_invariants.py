@@ -352,14 +352,7 @@ class OntologyValidator:
         missing_weight = 0
 
         for edu_key, edu_data in mappings.items():
-            for pathway_key, pathway_data in edu_data.get("pathways", {}).items():
-                profs = []
-                if isinstance(pathway_data, dict):
-                    profs = pathway_data.get("professions", [])
-                elif isinstance(pathway_data, list):
-                    profs = pathway_data
-
-                for edge in profs:
+            for edge in edu_data.get("professions", []):
                     edge_count += 1
 
                     if isinstance(edge, dict):
@@ -396,9 +389,9 @@ class OntologyValidator:
         edge_count = 0
 
         for edu_key, edu_data in mappings.items():
-            for pathway_key, pathway_data in edu_data.get("industry_pathways", {}).items():
-                if isinstance(pathway_data, list):
-                    edge_count += len(pathway_data)
+            for ind in edu_data.get("industries", []):
+                if isinstance(ind, dict):
+                    edge_count += 1
 
         self.result.edge_counts["education_to_industries"] = edge_count
         print(f"  education_to_industries.json: {edge_count} edges")

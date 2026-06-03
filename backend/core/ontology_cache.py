@@ -778,46 +778,38 @@ class OntologyCache:
                 continue
 
             edu_name = edu_data.get("canonical_name", edu_key.replace("_", " ").title())
-            pathways = edu_data.get("pathways", {})
-
             if edu_key not in e2p_index:
                 e2p_index[edu_key] = []
 
-            for pathway_key, pathway_data in pathways.items():
-                if not isinstance(pathway_data, dict):
+            for prof in edu_data.get("professions", []):
+                if not isinstance(prof, dict):
                     continue
 
-                pathway_name = pathway_data.get("canonical_name", pathway_key.replace("_", " ").title())
-                professions = pathway_data.get("professions", [])
+                prof_key = prof.get("to_key")
+                if not prof_key:
+                    continue
 
-                for prof in professions:
-                    if not isinstance(prof, dict):
-                        continue
+                prof_name = prof.get("to_name", prof_key.replace("_", " ").title())
+                confidence = prof.get("confidence", 0.5)
+                pathway_type = prof.get("pathway_type", "direct")
+                entry_level = prof.get("entry_level", "bachelor")
+                pathway_name = prof.get("pathway_name", "")
 
-                    prof_key = prof.get("to_key")
-                    if not prof_key:
-                        continue
+                # Add to E→P index
+                e2p_entry = {
+                    "profession_key": prof_key,
+                    "profession_name": prof_name,
+                    "confidence": confidence,
+                    "pathway_type": pathway_type,
+                    "entry_level": entry_level,
+                    "pathway_name": pathway_name
+                }
 
-                    prof_name = prof.get("to_name", prof_key.replace("_", " ").title())
-                    confidence = prof.get("confidence", 0.5)
-                    pathway_type = prof.get("pathway_type", "direct")
-                    entry_level = prof.get("entry_level", "bachelor")
-
-                    # Add to E→P index
-                    e2p_entry = {
-                        "profession_key": prof_key,
-                        "profession_name": prof_name,
-                        "confidence": confidence,
-                        "pathway_type": pathway_type,
-                        "entry_level": entry_level,
-                        "pathway_name": pathway_name
-                    }
-
-                    # Avoid duplicates in E→P
-                    existing_prof_keys = {p["profession_key"] for p in e2p_index[edu_key]}
-                    if prof_key not in existing_prof_keys:
-                        e2p_index[edu_key].append(e2p_entry)
-                        professions_indexed += 1
+                # Avoid duplicates in E→P
+                existing_prof_keys = {p["profession_key"] for p in e2p_index[edu_key]}
+                if prof_key not in existing_prof_keys:
+                    e2p_index[edu_key].append(e2p_entry)
+                    professions_indexed += 1
 
                     # Build reverse P→E index
                     if prof_key not in p2e_index:
@@ -892,46 +884,38 @@ class OntologyCache:
                 continue
 
             edu_name = edu_data.get("canonical_name", edu_key.replace("_", " ").title())
-            industry_pathways = edu_data.get("industry_pathways", {})
-
             if edu_key not in e2i_index:
                 e2i_index[edu_key] = []
 
-            for pathway_key, pathway_data in industry_pathways.items():
-                if not isinstance(pathway_data, dict):
+            for ind in edu_data.get("industries", []):
+                if not isinstance(ind, dict):
                     continue
 
-                category_name = pathway_data.get("category_name", pathway_key.replace("_", " ").title())
-                industries = pathway_data.get("industries", [])
+                ind_key = ind.get("to_key")
+                if not ind_key:
+                    continue
 
-                for ind in industries:
-                    if not isinstance(ind, dict):
-                        continue
+                ind_name = ind.get("to_name", ind_key.replace("_", " ").title())
+                relevance = ind.get("relevance", 0.5)
+                entry_level = ind.get("entry_level", "bachelor")
+                typical_roles = ind.get("typical_roles", [])
+                category_name = ind.get("category_name", "")
 
-                    ind_key = ind.get("to_key")
-                    if not ind_key:
-                        continue
+                # Add to E→I index
+                e2i_entry = {
+                    "industry_key": ind_key,
+                    "industry_name": ind_name,
+                    "relevance": relevance,
+                    "entry_level": entry_level,
+                    "typical_roles": typical_roles[:5],  # Limit roles for display
+                    "category_name": category_name
+                }
 
-                    ind_name = ind.get("to_name", ind_key.replace("_", " ").title())
-                    relevance = ind.get("relevance", 0.5)
-                    entry_level = ind.get("entry_level", "bachelor")
-                    typical_roles = ind.get("typical_roles", [])
-
-                    # Add to E→I index
-                    e2i_entry = {
-                        "industry_key": ind_key,
-                        "industry_name": ind_name,
-                        "relevance": relevance,
-                        "entry_level": entry_level,
-                        "typical_roles": typical_roles[:5],  # Limit roles for display
-                        "category_name": category_name
-                    }
-
-                    # Avoid duplicates in E→I
-                    existing_ind_keys = {i["industry_key"] for i in e2i_index[edu_key]}
-                    if ind_key not in existing_ind_keys:
-                        e2i_index[edu_key].append(e2i_entry)
-                        industries_indexed += 1
+                # Avoid duplicates in E→I
+                existing_ind_keys = {i["industry_key"] for i in e2i_index[edu_key]}
+                if ind_key not in existing_ind_keys:
+                    e2i_index[edu_key].append(e2i_entry)
+                    industries_indexed += 1
 
                     # Build reverse I→E index
                     if ind_key not in i2e_index:
@@ -3163,8 +3147,8 @@ class OntologyCache:
         Data paths (verified 2026-05-08):
         - industry_to_professions.json: mappings[key].professions[] (flat list, profession_key/canonical_name)
         - profession_to_industries.json: mappings[key].industry_distribution.{tier}[] (to_key/to_name)
-        - education_to_professions.json: mappings[key].pathways.{cat}.professions[] (to_key/to_name)
-        - education_to_industries.json: mappings[key].industry_pathways.{cat}.industries[] (to_key/to_name)
+        - education_to_professions.json: mappings[key].professions[] (to_key/to_name, flat)
+        - education_to_industries.json: mappings[key].industries[] (to_key/to_name, flat)
 
         Args:
             term: The term to look up
@@ -3230,52 +3214,42 @@ class OntologyCache:
                             })
 
         # Education → Profession relationships
-        # Path: education_to_profession['mappings'][key]['pathways'][category]['professions']
+        # Path: education_to_profession['mappings'][key]['professions']
         if entry_type == 'education':
             mappings = self.education_to_profession.get('mappings', {})
             mapping = mappings.get(key)
             if mapping:
-                pathways = mapping.get('pathways', {})
-                for pathway_key, pathway_data in pathways.items():
-                    if not isinstance(pathway_data, dict):
-                        continue
-                    professions = pathway_data.get('professions', [])
-                    for prof in professions:
-                        if isinstance(prof, dict):
-                            relationships.append({
-                                'type': 'LEADS_TO_PROFESSION',
-                                'target': prof.get('to_name', prof.get('profession', '')),
-                                'target_key': prof.get('to_key', ''),
-                                'weight': prof.get('confidence', 0.8),
-                                'pathway_type': prof.get('pathway_type', 'direct'),
-                                'entry_level': prof.get('entry_level', 'unknown'),
-                                'category': pathway_data.get('canonical_name', pathway_key),
-                                'source': 'education_to_professions.json'
-                            })
+                for prof in mapping.get('professions', []):
+                    if isinstance(prof, dict):
+                        relationships.append({
+                            'type': 'LEADS_TO_PROFESSION',
+                            'target': prof.get('to_name', prof.get('profession', '')),
+                            'target_key': prof.get('to_key', ''),
+                            'weight': prof.get('confidence', 0.8),
+                            'pathway_type': prof.get('pathway_type', 'direct'),
+                            'entry_level': prof.get('entry_level', 'unknown'),
+                            'category': prof.get('pathway_name', ''),
+                            'source': 'education_to_professions.json'
+                        })
 
         # Education → Industry relationships
-        # Path: education_to_industry['mappings'][key]['industry_pathways'][category]['industries']
+        # Path: education_to_industry['mappings'][key]['industries']
         if entry_type == 'education':
             mappings = self.education_to_industry.get('mappings', {})
             mapping = mappings.get(key)
             if mapping:
-                industry_pathways = mapping.get('industry_pathways', {})
-                for pathway_key, pathway_data in industry_pathways.items():
-                    if not isinstance(pathway_data, dict):
-                        continue
-                    industries = pathway_data.get('industries', [])
-                    for ind in industries:
-                        if isinstance(ind, dict):
-                            relationships.append({
-                                'type': 'LEADS_TO_INDUSTRY',
-                                'target': ind.get('to_name', ind.get('industry', '')),
-                                'target_key': ind.get('to_key', ''),
-                                'weight': ind.get('relevance', 0.7),
-                                'entry_level': ind.get('entry_level', 'unknown'),
-                                'typical_roles': ind.get('typical_roles', []),
-                                'category': pathway_data.get('category_name', pathway_key),
-                                'source': 'education_to_industries.json'
-                            })
+                for ind in mapping.get('industries', []):
+                    if isinstance(ind, dict):
+                        relationships.append({
+                            'type': 'LEADS_TO_INDUSTRY',
+                            'target': ind.get('to_name', ind.get('industry', '')),
+                            'target_key': ind.get('to_key', ''),
+                            'weight': ind.get('relevance', 0.7),
+                            'entry_level': ind.get('entry_level', 'unknown'),
+                            'typical_roles': ind.get('typical_roles', []),
+                            'category': ind.get('category_name', ''),
+                            'source': 'education_to_industries.json'
+                        })
 
         return relationships
 

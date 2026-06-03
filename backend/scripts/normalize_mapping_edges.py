@@ -218,22 +218,21 @@ def normalize_education_to_professions(data: dict, prof_lookup: Dict[str, str]) 
     stats = {"total": 0, "resolved": 0, "unresolved": []}
 
     for edu_key, edu_data in data.get('mappings', {}).items():
-        pathways = edu_data.get('pathways', {})
+        for edge in edu_data.get('professions', []):
+            if not isinstance(edge, dict):
+                continue
+            stats["total"] += 1
+            profession_name = edge.get('profession', '')
 
-        for pathway_key, pathway_data in pathways.items():
-            for edge in pathway_data.get('professions', []):
-                stats["total"] += 1
-                profession_name = edge.get('profession', '')
+            edge['to_name'] = profession_name
 
-                edge['to_name'] = profession_name
-
-                to_key = resolve_profession_key(profession_name, prof_lookup)
-                if to_key:
-                    edge['to_key'] = to_key
-                    stats["resolved"] += 1
-                else:
-                    edge['to_key'] = profession_name.lower().replace(' ', '_').replace('&', 'and')
-                    stats["unresolved"].append(profession_name)
+            to_key = resolve_profession_key(profession_name, prof_lookup)
+            if to_key:
+                edge['to_key'] = to_key
+                stats["resolved"] += 1
+            else:
+                edge['to_key'] = profession_name.lower().replace(' ', '_').replace('&', 'and')
+                stats["unresolved"].append(profession_name)
 
     return data, stats
 
@@ -243,20 +242,19 @@ def normalize_education_to_industries(data: dict, ind_lookup: Dict[str, str]) ->
     stats = {"total": 0, "resolved": 0, "unresolved": []}
 
     for edu_key, edu_data in data.get('mappings', {}).items():
-        pathways = edu_data.get('industry_pathways', {})
+        for edge in edu_data.get('industries', []):
+            if not isinstance(edge, dict):
+                continue
+            stats["total"] += 1
+            industry_name = edge.get('industry', '')
 
-        for pathway_key, pathway_data in pathways.items():
-            for edge in pathway_data.get('industries', []):
-                stats["total"] += 1
-                industry_name = edge.get('industry', '')
+            edge['to_name'] = industry_name
 
-                edge['to_name'] = industry_name
-
-                to_key = resolve_industry_key(industry_name, ind_lookup)
-                if to_key:
-                    edge['to_key'] = to_key
-                    stats["resolved"] += 1
-                else:
+            to_key = resolve_industry_key(industry_name, ind_lookup)
+            if to_key:
+                edge['to_key'] = to_key
+                stats["resolved"] += 1
+            else:
                     edge['to_key'] = industry_name.lower().replace(' ', '_').replace('&', 'and')
                     stats["unresolved"].append(industry_name)
 

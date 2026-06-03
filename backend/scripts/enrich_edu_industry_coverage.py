@@ -178,13 +178,10 @@ def build_existing_links(cache) -> Dict[str, Any]:
     ).items():
         if not isinstance(edu_data, dict):
             continue
-        for _pw_key, pw_data in edu_data.get("pathways", {}).items():
-            if not isinstance(pw_data, dict):
-                continue
-            for prof in pw_data.get("professions", []):
-                if isinstance(prof, dict) and prof.get("to_key"):
-                    idx["edu_to_profs"][edu_key].add(prof["to_key"])
-                    idx["prof_to_edus"][prof["to_key"]].add(edu_key)
+        for prof in edu_data.get("professions", []):
+            if isinstance(prof, dict) and prof.get("to_key"):
+                idx["edu_to_profs"][edu_key].add(prof["to_key"])
+                idx["prof_to_edus"][prof["to_key"]].add(edu_key)
 
     # education_to_industries
     for edu_key, edu_data in cache.education_to_industry.get(
@@ -192,13 +189,10 @@ def build_existing_links(cache) -> Dict[str, Any]:
     ).items():
         if not isinstance(edu_data, dict):
             continue
-        for _pw_key, pw_data in edu_data.get("industry_pathways", {}).items():
-            if not isinstance(pw_data, dict):
-                continue
-            for ind in pw_data.get("industries", []):
-                if isinstance(ind, dict) and ind.get("to_key"):
-                    idx["edu_to_industries"][edu_key].add(ind["to_key"])
-                    idx["industry_to_edus"][ind["to_key"]].add(edu_key)
+        for ind in edu_data.get("industries", []):
+            if isinstance(ind, dict) and ind.get("to_key"):
+                idx["edu_to_industries"][edu_key].add(ind["to_key"])
+                idx["industry_to_edus"][ind["to_key"]].add(edu_key)
 
     # industry_to_professions
     for ind_key, ind_data in cache.industry_to_profession.get(
@@ -537,24 +531,16 @@ def merge_edu_profession(
                 "canonical_name": p["edu_name"],
                 "description": "",
                 "confidence": None,
-                "pathways": {},
+                "professions": [],
             }
 
-        pathways = mappings[ek].setdefault("pathways", {})
-        pw = pathways.setdefault("inferred_links_v3", {
-            "canonical_name": "Inferred Links (Pass 3)",
-            "professions": [],
-        })
-        profs_list = pw.setdefault("professions", [])
+        profs_list = mappings[ek].setdefault("professions", [])
 
-        # Check for duplicates across ALL pathways
+        # Check for duplicates
         existing_keys: Set[str] = set()
-        for _pw_key, pw_data in pathways.items():
-            if not isinstance(pw_data, dict):
-                continue
-            for prof in pw_data.get("professions", []):
-                if isinstance(prof, dict):
-                    existing_keys.add(prof.get("to_key", ""))
+        for prof in profs_list:
+            if isinstance(prof, dict):
+                existing_keys.add(prof.get("to_key", ""))
 
         if pk in existing_keys:
             continue
@@ -569,6 +555,8 @@ def merge_edu_profession(
             "to_name": p["prof_name"],
             "to_key": pk,
             "weight": None,
+            "pathway_category": "inferred_links_v3",
+            "pathway_name": "Inferred Links (Pass 3)",
         })
         count += 1
 
@@ -580,7 +568,7 @@ def merge_edu_industry(
 ) -> Tuple[Dict, int]:
     """Merge new education→industry entries into education_to_industries.json.
 
-    Adds entries under an 'inferred_links_v3' industry_pathway.
+    Adds entries to the flat industries array.
     """
     enriched = copy.deepcopy(original)
     mappings = enriched.setdefault("mappings", {})
@@ -595,24 +583,16 @@ def merge_edu_industry(
                 "canonical_name": p["edu_name"],
                 "description": "",
                 "confidence": 0.7,
-                "industry_pathways": {},
+                "industries": [],
             }
 
-        pathways = mappings[ek].setdefault("industry_pathways", {})
-        pw = pathways.setdefault("inferred_links_v3", {
-            "category_name": "Inferred Links (Pass 3)",
-            "industries": [],
-        })
-        ind_list = pw.setdefault("industries", [])
+        ind_list = mappings[ek].setdefault("industries", [])
 
-        # Check for duplicates across ALL pathways
+        # Check for duplicates
         existing_keys: Set[str] = set()
-        for _pw_key, pw_data in pathways.items():
-            if not isinstance(pw_data, dict):
-                continue
-            for ind in pw_data.get("industries", []):
-                if isinstance(ind, dict):
-                    existing_keys.add(ind.get("to_key", ""))
+        for ind in ind_list:
+            if isinstance(ind, dict):
+                existing_keys.add(ind.get("to_key", ""))
 
         if ik in existing_keys:
             continue
@@ -625,6 +605,8 @@ def merge_edu_industry(
             "description": f"Inferred via semantic similarity ({p['_similarity']:.2f})",
             "to_name": p["ind_name"],
             "to_key": ik,
+            "industry_category": "inferred_links_v3",
+            "category_name": "Inferred Links (Pass 3)",
         })
         count += 1
 

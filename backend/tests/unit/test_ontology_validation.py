@@ -151,12 +151,11 @@ def _extract_to_keys_edu_prof() -> List[Tuple[str, str, str]]:
     data = _load_raw_json("education_to_professions.json")
     results = []
     for edu_key, edu_data in data.get("mappings", {}).items():
-        for pw_key, pw_data in edu_data.get("pathways", {}).items():
-            for prof in pw_data.get("professions", []):
-                to_key = prof.get("to_key", "")
-                to_name = prof.get("to_name", "")
-                if to_key:
-                    results.append((edu_key, to_key, to_name))
+        for prof in edu_data.get("professions", []):
+            to_key = prof.get("to_key", "")
+            to_name = prof.get("to_name", "")
+            if to_key:
+                results.append((edu_key, to_key, to_name))
     return results
 
 
@@ -165,12 +164,11 @@ def _extract_to_keys_edu_industry() -> List[Tuple[str, str, str]]:
     data = _load_raw_json("education_to_industries.json")
     results = []
     for edu_key, edu_data in data.get("mappings", {}).items():
-        for pw_key, pw_data in edu_data.get("industry_pathways", {}).items():
-            for ind in pw_data.get("industries", []):
-                to_key = ind.get("to_key", "")
-                to_name = ind.get("to_name", "")
-                if to_key:
-                    results.append((edu_key, to_key, to_name))
+        for ind in edu_data.get("industries", []):
+            to_key = ind.get("to_key", "")
+            to_name = ind.get("to_name", "")
+            if to_key:
+                results.append((edu_key, to_key, to_name))
     return results
 
 
