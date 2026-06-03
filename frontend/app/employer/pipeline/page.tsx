@@ -29,6 +29,10 @@ interface PipelineEntry {
   stage: Stage;
   moved_at: string | null;
   notes: string | null;
+  candidate_name?: string | null;
+  candidate_email?: string | null;
+  candidate_phone?: string | null;
+  candidate_linkedin?: string | null;
 }
 
 interface Role {
@@ -189,9 +193,30 @@ export default function PipelinePage() {
                     )}
                   >
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm text-foreground font-mono">
-                        Candidate {entry.candidate_hash.slice(0, 8).toUpperCase()}
-                      </p>
+                      {entry.candidate_name ? (
+                        <div>
+                          <p className="text-sm font-medium text-foreground">{entry.candidate_name}</p>
+                          <div className="flex flex-wrap gap-x-3 mt-0.5">
+                            {entry.candidate_email && (
+                              <a href={`mailto:${entry.candidate_email}`} className="text-xs text-primary hover:underline">
+                                {entry.candidate_email}
+                              </a>
+                            )}
+                            {entry.candidate_phone && (
+                              <span className="text-xs text-muted-foreground">{entry.candidate_phone}</span>
+                            )}
+                            {entry.candidate_linkedin && (
+                              <a href={entry.candidate_linkedin} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline">
+                                LinkedIn ↗
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="text-sm text-foreground font-mono">
+                          Candidate {entry.candidate_hash.slice(0, 8).toUpperCase()}
+                        </p>
+                      )}
                       {entry.moved_at && (
                         <p className="text-xs text-muted-foreground mt-0.5">
                           Since {new Date(entry.moved_at).toLocaleDateString()}
