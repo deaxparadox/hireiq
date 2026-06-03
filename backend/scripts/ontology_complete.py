@@ -438,14 +438,12 @@ Niche industries to map:
 # Gap 5: Generate synonyms for skills without them
 # ---------------------------------------------------------------------------
 
-def find_skills_no_synonyms(skills: dict) -> List[Tuple[str, str, str, int]]:
-    """Returns list of (category_key, subcategory_key, skill_index, skill_name)."""
+def find_skills_no_synonyms(skills: dict) -> List[Tuple[str, str]]:
+    """Returns list of (skill_id, skill_name) for skills missing synonyms."""
     results = []
-    for cat_key, cat_val in skills["categories"].items():
-        for sub_key, sub_val in cat_val.get("subcategories", {}).items():
-            for idx, skill in enumerate(sub_val.get("skills", [])):
-                if not skill.get("synonyms"):
-                    results.append((cat_key, sub_key, idx, skill["name"]))
+    for skill_id, skill in skills.get("skills", {}).items():
+        if not skill.get("synonyms"):
+            results.append((skill_id, skill.get("name", skill_id)))
     return results
 
 
@@ -457,14 +455,13 @@ def fix_gap5_skill_synonyms(skills: dict, dry_run: bool = False) -> int:
         return 0
 
     if dry_run:
-        for cat, sub, idx, name in no_syn[:10]:
-            logger.info(f"  {cat}/{sub}[{idx}]: {name}")
+        for skill_id, name in no_syn[:10]:
+            logger.info(f"  {skill_id}: {name}")
         if len(no_syn) > 10:
             logger.info(f"  ... and {len(no_syn) - 10} more")
         return 0
 
-    # Build a name-only list for batching
-    skill_names = [name for _, _, _, name in no_syn]
+    skill_names = [name for _, name in no_syn]
     fixed = 0
 
     for i, batch_names in enumerate(batch_items(skill_names, 30)):
@@ -492,10 +489,10 @@ Skills:
         try:
             text = gemini_call(prompt)
             result = parse_json_response(text)
-            for cat, sub, idx, name in batch_entries:
+            for skill_id, name in batch_entries:
                 syns = result.get(name, [])
                 if syns and isinstance(syns, list):
-                    skills["categories"][cat]["subcategories"][sub]["skills"][idx]["synonyms"] = syns
+                    skills["skills"][skill_id]["synonyms"] = syns
                     fixed += 1
         except Exception as e:
             logger.error(f"  Batch {i+1} failed: {e}")
@@ -589,10 +586,7 @@ def update_metadata(profs: dict, inds: dict, skills: dict):
     inds["schema_metadata"]["total_subcategories"] = total_subcats
     inds["schema_metadata"]["last_updated"] = time.strftime("%Y-%m-%dT%H:%M:%S")
 
-    total_skills = 0
-    for cat_val in skills["categories"].values():
-        for sub_val in cat_val.get("subcategories", {}).values():
-            total_skills += len(sub_val.get("skills", []))
+    total_skills = len(skills.get("skills", {}))
     skills["schema_metadata"]["total_skills"] = total_skills
 
 

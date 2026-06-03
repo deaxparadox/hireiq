@@ -83,7 +83,7 @@ class OntologyHarness:
         # Build canonical skill keys from taxonomy
         with open(ONTOLOGIES / "skills.json") as f:
             skills_data = json.load(f)
-            self._extract_skill_keys(skills_data.get("categories", {}))
+            self._extract_skill_keys(skills_data)
 
         print(f"Loaded taxonomies:")
         print(f"  Professions: {len(self.professions_taxonomy)} canonical keys")
@@ -122,13 +122,9 @@ class OntologyHarness:
 
     def _extract_skill_keys(self, data: dict):
         """Extract skill IDs from taxonomy."""
-        for cat_key, cat_data in data.items():
-            if isinstance(cat_data, dict):
-                for sub_key, sub_data in cat_data.get("subcategories", {}).items():
-                    if isinstance(sub_data, dict):
-                        for skill in sub_data.get("skills", []):
-                            if isinstance(skill, dict):
-                                self.skills_taxonomy.add(skill.get("id", ""))
+        for skill_id in data.get("skills", {}).keys():
+            if skill_id:
+                self.skills_taxonomy.add(skill_id)
 
     def validate_to_key(self, to_key: str, entity_type: str, location: str) -> bool:
         """

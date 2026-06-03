@@ -86,22 +86,16 @@ def _build_ontology_skill_map() -> dict[str, str]:
         cache = get_ontology_cache()
         skills_data = cache.get_skills()
         mapping: dict[str, str] = {}
-        for cat_data in (skills_data.get("categories") or {}).values():
-            if not isinstance(cat_data, dict):
+        for skill in (skills_data.get("skills") or {}).values():
+            if not isinstance(skill, dict):
                 continue
-            for subcat_data in (cat_data.get("subcategories") or {}).values():
-                if not isinstance(subcat_data, dict):
-                    continue
-                for skill in subcat_data.get("skills") or []:
-                    if not isinstance(skill, dict):
-                        continue
-                    canonical = skill.get("name") or ""
-                    if not canonical:
-                        continue
-                    mapping[canonical.lower()] = canonical
-                    for syn in skill.get("synonyms") or []:
-                        if syn:
-                            mapping[str(syn).lower()] = canonical
+            canonical = skill.get("name") or ""
+            if not canonical:
+                continue
+            mapping[canonical.lower()] = canonical
+            for syn in skill.get("synonyms") or []:
+                if syn:
+                    mapping[str(syn).lower()] = canonical
         return mapping
     except Exception:
         return {}

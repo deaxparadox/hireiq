@@ -906,10 +906,7 @@ class TestHumanReviewReport:
 
         # Skills count
         skills_data = ontology_cache.skills
-        skill_count = 0
-        for cat in skills_data.get("categories", {}).values():
-            for subcat in cat.get("subcategories", {}).values():
-                skill_count += len(subcat.get("skills", []))
+        skill_count = len(skills_data.get("skills", {}))
         report_lines.append(f"  Skills:    {skill_count} total")
 
         lang_count = len(ontology_cache.languages.get("languages", {}))

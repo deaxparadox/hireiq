@@ -623,10 +623,8 @@ class OntologyGapFixer:
 
         # Build skill name to ID lookup
         skill_lookup = {}
-        for cat, cdata in skills.get("categories", {}).items():
-            for subcat, sdata in cdata.get("subcategories", {}).items():
-                for skill in sdata.get("skills", []):
-                    skill_lookup[skill.get("name", "").lower()] = skill.get("id")
+        for skill_id, skill in skills.get("skills", {}).items():
+            skill_lookup[skill.get("name", "").lower()] = skill_id
 
         # Domain-specific skill mappings (profession -> skills by level)
         domain_skill_mappings = {

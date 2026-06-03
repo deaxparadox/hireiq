@@ -1305,50 +1305,49 @@ def update_skills_json():
     with open(filepath, 'r') as f:
         data = json.load(f)
 
-    # skills.json uses "categories" dict, not "skill_categories" list
+    if "skills" not in data:
+        data["skills"] = {}
     if "categories" not in data:
         data["categories"] = {}
 
+    flat_skills = data["skills"]
+    categories = data["categories"]
     added = 0
 
     for category_name, skills in SKILL_ADDITIONS.items():
-        # Find or create category
-        if category_name not in data["categories"]:
-            data["categories"][category_name] = {
-                "name": category_name.replace("_", " ").title(),
+        # Ensure category metadata exists
+        if category_name not in categories:
+            categories[category_name] = {
+                "canonical_name": category_name.replace("_", " ").title(),
                 "subcategories": {}
             }
 
-        category = data["categories"][category_name]
-
-        # Get or create subcategory
         subcat_key = f"{category_name}_skills"
-        if subcat_key not in category.get("subcategories", {}):
-            if "subcategories" not in category:
-                category["subcategories"] = {}
-            category["subcategories"][subcat_key] = {
-                "name": f"{category_name.replace('_', ' ').title()} Skills",
-                "skills": []
+        if subcat_key not in categories[category_name].get("subcategories", {}):
+            if "subcategories" not in categories[category_name]:
+                categories[category_name]["subcategories"] = {}
+            categories[category_name]["subcategories"][subcat_key] = {
+                "canonical_name": f"{category_name.replace('_', ' ').title()} Skills"
             }
 
-        subcat = category["subcategories"][subcat_key]
-
-        if "skills" not in subcat:
-            subcat["skills"] = []
-
-        existing_skills = {s.get("name", "").lower() for s in subcat.get("skills", [])}
+        existing_names = {
+            s.get("name", "").lower() for s in flat_skills.values()
+            if s.get("category") == category_name and s.get("subcategory") == subcat_key
+        }
 
         for skill_name, synonyms in skills.items():
-            if skill_name.lower() not in existing_skills:
-                subcat["skills"].append({
-                    "id": f"SK_{skill_name.upper().replace(' ', '_').replace('-', '_')[:15]}",
+            if skill_name.lower() not in existing_names:
+                sid = f"SK_{skill_name.upper().replace(' ', '_').replace('-', '_')[:15]}"
+                flat_skills[sid] = {
+                    "id": sid,
                     "name": skill_name,
                     "synonyms": synonyms,
-                    "related_skills": []
-                })
+                    "related_skills": [],
+                    "category": category_name,
+                    "subcategory": subcat_key,
+                }
                 added += 1
 
-    # Update metadata
     data["schema_metadata"]["last_updated"] = datetime.now().isoformat()
 
     with open(filepath, 'w') as f:

@@ -99,26 +99,15 @@ class GraphInsightsService:
 
             # 2. Index synonyms from skills.json via ontology cache
             cache = get_ontology_cache()
-            categories = cache.skills.get("categories", {})
-            for _cat_key, cat_val in categories.items():
-                if not isinstance(cat_val, dict):
+            for skill_id, skill in cache.skills.get("skills", {}).items():
+                if not isinstance(skill, dict) or not skill_id:
                     continue
-                subcats = cat_val.get("subcategories", {})
-                for _sub_key, sub_val in subcats.items():
-                    if not isinstance(sub_val, dict):
-                        continue
-                    for skill in sub_val.get("skills", []):
-                        if not isinstance(skill, dict) or "id" not in skill:
-                            continue
-                        skill_id = skill["id"]
-                        node_id = f"skill:{skill_id}"
-                        if not kg.has_node(node_id):
-                            continue
-                        # Index the skill name
-                        _add(_normalize_key(skill.get("name", "")), node_id)
-                        # Index each synonym
-                        for syn in skill.get("synonyms", []):
-                            _add(_normalize_key(syn), node_id)
+                node_id = f"skill:{skill_id}"
+                if not kg.has_node(node_id):
+                    continue
+                _add(_normalize_key(skill.get("name", "")), node_id)
+                for syn in skill.get("synonyms", []):
+                    _add(_normalize_key(syn), node_id)
 
             self._skill_name_to_ids = index
             logger.debug("Built skill name+synonym index: %d entries", len(index))

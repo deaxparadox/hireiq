@@ -32,22 +32,16 @@ def spm_data():
 
 @pytest.fixture(scope="module")
 def all_skill_ids(skills_data):
-    ids = set()
-    for cat in skills_data.get("categories", {}).values():
-        for sub in cat.get("subcategories", {}).values():
-            for skill in sub.get("skills", []):
-                ids.add(skill["id"])
-    return ids
+    return set(skills_data.get("skills", {}).keys())
 
 
 @pytest.fixture(scope="module")
 def all_skill_names(skills_data):
-    names = []
-    for cat in skills_data.get("categories", {}).values():
-        for sub in cat.get("subcategories", {}).values():
-            for skill in sub.get("skills", []):
-                names.append(skill["name"].strip().lower())
-    return names
+    return [
+        skill["name"].strip().lower()
+        for skill in skills_data.get("skills", {}).values()
+        if isinstance(skill, dict) and "name" in skill
+    ]
 
 
 class TestOntologyIntegrity:

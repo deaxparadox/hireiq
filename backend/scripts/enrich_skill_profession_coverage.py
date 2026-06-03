@@ -94,41 +94,37 @@ def build_skill_signatures(cache) -> Tuple[Dict[str, str], Dict[str, Dict]]:
     sigs: Dict[str, str] = {}
     meta: Dict[str, Dict] = {}
 
-    for cat_key, cat_data in cache.skills.get("categories", {}).items():
-        if not isinstance(cat_data, dict):
+    categories_meta = cache.skills.get("categories", {})
+    for sid, skill in cache.skills.get("skills", {}).items():
+        if not isinstance(skill, dict) or not sid or sid in sigs:
             continue
-        cat_name = cat_data.get("name", cat_key)
-        for subcat_key, subcat_data in cat_data.get("subcategories", {}).items():
-            if not isinstance(subcat_data, dict):
-                continue
-            subcat_name = subcat_data.get("name", subcat_key)
-            for skill in subcat_data.get("skills", []):
-                if not isinstance(skill, dict):
-                    continue
-                sid = skill.get("id", "")
-                if not sid or sid in sigs:
-                    continue
 
-                parts = [skill.get("name", sid)]
-                desc = skill.get("description", "")
-                if desc:
-                    parts.append(desc)
-                syns = skill.get("synonyms", [])
-                if syns:
-                    parts.append(", ".join(syns[:8]))
-                related = skill.get("related_skills", [])
-                if related:
-                    parts.append("related: " + ", ".join(related[:5]))
-                # Include category context for better matching
-                parts.append(f"field: {cat_name}, {subcat_name}")
+        cat_key = skill.get("category", "")
+        subcat_key = skill.get("subcategory", "")
+        cat_meta = categories_meta.get(cat_key, {})
+        cat_name = cat_meta.get("canonical_name", cat_key)
+        subcat_meta = cat_meta.get("subcategories", {}).get(subcat_key, {})
+        subcat_name = subcat_meta.get("canonical_name", subcat_key)
 
-                sigs[sid] = " | ".join(parts)
-                meta[sid] = {
-                    "name": skill.get("name", sid),
-                    "category": cat_key,
-                    "subcategory": subcat_key,
-                    "type": skill.get("type", ""),
-                }
+        parts = [skill.get("name", sid)]
+        desc = skill.get("description", "")
+        if desc:
+            parts.append(desc)
+        syns = skill.get("synonyms", [])
+        if syns:
+            parts.append(", ".join(syns[:8]))
+        related = skill.get("related_skills", [])
+        if related:
+            parts.append("related: " + ", ".join(related[:5]))
+        parts.append(f"field: {cat_name}, {subcat_name}")
+
+        sigs[sid] = " | ".join(parts)
+        meta[sid] = {
+            "name": skill.get("name", sid),
+            "category": cat_key,
+            "subcategory": subcat_key,
+            "type": skill.get("type", ""),
+        }
 
     return sigs, meta
 

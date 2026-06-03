@@ -187,22 +187,17 @@ class OntologyValidator:
         if not data:
             return
 
+        skills_dict = data.get("skills", {})
         count = 0
-        cats = data.get("categories", {})
 
-        for cat_key, cat_data in cats.items():
-            subcats = cat_data.get("subcategories", {})
-            for subcat_key, subcat_data in subcats.items():
-                skills = subcat_data.get("skills", [])
-                for skill in skills:
-                    count += 1
-                    skill_id = skill.get("id")
-                    if skill_id:
-                        self.taxonomy_keys["skills"].add(skill_id)
-                    else:
-                        self.result.warnings.append(
-                            f"skills.{cat_key}.{subcat_key}: skill missing id"
-                        )
+        for skill_id, skill in skills_dict.items():
+            count += 1
+            if skill_id:
+                self.taxonomy_keys["skills"].add(skill_id)
+            else:
+                self.result.warnings.append(
+                    f"skills.{skill_id}: skill missing id"
+                )
 
         self.result.node_counts["skills"] = count
         print(f"  skills.json: {count} skill nodes")

@@ -129,23 +129,14 @@ def build_text_signatures(cache) -> Dict[str, Dict[str, str]]:
         )
 
     # Skills
-    for cat_data in cache.skills.get("categories", {}).values():
-        if not isinstance(cat_data, dict):
+    for sid, skill in cache.skills.get("skills", {}).items():
+        if not isinstance(skill, dict) or not sid:
             continue
-        for subcat_data in cat_data.get("subcategories", {}).values():
-            if not isinstance(subcat_data, dict):
-                continue
-            for skill in subcat_data.get("skills", []):
-                if not isinstance(skill, dict):
-                    continue
-                sid = skill.get("id", "")
-                if not sid:
-                    continue
-                sigs["skill"][sid] = _text_sig(
-                    skill.get("name", sid),
-                    skill.get("description", ""),
-                    skill.get("synonyms", []),
-                )
+        sigs["skill"][sid] = _text_sig(
+            skill.get("name", sid),
+            skill.get("description", ""),
+            skill.get("synonyms", []),
+        )
 
     return sigs
 

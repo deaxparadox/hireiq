@@ -517,19 +517,14 @@ class OntologyCache:
             with open(file_path, 'r', encoding='utf-8') as f:
                 self.skills = json.load(f)
 
-            # Count total skills across all categories
-            total_skills = 0
+            skills_dict = self.skills.get('skills', {})
             categories = self.skills.get('categories', {})
-            for cat_key, cat_data in categories.items():
-                subcats = cat_data.get('subcategories', {})
-                for subcat_key, subcat_data in subcats.items():
-                    skills_list = subcat_data.get('skills', [])
-                    total_skills += len(skills_list)
+            total_skills = len(skills_dict)
 
             logger.info(f"   ✅ Skills taxonomy: {len(categories):,} categories, {total_skills:,} total skills")
         else:
             logger.warning(f"   ⚠️ Skills taxonomy not found: {file_path}")
-            self.skills = {"categories": {}}
+            self.skills = {"skills": {}, "categories": {}}
 
     def _load_languages(self, base_path: Path):
         """Load languages ontology with ISO 639 and CEFR proficiency levels
@@ -723,11 +718,7 @@ class OntologyCache:
         logger.info(f"   ✅ S→P reverse index: {skills_indexed:,} skills → {professions_indexed:,} professions")
 
         # Validate: every indexed skill key should exist in skills.json
-        all_skill_ids: set = set()
-        for cat in self.skills.get("categories", {}).values():
-            for sub in cat.get("subcategories", {}).values():
-                for skill in sub.get("skills", []):
-                    all_skill_ids.add(skill.get("id", ""))
+        all_skill_ids: set = set(self.skills.get("skills", {}).keys())
         orphan_keys = set(index.keys()) - all_skill_ids
         if orphan_keys:
             logger.error(
@@ -1072,11 +1063,7 @@ class OntologyCache:
         total_size = (education_size + industry_size + profession_size + locations_size +
                       mappings_size + skills_size + languages_size + career_levels_size + skill_prof_size)
 
-        # Count skills across all categories
-        total_skills = 0
-        for cat_data in self.skills.get('categories', {}).values():
-            for subcat_data in cat_data.get('subcategories', {}).values():
-                total_skills += len(subcat_data.get('skills', []))
+        total_skills = len(self.skills.get('skills', {}))
 
         return CacheStats(
             load_time=load_time,
@@ -1891,41 +1878,36 @@ class OntologyCache:
                 if syn.lower() not in self._location_synonyms:
                     self._location_synonyms[syn.lower()] = {**entry, 'method': 'synonym'}
 
-        # NEW: Build skills synonym map (architecture audit 2024-11-29)
-        # Skills are nested: categories → subcategories → skills[]
-        categories = self.skills.get('categories', {})
-        for cat_key, cat_data in categories.items():
-            subcats = cat_data.get('subcategories', {})
-            for subcat_key, subcat_data in subcats.items():
-                skills_list = subcat_data.get('skills', [])
-                for skill in skills_list:
-                    if not isinstance(skill, dict):
-                        continue
-                    skill_name = skill.get('name', '')
-                    skill_id = skill.get('id', skill_name.lower().replace(' ', '_'))
-                    synonyms = skill.get('synonyms', [])
-                    related = skill.get('related_skills', [])
+        # Build skills synonym map — flat skills dict (categories→subcategories→skills[] removed)
+        for skill_id, skill in self.skills.get('skills', {}).items():
+            if not isinstance(skill, dict):
+                continue
+            skill_name = skill.get('name', '')
+            cat_key = skill.get('category', '')
+            subcat_key = skill.get('subcategory', '')
+            synonyms = skill.get('synonyms', [])
+            related = skill.get('related_skills', [])
 
-                    entry = {
-                        'canonical': skill_name,
-                        'key': skill_id,
-                        'type': 'skill',
-                        'skill_type': skill.get('type', 'technical'),
-                        'category': cat_key,
-                        'subcategory': subcat_key,
-                        'synonyms': synonyms,
-                        'related_skills': related,
-                        'demand_trend': skill.get('demand_trend', 'unknown')
-                    }
+            entry = {
+                'canonical': skill_name,
+                'key': skill_id,
+                'type': 'skill',
+                'skill_type': skill.get('type', 'technical'),
+                'category': cat_key,
+                'subcategory': subcat_key,
+                'synonyms': synonyms,
+                'related_skills': related,
+                'demand_trend': skill.get('demand_trend', 'unknown')
+            }
 
-                    # Index the skill ID first, then name (name takes priority on collision)
-                    self._skill_synonyms[skill_id.lower()] = {**entry, 'method': 'key'}
-                    self._skill_synonyms[skill_name.lower()] = {**entry, 'method': 'exact'}
+            # Index the skill ID first, then name (name takes priority on collision)
+            self._skill_synonyms[skill_id.lower()] = {**entry, 'method': 'key'}
+            self._skill_synonyms[skill_name.lower()] = {**entry, 'method': 'exact'}
 
-                    # Index all synonyms
-                    for syn in synonyms:
-                        if syn.lower() not in self._skill_synonyms:
-                            self._skill_synonyms[syn.lower()] = {**entry, 'method': 'synonym'}
+            # Index all synonyms
+            for syn in synonyms:
+                if syn.lower() not in self._skill_synonyms:
+                    self._skill_synonyms[syn.lower()] = {**entry, 'method': 'synonym'}
 
         # NEW: Build languages synonym map (architecture audit 2024-11-29)
         languages_data = self.languages.get('languages', {})

@@ -119,30 +119,25 @@ def build_skill_index(skills_data: Dict) -> Dict[str, Dict]:
     Returns {"by_id": {id: name}, "by_name": {normalized_name: id}}
 
     Skills.json structure:
-    categories -> subcategories -> skills[] with {id, name}
+    skills.{id} = {id, name, category, subcategory, ...}
     """
     by_id = {}
     by_name = {}
 
-    # Iterate through categories
-    for cat_key, cat_data in skills_data.get('categories', {}).items():
-        # Iterate through subcategories
-        for subcat_key, subcat_data in cat_data.get('subcategories', {}).items():
-            # Iterate through skills in subcategory
-            for skill in subcat_data.get('skills', []):
-                skill_id = skill.get('id', '')
-                skill_name = skill.get('name', '')
+    for skill_id, skill in skills_data.get('skills', {}).items():
+        if not isinstance(skill, dict):
+            continue
+        skill_name = skill.get('name', '')
 
-                if skill_id:
-                    by_id[skill_id] = skill_name
-                if skill_name:
-                    normalized = skill_name.lower().strip()
-                    by_name[normalized] = skill_id or skill_name
+        if skill_id:
+            by_id[skill_id] = skill_name
+        if skill_name:
+            normalized = skill_name.lower().strip()
+            by_name[normalized] = skill_id or skill_name
 
-                # Also index synonyms
-                for syn in skill.get('synonyms', []):
-                    if syn:
-                        by_name[syn.lower().strip()] = skill_id or skill_name
+        for syn in skill.get('synonyms', []):
+            if syn:
+                by_name[syn.lower().strip()] = skill_id or skill_name
 
     return {"by_id": by_id, "by_name": by_name}
 

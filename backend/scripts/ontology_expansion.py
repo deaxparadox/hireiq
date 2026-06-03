@@ -1425,10 +1425,7 @@ def analyze_current_coverage():
     skill_profession_mappings = load_json("skill_profession_mappings.json")
 
     # Count skills
-    skill_count = 0
-    for category in skills.get("categories", {}).values():
-        for subcategory in category.get("subcategories", {}).values():
-            skill_count += len(subcategory.get("skills", []))
+    skill_count = len(skills.get("skills", {}))
 
     # Count professions in professions.json (subcategories)
     profession_keys = set()
@@ -1487,6 +1484,7 @@ def expand_skills():
     print("-"*80)
 
     skills = load_json("skills.json")
+    flat_skills = skills.get("skills", {})
     categories = skills.get("categories", {})
 
     skills_added = 0
@@ -1499,46 +1497,48 @@ def expand_skills():
                 existing_cat_key = existing_key
                 break
 
-        if existing_cat_key:
-            # Add subcategories to existing category
-            for subcat_key, subcat_data in cat_data.get("subcategories", {}).items():
-                if subcat_key not in categories[existing_cat_key].get("subcategories", {}):
-                    if "subcategories" not in categories[existing_cat_key]:
-                        categories[existing_cat_key]["subcategories"] = {}
-                    categories[existing_cat_key]["subcategories"][subcat_key] = subcat_data
-                    skills_added += len(subcat_data.get("skills", []))
-                    print(f"  + Added subcategory: {subcat_key} ({len(subcat_data.get('skills', []))} skills)")
-                else:
-                    # Merge skills into existing subcategory
-                    existing_skills = categories[existing_cat_key]["subcategories"][subcat_key].get("skills", [])
-                    existing_ids = {s.get("id") for s in existing_skills}
-                    for skill in subcat_data.get("skills", []):
-                        if skill.get("id") not in existing_ids:
-                            existing_skills.append(skill)
-                            skills_added += 1
-                    categories[existing_cat_key]["subcategories"][subcat_key]["skills"] = existing_skills
-        else:
-            # Add new category
+        target_cat_key = existing_cat_key or cat_key
+
+        if not existing_cat_key:
             categories[cat_key] = {
                 "canonical_name": cat_data.get("canonical_name"),
                 "description": cat_data.get("description", ""),
-                "subcategories": cat_data.get("subcategories", {})
+                "subcategories": {}
             }
-            for subcat_data in cat_data.get("subcategories", {}).values():
-                skills_added += len(subcat_data.get("skills", []))
             print(f"  + Added new category: {cat_key}")
 
+        for subcat_key, subcat_data in cat_data.get("subcategories", {}).items():
+            # Ensure subcategory metadata exists
+            if subcat_key not in categories[target_cat_key].get("subcategories", {}):
+                if "subcategories" not in categories[target_cat_key]:
+                    categories[target_cat_key]["subcategories"] = {}
+                categories[target_cat_key]["subcategories"][subcat_key] = {
+                    "canonical_name": subcat_data.get("canonical_name", subcat_key)
+                }
+
+            # Add skills to flat dict
+            for skill in subcat_data.get("skills", []):
+                sid = skill.get("id", "")
+                if sid and sid not in flat_skills:
+                    entry = dict(skill)
+                    entry["category"] = target_cat_key
+                    entry["subcategory"] = subcat_key
+                    flat_skills[sid] = entry
+                    skills_added += 1
+
+            if skills_added:
+                print(f"  + Added subcategory: {subcat_key}")
+
     # Update metadata
-    total_skills = 0
-    total_subcategories = 0
-    for cat in categories.values():
-        for subcat in cat.get("subcategories", {}).values():
-            total_skills += len(subcat.get("skills", []))
-            total_subcategories += 1
+    total_skills = len(flat_skills)
+    total_subcategories = sum(
+        len(c.get("subcategories", {})) for c in categories.values()
+    )
 
     skills["schema_metadata"]["total_skills"] = total_skills
     skills["schema_metadata"]["total_subcategories"] = total_subcategories
     skills["schema_metadata"]["last_updated"] = datetime.now().isoformat()
+    skills["skills"] = flat_skills
     skills["categories"] = categories
 
     save_json("skills.json", skills)

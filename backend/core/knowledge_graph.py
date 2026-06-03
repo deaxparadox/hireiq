@@ -468,36 +468,23 @@ def _create_education_nodes(
 def _create_skill_nodes(
     graph: KnowledgeGraph, cache: "OntologyCache"
 ) -> None:
-    categories = cache.skills.get("categories", {})
-    for cat_key, cat_data in categories.items():
-        if not isinstance(cat_data, dict):
+    for skill_id, skill in cache.skills.get("skills", {}).items():
+        if not isinstance(skill, dict) or not skill_id:
             continue
-        subcats = cat_data.get("subcategories", {})
-        for subcat_key, subcat_data in subcats.items():
-            if not isinstance(subcat_data, dict):
-                continue
-            for skill in subcat_data.get("skills", []):
-                if not isinstance(skill, dict):
-                    continue
-                skill_id = skill.get("id", "")
-                if not skill_id:
-                    continue
 
-                # allow_duplicate=True because skills.json can have
-                # the same skill ID in multiple subcategories
-                graph.add_node(NodeMeta(
-                    node_id=f"skill:{skill_id}",
-                    node_type=NodeType.SKILL,
-                    canonical_name=skill.get("name", skill_id),
-                    standard_codes={},
-                    attrs={
-                        "type": skill.get("type", ""),
-                        "synonyms": list(skill.get("synonyms", [])),
-                        "demand_trend": skill.get("demand_trend", ""),
-                        "category": cat_key,
-                        "subcategory": subcat_key,
-                    },
-                ), allow_duplicate=True)
+        graph.add_node(NodeMeta(
+            node_id=f"skill:{skill_id}",
+            node_type=NodeType.SKILL,
+            canonical_name=skill.get("name", skill_id),
+            standard_codes={},
+            attrs={
+                "type": skill.get("type", ""),
+                "synonyms": list(skill.get("synonyms", [])),
+                "demand_trend": skill.get("demand_trend", ""),
+                "category": skill.get("category", ""),
+                "subcategory": skill.get("subcategory", ""),
+            },
+        ), allow_duplicate=True)
 
 
 def _create_language_nodes(
