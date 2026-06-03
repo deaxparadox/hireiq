@@ -9,6 +9,10 @@ ENV PYTHONUNBUFFERED=1
 COPY backend/requirements-voice-agent.txt /app/backend/requirements-voice-agent.txt
 RUN pip install --no-cache-dir -r /app/backend/requirements-voice-agent.txt
 
+# Download turn-detector ONNX model weights into the image.
+# Without this the agent fails at startup: "Could not find model_q8.onnx".
+RUN python -m livekit.agents download-files
+
 # Copy backend code needed by the agent.
 COPY backend /app/backend
 
