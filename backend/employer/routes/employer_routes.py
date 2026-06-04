@@ -618,6 +618,101 @@ async def employer_livekit_token(
 admin_router = APIRouter(prefix="/api/admin/employer", tags=["admin"])
 
 
+def _require_admin_key(request: Request) -> None:
+    """Guard all admin endpoints with X-Admin-Key header."""
+    from config.settings import settings
+    key = settings.admin_secret_key
+    if not key:
+        raise HTTPException(status_code=503, detail="Admin endpoints not configured")
+    if request.headers.get("X-Admin-Key") != key:
+        raise HTTPException(status_code=403, detail="Invalid admin key")
+
+
+class AdminCreateEmployerRequest(BaseModel):
+    email: str
+    password: str
+    org_name: str
+    industry: str
+    company_size: str
+
+
+class AdminCreateEmployerResponse(BaseModel):
+    user_id: str
+    org_id: str
+    email: str
+    verification_status: str
+
+
+@admin_router.post("/create", response_model=AdminCreateEmployerResponse)
+async def admin_create_employer(body: AdminCreateEmployerRequest, request: Request):
+    """
+    Create a pre-verified employer account without email confirmation.
+    Used for manual onboarding of the first employers.
+    Requires X-Admin-Key header.
+    """
+    _require_admin_key(request)
+
+    from utils.db_auth import get_shared_supabase_service_role
+
+    db, err = await get_shared_supabase_service_role()
+    if err or db is None:
+        raise HTTPException(status_code=503, detail="DB unavailable")
+
+    # 1. Create user via admin API — bypasses email confirmation
+    try:
+        user_result = await db.auth.admin.create_user({
+            "email": body.email,
+            "password": body.password,
+            "email_confirm": True,
+            "app_metadata": {"role": "employer"},
+        })
+        user_id = user_result.user.id
+    except Exception as e:
+        msg = str(e).lower()
+        if "already" in msg or "duplicate" in msg:
+            raise HTTPException(status_code=409, detail="Email already registered")
+        logger.error("admin_create_employer: user creation failed: %s", e)
+        raise HTTPException(status_code=500, detail="Failed to create user")
+
+    # 2. Create org + team member atomically (SPEC-118 RPC)
+    try:
+        org = await OrgService().create_org(
+            user_id=user_id,
+            name=body.org_name,
+            industry=body.industry,
+            company_size=body.company_size,
+        )
+    except Exception as e:
+        logger.error("admin_create_employer: org creation failed user=%s: %s", user_id[:8], e)
+        try:
+            await db.auth.admin.delete_user(user_id)
+        except Exception:
+            pass
+        raise HTTPException(status_code=500, detail="Org creation failed")
+
+    # 3. Set verification_status = verified immediately
+    try:
+        await (
+            db.table("employer_orgs")
+            .update({"verification_status": "verified"})
+            .eq("id", org.id)
+            .execute()
+        )
+    except Exception as e:
+        logger.warning("admin_create_employer: verification update failed org=%s: %s", org.id, e)
+
+    logger.info(
+        "ADMIN_EMPLOYER_CREATED user=%s org=%s email=%s",
+        user_id[:8], org.id[:8], body.email,
+    )
+    return AdminCreateEmployerResponse(
+        user_id=user_id,
+        org_id=org.id,
+        email=body.email,
+        verification_status="verified",
+    )
+
+
 class VerifyOrgRequest(BaseModel):
     status: str = Field(..., description="verified | flagged | pending_review")
     note: Optional[str] = None
@@ -637,8 +732,9 @@ async def verify_employer_org(
 ):
     """
     Manually set verification_status on an employer org.
-    Internal use only — no employer auth, should be behind admin key in prod.
+    Requires X-Admin-Key header.
     """
+    _require_admin_key(request)
     allowed = ("verified", "flagged", "pending_review")
     if body.status not in allowed:
         raise HTTPException(
