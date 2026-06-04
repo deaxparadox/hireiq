@@ -254,6 +254,21 @@ async def discovery_search(
         org.id[:8], body.role_id[:8], len(cards),
     )
 
+    # S2-08: stamp first_discovery_search_at — idempotent, only sets if null
+    if cards:
+        from datetime import datetime, timezone as _tz
+        try:
+            await (
+                db_auth_manager.supabase
+                .table("employer_roles")
+                .update({"first_discovery_search_at": datetime.now(_tz.utc).isoformat()})
+                .eq("id", body.role_id)
+                .is_("first_discovery_search_at", "null")
+                .execute()
+            )
+        except Exception as _te:
+            logger.warning("discovery_search: first_discovery_search_at stamp failed: %s", _te)
+
     return response
 
 
