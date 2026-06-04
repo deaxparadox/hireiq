@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { RefreshCw, Users } from 'lucide-react';
+import { RefreshCw, Users, ShieldCheck, Mail } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 import { debugError } from '@/lib/debugLog';
 import CandidateCard, { type CandidateCardData } from '@/components/employer/CandidateCard';
@@ -20,6 +20,37 @@ interface DiscoveryResponse {
   total_pool: number;
 }
 
+interface OrgProfile {
+  verification_status: string;
+}
+
+function VerificationPendingState() {
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center gap-5 p-8 text-center max-w-md mx-auto">
+      <div className="w-14 h-14 rounded-full bg-amber-50 flex items-center justify-center">
+        <ShieldCheck size={28} className="text-amber-500" />
+      </div>
+      <div className="space-y-2">
+        <h2 className="text-base font-semibold text-foreground">Account pending verification</h2>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          We're reviewing your account. You'll hear back within 24 hours.
+        </p>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          Your role intake is complete and candidates are being matched.
+          Once verified, you'll see them here.
+        </p>
+      </div>
+      <a
+        href="mailto:founders@trajectry.com"
+        className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
+      >
+        <Mail size={14} />
+        founders@trajectry.com
+      </a>
+    </div>
+  );
+}
+
 export default function CandidatesPage() {
   const [roles, setRoles] = useState<Role[]>([]);
   const [selectedRoleId, setSelectedRoleId] = useState<string>('');
@@ -29,9 +60,18 @@ export default function CandidatesPage() {
   const [loading, setLoading] = useState(false);
   const [rolesLoading, setRolesLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isVerified, setIsVerified] = useState<boolean | null>(null);
+
+  // Check org verification status before anything else
+  useEffect(() => {
+    apiClient<OrgProfile>('/api/employer/org/profile')
+      .then((org) => setIsVerified(org.verification_status === 'verified'))
+      .catch(() => setIsVerified(true)); // default to showing discovery on error
+  }, []);
 
   // Load roles on mount
   useEffect(() => {
+    if (isVerified === false) return; // skip if not verified
     async function loadRoles() {
       try {
         const data = await apiClient<Role[]>('/api/employer/roles');
@@ -121,6 +161,14 @@ export default function CandidatesPage() {
     setCandidates([]);
     await runDiscovery(selectedRoleId, allSeen);
   }
+
+  // Show verification pending state before anything else
+  if (isVerified === false) return <VerificationPendingState />;
+  if (isVerified === null) return (
+    <div className="flex flex-1 items-center justify-center p-8">
+      <div className="auth-spinner w-6 h-6" />
+    </div>
+  );
 
   if (rolesLoading) {
     return (

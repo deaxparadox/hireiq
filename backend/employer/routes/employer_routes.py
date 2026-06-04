@@ -761,6 +761,43 @@ async def verify_employer_org(
             "EMPLOYER_VERIFY org=%s status=%s note=%s",
             org_id[:8], body.status, body.note or "",
         )
+
+        # Send verification email to org owner when status becomes "verified"
+        if body.status == "verified":
+            try:
+                owner = await (
+                    db_auth_manager.supabase
+                    .table("employer_team_members")
+                    .select("user_id")
+                    .eq("org_id", org_id)
+                    .eq("role", "owner")
+                    .limit(1)
+                    .execute()
+                )
+                if owner.data:
+                    owner_uid = owner.data[0]["user_id"]
+                    user_row = await db_auth_manager.supabase.auth.admin.get_user_by_id(owner_uid)
+                    owner_email = user_row.user.email if user_row and user_row.user else None
+                    if owner_email:
+                        import resend as resend_client
+                        from config.settings import settings
+                        resend_client.api_key = settings.resend_api_key
+                        resend_client.Emails.send({
+                            "from": "Trajectry <noreply@trajectry.com>",
+                            "to": [owner_email],
+                            "subject": "Your Trajectry account is verified",
+                            "html": (
+                                "<p>Hi,</p>"
+                                "<p>Great news — your Trajectry employer account has been verified.</p>"
+                                "<p>You can now view matched candidates for your roles. "
+                                "<a href='https://amkira.sbs/employer/candidates'>View candidates →</a></p>"
+                                "<p>The Trajectry team</p>"
+                            ),
+                        })
+                        logger.info("EMPLOYER_VERIFY_EMAIL_SENT org=%s email=%s", org_id[:8], owner_email[:12])
+            except Exception as email_err:
+                logger.warning("EMPLOYER_VERIFY_EMAIL_FAILED org=%s: %s", org_id[:8], email_err)
+
         return VerifyOrgResponse(
             org_id=org_id,
             verification_status=body.status,
