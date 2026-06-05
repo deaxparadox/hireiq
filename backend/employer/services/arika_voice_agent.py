@@ -473,6 +473,7 @@ async def employer_arika_agent(ctx: agents.JobContext) -> None:
                 "interruption": {
                     "mode": "adaptive",
                     "min_duration": 0.2,
+                    "false_interruption_timeout": 0.8,
                 },
                 "endpointing": {
                     "min_delay": 0.5,
