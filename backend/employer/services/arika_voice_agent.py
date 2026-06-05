@@ -9,8 +9,10 @@ Launch:
 """
 
 import asyncio
+import json
 import logging
 import os
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -189,8 +191,6 @@ Rules:
         )
 
     async def extract(self, state: ArikaConversationState):
-        import json
-        import re
         from employer.models.employer import EnrichedJD
         from core.llm import structured_llm
 
@@ -286,7 +286,36 @@ async def handle_session_end(state: ArikaConversationState) -> None:
 
     try:
         # 1. Extract EnrichedJD from full conversation
+        # If LLM extraction fails but tools saved data during the session,
+        # build the EnrichedJD from tool data rather than a blank placeholder.
         enriched_jd = await EnrichedJDExtractor().extract(state)
+
+        if enriched_jd.confidence == 0.0 and state.enriched_jd:
+            # Extraction failed or returned placeholder — use tool-saved data
+            from employer.models.employer import EnrichedJD
+            tool_data = state.enriched_jd
+            try:
+                enriched_jd = EnrichedJD(
+                    title=tool_data.get("title", "Unknown"),
+                    seniority_level=tool_data.get("seniority_level", "mid"),
+                    employment_type=tool_data.get("employment_type", "full_time"),
+                    location=tool_data.get("location", "Unknown"),
+                    remote_policy=tool_data.get("remote_policy", "onsite"),
+                    required_skills=tool_data.get("required_skills", []) if isinstance(tool_data.get("required_skills"), list)
+                        else [s.strip() for s in str(tool_data.get("required_skills", "")).split(",") if s.strip()],
+                    preferred_skills=tool_data.get("preferred_skills", []),
+                    required_experience_years=int(tool_data.get("required_experience_years", 0) or 0),
+                    required_industries=tool_data.get("required_industries", []) if isinstance(tool_data.get("required_industries"), list)
+                        else [i.strip() for i in str(tool_data.get("required_industries", "")).split(",") if i.strip()],
+                    key_responsibilities=tool_data.get("key_responsibilities", []) if isinstance(tool_data.get("key_responsibilities"), list)
+                        else [tool_data.get("key_responsibilities", "")],
+                    intake_branch=state.intake_branch or "unknown",
+                    confidence=0.6,  # tool-confirmed data — reasonably confident
+                )
+                logger.info("arika_jd_built_from_tools role=%s fields=%d", state.role_id, len(tool_data))
+            except Exception as build_err:
+                logger.warning("arika_jd_tool_build_failed role=%s: %s", state.role_id, build_err)
+
         logger.info(
             "arika_jd_extracted role=%s confidence=%.2f",
             state.role_id, enriched_jd.confidence,
