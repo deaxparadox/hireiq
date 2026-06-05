@@ -357,10 +357,21 @@ async def employer_arika_agent(ctx: agents.JobContext) -> None:
     try:
         await ctx.connect()
 
-        # Wait for employer participant
+        # UUID validation — rejects LiveKit agent identities (e.g. "agent-AJ_...") which
+        # are not valid UUIDs and would crash OrgService.get_org_for_user.
+        import re as _re
+        _UUID_RE = _re.compile(
+            r"^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            _re.IGNORECASE,
+        )
+
+        def _is_valid_employer_identity(identity: Optional[str]) -> bool:
+            return bool(identity and _UUID_RE.match(identity.strip()))
+
+        # Wait for the real employer participant (must be a UUID, not another agent)
         employer_user_id: Optional[str] = None
         for rp in ctx.room.remote_participants.values():
-            if rp.identity:
+            if _is_valid_employer_identity(rp.identity):
                 employer_user_id = rp.identity
                 break
 
@@ -368,14 +379,14 @@ async def employer_arika_agent(ctx: agents.JobContext) -> None:
             participant_future: asyncio.Future = asyncio.get_running_loop().create_future()
 
             def _on_connected(participant: rtc.RemoteParticipant) -> None:
-                if not participant_future.done():
+                if not participant_future.done() and _is_valid_employer_identity(participant.identity):
                     participant_future.set_result(participant.identity)
 
             ctx.room.on("participant_connected", _on_connected)
             try:
                 employer_user_id = await asyncio.wait_for(participant_future, timeout=10)
             except asyncio.TimeoutError:
-                logger.warning("arika_employer: no participant within 10s, room=%s", ctx.room.name)
+                logger.warning("arika_employer: no valid employer participant within 10s, room=%s", ctx.room.name)
                 return
 
         logger.info(
