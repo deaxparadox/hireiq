@@ -31,7 +31,7 @@ load_dotenv(_project_root / ".env")
 
 from livekit import agents, rtc
 from livekit.agents import AgentServer, AgentSession, room_io, function_tool
-from livekit.plugins import openai, cartesia, noise_cancellation, silero, turn_detector
+from livekit.plugins import openai, cartesia, deepgram, noise_cancellation, silero, turn_detector
 
 from employer.services.arika_state import ArikaConversationState
 from employer.services.arika_branch_detector import detect_branch
@@ -109,7 +109,7 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 # Pipeline config (env-overridable)
 # ---------------------------------------------------------------------------
 
-STT_MODEL = os.getenv("ARIKA_EMPLOYER_STT_MODEL", "gpt-4o-mini-transcribe")
+STT_MODEL = os.getenv("ARIKA_EMPLOYER_STT_MODEL", "nova-3")
 LLM_MODEL_VOICE = os.getenv("ARIKA_EMPLOYER_LLM_MODEL", "gpt-4o-mini")
 CARTESIA_TTS_MODEL = os.getenv("ARIKA_EMPLOYER_CARTESIA_MODEL", "sonic-3")
 CARTESIA_VOICE_ID = os.getenv("ARIKA_EMPLOYER_CARTESIA_VOICE_ID", "f786b574-daa5-4673-aa0c-cbe3e8534c02")
@@ -461,7 +461,7 @@ async def employer_arika_agent(ctx: agents.JobContext) -> None:
                 min_silence_duration=VAD_SILENCE_DURATION_MS / 1000,
                 prefix_padding_duration=VAD_PREFIX_PADDING_MS / 1000,
             ),
-            stt=openai.STT(model=STT_MODEL, language="en"),
+            stt=deepgram.STT(model=STT_MODEL, language="en"),
             llm=openai.LLM(model=LLM_MODEL_VOICE),
             tts=cartesia.TTS(
                 model=CARTESIA_TTS_MODEL,
