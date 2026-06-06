@@ -50,6 +50,8 @@ class Settings(BaseSettings):
     # Security
     # SEC-1: No hardcoded default - require explicit SECRET_KEY in env
     secret_key: str = os.getenv("SECRET_KEY", "")
+    # Admin API key — required to call /api/admin/* endpoints
+    admin_secret_key: str = os.getenv("ADMIN_SECRET_KEY", "")
 
     # API Keys
     google_api_key: str = os.getenv("GOOGLE_API_KEY", "")

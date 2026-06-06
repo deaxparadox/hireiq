@@ -616,81 +616,56 @@ def update_education_to_professions():
         "business_analytics": {
             "canonical_name": "Business Analytics",
             "description": "Business analytics education leading to data-driven business roles",
-            "pathways": {
-                "analytics_professions": {
-                    "canonical_name": "Business Analytics Professions",
-                    "professions": [
-                        {"profession": "Business Analyst", "confidence": 0.95, "pathway_type": "direct", "entry_level": "bachelor"},
-                        {"profession": "Data Analyst", "confidence": 0.92, "pathway_type": "direct", "entry_level": "bachelor"},
-                        {"profession": "Business Intelligence Analyst", "confidence": 0.90, "pathway_type": "direct", "entry_level": "bachelor"},
-                        {"profession": "Management Consultant", "confidence": 0.85, "pathway_type": "progression", "entry_level": "master"}
-                    ]
-                }
-            },
+            "professions": [
+                {"profession": "Business Analyst", "confidence": 0.95, "pathway_type": "direct", "entry_level": "bachelor", "pathway_category": "analytics_professions", "pathway_name": "Business Analytics Professions"},
+                {"profession": "Data Analyst", "confidence": 0.92, "pathway_type": "direct", "entry_level": "bachelor", "pathway_category": "analytics_professions", "pathway_name": "Business Analytics Professions"},
+                {"profession": "Business Intelligence Analyst", "confidence": 0.90, "pathway_type": "direct", "entry_level": "bachelor", "pathway_category": "analytics_professions", "pathway_name": "Business Analytics Professions"},
+                {"profession": "Management Consultant", "confidence": 0.85, "pathway_type": "progression", "entry_level": "master", "pathway_category": "analytics_professions", "pathway_name": "Business Analytics Professions"}
+            ],
             "confidence": 0.92
         },
         "sports_management": {
             "canonical_name": "Sports Management",
             "description": "Sports management education leading to sports business careers",
-            "pathways": {
-                "sports_professions": {
-                    "canonical_name": "Sports Business Professions",
-                    "professions": [
-                        {"profession": "Sports Manager", "confidence": 0.95, "pathway_type": "direct", "entry_level": "bachelor"},
-                        {"profession": "Athletic Director", "confidence": 0.88, "pathway_type": "progression", "entry_level": "master"},
-                        {"profession": "Sports Marketing Manager", "confidence": 0.85, "pathway_type": "direct", "entry_level": "bachelor"},
-                        {"profession": "Event Manager", "confidence": 0.82, "pathway_type": "crossover", "entry_level": "bachelor"}
-                    ]
-                }
-            },
+            "professions": [
+                {"profession": "Sports Manager", "confidence": 0.95, "pathway_type": "direct", "entry_level": "bachelor", "pathway_category": "sports_professions", "pathway_name": "Sports Business Professions"},
+                {"profession": "Athletic Director", "confidence": 0.88, "pathway_type": "progression", "entry_level": "master", "pathway_category": "sports_professions", "pathway_name": "Sports Business Professions"},
+                {"profession": "Sports Marketing Manager", "confidence": 0.85, "pathway_type": "direct", "entry_level": "bachelor", "pathway_category": "sports_professions", "pathway_name": "Sports Business Professions"},
+                {"profession": "Event Manager", "confidence": 0.82, "pathway_type": "crossover", "entry_level": "bachelor", "pathway_category": "sports_professions", "pathway_name": "Sports Business Professions"}
+            ],
             "confidence": 0.90
         },
         "maritime_economics": {
             "canonical_name": "Maritime Economics & Logistics",
             "description": "Maritime business education for shipping and port management careers",
-            "pathways": {
-                "maritime_professions": {
-                    "canonical_name": "Maritime Business Professions",
-                    "professions": [
-                        {"profession": "Shipping Manager", "confidence": 0.95, "pathway_type": "direct", "entry_level": "bachelor"},
-                        {"profession": "Port Operations Manager", "confidence": 0.92, "pathway_type": "direct", "entry_level": "bachelor"},
-                        {"profession": "Maritime Logistics Specialist", "confidence": 0.90, "pathway_type": "direct", "entry_level": "bachelor"},
-                        {"profession": "Chartering Broker", "confidence": 0.88, "pathway_type": "specialized", "entry_level": "bachelor"}
-                    ]
-                }
-            },
+            "professions": [
+                {"profession": "Shipping Manager", "confidence": 0.95, "pathway_type": "direct", "entry_level": "bachelor", "pathway_category": "maritime_professions", "pathway_name": "Maritime Business Professions"},
+                {"profession": "Port Operations Manager", "confidence": 0.92, "pathway_type": "direct", "entry_level": "bachelor", "pathway_category": "maritime_professions", "pathway_name": "Maritime Business Professions"},
+                {"profession": "Maritime Logistics Specialist", "confidence": 0.90, "pathway_type": "direct", "entry_level": "bachelor", "pathway_category": "maritime_professions", "pathway_name": "Maritime Business Professions"},
+                {"profession": "Chartering Broker", "confidence": 0.88, "pathway_type": "specialized", "entry_level": "bachelor", "pathway_category": "maritime_professions", "pathway_name": "Maritime Business Professions"}
+            ],
             "confidence": 0.92
         },
         "international_relations": {
             "canonical_name": "International Relations",
             "description": "IR education leading to diplomacy and global affairs careers",
-            "pathways": {
-                "diplomatic_professions": {
-                    "canonical_name": "Diplomatic & International Professions",
-                    "professions": [
-                        {"profession": "Diplomat", "confidence": 0.90, "pathway_type": "direct", "entry_level": "master"},
-                        {"profession": "Policy Analyst", "confidence": 0.88, "pathway_type": "direct", "entry_level": "master"},
-                        {"profession": "International Affairs Specialist", "confidence": 0.92, "pathway_type": "direct", "entry_level": "bachelor"},
-                        {"profession": "NGO Program Manager", "confidence": 0.85, "pathway_type": "crossover", "entry_level": "bachelor"}
-                    ]
-                }
-            },
+            "professions": [
+                {"profession": "Diplomat", "confidence": 0.90, "pathway_type": "direct", "entry_level": "master", "pathway_category": "diplomatic_professions", "pathway_name": "Diplomatic & International Professions"},
+                {"profession": "Policy Analyst", "confidence": 0.88, "pathway_type": "direct", "entry_level": "master", "pathway_category": "diplomatic_professions", "pathway_name": "Diplomatic & International Professions"},
+                {"profession": "International Affairs Specialist", "confidence": 0.92, "pathway_type": "direct", "entry_level": "bachelor", "pathway_category": "diplomatic_professions", "pathway_name": "Diplomatic & International Professions"},
+                {"profession": "NGO Program Manager", "confidence": 0.85, "pathway_type": "crossover", "entry_level": "bachelor", "pathway_category": "diplomatic_professions", "pathway_name": "Diplomatic & International Professions"}
+            ],
             "confidence": 0.90
         },
         "game_design": {
             "canonical_name": "Game Design",
             "description": "Game design education for interactive entertainment careers",
-            "pathways": {
-                "game_professions": {
-                    "canonical_name": "Game Industry Professions",
-                    "professions": [
-                        {"profession": "Game Designer", "confidence": 0.95, "pathway_type": "direct", "entry_level": "bachelor"},
-                        {"profession": "Game Developer", "confidence": 0.92, "pathway_type": "direct", "entry_level": "bachelor"},
-                        {"profession": "Level Designer", "confidence": 0.88, "pathway_type": "direct", "entry_level": "bachelor"},
-                        {"profession": "Narrative Designer", "confidence": 0.85, "pathway_type": "specialized", "entry_level": "bachelor"}
-                    ]
-                }
-            },
+            "professions": [
+                {"profession": "Game Designer", "confidence": 0.95, "pathway_type": "direct", "entry_level": "bachelor", "pathway_category": "game_professions", "pathway_name": "Game Industry Professions"},
+                {"profession": "Game Developer", "confidence": 0.92, "pathway_type": "direct", "entry_level": "bachelor", "pathway_category": "game_professions", "pathway_name": "Game Industry Professions"},
+                {"profession": "Level Designer", "confidence": 0.88, "pathway_type": "direct", "entry_level": "bachelor", "pathway_category": "game_professions", "pathway_name": "Game Industry Professions"},
+                {"profession": "Narrative Designer", "confidence": 0.85, "pathway_type": "specialized", "entry_level": "bachelor", "pathway_category": "game_professions", "pathway_name": "Game Industry Professions"}
+            ],
             "confidence": 0.92
         }
     }
@@ -702,7 +677,7 @@ def update_education_to_professions():
 
     # Update metadata
     data["schema_metadata"]["last_updated"] = datetime.now().isoformat() + "Z"
-    data["schema_metadata"]["version"] = "4.0.0"
+    data["schema_metadata"]["version"] = "5.0.0"
 
     save_json(EDUCATION_TO_PROFESSIONS_FILE, data)
 
@@ -718,61 +693,41 @@ def update_education_to_industries():
         "maritime_economics": {
             "canonical_name": "Maritime Economics & Logistics",
             "description": "Maritime business education for shipping and logistics industries",
-            "industry_pathways": {
-                "maritime_sector": {
-                    "category_name": "Maritime & Shipping",
-                    "industries": [
-                        {"industry": "Maritime, Ports & Shipping", "relevance": 0.95, "entry_level": "bachelor"},
-                        {"industry": "Transportation & Warehousing", "relevance": 0.88, "entry_level": "bachelor"},
-                        {"industry": "Wholesale Trade", "relevance": 0.75, "entry_level": "bachelor"}
-                    ]
-                }
-            },
+            "industries": [
+                {"industry": "Maritime, Ports & Shipping", "relevance": 0.95, "entry_level": "bachelor", "industry_category": "maritime_sector", "category_name": "Maritime & Shipping"},
+                {"industry": "Transportation & Warehousing", "relevance": 0.88, "entry_level": "bachelor", "industry_category": "maritime_sector", "category_name": "Maritime & Shipping"},
+                {"industry": "Wholesale Trade", "relevance": 0.75, "entry_level": "bachelor", "industry_category": "maritime_sector", "category_name": "Maritime & Shipping"}
+            ],
             "confidence": 0.92
         },
         "sports_management": {
             "canonical_name": "Sports Management",
             "description": "Sports business education for sports and entertainment industries",
-            "industry_pathways": {
-                "sports_sector": {
-                    "category_name": "Sports & Entertainment",
-                    "industries": [
-                        {"industry": "Sports Business & Management", "relevance": 0.95, "entry_level": "bachelor"},
-                        {"industry": "Arts, Entertainment & Recreation", "relevance": 0.90, "entry_level": "bachelor"},
-                        {"industry": "Professional, Scientific & Technical Services", "relevance": 0.75, "entry_level": "bachelor"}
-                    ]
-                }
-            },
+            "industries": [
+                {"industry": "Sports Business & Management", "relevance": 0.95, "entry_level": "bachelor", "industry_category": "sports_sector", "category_name": "Sports & Entertainment"},
+                {"industry": "Arts, Entertainment & Recreation", "relevance": 0.90, "entry_level": "bachelor", "industry_category": "sports_sector", "category_name": "Sports & Entertainment"},
+                {"industry": "Professional, Scientific & Technical Services", "relevance": 0.75, "entry_level": "bachelor", "industry_category": "sports_sector", "category_name": "Sports & Entertainment"}
+            ],
             "confidence": 0.90
         },
         "fashion_design": {
             "canonical_name": "Fashion Design",
             "description": "Fashion education for luxury and retail industries",
-            "industry_pathways": {
-                "fashion_sector": {
-                    "category_name": "Fashion & Luxury",
-                    "industries": [
-                        {"industry": "Fashion, Luxury & Lifestyle", "relevance": 0.95, "entry_level": "bachelor"},
-                        {"industry": "Retail Trade", "relevance": 0.85, "entry_level": "bachelor"},
-                        {"industry": "Manufacturing", "relevance": 0.75, "entry_level": "bachelor"}
-                    ]
-                }
-            },
+            "industries": [
+                {"industry": "Fashion, Luxury & Lifestyle", "relevance": 0.95, "entry_level": "bachelor", "industry_category": "fashion_sector", "category_name": "Fashion & Luxury"},
+                {"industry": "Retail Trade", "relevance": 0.85, "entry_level": "bachelor", "industry_category": "fashion_sector", "category_name": "Fashion & Luxury"},
+                {"industry": "Manufacturing", "relevance": 0.75, "entry_level": "bachelor", "industry_category": "fashion_sector", "category_name": "Fashion & Luxury"}
+            ],
             "confidence": 0.90
         },
         "hospitality_tourism": {
             "canonical_name": "Hospitality & Tourism Management",
             "description": "Hospitality education for tourism and service industries",
-            "industry_pathways": {
-                "hospitality_sector": {
-                    "category_name": "Hospitality & Tourism",
-                    "industries": [
-                        {"industry": "Hospitality & Tourism", "relevance": 0.95, "entry_level": "bachelor"},
-                        {"industry": "Accommodation & Food Services", "relevance": 0.92, "entry_level": "bachelor"},
-                        {"industry": "Arts, Entertainment & Recreation", "relevance": 0.80, "entry_level": "bachelor"}
-                    ]
-                }
-            },
+            "industries": [
+                {"industry": "Hospitality & Tourism", "relevance": 0.95, "entry_level": "bachelor", "industry_category": "hospitality_sector", "category_name": "Hospitality & Tourism"},
+                {"industry": "Accommodation & Food Services", "relevance": 0.92, "entry_level": "bachelor", "industry_category": "hospitality_sector", "category_name": "Hospitality & Tourism"},
+                {"industry": "Arts, Entertainment & Recreation", "relevance": 0.80, "entry_level": "bachelor", "industry_category": "hospitality_sector", "category_name": "Hospitality & Tourism"}
+            ],
             "confidence": 0.92
         }
     }
@@ -784,7 +739,7 @@ def update_education_to_industries():
 
     # Update metadata
     data["schema_metadata"]["last_updated"] = datetime.now().isoformat() + "Z"
-    data["schema_metadata"]["version"] = "4.0.0"
+    data["schema_metadata"]["version"] = "5.0.0"
 
     save_json(EDUCATION_TO_INDUSTRIES_FILE, data)
 

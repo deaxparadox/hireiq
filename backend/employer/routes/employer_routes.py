@@ -618,6 +618,101 @@ async def employer_livekit_token(
 admin_router = APIRouter(prefix="/api/admin/employer", tags=["admin"])
 
 
+def _require_admin_key(request: Request) -> None:
+    """Guard all admin endpoints with X-Admin-Key header."""
+    from config.settings import settings
+    key = settings.admin_secret_key
+    if not key:
+        raise HTTPException(status_code=503, detail="Admin endpoints not configured")
+    if request.headers.get("X-Admin-Key") != key:
+        raise HTTPException(status_code=403, detail="Invalid admin key")
+
+
+class AdminCreateEmployerRequest(BaseModel):
+    email: str
+    password: str
+    org_name: str
+    industry: str
+    company_size: str
+
+
+class AdminCreateEmployerResponse(BaseModel):
+    user_id: str
+    org_id: str
+    email: str
+    verification_status: str
+
+
+@admin_router.post("/create", response_model=AdminCreateEmployerResponse)
+async def admin_create_employer(body: AdminCreateEmployerRequest, request: Request):
+    """
+    Create a pre-verified employer account without email confirmation.
+    Used for manual onboarding of the first employers.
+    Requires X-Admin-Key header.
+    """
+    _require_admin_key(request)
+
+    from utils.db_auth import get_shared_supabase_service_role
+
+    db, err = await get_shared_supabase_service_role()
+    if err or db is None:
+        raise HTTPException(status_code=503, detail="DB unavailable")
+
+    # 1. Create user via admin API — bypasses email confirmation
+    try:
+        user_result = await db.auth.admin.create_user({
+            "email": body.email,
+            "password": body.password,
+            "email_confirm": True,
+            "app_metadata": {"role": "employer"},
+        })
+        user_id = user_result.user.id
+    except Exception as e:
+        msg = str(e).lower()
+        if "already" in msg or "duplicate" in msg:
+            raise HTTPException(status_code=409, detail="Email already registered")
+        logger.error("admin_create_employer: user creation failed: %s", e)
+        raise HTTPException(status_code=500, detail="Failed to create user")
+
+    # 2. Create org + team member atomically (SPEC-118 RPC)
+    try:
+        org = await OrgService().create_org(
+            user_id=user_id,
+            name=body.org_name,
+            industry=body.industry,
+            company_size=body.company_size,
+        )
+    except Exception as e:
+        logger.error("admin_create_employer: org creation failed user=%s: %s", user_id[:8], e)
+        try:
+            await db.auth.admin.delete_user(user_id)
+        except Exception:
+            pass
+        raise HTTPException(status_code=500, detail="Org creation failed")
+
+    # 3. Set verification_status = verified immediately
+    try:
+        await (
+            db.table("employer_orgs")
+            .update({"verification_status": "verified"})
+            .eq("id", org.id)
+            .execute()
+        )
+    except Exception as e:
+        logger.warning("admin_create_employer: verification update failed org=%s: %s", org.id, e)
+
+    logger.info(
+        "ADMIN_EMPLOYER_CREATED user=%s org=%s email=%s",
+        user_id[:8], org.id[:8], body.email,
+    )
+    return AdminCreateEmployerResponse(
+        user_id=user_id,
+        org_id=org.id,
+        email=body.email,
+        verification_status="verified",
+    )
+
+
 class VerifyOrgRequest(BaseModel):
     status: str = Field(..., description="verified | flagged | pending_review")
     note: Optional[str] = None
@@ -637,8 +732,9 @@ async def verify_employer_org(
 ):
     """
     Manually set verification_status on an employer org.
-    Internal use only — no employer auth, should be behind admin key in prod.
+    Requires X-Admin-Key header.
     """
+    _require_admin_key(request)
     allowed = ("verified", "flagged", "pending_review")
     if body.status not in allowed:
         raise HTTPException(
@@ -665,6 +761,43 @@ async def verify_employer_org(
             "EMPLOYER_VERIFY org=%s status=%s note=%s",
             org_id[:8], body.status, body.note or "",
         )
+
+        # Send verification email to org owner when status becomes "verified"
+        if body.status == "verified":
+            try:
+                owner = await (
+                    db_auth_manager.supabase
+                    .table("employer_team_members")
+                    .select("user_id")
+                    .eq("org_id", org_id)
+                    .eq("role", "owner")
+                    .limit(1)
+                    .execute()
+                )
+                if owner.data:
+                    owner_uid = owner.data[0]["user_id"]
+                    user_row = await db_auth_manager.supabase.auth.admin.get_user_by_id(owner_uid)
+                    owner_email = user_row.user.email if user_row and user_row.user else None
+                    if owner_email:
+                        import resend as resend_client
+                        from config.settings import settings
+                        resend_client.api_key = settings.resend_api_key
+                        resend_client.Emails.send({
+                            "from": "Trajectry <noreply@trajectry.com>",
+                            "to": [owner_email],
+                            "subject": "Your Trajectry account is verified",
+                            "html": (
+                                "<p>Hi,</p>"
+                                "<p>Great news — your Trajectry employer account has been verified.</p>"
+                                "<p>You can now view matched candidates for your roles. "
+                                "<a href='https://amkira.sbs/employer/candidates'>View candidates →</a></p>"
+                                "<p>The Trajectry team</p>"
+                            ),
+                        })
+                        logger.info("EMPLOYER_VERIFY_EMAIL_SENT org=%s email=%s", org_id[:8], owner_email[:12])
+            except Exception as email_err:
+                logger.warning("EMPLOYER_VERIFY_EMAIL_FAILED org=%s: %s", org_id[:8], email_err)
+
         return VerifyOrgResponse(
             org_id=org_id,
             verification_status=body.status,
@@ -675,3 +808,175 @@ async def verify_employer_org(
     except Exception as e:
         logger.error("EMPLOYER_VERIFY_ERROR org=%s: %s", org_id[:8], e)
         raise HTTPException(status_code=500, detail="Verification update failed")
+
+
+class SeedPoolResponse(BaseModel):
+    org_id: str
+    candidates_seeded: int
+
+
+@admin_router.post("/seed-pool/{org_id}", response_model=SeedPoolResponse)
+async def admin_seed_candidate_pool(org_id: str, request: Request):
+    """
+    Seed candidate_hash_lookup for all existing candidates against an org.
+    Run this before seeding matches so the first employer sees candidates.
+    Requires X-Admin-Key header.
+    """
+    _require_admin_key(request)
+
+    from employer.services.anonymization_service import _make_candidate_hash
+    from utils.db_auth import db_auth_manager
+
+    db = db_auth_manager.supabase
+    total = 0
+    _BATCH = 500
+    offset = 0
+
+    while True:
+        result = await (
+            db.table("user_profiles")
+            .select("user_id")
+            .range(offset, offset + _BATCH - 1)
+            .execute()
+        )
+        rows = result.data or []
+        if not rows:
+            break
+
+        lookup_rows = [
+            {
+                "candidate_hash": _make_candidate_hash(r["user_id"], org_id),
+                "org_id": org_id,
+                "user_id": r["user_id"],
+            }
+            for r in rows
+        ]
+        await (
+            db.table("candidate_hash_lookup")
+            .upsert(lookup_rows, on_conflict="candidate_hash,org_id")
+            .execute()
+        )
+        total += len(rows)
+        if len(rows) < _BATCH:
+            break
+        offset += _BATCH
+
+    logger.info("ADMIN_SEED_POOL org=%s seeded=%d", org_id[:8], total)
+    return SeedPoolResponse(org_id=org_id, candidates_seeded=total)
+
+
+class SeedMatchesResponse(BaseModel):
+    role_id: str
+    candidates_matched: int
+    cached: bool
+
+
+@admin_router.post("/seed-matches/{role_id}", response_model=SeedMatchesResponse)
+async def admin_seed_role_matches(role_id: str, request: Request):
+    """
+    Run offline reverse matching for a role and persist to discovery_cache.
+    Run after seed-pool. First employer sees candidates on first page load.
+    Requires X-Admin-Key header.
+    """
+    _require_admin_key(request)
+
+    from employer.services.reverse_matching_service import get_reverse_matching_service
+    from employer.services.candidate_brief_service import get_candidate_brief_service
+    from employer.services.role_service import RoleService
+    from employer.services.anonymization_service import anonymize_profile, _make_candidate_hash
+    from employer.models.employer import AnonymizedCandidate, CandidateCardData, CandidateBrief
+    from utils.db_auth import db_auth_manager
+    import asyncio
+
+    db = db_auth_manager.supabase
+
+    role = await RoleService().get_role(role_id)
+    if role is None:
+        raise HTTPException(status_code=404, detail="Role not found")
+    if role.enriched_jd is None:
+        raise HTTPException(status_code=400, detail="Role has no enriched JD — complete Arika intake first")
+
+    org_id = role.org_id
+    enriched_jd = role.enriched_jd.model_dump()
+
+    try:
+        matching_svc = await get_reverse_matching_service()
+    except RuntimeError as e:
+        raise HTTPException(status_code=503, detail=f"Matching service unavailable: {e}")
+
+    match_results = await matching_svc.score_candidates_for_role(
+        role_id=role_id,
+        org_id=org_id,
+        enriched_jd=enriched_jd,
+        limit=20,
+        exclude_hashes=[],
+        skip_verification=True,  # admin seeding bypasses verification gate
+    )
+
+    if not match_results:
+        return SeedMatchesResponse(role_id=role_id, candidates_matched=0, cached=False)
+
+    # Fetch profiles for anonymization
+    user_ids = [r.user_id for r in match_results]
+    profile_map: dict = {}
+    _BATCH = 100
+    for i in range(0, len(user_ids), _BATCH):
+        chunk = user_ids[i:i + _BATCH]
+        rows = await db.table("user_profiles").select("*").in_("user_id", chunk).execute()
+        for row in (rows.data or []):
+            profile_map[row["user_id"]] = row
+
+    anon_map: dict = {}
+    for result in match_results:
+        profile = profile_map.get(result.user_id)
+        if not profile:
+            continue
+        try:
+            anon = anonymize_profile(profile, org_id)
+            anon_map[result.candidate_hash] = anon.model_dump()
+        except Exception:
+            pass
+
+    brief_svc = get_candidate_brief_service()
+    briefs = await brief_svc.generate_briefs_bulk(
+        enriched_jd=enriched_jd,
+        match_results=match_results,
+        anonymized_candidates=anon_map,
+        role_id=role_id,
+    )
+    brief_by_hash = {b.candidate_hash: b for b in briefs}
+
+    cards = []
+    for result in match_results:
+        if result.candidate_hash not in anon_map:
+            continue
+        anon = AnonymizedCandidate(**anon_map[result.candidate_hash])
+        brief = brief_by_hash.get(result.candidate_hash, CandidateBrief(
+            candidate_hash=result.candidate_hash, role_id=role_id, why_relevant="", match_score=result.score,
+        ))
+        cards.append(CandidateCardData(candidate=anon, brief=brief, score=result.score))
+
+    from employer.routes.discovery_routes import DiscoverySearchResponse
+    response = DiscoverySearchResponse(role_id=role_id, candidates=cards, total_pool=len(cards))
+    cache_data = response.model_dump()
+    cache_data["score_components"] = {
+        r.candidate_hash: {
+            "skill_match": r.skill_match, "experience_fit": r.experience_fit,
+            "location_match": r.location_match, "assessment_strength": r.assessment_strength,
+            "freshness": r.freshness,
+        }
+        for r in match_results
+    }
+
+    try:
+        await db.table("employer_roles").update({
+            "discovery_cache": cache_data,
+            "discovery_cache_at": "now()",
+        }).eq("id", role_id).execute()
+        cached = True
+    except Exception as ce:
+        logger.warning("admin_seed_matches: cache persist failed role=%s: %s", role_id[:8], ce)
+        cached = False
+
+    logger.info("ADMIN_SEED_MATCHES role=%s matched=%d cached=%s", role_id[:8], len(cards), cached)
+    return SeedMatchesResponse(role_id=role_id, candidates_matched=len(cards), cached=cached)

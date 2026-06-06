@@ -207,13 +207,25 @@ async def discovery_search(
 
     # Persist cache asynchronously so GET /discovery/results/{role_id} can reload
     # without re-running matching + brief generation (fire-and-forget).
+    # S1-09: also embed score_components per candidate hash for feature vector logging.
     async def _persist_cache() -> None:
         try:
+            cache_data = response.model_dump()
+            cache_data["score_components"] = {
+                r.candidate_hash: {
+                    "skill_match": r.skill_match,
+                    "experience_fit": r.experience_fit,
+                    "location_match": r.location_match,
+                    "assessment_strength": r.assessment_strength,
+                    "freshness": r.freshness,
+                }
+                for r in match_results
+            }
             await (
                 db_auth_manager.supabase
                 .table("employer_roles")
                 .update({
-                    "discovery_cache": response.model_dump(),
+                    "discovery_cache": cache_data,
                     "discovery_cache_at": "now()",
                 })
                 .eq("id", body.role_id)
@@ -253,6 +265,21 @@ async def discovery_search(
         "discovery_search org=%s role=%s returned=%d",
         org.id[:8], body.role_id[:8], len(cards),
     )
+
+    # S2-08: stamp first_discovery_search_at — idempotent, only sets if null
+    if cards:
+        from datetime import datetime, timezone as _tz
+        try:
+            await (
+                db_auth_manager.supabase
+                .table("employer_roles")
+                .update({"first_discovery_search_at": datetime.now(_tz.utc).isoformat()})
+                .eq("id", body.role_id)
+                .is_("first_discovery_search_at", "null")
+                .execute()
+            )
+        except Exception as _te:
+            logger.warning("discovery_search: first_discovery_search_at stamp failed: %s", _te)
 
     return response
 
@@ -390,20 +417,43 @@ async def record_candidate_signal(
                 detail=f"Invalid skip_reason. Must be one of: {', '.join(sorted(valid_reasons))}",
             )
 
+    # S1-09: look up score components from discovery cache for feature vector logging
+    score_components: dict = {}
     try:
+        cache_row = await (
+            db_auth_manager.supabase
+            .table("employer_roles")
+            .select("discovery_cache")
+            .eq("id", body.role_id)
+            .limit(1)
+            .execute()
+        )
+        if cache_row.data and cache_row.data[0].get("discovery_cache"):
+            sc = cache_row.data[0]["discovery_cache"].get("score_components", {})
+            score_components = sc.get(candidate_hash, {})
+    except Exception as _sc_err:
+        logger.debug("record_signal: score_components lookup failed: %s", _sc_err)
+
+    try:
+        signal_row: dict = {
+            "org_id": org.id,
+            "role_id": body.role_id,
+            "candidate_hash": candidate_hash,
+            "signal": body.signal,
+            "skip_reason": body.skip_reason if body.signal == "skipped" else None,
+        }
+        if score_components:
+            signal_row.update({
+                "skill_match":         score_components.get("skill_match"),
+                "experience_fit":      score_components.get("experience_fit"),
+                "location_match":      score_components.get("location_match"),
+                "assessment_strength": score_components.get("assessment_strength"),
+                "freshness":           score_components.get("freshness"),
+            })
         await (
             db_auth_manager.supabase
             .table("employer_candidate_signals")
-            .upsert(
-                {
-                    "org_id": org.id,
-                    "role_id": body.role_id,
-                    "candidate_hash": candidate_hash,
-                    "signal": body.signal,
-                    "skip_reason": body.skip_reason if body.signal == "skipped" else None,
-                },
-                on_conflict="org_id,role_id,candidate_hash",
-            )
+            .upsert(signal_row, on_conflict="org_id,role_id,candidate_hash")
             .execute()
         )
     except Exception as e:

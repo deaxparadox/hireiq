@@ -101,7 +101,7 @@ def load_skill_profession_mappings() -> Dict[str, Set[str]]:
     """
     Load skill sets per profession from skill_profession_mappings.json.
 
-    Returns dict: profession_key -> set of skill IDs (e.g. SK001, SK002, ...).
+    Returns dict: profession_key -> set of skill slugs (e.g. python, sql, ...).
     Skills are aggregated across all career levels and skill types
     (required, preferred, nice_to_have, emerging).
     """

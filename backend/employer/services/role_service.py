@@ -114,12 +114,17 @@ class RoleService:
         else:
             new_status = current_status  # preserve closed/filled/paused/pending_review
 
-        result = await db.table("employer_roles").update({
+        updates: dict = {
             "enriched_jd": enriched_jd.model_dump(),
             "intake_branch": enriched_jd.intake_branch,
             "status": new_status,
             "updated_at": datetime.now(timezone.utc).isoformat(),
-        }).eq("id", role_id).execute()
+        }
+        # S2-08: stamp enriched_jd_complete_at on first activation (draft → active)
+        if new_status == "active" and current_status == "draft":
+            updates["enriched_jd_complete_at"] = updates["updated_at"]
+
+        result = await db.table("employer_roles").update(updates).eq("id", role_id).execute()
         logger.info(
             "employer_role_enriched role=%s status=%s confidence=%.2f",
             role_id, new_status, enriched_jd.confidence,

@@ -462,7 +462,6 @@
         "Building Construction",
         "Building Materials",
         "Highway, Street, and Bridge Construction",
-        "Civil Engineering",
         "contech",
         "construction technology",
         "construction tech",
@@ -502,7 +501,6 @@
           "canonical_name": "Heavy & Civil Engineering Construction",
           "description": "Infrastructure and heavy construction projects",
           "synonyms": [
-            "civil engineering",
             "infrastructure",
             "heavy construction",
             "bridges",
@@ -592,8 +590,6 @@
         "production",
         "industrial",
         "industrial engineering",
-        "mechanical engineer",
-        "mechanical engineering",
         "Apparel Manufacturing",
         "Appliances, Electrical, and Electronics Manufacturing",
         "Audio and Video Equipment Manufacturing",
@@ -2085,8 +2081,6 @@
         "developer platforms",
         "software companies",
         "software industry",
-        "software engineering",
-        "software engineer",
         "IT Services and IT Consulting",
         "Information Services",
         "Information Technology & Services",
@@ -4339,7 +4333,6 @@
         "medical services",
         "Biotechnology",
         "Biotechnology Research",
-        "Dentists",
         "Health and Human Services",
         "Health, Wellness & Fitness",
         "Home Health Care Services",
@@ -4627,7 +4620,6 @@
         "Museums",
         "Museums, Historical Sites, and Zoos",
         "Music",
-        "Musicians",
         "Performing Arts",
         "Performing Arts and Spectator Sports",
         "Spectator Sports",
@@ -7366,7 +7358,6 @@
           "description": "Big data processing, data engineering, and data pipeline development",
           "synonyms": [
             "big data",
-            "data engineering",
             "data platforms",
             "data processing",
             "data",
@@ -9604,8 +9595,6 @@
         "IT Services and IT Consulting",
         "software development",
         "software development services",
-        "software engineering",
-        "software engineer",
         "systems design",
         "custom programming",
         "IT consulting"
@@ -9678,8 +9667,7 @@
         "architecture",
         "engineering",
         "engineering services",
-        "structural engineering",
-        "civil engineering"
+        "structural engineering"
       ],
       "db_labels": [
         "Architecture & Planning",

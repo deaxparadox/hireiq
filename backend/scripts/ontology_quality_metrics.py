@@ -304,12 +304,13 @@ class OntologyQualityValidator:
 
         for edu_key, edu_data in e2p.get("mappings", {}).items():
             edges[edu_key] = {}
-            for pathway_data in edu_data.get("pathways", {}).values():
-                for prof in pathway_data.get("professions", []):
-                    to_key = prof.get("to_key")
-                    weight = prof.get("confidence", prof.get("weight"))
-                    if to_key:
-                        edges[edu_key][to_key] = weight
+            for prof in edu_data.get("professions", []):
+                if not isinstance(prof, dict):
+                    continue
+                to_key = prof.get("to_key")
+                weight = prof.get("confidence", prof.get("weight"))
+                if to_key:
+                    edges[edu_key][to_key] = weight
 
         return edges
 

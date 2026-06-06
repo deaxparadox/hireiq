@@ -517,19 +517,14 @@ class OntologyCache:
             with open(file_path, 'r', encoding='utf-8') as f:
                 self.skills = json.load(f)
 
-            # Count total skills across all categories
-            total_skills = 0
+            skills_dict = self.skills.get('skills', {})
             categories = self.skills.get('categories', {})
-            for cat_key, cat_data in categories.items():
-                subcats = cat_data.get('subcategories', {})
-                for subcat_key, subcat_data in subcats.items():
-                    skills_list = subcat_data.get('skills', [])
-                    total_skills += len(skills_list)
+            total_skills = len(skills_dict)
 
             logger.info(f"   ✅ Skills taxonomy: {len(categories):,} categories, {total_skills:,} total skills")
         else:
             logger.warning(f"   ⚠️ Skills taxonomy not found: {file_path}")
-            self.skills = {"categories": {}}
+            self.skills = {"skills": {}, "categories": {}}
 
     def _load_languages(self, base_path: Path):
         """Load languages ontology with ISO 639 and CEFR proficiency levels
@@ -606,7 +601,7 @@ class OntologyCache:
 
         Structure:
         {
-            "SK001": [  # Python
+            "python": [
                 {
                     "profession_key": "software_engineer",
                     "profession_name": "Software Engineer",
@@ -649,7 +644,7 @@ class OntologyCache:
                 for skill_entry in level_data.get("required_skills", []):
                     if not isinstance(skill_entry, dict):
                         continue
-                    skill_key = skill_entry.get("to_key", "").upper()
+                    skill_key = skill_entry.get("to_key", "")
                     skill_name = skill_entry.get("to_name", "")
                     if not skill_key:
                         continue
@@ -668,7 +663,7 @@ class OntologyCache:
                 for skill_entry in level_data.get("preferred_skills", []):
                     if not isinstance(skill_entry, dict):
                         continue
-                    skill_key = skill_entry.get("to_key", "").upper()
+                    skill_key = skill_entry.get("to_key", "")
                     skill_name = skill_entry.get("to_name", "")
                     if not skill_key:
                         continue
@@ -687,7 +682,7 @@ class OntologyCache:
                 for skill_entry in level_data.get("nice_to_have_skills", []):
                     if not isinstance(skill_entry, dict):
                         continue
-                    skill_key = skill_entry.get("to_key", "").upper()
+                    skill_key = skill_entry.get("to_key", "")
                     skill_name = skill_entry.get("to_name", "")
                     if not skill_key:
                         continue
@@ -721,6 +716,17 @@ class OntologyCache:
 
         self._skill_to_profession_index = index
         logger.info(f"   ✅ S→P reverse index: {skills_indexed:,} skills → {professions_indexed:,} professions")
+
+        # Validate: every indexed skill key should exist in skills.json
+        all_skill_ids: set = set(self.skills.get("skills", {}).keys())
+        orphan_keys = set(index.keys()) - all_skill_ids
+        if orphan_keys:
+            logger.error(
+                f"ONTOLOGY INTEGRITY: {len(orphan_keys)} SPM skill keys "
+                f"not found in skills.json: {sorted(list(orphan_keys))[:10]}..."
+            )
+        else:
+            logger.info("   ✅ S→P integrity: all indexed keys exist in skills.json")
 
     def _build_education_to_profession_index(self):
         """
@@ -772,46 +778,38 @@ class OntologyCache:
                 continue
 
             edu_name = edu_data.get("canonical_name", edu_key.replace("_", " ").title())
-            pathways = edu_data.get("pathways", {})
-
             if edu_key not in e2p_index:
                 e2p_index[edu_key] = []
 
-            for pathway_key, pathway_data in pathways.items():
-                if not isinstance(pathway_data, dict):
+            for prof in edu_data.get("professions", []):
+                if not isinstance(prof, dict):
                     continue
 
-                pathway_name = pathway_data.get("canonical_name", pathway_key.replace("_", " ").title())
-                professions = pathway_data.get("professions", [])
+                prof_key = prof.get("to_key")
+                if not prof_key:
+                    continue
 
-                for prof in professions:
-                    if not isinstance(prof, dict):
-                        continue
+                prof_name = prof.get("to_name", prof_key.replace("_", " ").title())
+                confidence = prof.get("confidence", 0.5)
+                pathway_type = prof.get("pathway_type", "direct")
+                entry_level = prof.get("entry_level", "bachelor")
+                pathway_name = prof.get("pathway_name", "")
 
-                    prof_key = prof.get("to_key")
-                    if not prof_key:
-                        continue
+                # Add to E→P index
+                e2p_entry = {
+                    "profession_key": prof_key,
+                    "profession_name": prof_name,
+                    "confidence": confidence,
+                    "pathway_type": pathway_type,
+                    "entry_level": entry_level,
+                    "pathway_name": pathway_name
+                }
 
-                    prof_name = prof.get("to_name", prof_key.replace("_", " ").title())
-                    confidence = prof.get("confidence", 0.5)
-                    pathway_type = prof.get("pathway_type", "direct")
-                    entry_level = prof.get("entry_level", "bachelor")
-
-                    # Add to E→P index
-                    e2p_entry = {
-                        "profession_key": prof_key,
-                        "profession_name": prof_name,
-                        "confidence": confidence,
-                        "pathway_type": pathway_type,
-                        "entry_level": entry_level,
-                        "pathway_name": pathway_name
-                    }
-
-                    # Avoid duplicates in E→P
-                    existing_prof_keys = {p["profession_key"] for p in e2p_index[edu_key]}
-                    if prof_key not in existing_prof_keys:
-                        e2p_index[edu_key].append(e2p_entry)
-                        professions_indexed += 1
+                # Avoid duplicates in E→P
+                existing_prof_keys = {p["profession_key"] for p in e2p_index[edu_key]}
+                if prof_key not in existing_prof_keys:
+                    e2p_index[edu_key].append(e2p_entry)
+                    professions_indexed += 1
 
                     # Build reverse P→E index
                     if prof_key not in p2e_index:
@@ -886,46 +884,38 @@ class OntologyCache:
                 continue
 
             edu_name = edu_data.get("canonical_name", edu_key.replace("_", " ").title())
-            industry_pathways = edu_data.get("industry_pathways", {})
-
             if edu_key not in e2i_index:
                 e2i_index[edu_key] = []
 
-            for pathway_key, pathway_data in industry_pathways.items():
-                if not isinstance(pathway_data, dict):
+            for ind in edu_data.get("industries", []):
+                if not isinstance(ind, dict):
                     continue
 
-                category_name = pathway_data.get("category_name", pathway_key.replace("_", " ").title())
-                industries = pathway_data.get("industries", [])
+                ind_key = ind.get("to_key")
+                if not ind_key:
+                    continue
 
-                for ind in industries:
-                    if not isinstance(ind, dict):
-                        continue
+                ind_name = ind.get("to_name", ind_key.replace("_", " ").title())
+                relevance = ind.get("relevance", 0.5)
+                entry_level = ind.get("entry_level", "bachelor")
+                typical_roles = ind.get("typical_roles", [])
+                category_name = ind.get("category_name", "")
 
-                    ind_key = ind.get("to_key")
-                    if not ind_key:
-                        continue
+                # Add to E→I index
+                e2i_entry = {
+                    "industry_key": ind_key,
+                    "industry_name": ind_name,
+                    "relevance": relevance,
+                    "entry_level": entry_level,
+                    "typical_roles": typical_roles[:5],  # Limit roles for display
+                    "category_name": category_name
+                }
 
-                    ind_name = ind.get("to_name", ind_key.replace("_", " ").title())
-                    relevance = ind.get("relevance", 0.5)
-                    entry_level = ind.get("entry_level", "bachelor")
-                    typical_roles = ind.get("typical_roles", [])
-
-                    # Add to E→I index
-                    e2i_entry = {
-                        "industry_key": ind_key,
-                        "industry_name": ind_name,
-                        "relevance": relevance,
-                        "entry_level": entry_level,
-                        "typical_roles": typical_roles[:5],  # Limit roles for display
-                        "category_name": category_name
-                    }
-
-                    # Avoid duplicates in E→I
-                    existing_ind_keys = {i["industry_key"] for i in e2i_index[edu_key]}
-                    if ind_key not in existing_ind_keys:
-                        e2i_index[edu_key].append(e2i_entry)
-                        industries_indexed += 1
+                # Avoid duplicates in E→I
+                existing_ind_keys = {i["industry_key"] for i in e2i_index[edu_key]}
+                if ind_key not in existing_ind_keys:
+                    e2i_index[edu_key].append(e2i_entry)
+                    industries_indexed += 1
 
                     # Build reverse I→E index
                     if ind_key not in i2e_index:
@@ -1057,11 +1047,7 @@ class OntologyCache:
         total_size = (education_size + industry_size + profession_size + locations_size +
                       mappings_size + skills_size + languages_size + career_levels_size + skill_prof_size)
 
-        # Count skills across all categories
-        total_skills = 0
-        for cat_data in self.skills.get('categories', {}).values():
-            for subcat_data in cat_data.get('subcategories', {}).values():
-                total_skills += len(subcat_data.get('skills', []))
+        total_skills = len(self.skills.get('skills', {}))
 
         return CacheStats(
             load_time=load_time,
@@ -1154,7 +1140,7 @@ class OntologyCache:
         Week 2 Feature: S→P reverse index for profession suggestions.
 
         Args:
-            skill_key: Normalized skill key (e.g., "SK001" for Python, "SK100" for SQL)
+            skill_key: Skill slug key (e.g., "python", "sql")
 
         Returns:
             List of profession entries, each containing:
@@ -1165,7 +1151,7 @@ class OntologyCache:
             - career_levels: ["IC1", "IC2", ...]
 
         Example:
-            >>> cache.get_professions_for_skill("SK001")  # Python
+            >>> cache.get_professions_for_skill("python")
             [
                 {"profession_key": "software_engineer", "profession_name": "Software Engineer", ...},
                 {"profession_key": "data_engineer", "profession_name": "Data Engineer", ...},
@@ -1173,7 +1159,7 @@ class OntologyCache:
         """
         if not self._loaded:
             raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
-        return self._skill_to_profession_index.get(skill_key.upper(), [])
+        return self._skill_to_profession_index.get(skill_key, [])
 
     def get_professions_for_skills(
         self,
@@ -1187,7 +1173,7 @@ class OntologyCache:
         Useful for "What roles match my skills?" queries.
 
         Args:
-            skill_keys: List of skill keys (e.g., ["SK001", "SK100"])
+            skill_keys: List of skill slug keys (e.g., ["python", "sql"])
             min_core_skills: Minimum required/high-importance skills to include (default: 0)
 
         Returns:
@@ -1200,12 +1186,12 @@ class OntologyCache:
             - match_strength: "strong", "moderate", "emerging"
 
         Example:
-            >>> cache.get_professions_for_skills(["SK001", "SK100", "SK050"])
+            >>> cache.get_professions_for_skills(["python", "sql", "git"])
             [
                 {
                     "profession_key": "software_engineer",
                     "profession_name": "Software Engineer",
-                    "matching_skills": ["SK001", "SK100", "SK050"],
+                    "matching_skills": ["python", "sql", "git"],
                     "core_skill_count": 2,
                     "total_skill_count": 3,
                     "match_strength": "strong"
@@ -1220,8 +1206,7 @@ class OntologyCache:
         profession_scores: Dict[str, Dict[str, Any]] = {}
 
         for skill_key in skill_keys:
-            # Normalize to uppercase (skill keys are typically uppercase)
-            normalized_key = skill_key.upper() if skill_key else ""
+            normalized_key = skill_key if skill_key else ""
             professions = self._skill_to_profession_index.get(normalized_key, [])
 
             for profession in professions:
@@ -1877,41 +1862,36 @@ class OntologyCache:
                 if syn.lower() not in self._location_synonyms:
                     self._location_synonyms[syn.lower()] = {**entry, 'method': 'synonym'}
 
-        # NEW: Build skills synonym map (architecture audit 2024-11-29)
-        # Skills are nested: categories → subcategories → skills[]
-        categories = self.skills.get('categories', {})
-        for cat_key, cat_data in categories.items():
-            subcats = cat_data.get('subcategories', {})
-            for subcat_key, subcat_data in subcats.items():
-                skills_list = subcat_data.get('skills', [])
-                for skill in skills_list:
-                    if not isinstance(skill, dict):
-                        continue
-                    skill_name = skill.get('name', '')
-                    skill_id = skill.get('id', skill_name.lower().replace(' ', '_'))
-                    synonyms = skill.get('synonyms', [])
-                    related = skill.get('related_skills', [])
+        # Build skills synonym map — flat skills dict (categories→subcategories→skills[] removed)
+        for skill_id, skill in self.skills.get('skills', {}).items():
+            if not isinstance(skill, dict):
+                continue
+            skill_name = skill.get('name', '')
+            cat_key = skill.get('category', '')
+            subcat_key = skill.get('subcategory', '')
+            synonyms = skill.get('synonyms', [])
+            related = skill.get('related_skills', [])
 
-                    entry = {
-                        'canonical': skill_name,
-                        'key': skill_id,
-                        'type': 'skill',
-                        'skill_type': skill.get('type', 'technical'),
-                        'category': cat_key,
-                        'subcategory': subcat_key,
-                        'synonyms': synonyms,
-                        'related_skills': related,
-                        'demand_trend': skill.get('demand_trend', 'unknown')
-                    }
+            entry = {
+                'canonical': skill_name,
+                'key': skill_id,
+                'type': 'skill',
+                'skill_type': skill.get('type', 'technical'),
+                'category': cat_key,
+                'subcategory': subcat_key,
+                'synonyms': synonyms,
+                'related_skills': related,
+                'demand_trend': skill.get('demand_trend', 'unknown')
+            }
 
-                    # Index the skill name and ID
-                    self._skill_synonyms[skill_name.lower()] = {**entry, 'method': 'exact'}
-                    self._skill_synonyms[skill_id.lower()] = {**entry, 'method': 'key'}
+            # Index the skill ID first, then name (name takes priority on collision)
+            self._skill_synonyms[skill_id.lower()] = {**entry, 'method': 'key'}
+            self._skill_synonyms[skill_name.lower()] = {**entry, 'method': 'exact'}
 
-                    # Index all synonyms
-                    for syn in synonyms:
-                        if syn.lower() not in self._skill_synonyms:
-                            self._skill_synonyms[syn.lower()] = {**entry, 'method': 'synonym'}
+            # Index all synonyms
+            for syn in synonyms:
+                if syn.lower() not in self._skill_synonyms:
+                    self._skill_synonyms[syn.lower()] = {**entry, 'method': 'synonym'}
 
         # NEW: Build languages synonym map (architecture audit 2024-11-29)
         languages_data = self.languages.get('languages', {})
@@ -3167,8 +3147,8 @@ class OntologyCache:
         Data paths (verified 2026-05-08):
         - industry_to_professions.json: mappings[key].professions[] (flat list, profession_key/canonical_name)
         - profession_to_industries.json: mappings[key].industry_distribution.{tier}[] (to_key/to_name)
-        - education_to_professions.json: mappings[key].pathways.{cat}.professions[] (to_key/to_name)
-        - education_to_industries.json: mappings[key].industry_pathways.{cat}.industries[] (to_key/to_name)
+        - education_to_professions.json: mappings[key].professions[] (to_key/to_name, flat)
+        - education_to_industries.json: mappings[key].industries[] (to_key/to_name, flat)
 
         Args:
             term: The term to look up
@@ -3234,52 +3214,42 @@ class OntologyCache:
                             })
 
         # Education → Profession relationships
-        # Path: education_to_profession['mappings'][key]['pathways'][category]['professions']
+        # Path: education_to_profession['mappings'][key]['professions']
         if entry_type == 'education':
             mappings = self.education_to_profession.get('mappings', {})
             mapping = mappings.get(key)
             if mapping:
-                pathways = mapping.get('pathways', {})
-                for pathway_key, pathway_data in pathways.items():
-                    if not isinstance(pathway_data, dict):
-                        continue
-                    professions = pathway_data.get('professions', [])
-                    for prof in professions:
-                        if isinstance(prof, dict):
-                            relationships.append({
-                                'type': 'LEADS_TO_PROFESSION',
-                                'target': prof.get('to_name', prof.get('profession', '')),
-                                'target_key': prof.get('to_key', ''),
-                                'weight': prof.get('confidence', 0.8),
-                                'pathway_type': prof.get('pathway_type', 'direct'),
-                                'entry_level': prof.get('entry_level', 'unknown'),
-                                'category': pathway_data.get('canonical_name', pathway_key),
-                                'source': 'education_to_professions.json'
-                            })
+                for prof in mapping.get('professions', []):
+                    if isinstance(prof, dict):
+                        relationships.append({
+                            'type': 'LEADS_TO_PROFESSION',
+                            'target': prof.get('to_name', prof.get('profession', '')),
+                            'target_key': prof.get('to_key', ''),
+                            'weight': prof.get('confidence', 0.8),
+                            'pathway_type': prof.get('pathway_type', 'direct'),
+                            'entry_level': prof.get('entry_level', 'unknown'),
+                            'category': prof.get('pathway_name', ''),
+                            'source': 'education_to_professions.json'
+                        })
 
         # Education → Industry relationships
-        # Path: education_to_industry['mappings'][key]['industry_pathways'][category]['industries']
+        # Path: education_to_industry['mappings'][key]['industries']
         if entry_type == 'education':
             mappings = self.education_to_industry.get('mappings', {})
             mapping = mappings.get(key)
             if mapping:
-                industry_pathways = mapping.get('industry_pathways', {})
-                for pathway_key, pathway_data in industry_pathways.items():
-                    if not isinstance(pathway_data, dict):
-                        continue
-                    industries = pathway_data.get('industries', [])
-                    for ind in industries:
-                        if isinstance(ind, dict):
-                            relationships.append({
-                                'type': 'LEADS_TO_INDUSTRY',
-                                'target': ind.get('to_name', ind.get('industry', '')),
-                                'target_key': ind.get('to_key', ''),
-                                'weight': ind.get('relevance', 0.7),
-                                'entry_level': ind.get('entry_level', 'unknown'),
-                                'typical_roles': ind.get('typical_roles', []),
-                                'category': pathway_data.get('category_name', pathway_key),
-                                'source': 'education_to_industries.json'
-                            })
+                for ind in mapping.get('industries', []):
+                    if isinstance(ind, dict):
+                        relationships.append({
+                            'type': 'LEADS_TO_INDUSTRY',
+                            'target': ind.get('to_name', ind.get('industry', '')),
+                            'target_key': ind.get('to_key', ''),
+                            'weight': ind.get('relevance', 0.7),
+                            'entry_level': ind.get('entry_level', 'unknown'),
+                            'typical_roles': ind.get('typical_roles', []),
+                            'category': ind.get('category_name', ''),
+                            'source': 'education_to_industries.json'
+                        })
 
         return relationships
 

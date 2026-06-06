@@ -59,9 +59,8 @@ class GraphInsightsService:
     def __init__(self) -> None:
         self._kg: Optional[KnowledgeGraph] = None
         # Reverse index: normalized canonical_name -> list of node_ids
-        # Maps to a list because 94 skill names collide (e.g. "docker" ->
-        # [SK051, SK310] with different profession edges). We return all
-        # matches so no edges are silently dropped.
+        # Maps to a list because some skill names may resolve to multiple
+        # graph nodes. We return all matches so no edges are silently dropped.
         self._skill_name_to_ids: Optional[Dict[str, List[str]]] = None
 
     def _get_kg(self) -> KnowledgeGraph:
@@ -75,10 +74,10 @@ class GraphInsightsService:
 
         Indexes BOTH canonical names from KG nodes AND synonyms from skills.json.
         This lets users type informal names like "statistics", "node_js", "linux"
-        and still resolve to the correct graph nodes (SK101, SK024, SK420).
+        and still resolve to the correct graph nodes.
 
-        Maps to a list because some names collide across different skill codes
-        (e.g. "docker" -> [SK051, SK310]). Returning all ensures no edges are lost.
+        Maps to a list because some names may collide across nodes.
+        Returning all ensures no edges are lost.
         """
         if self._skill_name_to_ids is None:
             kg = self._get_kg()
@@ -100,26 +99,15 @@ class GraphInsightsService:
 
             # 2. Index synonyms from skills.json via ontology cache
             cache = get_ontology_cache()
-            categories = cache.skills.get("categories", {})
-            for _cat_key, cat_val in categories.items():
-                if not isinstance(cat_val, dict):
+            for skill_id, skill in cache.skills.get("skills", {}).items():
+                if not isinstance(skill, dict) or not skill_id:
                     continue
-                subcats = cat_val.get("subcategories", {})
-                for _sub_key, sub_val in subcats.items():
-                    if not isinstance(sub_val, dict):
-                        continue
-                    for skill in sub_val.get("skills", []):
-                        if not isinstance(skill, dict) or "id" not in skill:
-                            continue
-                        skill_id = skill["id"]
-                        node_id = f"skill:{skill_id}"
-                        if not kg.has_node(node_id):
-                            continue
-                        # Index the skill name
-                        _add(_normalize_key(skill.get("name", "")), node_id)
-                        # Index each synonym
-                        for syn in skill.get("synonyms", []):
-                            _add(_normalize_key(syn), node_id)
+                node_id = f"skill:{skill_id}"
+                if not kg.has_node(node_id):
+                    continue
+                _add(_normalize_key(skill.get("name", "")), node_id)
+                for syn in skill.get("synonyms", []):
+                    _add(_normalize_key(syn), node_id)
 
             self._skill_name_to_ids = index
             logger.debug("Built skill name+synonym index: %d entries", len(index))
@@ -130,7 +118,7 @@ class GraphInsightsService:
 
         Tries direct node lookup first (skill:{key}), then falls back
         to the name+synonym index. Returns ALL matching node_ids for
-        colliding names (e.g. "docker" resolves to both SK051 and SK310).
+        colliding names (e.g. "docker" may resolve to multiple graph nodes).
 
         Returns list of valid, deduplicated skill node_ids.
         """
@@ -238,9 +226,9 @@ class GraphInsightsService:
             }
 
         # Compute gap: exact node ID match first, then name-prefix for compound skills.
-        # The KG has compound skills like "Team Leadership & Coaching" (SK5530)
+        # The KG has compound skills like "Team Leadership & Coaching"
         # while users report simpler terms like "Team Leadership" which resolve to
-        # a different node (SK6599). Prefix matching bridges this gap.
+        # a different node. Prefix matching bridges this gap.
         matched = user_skill_node_ids & set(required.keys())
 
         if len(matched) < len(required):

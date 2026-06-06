@@ -47,7 +47,7 @@ PHASE2_SKILLS = {
                 "canonical_name": "AWS Certifications",
                 "skills": [
                     {
-                        "id": "SK_CERT_AWS_001",
+                        "id": "aws_solutions_architect_associate",
                         "name": "AWS Solutions Architect Associate",
                         "type": "certification",
                         "synonyms": ["AWS SAA", "AWS Solutions Architect", "SAA-C03"],
@@ -57,7 +57,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_CERT_AWS_002",
+                        "id": "aws_solutions_architect_professional",
                         "name": "AWS Solutions Architect Professional",
                         "type": "certification",
                         "synonyms": ["AWS SAP", "SAP-C02"],
@@ -67,7 +67,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_CERT_AWS_003",
+                        "id": "aws_developer_associate",
                         "name": "AWS Developer Associate",
                         "type": "certification",
                         "synonyms": ["AWS DVA", "DVA-C02"],
@@ -77,7 +77,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "growing"
                     },
                     {
-                        "id": "SK_CERT_AWS_004",
+                        "id": "aws_devops_engineer_professional",
                         "name": "AWS DevOps Engineer Professional",
                         "type": "certification",
                         "synonyms": ["AWS DOP", "DOP-C02"],
@@ -87,7 +87,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "growing"
                     },
                     {
-                        "id": "SK_CERT_AWS_005",
+                        "id": "aws_cloud_practitioner",
                         "name": "AWS Cloud Practitioner",
                         "type": "certification",
                         "synonyms": ["AWS CCP", "CLF-C02"],
@@ -102,7 +102,7 @@ PHASE2_SKILLS = {
                 "canonical_name": "Microsoft Azure Certifications",
                 "skills": [
                     {
-                        "id": "SK_CERT_AZ_001",
+                        "id": "azure_administrator_associate",
                         "name": "Azure Administrator Associate",
                         "type": "certification",
                         "synonyms": ["AZ-104", "Azure Admin"],
@@ -112,7 +112,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_CERT_AZ_002",
+                        "id": "azure_solutions_architect_expert",
                         "name": "Azure Solutions Architect Expert",
                         "type": "certification",
                         "synonyms": ["AZ-305", "Azure Architect"],
@@ -122,7 +122,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_CERT_AZ_003",
+                        "id": "azure_developer_associate",
                         "name": "Azure Developer Associate",
                         "type": "certification",
                         "synonyms": ["AZ-204", "Azure Developer"],
@@ -132,7 +132,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "growing"
                     },
                     {
-                        "id": "SK_CERT_AZ_004",
+                        "id": "azure_devops_engineer_expert",
                         "name": "Azure DevOps Engineer Expert",
                         "type": "certification",
                         "synonyms": ["AZ-400", "Azure DevOps"],
@@ -142,7 +142,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "growing"
                     },
                     {
-                        "id": "SK_CERT_AZ_005",
+                        "id": "azure_fundamentals",
                         "name": "Azure Fundamentals",
                         "type": "certification",
                         "synonyms": ["AZ-900"],
@@ -152,7 +152,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_CERT_AZ_006",
+                        "id": "azure_data_engineer_associate",
                         "name": "Azure Data Engineer Associate",
                         "type": "certification",
                         "synonyms": ["DP-203", "Azure Data Engineer"],
@@ -162,7 +162,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_CERT_AZ_007",
+                        "id": "azure_ai_engineer_associate",
                         "name": "Azure AI Engineer Associate",
                         "type": "certification",
                         "synonyms": ["AI-102", "Azure AI"],
@@ -177,7 +177,7 @@ PHASE2_SKILLS = {
                 "canonical_name": "Google Cloud Certifications",
                 "skills": [
                     {
-                        "id": "SK_CERT_GCP_001",
+                        "id": "google_cloud_professional_cloud_architect",
                         "name": "Google Cloud Professional Cloud Architect",
                         "type": "certification",
                         "synonyms": ["GCP Architect", "Google Cloud Architect"],
@@ -187,7 +187,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_CERT_GCP_002",
+                        "id": "google_cloud_professional_data_engineer",
                         "name": "Google Cloud Professional Data Engineer",
                         "type": "certification",
                         "synonyms": ["GCP Data Engineer"],
@@ -197,7 +197,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_CERT_GCP_003",
+                        "id": "google_cloud_professional_ml_engineer",
                         "name": "Google Cloud Professional ML Engineer",
                         "type": "certification",
                         "synonyms": ["GCP ML Engineer"],
@@ -207,7 +207,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_CERT_GCP_004",
+                        "id": "google_cloud_associate_cloud_engineer",
                         "name": "Google Cloud Associate Cloud Engineer",
                         "type": "certification",
                         "synonyms": ["GCP ACE", "Associate Cloud Engineer"],
@@ -217,7 +217,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "growing"
                     },
                     {
-                        "id": "SK_CERT_GCP_005",
+                        "id": "google_data_analytics_certificate",
                         "name": "Google Data Analytics Certificate",
                         "type": "certification",
                         "synonyms": ["Google Analytics Cert"],
@@ -232,7 +232,7 @@ PHASE2_SKILLS = {
                 "canonical_name": "Security Certifications",
                 "skills": [
                     {
-                        "id": "SK_CERT_SEC_001",
+                        "id": "cissp",
                         "name": "CISSP",
                         "type": "certification",
                         "synonyms": ["Certified Information Systems Security Professional"],
@@ -242,7 +242,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_CERT_SEC_002",
+                        "id": "ceh",
                         "name": "CEH",
                         "type": "certification",
                         "synonyms": ["Certified Ethical Hacker", "EC-Council CEH"],
@@ -252,7 +252,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "growing"
                     },
                     {
-                        "id": "SK_CERT_SEC_003",
+                        "id": "comptia_security",
                         "name": "CompTIA Security+",
                         "type": "certification",
                         "synonyms": ["Security+", "Sec+", "SY0-701"],
@@ -262,7 +262,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_CERT_SEC_004",
+                        "id": "cism",
                         "name": "CISM",
                         "type": "certification",
                         "synonyms": ["Certified Information Security Manager"],
@@ -272,7 +272,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_CERT_SEC_005",
+                        "id": "oscp",
                         "name": "OSCP",
                         "type": "certification",
                         "synonyms": ["Offensive Security Certified Professional"],
@@ -282,7 +282,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "growing"
                     },
                     {
-                        "id": "SK_CERT_SEC_006",
+                        "id": "comptia_cysa",
                         "name": "CompTIA CySA+",
                         "type": "certification",
                         "synonyms": ["CySA+", "Cybersecurity Analyst"],
@@ -297,7 +297,7 @@ PHASE2_SKILLS = {
                 "canonical_name": "Data & Analytics Certifications",
                 "skills": [
                     {
-                        "id": "SK_CERT_DATA_001",
+                        "id": "databricks_certified_data_engineer",
                         "name": "Databricks Certified Data Engineer",
                         "type": "certification",
                         "synonyms": ["Databricks DE", "Databricks Data Engineer Associate"],
@@ -307,7 +307,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_CERT_DATA_002",
+                        "id": "snowflake_snowpro_core",
                         "name": "Snowflake SnowPro Core",
                         "type": "certification",
                         "synonyms": ["SnowPro", "Snowflake Certification"],
@@ -317,7 +317,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_CERT_DATA_003",
+                        "id": "dbt_analytics_engineering_certification",
                         "name": "dbt Analytics Engineering Certification",
                         "type": "certification",
                         "synonyms": ["dbt Certification"],
@@ -327,7 +327,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_CERT_DATA_004",
+                        "id": "tableau_desktop_specialist",
                         "name": "Tableau Desktop Specialist",
                         "type": "certification",
                         "synonyms": ["Tableau Certification"],
@@ -347,7 +347,7 @@ PHASE2_SKILLS = {
                 "canonical_name": "Time Management & Productivity",
                 "skills": [
                     {
-                        "id": "SK_SOFT_040",
+                        "id": "time_management",
                         "name": "Time Management",
                         "type": "soft",
                         "synonyms": ["time prioritization", "scheduling", "task management"],
@@ -357,7 +357,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_SOFT_041",
+                        "id": "prioritization",
                         "name": "Prioritization",
                         "type": "soft",
                         "synonyms": ["priority setting", "task prioritization"],
@@ -367,7 +367,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_SOFT_042",
+                        "id": "organization",
                         "name": "Organization",
                         "type": "soft",
                         "synonyms": ["organizational skills", "structured thinking"],
@@ -377,7 +377,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_SOFT_043",
+                        "id": "multitasking",
                         "name": "Multitasking",
                         "type": "soft",
                         "synonyms": ["task switching", "parallel processing"],
@@ -392,7 +392,7 @@ PHASE2_SKILLS = {
                 "canonical_name": "Communication Skills Extended",
                 "skills": [
                     {
-                        "id": "SK_SOFT_050",
+                        "id": "cross_cultural_communication",
                         "name": "Cross-cultural Communication",
                         "type": "soft",
                         "synonyms": ["intercultural communication", "global communication"],
@@ -402,7 +402,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_SOFT_051",
+                        "id": "written_communication",
                         "name": "Written Communication",
                         "type": "soft",
                         "synonyms": ["business writing", "professional writing"],
@@ -412,7 +412,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_SOFT_052",
+                        "id": "presentation_skills",
                         "name": "Presentation Skills",
                         "type": "soft",
                         "synonyms": ["public speaking", "presenting"],
@@ -422,7 +422,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_SOFT_053",
+                        "id": "technical_writing",
                         "name": "Technical Writing",
                         "type": "soft",
                         "synonyms": ["documentation", "technical documentation"],
@@ -432,7 +432,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_SOFT_054",
+                        "id": "storytelling",
                         "name": "Storytelling",
                         "type": "soft",
                         "synonyms": ["narrative skills", "business storytelling"],
@@ -447,7 +447,7 @@ PHASE2_SKILLS = {
                 "canonical_name": "Interpersonal Skills Extended",
                 "skills": [
                     {
-                        "id": "SK_SOFT_060",
+                        "id": "networking",
                         "name": "Networking",
                         "type": "soft",
                         "synonyms": ["professional networking", "relationship building"],
@@ -457,7 +457,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_SOFT_061",
+                        "id": "teamwork",
                         "name": "Teamwork",
                         "type": "soft",
                         "synonyms": ["collaboration", "team collaboration"],
@@ -467,7 +467,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_SOFT_062",
+                        "id": "cultural_awareness",
                         "name": "Cultural Awareness",
                         "type": "soft",
                         "synonyms": ["cultural sensitivity", "diversity awareness"],
@@ -477,7 +477,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_SOFT_063",
+                        "id": "customer_focus",
                         "name": "Customer Focus",
                         "type": "soft",
                         "synonyms": ["customer orientation", "client focus"],
@@ -492,7 +492,7 @@ PHASE2_SKILLS = {
                 "canonical_name": "Strategic Thinking",
                 "skills": [
                     {
-                        "id": "SK_SOFT_070",
+                        "id": "strategic_planning",
                         "name": "Strategic Planning",
                         "type": "soft",
                         "synonyms": ["strategic thinking", "long-term planning"],
@@ -502,7 +502,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_SOFT_071",
+                        "id": "business_acumen",
                         "name": "Business Acumen",
                         "type": "soft",
                         "synonyms": ["business sense", "commercial awareness"],
@@ -512,7 +512,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_SOFT_072",
+                        "id": "risk_assessment",
                         "name": "Risk Assessment",
                         "type": "soft",
                         "synonyms": ["risk analysis", "risk evaluation"],
@@ -522,7 +522,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_SOFT_073",
+                        "id": "innovation",
                         "name": "Innovation",
                         "type": "soft",
                         "synonyms": ["innovative thinking", "entrepreneurial thinking"],
@@ -542,7 +542,7 @@ PHASE2_SKILLS = {
                 "canonical_name": "Cloud Infrastructure Tools",
                 "skills": [
                     {
-                        "id": "SK_TOOL_050",
+                        "id": "pulumi",
                         "name": "Pulumi",
                         "type": "tool",
                         "synonyms": ["Pulumi IaC"],
@@ -552,7 +552,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "growing"
                     },
                     {
-                        "id": "SK_TOOL_051",
+                        "id": "cloudformation",
                         "name": "CloudFormation",
                         "type": "tool",
                         "synonyms": ["AWS CloudFormation", "CFN"],
@@ -562,7 +562,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_TOOL_052",
+                        "id": "helm",
                         "name": "Helm",
                         "type": "tool",
                         "synonyms": ["Helm Charts"],
@@ -572,7 +572,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_TOOL_053",
+                        "id": "vault",
                         "name": "Vault",
                         "type": "tool",
                         "synonyms": ["HashiCorp Vault"],
@@ -582,7 +582,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "growing"
                     },
                     {
-                        "id": "SK_TOOL_054",
+                        "id": "consul",
                         "name": "Consul",
                         "type": "tool",
                         "synonyms": ["HashiCorp Consul"],
@@ -597,7 +597,7 @@ PHASE2_SKILLS = {
                 "canonical_name": "AI & ML Tools",
                 "skills": [
                     {
-                        "id": "SK_TOOL_060",
+                        "id": "pytorch",
                         "name": "PyTorch",
                         "type": "tool",
                         "synonyms": ["Torch", "PyTorch Framework"],
@@ -607,7 +607,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_TOOL_061",
+                        "id": "tensorflow",
                         "name": "TensorFlow",
                         "type": "tool",
                         "synonyms": ["TF", "TensorFlow 2"],
@@ -617,7 +617,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_TOOL_062",
+                        "id": "keras",
                         "name": "Keras",
                         "type": "tool",
                         "synonyms": ["Keras API"],
@@ -627,7 +627,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_TOOL_063",
+                        "id": "scikit_learn",
                         "name": "scikit-learn",
                         "type": "tool",
                         "synonyms": ["sklearn", "scikit"],
@@ -637,7 +637,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_TOOL_064",
+                        "id": "weights_biases",
                         "name": "Weights & Biases",
                         "type": "tool",
                         "synonyms": ["W&B", "wandb"],
@@ -647,7 +647,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "growing"
                     },
                     {
-                        "id": "SK_TOOL_065",
+                        "id": "sagemaker",
                         "name": "SageMaker",
                         "type": "tool",
                         "synonyms": ["AWS SageMaker"],
@@ -657,7 +657,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "growing"
                     },
                     {
-                        "id": "SK_TOOL_066",
+                        "id": "vertex_ai",
                         "name": "Vertex AI",
                         "type": "tool",
                         "synonyms": ["Google Vertex AI"],
@@ -672,7 +672,7 @@ PHASE2_SKILLS = {
                 "canonical_name": "Testing & QA Tools",
                 "skills": [
                     {
-                        "id": "SK_TOOL_070",
+                        "id": "selenium",
                         "name": "Selenium",
                         "type": "tool",
                         "synonyms": ["Selenium WebDriver"],
@@ -682,7 +682,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_TOOL_071",
+                        "id": "cypress",
                         "name": "Cypress",
                         "type": "tool",
                         "synonyms": ["Cypress.io"],
@@ -692,7 +692,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_TOOL_072",
+                        "id": "playwright",
                         "name": "Playwright",
                         "type": "tool",
                         "synonyms": ["Microsoft Playwright"],
@@ -702,7 +702,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_TOOL_073",
+                        "id": "postman",
                         "name": "Postman",
                         "type": "tool",
                         "synonyms": ["Postman API"],
@@ -712,7 +712,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_TOOL_074",
+                        "id": "pytest",
                         "name": "pytest",
                         "type": "tool",
                         "synonyms": ["pytest framework"],
@@ -727,7 +727,7 @@ PHASE2_SKILLS = {
                 "canonical_name": "Product & Analytics Tools",
                 "skills": [
                     {
-                        "id": "SK_TOOL_080",
+                        "id": "amplitude",
                         "name": "Amplitude",
                         "type": "tool",
                         "synonyms": ["Amplitude Analytics"],
@@ -737,7 +737,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "growing"
                     },
                     {
-                        "id": "SK_TOOL_081",
+                        "id": "mixpanel",
                         "name": "Mixpanel",
                         "type": "tool",
                         "synonyms": [],
@@ -747,7 +747,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_TOOL_082",
+                        "id": "segment",
                         "name": "Segment",
                         "type": "tool",
                         "synonyms": ["Twilio Segment"],
@@ -757,7 +757,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "growing"
                     },
                     {
-                        "id": "SK_TOOL_083",
+                        "id": "google_analytics",
                         "name": "Google Analytics",
                         "type": "tool",
                         "synonyms": ["GA4", "Google Analytics 4"],
@@ -767,7 +767,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_TOOL_084",
+                        "id": "hotjar",
                         "name": "Hotjar",
                         "type": "tool",
                         "synonyms": [],
@@ -782,7 +782,7 @@ PHASE2_SKILLS = {
                 "canonical_name": "CRM & ERP Systems",
                 "skills": [
                     {
-                        "id": "SK_TOOL_090",
+                        "id": "salesforce",
                         "name": "Salesforce",
                         "type": "tool",
                         "synonyms": ["SFDC", "Salesforce CRM"],
@@ -792,7 +792,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_TOOL_091",
+                        "id": "hubspot",
                         "name": "HubSpot",
                         "type": "tool",
                         "synonyms": ["HubSpot CRM"],
@@ -802,7 +802,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "growing"
                     },
                     {
-                        "id": "SK_TOOL_092",
+                        "id": "sap",
                         "name": "SAP",
                         "type": "tool",
                         "synonyms": ["SAP ERP", "SAP S/4HANA"],
@@ -812,7 +812,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_TOOL_093",
+                        "id": "oracle_erp",
                         "name": "Oracle ERP",
                         "type": "tool",
                         "synonyms": ["Oracle Cloud ERP", "Oracle Fusion"],
@@ -822,7 +822,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_TOOL_094",
+                        "id": "netsuite",
                         "name": "NetSuite",
                         "type": "tool",
                         "synonyms": ["Oracle NetSuite"],
@@ -832,7 +832,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "growing"
                     },
                     {
-                        "id": "SK_TOOL_095",
+                        "id": "zendesk",
                         "name": "Zendesk",
                         "type": "tool",
                         "synonyms": ["Zendesk Support"],
@@ -852,7 +852,7 @@ PHASE2_SKILLS = {
                 "canonical_name": "Financial Domain Knowledge",
                 "skills": [
                     {
-                        "id": "SK_DOM_030",
+                        "id": "financial_modeling",
                         "name": "Financial Modeling",
                         "type": "domain",
                         "synonyms": ["financial analysis", "valuation modeling"],
@@ -862,7 +862,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_DOM_031",
+                        "id": "investment_analysis",
                         "name": "Investment Analysis",
                         "type": "domain",
                         "synonyms": ["investment research", "securities analysis"],
@@ -872,7 +872,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_DOM_032",
+                        "id": "risk_management",
                         "name": "Risk Management",
                         "type": "domain",
                         "synonyms": ["enterprise risk", "financial risk"],
@@ -882,7 +882,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_DOM_033",
+                        "id": "treasury_management",
                         "name": "Treasury Management",
                         "type": "domain",
                         "synonyms": ["cash management", "liquidity management"],
@@ -892,7 +892,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_DOM_034",
+                        "id": "credit_analysis",
                         "name": "Credit Analysis",
                         "type": "domain",
                         "synonyms": ["credit risk", "lending analysis"],
@@ -907,7 +907,7 @@ PHASE2_SKILLS = {
                 "canonical_name": "Healthcare Domain Knowledge",
                 "skills": [
                     {
-                        "id": "SK_DOM_040",
+                        "id": "clinical_workflows",
                         "name": "Clinical Workflows",
                         "type": "domain",
                         "synonyms": ["clinical processes", "healthcare workflows"],
@@ -917,7 +917,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_DOM_041",
+                        "id": "electronic_health_records",
                         "name": "Electronic Health Records",
                         "type": "domain",
                         "synonyms": ["EHR", "EMR", "Epic", "Cerner"],
@@ -927,7 +927,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_DOM_042",
+                        "id": "medical_terminology",
                         "name": "Medical Terminology",
                         "type": "domain",
                         "synonyms": ["clinical terminology", "healthcare terminology"],
@@ -937,7 +937,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_DOM_043",
+                        "id": "healthcare_analytics",
                         "name": "Healthcare Analytics",
                         "type": "domain",
                         "synonyms": ["clinical analytics", "health data analytics"],
@@ -952,7 +952,7 @@ PHASE2_SKILLS = {
                 "canonical_name": "Legal Domain Knowledge",
                 "skills": [
                     {
-                        "id": "SK_DOM_050",
+                        "id": "contract_law",
                         "name": "Contract Law",
                         "type": "domain",
                         "synonyms": ["contracts", "contract management"],
@@ -962,7 +962,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_DOM_051",
+                        "id": "intellectual_property",
                         "name": "Intellectual Property",
                         "type": "domain",
                         "synonyms": ["IP", "patents", "trademarks", "copyrights"],
@@ -972,7 +972,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_DOM_052",
+                        "id": "employment_law",
                         "name": "Employment Law",
                         "type": "domain",
                         "synonyms": ["labor law", "workplace law"],
@@ -982,7 +982,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_DOM_053",
+                        "id": "corporate_governance",
                         "name": "Corporate Governance",
                         "type": "domain",
                         "synonyms": ["governance", "board governance"],
@@ -997,7 +997,7 @@ PHASE2_SKILLS = {
                 "canonical_name": "E-commerce & Retail",
                 "skills": [
                     {
-                        "id": "SK_DOM_060",
+                        "id": "e_commerce_operations",
                         "name": "E-commerce Operations",
                         "type": "domain",
                         "synonyms": ["online retail", "digital commerce"],
@@ -1007,7 +1007,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_DOM_061",
+                        "id": "merchandising",
                         "name": "Merchandising",
                         "type": "domain",
                         "synonyms": ["product merchandising", "retail merchandising"],
@@ -1017,7 +1017,7 @@ PHASE2_SKILLS = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_DOM_062",
+                        "id": "category_management",
                         "name": "Category Management",
                         "type": "domain",
                         "synonyms": ["product category management"],
@@ -1829,6 +1829,7 @@ def expand_skills_phase2():
     print("-"*80)
 
     skills = load_json("skills.json")
+    flat_skills = skills.get("skills", {})
     categories = skills.get("categories", {})
     skills_added = 0
 
@@ -1840,46 +1841,48 @@ def expand_skills_phase2():
                 existing_cat_key = existing_key
                 break
 
-        if existing_cat_key:
-            # Add subcategories to existing category
-            for subcat_key, subcat_data in cat_data.get("subcategories", {}).items():
-                if subcat_key not in categories[existing_cat_key].get("subcategories", {}):
-                    if "subcategories" not in categories[existing_cat_key]:
-                        categories[existing_cat_key]["subcategories"] = {}
-                    categories[existing_cat_key]["subcategories"][subcat_key] = subcat_data
-                    skills_added += len(subcat_data.get("skills", []))
-                    print(f"  + Added: {subcat_key} ({len(subcat_data.get('skills', []))} skills)")
-                else:
-                    # Merge skills into existing subcategory
-                    existing_skills = categories[existing_cat_key]["subcategories"][subcat_key].get("skills", [])
-                    existing_ids = {s.get("id") for s in existing_skills}
-                    for skill in subcat_data.get("skills", []):
-                        if skill.get("id") not in existing_ids:
-                            existing_skills.append(skill)
-                            skills_added += 1
-                    categories[existing_cat_key]["subcategories"][subcat_key]["skills"] = existing_skills
-        else:
-            # Create new category
+        target_cat_key = existing_cat_key or cat_key
+
+        if not existing_cat_key:
             categories[cat_key] = {
                 "canonical_name": cat_data.get("canonical_name"),
                 "description": cat_data.get("description", ""),
-                "subcategories": cat_data.get("subcategories", {})
+                "subcategories": {}
             }
-            for subcat_data in cat_data.get("subcategories", {}).values():
-                skills_added += len(subcat_data.get("skills", []))
             print(f"  + Added new category: {cat_key}")
 
+        for subcat_key, subcat_data in cat_data.get("subcategories", {}).items():
+            if subcat_key not in categories[target_cat_key].get("subcategories", {}):
+                if "subcategories" not in categories[target_cat_key]:
+                    categories[target_cat_key]["subcategories"] = {}
+                categories[target_cat_key]["subcategories"][subcat_key] = {
+                    "canonical_name": subcat_data.get("canonical_name", subcat_key)
+                }
+
+            added_in_subcat = 0
+            for skill in subcat_data.get("skills", []):
+                sid = skill.get("id", "")
+                if sid and sid not in flat_skills:
+                    entry = dict(skill)
+                    entry["category"] = target_cat_key
+                    entry["subcategory"] = subcat_key
+                    flat_skills[sid] = entry
+                    skills_added += 1
+                    added_in_subcat += 1
+
+            if added_in_subcat:
+                print(f"  + Added: {subcat_key} ({added_in_subcat} skills)")
+
     # Update totals
-    total_skills = 0
-    total_subcategories = 0
-    for cat in categories.values():
-        for subcat in cat.get("subcategories", {}).values():
-            total_skills += len(subcat.get("skills", []))
-            total_subcategories += 1
+    total_skills = len(flat_skills)
+    total_subcategories = sum(
+        len(c.get("subcategories", {})) for c in categories.values()
+    )
 
     skills["schema_metadata"]["total_skills"] = total_skills
     skills["schema_metadata"]["total_subcategories"] = total_subcategories
     skills["schema_metadata"]["last_updated"] = datetime.now().isoformat()
+    skills["skills"] = flat_skills
     skills["categories"] = categories
 
     save_json("skills.json", skills)
@@ -2084,25 +2087,25 @@ PHASE2_SKILL_TEMPLATES = {
         "IC1": {
             "level_name": "Entry Level Healthcare",
             "required_skills": [
-                {"skill_id": "SK_SOFT_002", "skill_name": "Active Listening", "min_proficiency": "intermediate", "importance": "critical"},
-                {"skill_id": "SK_SOFT_003", "skill_name": "Empathy", "min_proficiency": "intermediate", "importance": "critical"},
-                {"skill_id": "SK_DOM_042", "skill_name": "Medical Terminology", "min_proficiency": "intermediate", "importance": "high"},
-                {"skill_id": "SK202", "skill_name": "Communication", "min_proficiency": "intermediate", "importance": "critical"}
+                {"skill_id": "active_listening", "skill_name": "Active Listening", "min_proficiency": "intermediate", "importance": "critical"},
+                {"skill_id": "empathy", "skill_name": "Empathy", "min_proficiency": "intermediate", "importance": "critical"},
+                {"skill_id": "medical_terminology", "skill_name": "Medical Terminology", "min_proficiency": "intermediate", "importance": "high"},
+                {"skill_id": "natural_language_processing", "skill_name": "Communication", "min_proficiency": "intermediate", "importance": "critical"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK_DOM_001", "skill_name": "HIPAA Compliance", "min_proficiency": "basic"},
-                {"skill_id": "SK_DOM_041", "skill_name": "Electronic Health Records", "min_proficiency": "basic"}
+                {"skill_id": "hipaa_compliance", "skill_name": "HIPAA Compliance", "min_proficiency": "basic"},
+                {"skill_id": "electronic_health_records", "skill_name": "Electronic Health Records", "min_proficiency": "basic"}
             ]
         },
         "IC3": {
             "level_name": "Senior Healthcare Professional",
             "required_skills": [
-                {"skill_id": "SK_SOFT_031", "skill_name": "Decision Making", "min_proficiency": "advanced", "importance": "critical"},
-                {"skill_id": "SK_SOFT_021", "skill_name": "Coaching", "min_proficiency": "intermediate", "importance": "high"},
-                {"skill_id": "SK_SOFT_070", "skill_name": "Strategic Planning", "min_proficiency": "intermediate", "importance": "medium"}
+                {"skill_id": "decision_making", "skill_name": "Decision Making", "min_proficiency": "advanced", "importance": "critical"},
+                {"skill_id": "coaching", "skill_name": "Coaching", "min_proficiency": "intermediate", "importance": "high"},
+                {"skill_id": "strategic_planning", "skill_name": "Strategic Planning", "min_proficiency": "intermediate", "importance": "medium"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK_SOFT_020", "skill_name": "Delegation", "min_proficiency": "intermediate"}
+                {"skill_id": "delegation", "skill_name": "Delegation", "min_proficiency": "intermediate"}
             ]
         }
     },
@@ -2110,24 +2113,24 @@ PHASE2_SKILL_TEMPLATES = {
         "IC1": {
             "level_name": "Junior Legal Professional",
             "required_skills": [
-                {"skill_id": "SK_SOFT_035", "skill_name": "Attention to Detail", "min_proficiency": "advanced", "importance": "critical"},
-                {"skill_id": "SK_SOFT_051", "skill_name": "Written Communication", "min_proficiency": "advanced", "importance": "critical"},
-                {"skill_id": "SK_DOM_050", "skill_name": "Contract Law", "min_proficiency": "basic", "importance": "high"},
-                {"skill_id": "SK201", "skill_name": "Problem Solving", "min_proficiency": "intermediate", "importance": "high"}
+                {"skill_id": "attention_to_detail", "skill_name": "Attention to Detail", "min_proficiency": "advanced", "importance": "critical"},
+                {"skill_id": "written_communication", "skill_name": "Written Communication", "min_proficiency": "advanced", "importance": "critical"},
+                {"skill_id": "contract_law", "skill_name": "Contract Law", "min_proficiency": "basic", "importance": "high"},
+                {"skill_id": "deep_learning", "skill_name": "Problem Solving", "min_proficiency": "intermediate", "importance": "high"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK_SOFT_010", "skill_name": "Negotiation", "min_proficiency": "basic"}
+                {"skill_id": "negotiation", "skill_name": "Negotiation", "min_proficiency": "basic"}
             ]
         },
         "IC3": {
             "level_name": "Senior Legal Professional",
             "required_skills": [
-                {"skill_id": "SK_SOFT_010", "skill_name": "Negotiation", "min_proficiency": "advanced", "importance": "critical"},
-                {"skill_id": "SK_SOFT_031", "skill_name": "Decision Making", "min_proficiency": "advanced", "importance": "high"},
-                {"skill_id": "SK_SOFT_013", "skill_name": "Stakeholder Management", "min_proficiency": "advanced", "importance": "high"}
+                {"skill_id": "negotiation", "skill_name": "Negotiation", "min_proficiency": "advanced", "importance": "critical"},
+                {"skill_id": "decision_making", "skill_name": "Decision Making", "min_proficiency": "advanced", "importance": "high"},
+                {"skill_id": "stakeholder_management", "skill_name": "Stakeholder Management", "min_proficiency": "advanced", "importance": "high"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK_SOFT_071", "skill_name": "Business Acumen", "min_proficiency": "intermediate"}
+                {"skill_id": "business_acumen", "skill_name": "Business Acumen", "min_proficiency": "intermediate"}
             ]
         }
     },
@@ -2135,25 +2138,25 @@ PHASE2_SKILL_TEMPLATES = {
         "IC1": {
             "level_name": "Junior Finance Professional",
             "required_skills": [
-                {"skill_id": "SK_DOM_030", "skill_name": "Financial Modeling", "min_proficiency": "basic", "importance": "high"},
-                {"skill_id": "SK_SOFT_035", "skill_name": "Attention to Detail", "min_proficiency": "advanced", "importance": "critical"},
-                {"skill_id": "SK015", "skill_name": "SQL", "min_proficiency": "basic", "importance": "medium"},
-                {"skill_id": "SK201", "skill_name": "Problem Solving", "min_proficiency": "intermediate", "importance": "high"}
+                {"skill_id": "financial_modeling", "skill_name": "Financial Modeling", "min_proficiency": "basic", "importance": "high"},
+                {"skill_id": "attention_to_detail", "skill_name": "Attention to Detail", "min_proficiency": "advanced", "importance": "critical"},
+                {"skill_id": "sql", "skill_name": "SQL", "min_proficiency": "basic", "importance": "medium"},
+                {"skill_id": "deep_learning", "skill_name": "Problem Solving", "min_proficiency": "intermediate", "importance": "high"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK_TOOL_020", "skill_name": "Tableau", "min_proficiency": "basic"},
-                {"skill_id": "SK001", "skill_name": "Python", "min_proficiency": "basic"}
+                {"skill_id": "tableau", "skill_name": "Tableau", "min_proficiency": "basic"},
+                {"skill_id": "python", "skill_name": "Python", "min_proficiency": "basic"}
             ]
         },
         "IC3": {
             "level_name": "Senior Finance Professional",
             "required_skills": [
-                {"skill_id": "SK_DOM_030", "skill_name": "Financial Modeling", "min_proficiency": "advanced", "importance": "critical"},
-                {"skill_id": "SK_DOM_032", "skill_name": "Risk Management", "min_proficiency": "advanced", "importance": "high"},
-                {"skill_id": "SK_SOFT_070", "skill_name": "Strategic Planning", "min_proficiency": "intermediate", "importance": "high"}
+                {"skill_id": "financial_modeling", "skill_name": "Financial Modeling", "min_proficiency": "advanced", "importance": "critical"},
+                {"skill_id": "risk_management", "skill_name": "Risk Management", "min_proficiency": "advanced", "importance": "high"},
+                {"skill_id": "strategic_planning", "skill_name": "Strategic Planning", "min_proficiency": "intermediate", "importance": "high"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK_SOFT_021", "skill_name": "Coaching", "min_proficiency": "intermediate"}
+                {"skill_id": "coaching", "skill_name": "Coaching", "min_proficiency": "intermediate"}
             ]
         }
     },
@@ -2161,24 +2164,24 @@ PHASE2_SKILL_TEMPLATES = {
         "IC1": {
             "level_name": "Junior Engineer",
             "required_skills": [
-                {"skill_id": "SK201", "skill_name": "Problem Solving", "min_proficiency": "intermediate", "importance": "critical"},
-                {"skill_id": "SK_SOFT_035", "skill_name": "Attention to Detail", "min_proficiency": "intermediate", "importance": "high"},
-                {"skill_id": "SK202", "skill_name": "Communication", "min_proficiency": "basic", "importance": "medium"}
+                {"skill_id": "deep_learning", "skill_name": "Problem Solving", "min_proficiency": "intermediate", "importance": "critical"},
+                {"skill_id": "attention_to_detail", "skill_name": "Attention to Detail", "min_proficiency": "intermediate", "importance": "high"},
+                {"skill_id": "natural_language_processing", "skill_name": "Communication", "min_proficiency": "basic", "importance": "medium"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK001", "skill_name": "Python", "min_proficiency": "basic"},
-                {"skill_id": "SK_SOFT_061", "skill_name": "Teamwork", "min_proficiency": "basic"}
+                {"skill_id": "python", "skill_name": "Python", "min_proficiency": "basic"},
+                {"skill_id": "teamwork", "skill_name": "Teamwork", "min_proficiency": "basic"}
             ]
         },
         "IC3": {
             "level_name": "Senior Engineer",
             "required_skills": [
-                {"skill_id": "SK201", "skill_name": "Problem Solving", "min_proficiency": "advanced", "importance": "critical"},
-                {"skill_id": "SK_SOFT_030", "skill_name": "Systems Thinking", "min_proficiency": "advanced", "importance": "high"},
-                {"skill_id": "SK_SOFT_021", "skill_name": "Coaching", "min_proficiency": "intermediate", "importance": "medium"}
+                {"skill_id": "deep_learning", "skill_name": "Problem Solving", "min_proficiency": "advanced", "importance": "critical"},
+                {"skill_id": "systems_thinking", "skill_name": "Systems Thinking", "min_proficiency": "advanced", "importance": "high"},
+                {"skill_id": "coaching", "skill_name": "Coaching", "min_proficiency": "intermediate", "importance": "medium"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK_SOFT_070", "skill_name": "Strategic Planning", "min_proficiency": "basic"}
+                {"skill_id": "strategic_planning", "skill_name": "Strategic Planning", "min_proficiency": "basic"}
             ]
         }
     },
@@ -2186,24 +2189,24 @@ PHASE2_SKILL_TEMPLATES = {
         "IC1": {
             "level_name": "Junior Creative",
             "required_skills": [
-                {"skill_id": "SK_SOFT_032", "skill_name": "Creativity", "min_proficiency": "intermediate", "importance": "critical"},
-                {"skill_id": "SK_SOFT_035", "skill_name": "Attention to Detail", "min_proficiency": "intermediate", "importance": "high"},
-                {"skill_id": "SK202", "skill_name": "Communication", "min_proficiency": "basic", "importance": "medium"}
+                {"skill_id": "creativity", "skill_name": "Creativity", "min_proficiency": "intermediate", "importance": "critical"},
+                {"skill_id": "attention_to_detail", "skill_name": "Attention to Detail", "min_proficiency": "intermediate", "importance": "high"},
+                {"skill_id": "natural_language_processing", "skill_name": "Communication", "min_proficiency": "basic", "importance": "medium"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK_TOOL_001", "skill_name": "Figma", "min_proficiency": "basic"},
-                {"skill_id": "SK_SOFT_033", "skill_name": "Adaptability", "min_proficiency": "basic"}
+                {"skill_id": "figma", "skill_name": "Figma", "min_proficiency": "basic"},
+                {"skill_id": "adaptability", "skill_name": "Adaptability", "min_proficiency": "basic"}
             ]
         },
         "IC3": {
             "level_name": "Senior Creative",
             "required_skills": [
-                {"skill_id": "SK_SOFT_032", "skill_name": "Creativity", "min_proficiency": "advanced", "importance": "critical"},
-                {"skill_id": "SK_SOFT_013", "skill_name": "Stakeholder Management", "min_proficiency": "intermediate", "importance": "high"},
-                {"skill_id": "SK_SOFT_021", "skill_name": "Coaching", "min_proficiency": "intermediate", "importance": "medium"}
+                {"skill_id": "creativity", "skill_name": "Creativity", "min_proficiency": "advanced", "importance": "critical"},
+                {"skill_id": "stakeholder_management", "skill_name": "Stakeholder Management", "min_proficiency": "intermediate", "importance": "high"},
+                {"skill_id": "coaching", "skill_name": "Coaching", "min_proficiency": "intermediate", "importance": "medium"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK_SOFT_070", "skill_name": "Strategic Planning", "min_proficiency": "basic"}
+                {"skill_id": "strategic_planning", "skill_name": "Strategic Planning", "min_proficiency": "basic"}
             ]
         }
     },
@@ -2211,24 +2214,24 @@ PHASE2_SKILL_TEMPLATES = {
         "IC1": {
             "level_name": "Research Associate",
             "required_skills": [
-                {"skill_id": "SK201", "skill_name": "Problem Solving", "min_proficiency": "intermediate", "importance": "critical"},
-                {"skill_id": "SK_SOFT_035", "skill_name": "Attention to Detail", "min_proficiency": "advanced", "importance": "critical"},
-                {"skill_id": "SK_SOFT_051", "skill_name": "Written Communication", "min_proficiency": "intermediate", "importance": "high"}
+                {"skill_id": "deep_learning", "skill_name": "Problem Solving", "min_proficiency": "intermediate", "importance": "critical"},
+                {"skill_id": "attention_to_detail", "skill_name": "Attention to Detail", "min_proficiency": "advanced", "importance": "critical"},
+                {"skill_id": "written_communication", "skill_name": "Written Communication", "min_proficiency": "intermediate", "importance": "high"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK001", "skill_name": "Python", "min_proficiency": "basic"},
-                {"skill_id": "SK014", "skill_name": "R", "min_proficiency": "basic"}
+                {"skill_id": "python", "skill_name": "Python", "min_proficiency": "basic"},
+                {"skill_id": "r", "skill_name": "R", "min_proficiency": "basic"}
             ]
         },
         "IC3": {
             "level_name": "Senior Scientist",
             "required_skills": [
-                {"skill_id": "SK201", "skill_name": "Problem Solving", "min_proficiency": "expert", "importance": "critical"},
-                {"skill_id": "SK_SOFT_030", "skill_name": "Systems Thinking", "min_proficiency": "advanced", "importance": "high"},
-                {"skill_id": "SK_SOFT_021", "skill_name": "Coaching", "min_proficiency": "intermediate", "importance": "medium"}
+                {"skill_id": "deep_learning", "skill_name": "Problem Solving", "min_proficiency": "expert", "importance": "critical"},
+                {"skill_id": "systems_thinking", "skill_name": "Systems Thinking", "min_proficiency": "advanced", "importance": "high"},
+                {"skill_id": "coaching", "skill_name": "Coaching", "min_proficiency": "intermediate", "importance": "medium"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK_SOFT_013", "skill_name": "Stakeholder Management", "min_proficiency": "intermediate"}
+                {"skill_id": "stakeholder_management", "skill_name": "Stakeholder Management", "min_proficiency": "intermediate"}
             ]
         }
     },
@@ -2236,24 +2239,24 @@ PHASE2_SKILL_TEMPLATES = {
         "IC1": {
             "level_name": "Junior Business Professional",
             "required_skills": [
-                {"skill_id": "SK202", "skill_name": "Communication", "min_proficiency": "intermediate", "importance": "critical"},
-                {"skill_id": "SK201", "skill_name": "Problem Solving", "min_proficiency": "intermediate", "importance": "high"},
-                {"skill_id": "SK_SOFT_071", "skill_name": "Business Acumen", "min_proficiency": "basic", "importance": "high"}
+                {"skill_id": "natural_language_processing", "skill_name": "Communication", "min_proficiency": "intermediate", "importance": "critical"},
+                {"skill_id": "deep_learning", "skill_name": "Problem Solving", "min_proficiency": "intermediate", "importance": "high"},
+                {"skill_id": "business_acumen", "skill_name": "Business Acumen", "min_proficiency": "basic", "importance": "high"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK_TOOL_020", "skill_name": "Tableau", "min_proficiency": "basic"},
-                {"skill_id": "SK015", "skill_name": "SQL", "min_proficiency": "basic"}
+                {"skill_id": "tableau", "skill_name": "Tableau", "min_proficiency": "basic"},
+                {"skill_id": "sql", "skill_name": "SQL", "min_proficiency": "basic"}
             ]
         },
         "IC3": {
             "level_name": "Senior Business Professional",
             "required_skills": [
-                {"skill_id": "SK_SOFT_070", "skill_name": "Strategic Planning", "min_proficiency": "advanced", "importance": "critical"},
-                {"skill_id": "SK_SOFT_071", "skill_name": "Business Acumen", "min_proficiency": "advanced", "importance": "high"},
-                {"skill_id": "SK_SOFT_013", "skill_name": "Stakeholder Management", "min_proficiency": "advanced", "importance": "high"}
+                {"skill_id": "strategic_planning", "skill_name": "Strategic Planning", "min_proficiency": "advanced", "importance": "critical"},
+                {"skill_id": "business_acumen", "skill_name": "Business Acumen", "min_proficiency": "advanced", "importance": "high"},
+                {"skill_id": "stakeholder_management", "skill_name": "Stakeholder Management", "min_proficiency": "advanced", "importance": "high"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK_SOFT_021", "skill_name": "Coaching", "min_proficiency": "intermediate"}
+                {"skill_id": "coaching", "skill_name": "Coaching", "min_proficiency": "intermediate"}
             ]
         }
     },
@@ -2261,22 +2264,22 @@ PHASE2_SKILL_TEMPLATES = {
         "IC1": {
             "level_name": "Entry Level Education",
             "required_skills": [
-                {"skill_id": "SK202", "skill_name": "Communication", "min_proficiency": "advanced", "importance": "critical"},
-                {"skill_id": "SK_SOFT_003", "skill_name": "Empathy", "min_proficiency": "intermediate", "importance": "high"},
-                {"skill_id": "SK_SOFT_033", "skill_name": "Adaptability", "min_proficiency": "intermediate", "importance": "medium"}
+                {"skill_id": "natural_language_processing", "skill_name": "Communication", "min_proficiency": "advanced", "importance": "critical"},
+                {"skill_id": "empathy", "skill_name": "Empathy", "min_proficiency": "intermediate", "importance": "high"},
+                {"skill_id": "adaptability", "skill_name": "Adaptability", "min_proficiency": "intermediate", "importance": "medium"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK_SOFT_052", "skill_name": "Presentation Skills", "min_proficiency": "basic"}
+                {"skill_id": "presentation_skills", "skill_name": "Presentation Skills", "min_proficiency": "basic"}
             ]
         },
         "IC3": {
             "level_name": "Senior Education Professional",
             "required_skills": [
-                {"skill_id": "SK_SOFT_021", "skill_name": "Coaching", "min_proficiency": "advanced", "importance": "critical"},
-                {"skill_id": "SK_SOFT_070", "skill_name": "Strategic Planning", "min_proficiency": "intermediate", "importance": "high"}
+                {"skill_id": "coaching", "skill_name": "Coaching", "min_proficiency": "advanced", "importance": "critical"},
+                {"skill_id": "strategic_planning", "skill_name": "Strategic Planning", "min_proficiency": "intermediate", "importance": "high"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK_SOFT_023", "skill_name": "Change Management", "min_proficiency": "intermediate"}
+                {"skill_id": "change_management", "skill_name": "Change Management", "min_proficiency": "intermediate"}
             ]
         }
     },
@@ -2284,21 +2287,21 @@ PHASE2_SKILL_TEMPLATES = {
         "IC1": {
             "level_name": "Apprentice/Entry",
             "required_skills": [
-                {"skill_id": "SK_SOFT_035", "skill_name": "Attention to Detail", "min_proficiency": "intermediate", "importance": "critical"},
-                {"skill_id": "SK201", "skill_name": "Problem Solving", "min_proficiency": "basic", "importance": "high"}
+                {"skill_id": "attention_to_detail", "skill_name": "Attention to Detail", "min_proficiency": "intermediate", "importance": "critical"},
+                {"skill_id": "deep_learning", "skill_name": "Problem Solving", "min_proficiency": "basic", "importance": "high"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK_SOFT_033", "skill_name": "Adaptability", "min_proficiency": "basic"}
+                {"skill_id": "adaptability", "skill_name": "Adaptability", "min_proficiency": "basic"}
             ]
         },
         "IC3": {
             "level_name": "Master/Senior Tradesperson",
             "required_skills": [
-                {"skill_id": "SK_SOFT_035", "skill_name": "Attention to Detail", "min_proficiency": "advanced", "importance": "critical"},
-                {"skill_id": "SK_SOFT_021", "skill_name": "Coaching", "min_proficiency": "intermediate", "importance": "high"}
+                {"skill_id": "attention_to_detail", "skill_name": "Attention to Detail", "min_proficiency": "advanced", "importance": "critical"},
+                {"skill_id": "coaching", "skill_name": "Coaching", "min_proficiency": "intermediate", "importance": "high"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK_SOFT_020", "skill_name": "Delegation", "min_proficiency": "intermediate"}
+                {"skill_id": "delegation", "skill_name": "Delegation", "min_proficiency": "intermediate"}
             ]
         }
     }

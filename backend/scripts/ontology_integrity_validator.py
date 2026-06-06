@@ -113,28 +113,22 @@ def extract_skill_ids_and_names(skills_data: Dict) -> Tuple[Set[str], Set[str], 
     skill_names = set()
     name_to_id = {}
 
-    categories = skills_data.get("categories", {})
+    for skill_id, skill in skills_data.get("skills", {}).items():
+        if not isinstance(skill, dict):
+            continue
+        skill_name = skill.get("name", "")
 
-    for cat_key, cat_data in categories.items():
-        subcategories = cat_data.get("subcategories", {})
-        for subcat_key, subcat_data in subcategories.items():
-            skills = subcat_data.get("skills", [])
-            for skill in skills:
-                skill_id = skill.get("id")
-                skill_name = skill.get("name", "")
+        if skill_id:
+            skill_ids.add(skill_id)
+        if skill_name:
+            skill_names.add(skill_name.lower())
+            if skill_id:
+                name_to_id[skill_name.lower()] = skill_id
 
-                if skill_id:
-                    skill_ids.add(skill_id)
-                if skill_name:
-                    skill_names.add(skill_name.lower())
-                    if skill_id:
-                        name_to_id[skill_name.lower()] = skill_id
-
-                # Add synonyms
-                for synonym in skill.get("synonyms", []):
-                    skill_names.add(synonym.lower())
-                    if skill_id:
-                        name_to_id[synonym.lower()] = skill_id
+        for synonym in skill.get("synonyms", []):
+            skill_names.add(synonym.lower())
+            if skill_id:
+                name_to_id[synonym.lower()] = skill_id
 
     return skill_ids, skill_names, name_to_id
 

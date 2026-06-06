@@ -34,17 +34,7 @@ def normalize():
     mappings = data.get("mappings", {})
 
     for edu_key, edu_data in mappings.items():
-        pathways = edu_data.get("pathways", {})
-
-        for pathway_key, pathway_data in pathways.items():
-            # Pathway can be dict with "professions" list or direct list
-            profs = []
-            if isinstance(pathway_data, dict):
-                profs = pathway_data.get("professions", [])
-            elif isinstance(pathway_data, list):
-                profs = pathway_data
-
-            for edge in profs:
+        for edge in edu_data.get("professions", []):
                 edges_total += 1
 
                 if isinstance(edge, dict):

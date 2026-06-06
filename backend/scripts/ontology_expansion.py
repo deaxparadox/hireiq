@@ -53,7 +53,7 @@ NEW_SKILLS_BY_CATEGORY = {
                 "canonical_name": "Emotional Intelligence",
                 "skills": [
                     {
-                        "id": "SK_SOFT_001",
+                        "id": "emotional_intelligence",
                         "name": "Emotional Intelligence",
                         "type": "soft",
                         "synonyms": ["EQ", "emotional quotient", "emotional awareness", "empathy"],
@@ -63,7 +63,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_SOFT_002",
+                        "id": "active_listening",
                         "name": "Active Listening",
                         "type": "soft",
                         "synonyms": ["attentive listening", "empathetic listening"],
@@ -73,7 +73,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_SOFT_003",
+                        "id": "empathy",
                         "name": "Empathy",
                         "type": "soft",
                         "synonyms": ["understanding others", "perspective taking"],
@@ -83,7 +83,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_SOFT_004",
+                        "id": "self_awareness",
                         "name": "Self-Awareness",
                         "type": "soft",
                         "synonyms": ["self-reflection", "introspection"],
@@ -98,7 +98,7 @@ NEW_SKILLS_BY_CATEGORY = {
                 "canonical_name": "Negotiation & Influence",
                 "skills": [
                     {
-                        "id": "SK_SOFT_010",
+                        "id": "negotiation",
                         "name": "Negotiation",
                         "type": "soft",
                         "synonyms": ["negotiating", "deal making", "bargaining"],
@@ -108,7 +108,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_SOFT_011",
+                        "id": "persuasion",
                         "name": "Persuasion",
                         "type": "soft",
                         "synonyms": ["influencing", "convincing", "persuading others"],
@@ -118,7 +118,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_SOFT_012",
+                        "id": "conflict_resolution",
                         "name": "Conflict Resolution",
                         "type": "soft",
                         "synonyms": ["conflict management", "dispute resolution", "mediation"],
@@ -128,7 +128,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_SOFT_013",
+                        "id": "stakeholder_management",
                         "name": "Stakeholder Management",
                         "type": "soft",
                         "synonyms": ["stakeholder engagement", "relationship management"],
@@ -143,7 +143,7 @@ NEW_SKILLS_BY_CATEGORY = {
                 "canonical_name": "Management Skills",
                 "skills": [
                     {
-                        "id": "SK_SOFT_020",
+                        "id": "delegation",
                         "name": "Delegation",
                         "type": "soft",
                         "synonyms": ["task delegation", "work assignment"],
@@ -153,7 +153,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_SOFT_021",
+                        "id": "coaching",
                         "name": "Coaching",
                         "type": "soft",
                         "synonyms": ["mentoring", "developing others", "talent development"],
@@ -163,7 +163,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_SOFT_022",
+                        "id": "performance_management",
                         "name": "Performance Management",
                         "type": "soft",
                         "synonyms": ["performance reviews", "employee evaluation"],
@@ -173,7 +173,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_SOFT_023",
+                        "id": "change_management",
                         "name": "Change Management",
                         "type": "soft",
                         "synonyms": ["organizational change", "transformation management"],
@@ -183,7 +183,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_SOFT_024",
+                        "id": "team_building",
                         "name": "Team Building",
                         "type": "soft",
                         "synonyms": ["team development", "team formation"],
@@ -198,7 +198,7 @@ NEW_SKILLS_BY_CATEGORY = {
                 "canonical_name": "Cognitive & Analytical",
                 "skills": [
                     {
-                        "id": "SK_SOFT_030",
+                        "id": "systems_thinking",
                         "name": "Systems Thinking",
                         "type": "soft",
                         "synonyms": ["holistic thinking", "big picture thinking"],
@@ -208,7 +208,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_SOFT_031",
+                        "id": "decision_making",
                         "name": "Decision Making",
                         "type": "soft",
                         "synonyms": ["decision analysis", "judgment"],
@@ -218,7 +218,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_SOFT_032",
+                        "id": "creativity",
                         "name": "Creativity",
                         "type": "soft",
                         "synonyms": ["creative thinking", "innovation", "ideation"],
@@ -228,7 +228,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_SOFT_033",
+                        "id": "adaptability",
                         "name": "Adaptability",
                         "type": "soft",
                         "synonyms": ["flexibility", "agility", "versatility"],
@@ -238,7 +238,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_SOFT_034",
+                        "id": "resilience",
                         "name": "Resilience",
                         "type": "soft",
                         "synonyms": ["grit", "perseverance", "mental toughness"],
@@ -248,7 +248,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_SOFT_035",
+                        "id": "attention_to_detail",
                         "name": "Attention to Detail",
                         "type": "soft",
                         "synonyms": ["detail oriented", "thoroughness", "precision"],
@@ -268,7 +268,7 @@ NEW_SKILLS_BY_CATEGORY = {
                 "canonical_name": "Design & Prototyping Tools",
                 "skills": [
                     {
-                        "id": "SK_TOOL_001",
+                        "id": "figma",
                         "name": "Figma",
                         "type": "tool",
                         "synonyms": ["Figma Design", "FigJam"],
@@ -278,7 +278,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_TOOL_002",
+                        "id": "sketch",
                         "name": "Sketch",
                         "type": "tool",
                         "synonyms": ["Sketch App"],
@@ -288,7 +288,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "declining"
                     },
                     {
-                        "id": "SK_TOOL_003",
+                        "id": "adobe_xd",
                         "name": "Adobe XD",
                         "type": "tool",
                         "synonyms": ["XD", "Experience Design"],
@@ -298,7 +298,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_TOOL_004",
+                        "id": "invision",
                         "name": "InVision",
                         "type": "tool",
                         "synonyms": ["InVision Studio"],
@@ -308,7 +308,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "declining"
                     },
                     {
-                        "id": "SK_TOOL_005",
+                        "id": "miro",
                         "name": "Miro",
                         "type": "tool",
                         "synonyms": ["Miro Board", "digital whiteboard"],
@@ -323,7 +323,7 @@ NEW_SKILLS_BY_CATEGORY = {
                 "canonical_name": "Project & Collaboration Tools",
                 "skills": [
                     {
-                        "id": "SK_TOOL_010",
+                        "id": "jira",
                         "name": "Jira",
                         "type": "tool",
                         "synonyms": ["Jira Software", "Atlassian Jira"],
@@ -333,7 +333,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_TOOL_011",
+                        "id": "confluence",
                         "name": "Confluence",
                         "type": "tool",
                         "synonyms": ["Atlassian Confluence"],
@@ -343,7 +343,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_TOOL_012",
+                        "id": "asana",
                         "name": "Asana",
                         "type": "tool",
                         "synonyms": ["Asana Project Management"],
@@ -353,7 +353,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "growing"
                     },
                     {
-                        "id": "SK_TOOL_013",
+                        "id": "monday_com",
                         "name": "Monday.com",
                         "type": "tool",
                         "synonyms": ["Monday", "monday.com"],
@@ -363,7 +363,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "growing"
                     },
                     {
-                        "id": "SK_TOOL_014",
+                        "id": "notion",
                         "name": "Notion",
                         "type": "tool",
                         "synonyms": ["Notion.so"],
@@ -373,7 +373,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_TOOL_015",
+                        "id": "airtable",
                         "name": "Airtable",
                         "type": "tool",
                         "synonyms": ["Airtable Database"],
@@ -383,7 +383,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "growing"
                     },
                     {
-                        "id": "SK_TOOL_016",
+                        "id": "slack",
                         "name": "Slack",
                         "type": "tool",
                         "synonyms": ["Slack Messaging"],
@@ -393,7 +393,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_TOOL_017",
+                        "id": "microsoft_teams",
                         "name": "Microsoft Teams",
                         "type": "tool",
                         "synonyms": ["MS Teams", "Teams"],
@@ -408,7 +408,7 @@ NEW_SKILLS_BY_CATEGORY = {
                 "canonical_name": "Data & Analytics Tools",
                 "skills": [
                     {
-                        "id": "SK_TOOL_020",
+                        "id": "tableau",
                         "name": "Tableau",
                         "type": "tool",
                         "synonyms": ["Tableau Desktop", "Tableau Server"],
@@ -418,7 +418,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_TOOL_021",
+                        "id": "power_bi",
                         "name": "Power BI",
                         "type": "tool",
                         "synonyms": ["Microsoft Power BI", "PowerBI"],
@@ -428,7 +428,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_TOOL_022",
+                        "id": "looker",
                         "name": "Looker",
                         "type": "tool",
                         "synonyms": ["Google Looker", "Looker Studio"],
@@ -438,7 +438,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "growing"
                     },
                     {
-                        "id": "SK_TOOL_023",
+                        "id": "databricks",
                         "name": "Databricks",
                         "type": "tool",
                         "synonyms": ["Databricks Platform"],
@@ -448,7 +448,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_TOOL_024",
+                        "id": "snowflake",
                         "name": "Snowflake",
                         "type": "tool",
                         "synonyms": ["Snowflake Data Cloud"],
@@ -458,7 +458,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_TOOL_025",
+                        "id": "dbt",
                         "name": "dbt",
                         "type": "tool",
                         "synonyms": ["dbt Core", "dbt Cloud", "data build tool"],
@@ -473,7 +473,7 @@ NEW_SKILLS_BY_CATEGORY = {
                 "canonical_name": "Infrastructure & DevOps Tools",
                 "skills": [
                     {
-                        "id": "SK_TOOL_030",
+                        "id": "terraform",
                         "name": "Terraform",
                         "type": "tool",
                         "synonyms": ["HashiCorp Terraform", "TF"],
@@ -483,7 +483,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_TOOL_031",
+                        "id": "ansible",
                         "name": "Ansible",
                         "type": "tool",
                         "synonyms": ["Red Hat Ansible"],
@@ -493,7 +493,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_TOOL_032",
+                        "id": "prometheus",
                         "name": "Prometheus",
                         "type": "tool",
                         "synonyms": ["Prometheus Monitoring"],
@@ -503,7 +503,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_TOOL_033",
+                        "id": "grafana",
                         "name": "Grafana",
                         "type": "tool",
                         "synonyms": ["Grafana Labs"],
@@ -513,7 +513,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_TOOL_034",
+                        "id": "jenkins",
                         "name": "Jenkins",
                         "type": "tool",
                         "synonyms": ["Jenkins CI"],
@@ -523,7 +523,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_TOOL_035",
+                        "id": "github_actions",
                         "name": "GitHub Actions",
                         "type": "tool",
                         "synonyms": ["GH Actions"],
@@ -533,7 +533,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_TOOL_036",
+                        "id": "gitlab_ci",
                         "name": "GitLab CI",
                         "type": "tool",
                         "synonyms": ["GitLab CI/CD"],
@@ -543,7 +543,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "growing"
                     },
                     {
-                        "id": "SK_TOOL_037",
+                        "id": "argocd",
                         "name": "ArgoCD",
                         "type": "tool",
                         "synonyms": ["Argo CD"],
@@ -563,7 +563,7 @@ NEW_SKILLS_BY_CATEGORY = {
                 "canonical_name": "Compliance & Regulatory",
                 "skills": [
                     {
-                        "id": "SK_DOM_001",
+                        "id": "hipaa_compliance",
                         "name": "HIPAA Compliance",
                         "type": "domain",
                         "synonyms": ["HIPAA", "Health Insurance Portability"],
@@ -574,7 +574,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "industry_relevance": ["Health Care & Social Assistance", "Information"]
                     },
                     {
-                        "id": "SK_DOM_002",
+                        "id": "gdpr",
                         "name": "GDPR",
                         "type": "domain",
                         "synonyms": ["General Data Protection Regulation", "EU Data Privacy"],
@@ -585,7 +585,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "industry_relevance": ["Information", "Finance & Insurance", "All"]
                     },
                     {
-                        "id": "SK_DOM_003",
+                        "id": "sox_compliance",
                         "name": "SOX Compliance",
                         "type": "domain",
                         "synonyms": ["Sarbanes-Oxley", "SOX", "SOC"],
@@ -596,7 +596,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "industry_relevance": ["Finance & Insurance", "Public Companies"]
                     },
                     {
-                        "id": "SK_DOM_004",
+                        "id": "soc_2",
                         "name": "SOC 2",
                         "type": "domain",
                         "synonyms": ["SOC 2 Type II", "Service Organization Control"],
@@ -607,7 +607,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "industry_relevance": ["Information", "SaaS", "Cloud Services"]
                     },
                     {
-                        "id": "SK_DOM_005",
+                        "id": "pci_dss",
                         "name": "PCI DSS",
                         "type": "domain",
                         "synonyms": ["PCI", "Payment Card Industry Data Security Standard"],
@@ -618,7 +618,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "industry_relevance": ["Finance & Insurance", "Retail Trade", "E-commerce"]
                     },
                     {
-                        "id": "SK_DOM_006",
+                        "id": "aml_kyc",
                         "name": "AML/KYC",
                         "type": "domain",
                         "synonyms": ["Anti-Money Laundering", "Know Your Customer"],
@@ -629,7 +629,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "industry_relevance": ["Finance & Insurance", "Banking"]
                     },
                     {
-                        "id": "SK_DOM_007",
+                        "id": "ccpa",
                         "name": "CCPA",
                         "type": "domain",
                         "synonyms": ["California Consumer Privacy Act", "California Privacy"],
@@ -640,7 +640,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "industry_relevance": ["Information", "All US Companies"]
                     },
                     {
-                        "id": "SK_DOM_008",
+                        "id": "iso_27001",
                         "name": "ISO 27001",
                         "type": "domain",
                         "synonyms": ["ISO 27001 Certification", "Information Security Management"],
@@ -656,7 +656,7 @@ NEW_SKILLS_BY_CATEGORY = {
                 "canonical_name": "Supply Chain & Operations",
                 "skills": [
                     {
-                        "id": "SK_DOM_020",
+                        "id": "supply_chain_management",
                         "name": "Supply Chain Management",
                         "type": "domain",
                         "synonyms": ["SCM", "supply chain", "logistics management"],
@@ -667,7 +667,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "industry_relevance": ["Manufacturing", "Retail Trade", "Transportation"]
                     },
                     {
-                        "id": "SK_DOM_021",
+                        "id": "inventory_management",
                         "name": "Inventory Management",
                         "type": "domain",
                         "synonyms": ["stock management", "inventory control"],
@@ -678,7 +678,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "industry_relevance": ["Retail Trade", "Manufacturing", "E-commerce"]
                     },
                     {
-                        "id": "SK_DOM_022",
+                        "id": "procurement",
                         "name": "Procurement",
                         "type": "domain",
                         "synonyms": ["purchasing", "sourcing", "vendor management"],
@@ -689,7 +689,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "industry_relevance": ["All Industries"]
                     },
                     {
-                        "id": "SK_DOM_023",
+                        "id": "lean_manufacturing",
                         "name": "Lean Manufacturing",
                         "type": "domain",
                         "synonyms": ["lean", "lean production", "Toyota Production System"],
@@ -700,7 +700,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "industry_relevance": ["Manufacturing", "Operations"]
                     },
                     {
-                        "id": "SK_DOM_024",
+                        "id": "six_sigma",
                         "name": "Six Sigma",
                         "type": "domain",
                         "synonyms": ["6 Sigma", "DMAIC", "process improvement"],
@@ -721,7 +721,7 @@ NEW_SKILLS_BY_CATEGORY = {
                 "canonical_name": "Generative AI & LLMs",
                 "skills": [
                     {
-                        "id": "SK_AI_001",
+                        "id": "prompt_engineering",
                         "name": "Prompt Engineering",
                         "type": "technical",
                         "synonyms": ["prompt design", "LLM prompting"],
@@ -731,7 +731,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_AI_002",
+                        "id": "langchain",
                         "name": "LangChain",
                         "type": "tool",
                         "synonyms": ["Lang Chain", "LangChain Framework"],
@@ -741,7 +741,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_AI_003",
+                        "id": "rag_architecture",
                         "name": "RAG Architecture",
                         "type": "technical",
                         "synonyms": ["Retrieval Augmented Generation", "RAG"],
@@ -751,7 +751,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_AI_004",
+                        "id": "vector_databases",
                         "name": "Vector Databases",
                         "type": "technical",
                         "synonyms": ["vector DB", "Pinecone", "Weaviate", "Milvus", "ChromaDB"],
@@ -761,7 +761,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_AI_005",
+                        "id": "llm_fine_tuning",
                         "name": "LLM Fine-tuning",
                         "type": "technical",
                         "synonyms": ["model fine-tuning", "transfer learning LLM"],
@@ -771,7 +771,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_AI_006",
+                        "id": "openai_api",
                         "name": "OpenAI API",
                         "type": "tool",
                         "synonyms": ["GPT API", "ChatGPT API"],
@@ -781,7 +781,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_AI_007",
+                        "id": "hugging_face",
                         "name": "Hugging Face",
                         "type": "tool",
                         "synonyms": ["HuggingFace", "Transformers Library"],
@@ -796,7 +796,7 @@ NEW_SKILLS_BY_CATEGORY = {
                 "canonical_name": "MLOps & AI Infrastructure",
                 "skills": [
                     {
-                        "id": "SK_AI_010",
+                        "id": "mlops",
                         "name": "MLOps",
                         "type": "technical",
                         "synonyms": ["ML Operations", "Machine Learning Operations"],
@@ -806,7 +806,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "high_growth"
                     },
                     {
-                        "id": "SK_AI_011",
+                        "id": "mlflow",
                         "name": "MLflow",
                         "type": "tool",
                         "synonyms": ["ML Flow"],
@@ -816,7 +816,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "growing"
                     },
                     {
-                        "id": "SK_AI_012",
+                        "id": "kubeflow",
                         "name": "Kubeflow",
                         "type": "tool",
                         "synonyms": ["Kubeflow Pipelines"],
@@ -826,7 +826,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "growing"
                     },
                     {
-                        "id": "SK_AI_013",
+                        "id": "feature_store",
                         "name": "Feature Store",
                         "type": "technical",
                         "synonyms": ["Feature Engineering Platform", "Feast", "Tecton"],
@@ -836,7 +836,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "growing"
                     },
                     {
-                        "id": "SK_AI_014",
+                        "id": "model_serving",
                         "name": "Model Serving",
                         "type": "technical",
                         "synonyms": ["ML Model Deployment", "Model Inference"],
@@ -856,7 +856,7 @@ NEW_SKILLS_BY_CATEGORY = {
                 "canonical_name": "Agile & Scrum Certifications",
                 "skills": [
                     {
-                        "id": "SK_CERT_001",
+                        "id": "certified_scrum_master",
                         "name": "Certified Scrum Master",
                         "type": "certification",
                         "synonyms": ["CSM", "Scrum Master Certification"],
@@ -866,7 +866,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "stable_high"
                     },
                     {
-                        "id": "SK_CERT_002",
+                        "id": "professional_scrum_master",
                         "name": "Professional Scrum Master",
                         "type": "certification",
                         "synonyms": ["PSM", "PSM I", "PSM II"],
@@ -876,7 +876,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_CERT_003",
+                        "id": "safe_certification",
                         "name": "SAFe Certification",
                         "type": "certification",
                         "synonyms": ["SAFe Agilist", "Scaled Agile Framework"],
@@ -891,7 +891,7 @@ NEW_SKILLS_BY_CATEGORY = {
                 "canonical_name": "Lean Six Sigma Certifications",
                 "skills": [
                     {
-                        "id": "SK_CERT_010",
+                        "id": "six_sigma_green_belt",
                         "name": "Six Sigma Green Belt",
                         "type": "certification",
                         "synonyms": ["SSGB", "Green Belt"],
@@ -901,7 +901,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_CERT_011",
+                        "id": "six_sigma_black_belt",
                         "name": "Six Sigma Black Belt",
                         "type": "certification",
                         "synonyms": ["SSBB", "Black Belt"],
@@ -916,7 +916,7 @@ NEW_SKILLS_BY_CATEGORY = {
                 "canonical_name": "HR Certifications",
                 "skills": [
                     {
-                        "id": "SK_CERT_020",
+                        "id": "shrm_cp",
                         "name": "SHRM-CP",
                         "type": "certification",
                         "synonyms": ["SHRM Certified Professional"],
@@ -926,7 +926,7 @@ NEW_SKILLS_BY_CATEGORY = {
                         "demand_trend": "stable"
                     },
                     {
-                        "id": "SK_CERT_021",
+                        "id": "phr",
                         "name": "PHR",
                         "type": "certification",
                         "synonyms": ["Professional in Human Resources"],
@@ -1425,10 +1425,7 @@ def analyze_current_coverage():
     skill_profession_mappings = load_json("skill_profession_mappings.json")
 
     # Count skills
-    skill_count = 0
-    for category in skills.get("categories", {}).values():
-        for subcategory in category.get("subcategories", {}).values():
-            skill_count += len(subcategory.get("skills", []))
+    skill_count = len(skills.get("skills", {}))
 
     # Count professions in professions.json (subcategories)
     profession_keys = set()
@@ -1487,6 +1484,7 @@ def expand_skills():
     print("-"*80)
 
     skills = load_json("skills.json")
+    flat_skills = skills.get("skills", {})
     categories = skills.get("categories", {})
 
     skills_added = 0
@@ -1499,46 +1497,48 @@ def expand_skills():
                 existing_cat_key = existing_key
                 break
 
-        if existing_cat_key:
-            # Add subcategories to existing category
-            for subcat_key, subcat_data in cat_data.get("subcategories", {}).items():
-                if subcat_key not in categories[existing_cat_key].get("subcategories", {}):
-                    if "subcategories" not in categories[existing_cat_key]:
-                        categories[existing_cat_key]["subcategories"] = {}
-                    categories[existing_cat_key]["subcategories"][subcat_key] = subcat_data
-                    skills_added += len(subcat_data.get("skills", []))
-                    print(f"  + Added subcategory: {subcat_key} ({len(subcat_data.get('skills', []))} skills)")
-                else:
-                    # Merge skills into existing subcategory
-                    existing_skills = categories[existing_cat_key]["subcategories"][subcat_key].get("skills", [])
-                    existing_ids = {s.get("id") for s in existing_skills}
-                    for skill in subcat_data.get("skills", []):
-                        if skill.get("id") not in existing_ids:
-                            existing_skills.append(skill)
-                            skills_added += 1
-                    categories[existing_cat_key]["subcategories"][subcat_key]["skills"] = existing_skills
-        else:
-            # Add new category
+        target_cat_key = existing_cat_key or cat_key
+
+        if not existing_cat_key:
             categories[cat_key] = {
                 "canonical_name": cat_data.get("canonical_name"),
                 "description": cat_data.get("description", ""),
-                "subcategories": cat_data.get("subcategories", {})
+                "subcategories": {}
             }
-            for subcat_data in cat_data.get("subcategories", {}).values():
-                skills_added += len(subcat_data.get("skills", []))
             print(f"  + Added new category: {cat_key}")
 
+        for subcat_key, subcat_data in cat_data.get("subcategories", {}).items():
+            # Ensure subcategory metadata exists
+            if subcat_key not in categories[target_cat_key].get("subcategories", {}):
+                if "subcategories" not in categories[target_cat_key]:
+                    categories[target_cat_key]["subcategories"] = {}
+                categories[target_cat_key]["subcategories"][subcat_key] = {
+                    "canonical_name": subcat_data.get("canonical_name", subcat_key)
+                }
+
+            # Add skills to flat dict
+            for skill in subcat_data.get("skills", []):
+                sid = skill.get("id", "")
+                if sid and sid not in flat_skills:
+                    entry = dict(skill)
+                    entry["category"] = target_cat_key
+                    entry["subcategory"] = subcat_key
+                    flat_skills[sid] = entry
+                    skills_added += 1
+
+            if skills_added:
+                print(f"  + Added subcategory: {subcat_key}")
+
     # Update metadata
-    total_skills = 0
-    total_subcategories = 0
-    for cat in categories.values():
-        for subcat in cat.get("subcategories", {}).values():
-            total_skills += len(subcat.get("skills", []))
-            total_subcategories += 1
+    total_skills = len(flat_skills)
+    total_subcategories = sum(
+        len(c.get("subcategories", {})) for c in categories.values()
+    )
 
     skills["schema_metadata"]["total_skills"] = total_skills
     skills["schema_metadata"]["total_subcategories"] = total_subcategories
     skills["schema_metadata"]["last_updated"] = datetime.now().isoformat()
+    skills["skills"] = flat_skills
     skills["categories"] = categories
 
     save_json("skills.json", skills)
@@ -1707,27 +1707,27 @@ SKILL_REQUIREMENTS_TEMPLATES = {
         "IC1": {
             "level_name": "Entry Level",
             "required_skills": [
-                {"skill_id": "SK_SOFT_002", "skill_name": "Active Listening", "min_proficiency": "intermediate", "importance": "critical"},
-                {"skill_id": "SK_SOFT_003", "skill_name": "Empathy", "min_proficiency": "intermediate", "importance": "critical"},
-                {"skill_id": "SK201", "skill_name": "Problem Solving", "min_proficiency": "basic", "importance": "high"},
-                {"skill_id": "SK202", "skill_name": "Communication", "min_proficiency": "intermediate", "importance": "critical"}
+                {"skill_id": "active_listening", "skill_name": "Active Listening", "min_proficiency": "intermediate", "importance": "critical"},
+                {"skill_id": "empathy", "skill_name": "Empathy", "min_proficiency": "intermediate", "importance": "critical"},
+                {"skill_id": "deep_learning", "skill_name": "Problem Solving", "min_proficiency": "basic", "importance": "high"},
+                {"skill_id": "natural_language_processing", "skill_name": "Communication", "min_proficiency": "intermediate", "importance": "critical"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK_DOM_001", "skill_name": "HIPAA Compliance", "min_proficiency": "basic"},
-                {"skill_id": "SK_SOFT_035", "skill_name": "Attention to Detail", "min_proficiency": "intermediate"}
+                {"skill_id": "hipaa_compliance", "skill_name": "HIPAA Compliance", "min_proficiency": "basic"},
+                {"skill_id": "attention_to_detail", "skill_name": "Attention to Detail", "min_proficiency": "intermediate"}
             ]
         },
         "IC3": {
             "level_name": "Senior Level",
             "required_skills": [
-                {"skill_id": "SK_SOFT_002", "skill_name": "Active Listening", "min_proficiency": "advanced", "importance": "critical"},
-                {"skill_id": "SK_SOFT_003", "skill_name": "Empathy", "min_proficiency": "advanced", "importance": "critical"},
-                {"skill_id": "SK201", "skill_name": "Problem Solving", "min_proficiency": "advanced", "importance": "high"},
-                {"skill_id": "SK_SOFT_031", "skill_name": "Decision Making", "min_proficiency": "advanced", "importance": "high"}
+                {"skill_id": "active_listening", "skill_name": "Active Listening", "min_proficiency": "advanced", "importance": "critical"},
+                {"skill_id": "empathy", "skill_name": "Empathy", "min_proficiency": "advanced", "importance": "critical"},
+                {"skill_id": "deep_learning", "skill_name": "Problem Solving", "min_proficiency": "advanced", "importance": "high"},
+                {"skill_id": "decision_making", "skill_name": "Decision Making", "min_proficiency": "advanced", "importance": "high"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK_SOFT_021", "skill_name": "Coaching", "min_proficiency": "intermediate"},
-                {"skill_id": "SK_SOFT_020", "skill_name": "Delegation", "min_proficiency": "intermediate"}
+                {"skill_id": "coaching", "skill_name": "Coaching", "min_proficiency": "intermediate"},
+                {"skill_id": "delegation", "skill_name": "Delegation", "min_proficiency": "intermediate"}
             ]
         }
     },
@@ -1735,23 +1735,23 @@ SKILL_REQUIREMENTS_TEMPLATES = {
         "IC1": {
             "level_name": "Apprentice/Entry",
             "required_skills": [
-                {"skill_id": "SK_SOFT_035", "skill_name": "Attention to Detail", "min_proficiency": "intermediate", "importance": "critical"},
-                {"skill_id": "SK201", "skill_name": "Problem Solving", "min_proficiency": "basic", "importance": "high"},
-                {"skill_id": "SK202", "skill_name": "Communication", "min_proficiency": "basic", "importance": "medium"}
+                {"skill_id": "attention_to_detail", "skill_name": "Attention to Detail", "min_proficiency": "intermediate", "importance": "critical"},
+                {"skill_id": "deep_learning", "skill_name": "Problem Solving", "min_proficiency": "basic", "importance": "high"},
+                {"skill_id": "natural_language_processing", "skill_name": "Communication", "min_proficiency": "basic", "importance": "medium"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK_SOFT_033", "skill_name": "Adaptability", "min_proficiency": "basic"}
+                {"skill_id": "adaptability", "skill_name": "Adaptability", "min_proficiency": "basic"}
             ]
         },
         "IC3": {
             "level_name": "Journeyman/Senior",
             "required_skills": [
-                {"skill_id": "SK_SOFT_035", "skill_name": "Attention to Detail", "min_proficiency": "advanced", "importance": "critical"},
-                {"skill_id": "SK201", "skill_name": "Problem Solving", "min_proficiency": "advanced", "importance": "high"},
-                {"skill_id": "SK_SOFT_021", "skill_name": "Coaching", "min_proficiency": "intermediate", "importance": "medium"}
+                {"skill_id": "attention_to_detail", "skill_name": "Attention to Detail", "min_proficiency": "advanced", "importance": "critical"},
+                {"skill_id": "deep_learning", "skill_name": "Problem Solving", "min_proficiency": "advanced", "importance": "high"},
+                {"skill_id": "coaching", "skill_name": "Coaching", "min_proficiency": "intermediate", "importance": "medium"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK_SOFT_020", "skill_name": "Delegation", "min_proficiency": "basic"}
+                {"skill_id": "delegation", "skill_name": "Delegation", "min_proficiency": "basic"}
             ]
         }
     },
@@ -1759,24 +1759,24 @@ SKILL_REQUIREMENTS_TEMPLATES = {
         "IC1": {
             "level_name": "Junior Creative",
             "required_skills": [
-                {"skill_id": "SK_SOFT_032", "skill_name": "Creativity", "min_proficiency": "intermediate", "importance": "critical"},
-                {"skill_id": "SK_SOFT_035", "skill_name": "Attention to Detail", "min_proficiency": "intermediate", "importance": "high"},
-                {"skill_id": "SK202", "skill_name": "Communication", "min_proficiency": "basic", "importance": "medium"}
+                {"skill_id": "creativity", "skill_name": "Creativity", "min_proficiency": "intermediate", "importance": "critical"},
+                {"skill_id": "attention_to_detail", "skill_name": "Attention to Detail", "min_proficiency": "intermediate", "importance": "high"},
+                {"skill_id": "natural_language_processing", "skill_name": "Communication", "min_proficiency": "basic", "importance": "medium"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK_TOOL_001", "skill_name": "Figma", "min_proficiency": "basic"},
-                {"skill_id": "SK_SOFT_033", "skill_name": "Adaptability", "min_proficiency": "basic"}
+                {"skill_id": "figma", "skill_name": "Figma", "min_proficiency": "basic"},
+                {"skill_id": "adaptability", "skill_name": "Adaptability", "min_proficiency": "basic"}
             ]
         },
         "IC3": {
             "level_name": "Senior Creative",
             "required_skills": [
-                {"skill_id": "SK_SOFT_032", "skill_name": "Creativity", "min_proficiency": "advanced", "importance": "critical"},
-                {"skill_id": "SK_SOFT_031", "skill_name": "Decision Making", "min_proficiency": "advanced", "importance": "high"},
-                {"skill_id": "SK_SOFT_013", "skill_name": "Stakeholder Management", "min_proficiency": "intermediate", "importance": "high"}
+                {"skill_id": "creativity", "skill_name": "Creativity", "min_proficiency": "advanced", "importance": "critical"},
+                {"skill_id": "decision_making", "skill_name": "Decision Making", "min_proficiency": "advanced", "importance": "high"},
+                {"skill_id": "stakeholder_management", "skill_name": "Stakeholder Management", "min_proficiency": "intermediate", "importance": "high"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK_SOFT_021", "skill_name": "Coaching", "min_proficiency": "intermediate"}
+                {"skill_id": "coaching", "skill_name": "Coaching", "min_proficiency": "intermediate"}
             ]
         }
     },
@@ -1784,25 +1784,25 @@ SKILL_REQUIREMENTS_TEMPLATES = {
         "IC1": {
             "level_name": "Junior Engineer",
             "required_skills": [
-                {"skill_id": "SK001", "skill_name": "Python", "min_proficiency": "basic", "importance": "high"},
-                {"skill_id": "SK201", "skill_name": "Problem Solving", "min_proficiency": "intermediate", "importance": "critical"},
-                {"skill_id": "SK202", "skill_name": "Communication", "min_proficiency": "basic", "importance": "medium"}
+                {"skill_id": "python", "skill_name": "Python", "min_proficiency": "basic", "importance": "high"},
+                {"skill_id": "deep_learning", "skill_name": "Problem Solving", "min_proficiency": "intermediate", "importance": "critical"},
+                {"skill_id": "natural_language_processing", "skill_name": "Communication", "min_proficiency": "basic", "importance": "medium"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK_AI_001", "skill_name": "Prompt Engineering", "min_proficiency": "basic"},
-                {"skill_id": "SK050", "skill_name": "Git", "min_proficiency": "basic"}
+                {"skill_id": "prompt_engineering", "skill_name": "Prompt Engineering", "min_proficiency": "basic"},
+                {"skill_id": "git", "skill_name": "Git", "min_proficiency": "basic"}
             ]
         },
         "IC3": {
             "level_name": "Senior Engineer",
             "required_skills": [
-                {"skill_id": "SK001", "skill_name": "Python", "min_proficiency": "advanced", "importance": "high"},
-                {"skill_id": "SK041", "skill_name": "System Design", "min_proficiency": "intermediate", "importance": "high"},
-                {"skill_id": "SK_AI_010", "skill_name": "MLOps", "min_proficiency": "intermediate", "importance": "high"}
+                {"skill_id": "python", "skill_name": "Python", "min_proficiency": "advanced", "importance": "high"},
+                {"skill_id": "system_design", "skill_name": "System Design", "min_proficiency": "intermediate", "importance": "high"},
+                {"skill_id": "mlops", "skill_name": "MLOps", "min_proficiency": "intermediate", "importance": "high"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK_SOFT_021", "skill_name": "Coaching", "min_proficiency": "basic"},
-                {"skill_id": "SK_SOFT_030", "skill_name": "Systems Thinking", "min_proficiency": "intermediate"}
+                {"skill_id": "coaching", "skill_name": "Coaching", "min_proficiency": "basic"},
+                {"skill_id": "systems_thinking", "skill_name": "Systems Thinking", "min_proficiency": "intermediate"}
             ]
         }
     },
@@ -1810,25 +1810,25 @@ SKILL_REQUIREMENTS_TEMPLATES = {
         "IC1": {
             "level_name": "Research Associate",
             "required_skills": [
-                {"skill_id": "SK201", "skill_name": "Problem Solving", "min_proficiency": "intermediate", "importance": "critical"},
-                {"skill_id": "SK_SOFT_035", "skill_name": "Attention to Detail", "min_proficiency": "advanced", "importance": "critical"},
-                {"skill_id": "SK202", "skill_name": "Communication", "min_proficiency": "basic", "importance": "medium"}
+                {"skill_id": "deep_learning", "skill_name": "Problem Solving", "min_proficiency": "intermediate", "importance": "critical"},
+                {"skill_id": "attention_to_detail", "skill_name": "Attention to Detail", "min_proficiency": "advanced", "importance": "critical"},
+                {"skill_id": "natural_language_processing", "skill_name": "Communication", "min_proficiency": "basic", "importance": "medium"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK001", "skill_name": "Python", "min_proficiency": "basic"},
-                {"skill_id": "SK014", "skill_name": "R", "min_proficiency": "basic"}
+                {"skill_id": "python", "skill_name": "Python", "min_proficiency": "basic"},
+                {"skill_id": "r", "skill_name": "R", "min_proficiency": "basic"}
             ]
         },
         "IC3": {
             "level_name": "Senior Scientist",
             "required_skills": [
-                {"skill_id": "SK201", "skill_name": "Problem Solving", "min_proficiency": "expert", "importance": "critical"},
-                {"skill_id": "SK_SOFT_031", "skill_name": "Decision Making", "min_proficiency": "advanced", "importance": "high"},
-                {"skill_id": "SK_SOFT_030", "skill_name": "Systems Thinking", "min_proficiency": "advanced", "importance": "high"}
+                {"skill_id": "deep_learning", "skill_name": "Problem Solving", "min_proficiency": "expert", "importance": "critical"},
+                {"skill_id": "decision_making", "skill_name": "Decision Making", "min_proficiency": "advanced", "importance": "high"},
+                {"skill_id": "systems_thinking", "skill_name": "Systems Thinking", "min_proficiency": "advanced", "importance": "high"}
             ],
             "preferred_skills": [
-                {"skill_id": "SK_SOFT_021", "skill_name": "Coaching", "min_proficiency": "intermediate"},
-                {"skill_id": "SK_SOFT_013", "skill_name": "Stakeholder Management", "min_proficiency": "intermediate"}
+                {"skill_id": "coaching", "skill_name": "Coaching", "min_proficiency": "intermediate"},
+                {"skill_id": "stakeholder_management", "skill_name": "Stakeholder Management", "min_proficiency": "intermediate"}
             ]
         }
     }

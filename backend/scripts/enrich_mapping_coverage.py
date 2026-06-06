@@ -88,7 +88,7 @@ def build_text_signatures(cache) -> Dict[str, Dict[str, str]]:
             "profession": { "software_engineer": "Software Engineer | ...", ... },
             "industry":   { "information": "Information | ...", ... },
             "education":  { "computer_science": "Computer Science | ...", ... },
-            "skill":      { "SK001": "Python | ...", ... },
+            "skill":      { "python": "Python | ...", ... },
         }
     """
     sigs: Dict[str, Dict[str, str]] = {
@@ -129,23 +129,14 @@ def build_text_signatures(cache) -> Dict[str, Dict[str, str]]:
         )
 
     # Skills
-    for cat_data in cache.skills.get("categories", {}).values():
-        if not isinstance(cat_data, dict):
+    for sid, skill in cache.skills.get("skills", {}).items():
+        if not isinstance(skill, dict) or not sid:
             continue
-        for subcat_data in cat_data.get("subcategories", {}).values():
-            if not isinstance(subcat_data, dict):
-                continue
-            for skill in subcat_data.get("skills", []):
-                if not isinstance(skill, dict):
-                    continue
-                sid = skill.get("id", "")
-                if not sid:
-                    continue
-                sigs["skill"][sid] = _text_sig(
-                    skill.get("name", sid),
-                    skill.get("description", ""),
-                    skill.get("synonyms", []),
-                )
+        sigs["skill"][sid] = _text_sig(
+            skill.get("name", sid),
+            skill.get("description", ""),
+            skill.get("synonyms", []),
+        )
 
     return sigs
 
@@ -224,13 +215,10 @@ def build_reverse_indexes(cache) -> Dict[str, Any]:
     ).items():
         if not isinstance(edu_data, dict):
             continue
-        for _pw_key, pw_data in edu_data.get("pathways", {}).items():
-            if not isinstance(pw_data, dict):
-                continue
-            for prof in pw_data.get("professions", []):
-                if isinstance(prof, dict) and prof.get("to_key"):
-                    idx["edu_to_profs"][edu_key].add(prof["to_key"])
-                    idx["prof_to_edus"][prof["to_key"]].add(edu_key)
+        for prof in edu_data.get("professions", []):
+            if isinstance(prof, dict) and prof.get("to_key"):
+                idx["edu_to_profs"][edu_key].add(prof["to_key"])
+                idx["prof_to_edus"][prof["to_key"]].add(edu_key)
 
     # education_to_industries
     for edu_key, edu_data in cache.education_to_industry.get(
@@ -238,13 +226,10 @@ def build_reverse_indexes(cache) -> Dict[str, Any]:
     ).items():
         if not isinstance(edu_data, dict):
             continue
-        for _pw_key, pw_data in edu_data.get("industry_pathways", {}).items():
-            if not isinstance(pw_data, dict):
-                continue
-            for ind in pw_data.get("industries", []):
-                if isinstance(ind, dict) and ind.get("to_key"):
-                    idx["edu_to_industries"][edu_key].add(ind["to_key"])
-                    idx["industry_to_edus"][ind["to_key"]].add(edu_key)
+        for ind in edu_data.get("industries", []):
+            if isinstance(ind, dict) and ind.get("to_key"):
+                idx["edu_to_industries"][edu_key].add(ind["to_key"])
+                idx["industry_to_edus"][ind["to_key"]].add(edu_key)
 
     # career transitions
     ctp = cache.skill_profession_mappings.get("career_transition_paths", {})
@@ -637,15 +622,10 @@ def merge_education_profession(
                 "canonical_name": p["edu_name"],
                 "description": "",
                 "confidence": None,
-                "pathways": {},
+                "professions": [],
             }
 
-        pathways = mappings[ek].setdefault("pathways", {})
-        pw = pathways.setdefault("inferred_links", {
-            "canonical_name": "Inferred Links",
-            "professions": [],
-        })
-        profs_list = pw.setdefault("professions", [])
+        profs_list = mappings[ek].setdefault("professions", [])
 
         # Check for duplicates
         existing_keys = {
@@ -664,6 +644,8 @@ def merge_education_profession(
             "to_name": p["prof_name"],
             "to_key": p["prof_key"],
             "weight": None,
+            "pathway_category": "inferred_links",
+            "pathway_name": "Inferred Links",
         })
         count += 1
 
@@ -685,15 +667,10 @@ def merge_education_industry(
                 "canonical_name": p["edu_name"],
                 "description": "",
                 "confidence": 0.7,
-                "industry_pathways": {},
+                "industries": [],
             }
 
-        pathways = mappings[ek].setdefault("industry_pathways", {})
-        pw = pathways.setdefault("inferred_links", {
-            "category_name": "Inferred Links",
-            "industries": [],
-        })
-        ind_list = pw.setdefault("industries", [])
+        ind_list = mappings[ek].setdefault("industries", [])
 
         existing_keys = {
             i.get("to_key") for i in ind_list if isinstance(i, dict)
@@ -709,6 +686,8 @@ def merge_education_industry(
             "description": f"Inferred via semantic similarity ({p['_similarity']:.2f})",
             "to_name": p["ind_name"],
             "to_key": p["ind_key"],
+            "industry_category": "inferred_links",
+            "category_name": "Inferred Links",
         })
         count += 1
 

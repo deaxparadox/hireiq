@@ -37,11 +37,11 @@ MAPPING_FILES = {
     },
     "education_to_professions.json": {
         "root_key": "mappings",
-        "edge_path": "mappings.*.pathways.*.professions[]"
+        "edge_path": "mappings.*.professions[]"
     },
     "education_to_industries.json": {
         "root_key": "mappings",
-        "edge_path": "mappings.*.industry_pathways.*.industries[]"
+        "edge_path": "mappings.*.industries[]"
     }
 }
 
@@ -93,9 +93,9 @@ def extract_edges_e2p(data: dict) -> List[Tuple[str, dict]]:
     """Extract edges from education_to_professions.json"""
     edges = []
     for edu_key, edu_data in data.get('mappings', {}).items():
-        for pathway_key, pathway_data in edu_data.get('pathways', {}).items():
-            for edge in pathway_data.get('professions', []):
-                edges.append((f"{edu_key}.{pathway_key}", edge))
+        for edge in edu_data.get('professions', []):
+            if isinstance(edge, dict):
+                edges.append((edu_key, edge))
     return edges
 
 
@@ -103,9 +103,9 @@ def extract_edges_e2i(data: dict) -> List[Tuple[str, dict]]:
     """Extract edges from education_to_industries.json"""
     edges = []
     for edu_key, edu_data in data.get('mappings', {}).items():
-        for pathway_key, pathway_data in edu_data.get('industry_pathways', {}).items():
-            for edge in pathway_data.get('industries', []):
-                edges.append((f"{edu_key}.{pathway_key}", edge))
+        for edge in edu_data.get('industries', []):
+            if isinstance(edge, dict):
+                edges.append((edu_key, edge))
     return edges
 
 

@@ -9,8 +9,10 @@ Launch:
 """
 
 import asyncio
+import json
 import logging
 import os
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -29,7 +31,7 @@ load_dotenv(_project_root / ".env")
 
 from livekit import agents, rtc
 from livekit.agents import AgentServer, AgentSession, room_io, function_tool
-from livekit.plugins import openai, cartesia, noise_cancellation, silero, turn_detector
+from livekit.plugins import openai, cartesia, deepgram, noise_cancellation, silero, turn_detector
 
 from employer.services.arika_state import ArikaConversationState
 from employer.services.arika_branch_detector import detect_branch
@@ -107,7 +109,7 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 # Pipeline config (env-overridable)
 # ---------------------------------------------------------------------------
 
-STT_MODEL = os.getenv("ARIKA_EMPLOYER_STT_MODEL", "gpt-4o-mini-transcribe")
+STT_MODEL = os.getenv("ARIKA_EMPLOYER_STT_MODEL", "nova-3")
 LLM_MODEL_VOICE = os.getenv("ARIKA_EMPLOYER_LLM_MODEL", "gpt-4o-mini")
 CARTESIA_TTS_MODEL = os.getenv("ARIKA_EMPLOYER_CARTESIA_MODEL", "sonic-3")
 CARTESIA_VOICE_ID = os.getenv("ARIKA_EMPLOYER_CARTESIA_VOICE_ID", "f786b574-daa5-4673-aa0c-cbe3e8534c02")
@@ -189,8 +191,6 @@ Rules:
         )
 
     async def extract(self, state: ArikaConversationState):
-        import json
-        import re
         from employer.models.employer import EnrichedJD
         from core.llm import structured_llm
 
@@ -286,7 +286,36 @@ async def handle_session_end(state: ArikaConversationState) -> None:
 
     try:
         # 1. Extract EnrichedJD from full conversation
+        # If LLM extraction fails but tools saved data during the session,
+        # build the EnrichedJD from tool data rather than a blank placeholder.
         enriched_jd = await EnrichedJDExtractor().extract(state)
+
+        if enriched_jd.confidence == 0.0 and state.enriched_jd:
+            # Extraction failed or returned placeholder — use tool-saved data
+            from employer.models.employer import EnrichedJD
+            tool_data = state.enriched_jd
+            try:
+                enriched_jd = EnrichedJD(
+                    title=tool_data.get("title", "Unknown"),
+                    seniority_level=tool_data.get("seniority_level", "mid"),
+                    employment_type=tool_data.get("employment_type", "full_time"),
+                    location=tool_data.get("location", "Unknown"),
+                    remote_policy=tool_data.get("remote_policy", "onsite"),
+                    required_skills=tool_data.get("required_skills", []) if isinstance(tool_data.get("required_skills"), list)
+                        else [s.strip() for s in str(tool_data.get("required_skills", "")).split(",") if s.strip()],
+                    preferred_skills=tool_data.get("preferred_skills", []),
+                    required_experience_years=int(tool_data.get("required_experience_years", 0) or 0),
+                    required_industries=tool_data.get("required_industries", []) if isinstance(tool_data.get("required_industries"), list)
+                        else [i.strip() for i in str(tool_data.get("required_industries", "")).split(",") if i.strip()],
+                    key_responsibilities=tool_data.get("key_responsibilities", []) if isinstance(tool_data.get("key_responsibilities"), list)
+                        else [tool_data.get("key_responsibilities", "")],
+                    intake_branch=state.intake_branch or "unknown",
+                    confidence=0.6,  # tool-confirmed data — reasonably confident
+                )
+                logger.info("arika_jd_built_from_tools role=%s fields=%d", state.role_id, len(tool_data))
+            except Exception as build_err:
+                logger.warning("arika_jd_tool_build_failed role=%s: %s", state.role_id, build_err)
+
         logger.info(
             "arika_jd_extracted role=%s confidence=%.2f",
             state.role_id, enriched_jd.confidence,
@@ -357,10 +386,21 @@ async def employer_arika_agent(ctx: agents.JobContext) -> None:
     try:
         await ctx.connect()
 
-        # Wait for employer participant
+        # UUID validation — rejects LiveKit agent identities (e.g. "agent-AJ_...") which
+        # are not valid UUIDs and would crash OrgService.get_org_for_user.
+        import re as _re
+        _UUID_RE = _re.compile(
+            r"^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            _re.IGNORECASE,
+        )
+
+        def _is_valid_employer_identity(identity: Optional[str]) -> bool:
+            return bool(identity and _UUID_RE.match(identity.strip()))
+
+        # Wait for the real employer participant (must be a UUID, not another agent)
         employer_user_id: Optional[str] = None
         for rp in ctx.room.remote_participants.values():
-            if rp.identity:
+            if _is_valid_employer_identity(rp.identity):
                 employer_user_id = rp.identity
                 break
 
@@ -368,14 +408,14 @@ async def employer_arika_agent(ctx: agents.JobContext) -> None:
             participant_future: asyncio.Future = asyncio.get_running_loop().create_future()
 
             def _on_connected(participant: rtc.RemoteParticipant) -> None:
-                if not participant_future.done():
+                if not participant_future.done() and _is_valid_employer_identity(participant.identity):
                     participant_future.set_result(participant.identity)
 
             ctx.room.on("participant_connected", _on_connected)
             try:
                 employer_user_id = await asyncio.wait_for(participant_future, timeout=10)
             except asyncio.TimeoutError:
-                logger.warning("arika_employer: no participant within 10s, room=%s", ctx.room.name)
+                logger.warning("arika_employer: no valid employer participant within 10s, room=%s", ctx.room.name)
                 return
 
         logger.info(
@@ -421,7 +461,7 @@ async def employer_arika_agent(ctx: agents.JobContext) -> None:
                 min_silence_duration=VAD_SILENCE_DURATION_MS / 1000,
                 prefix_padding_duration=VAD_PREFIX_PADDING_MS / 1000,
             ),
-            stt=openai.STT(model=STT_MODEL, language="en"),
+            stt=deepgram.STT(model=STT_MODEL, language="en"),
             llm=openai.LLM(model=LLM_MODEL_VOICE),
             tts=cartesia.TTS(
                 model=CARTESIA_TTS_MODEL,
@@ -433,6 +473,7 @@ async def employer_arika_agent(ctx: agents.JobContext) -> None:
                 "interruption": {
                     "mode": "adaptive",
                     "min_duration": 0.2,
+                    "false_interruption_timeout": 0.8,
                 },
                 "endpointing": {
                     "min_delay": 0.5,

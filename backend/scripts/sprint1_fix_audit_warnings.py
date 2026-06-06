@@ -160,40 +160,40 @@ class Sprint1Fixer:
         senior_skills = {
             "IC4": {  # Lead/Principal level
                 "required_skills": [
-                    {"skill_name": "Technical Leadership", "to_key": "SK_LEAD_001", "importance": "critical"},
-                    {"skill_name": "Architecture Design", "to_key": "SK_ARCH_001", "importance": "critical"},
-                    {"skill_name": "Mentoring", "to_key": "SK_SOFT_MENTOR", "importance": "high"},
-                    {"skill_name": "Strategic Thinking", "to_key": "SK_SOFT_070", "importance": "high"},
-                    {"skill_name": "Cross-functional Collaboration", "to_key": "SK_SOFT_COLLAB", "importance": "high"},
+                    {"skill_name": "Technical Leadership", "to_key": "technical_leadership", "importance": "critical"},
+                    {"skill_name": "Architecture Design", "to_key": "architecture_design", "importance": "critical"},
+                    {"skill_name": "Mentoring", "to_key": "mentoring", "importance": "high"},
+                    {"skill_name": "Strategic Thinking", "to_key": "strategic_planning", "importance": "high"},
+                    {"skill_name": "Cross-functional Collaboration", "to_key": "cross_functional_collaboration", "importance": "high"},
                 ],
                 "preferred_skills": [
-                    {"skill_name": "Stakeholder Management", "to_key": "SK_SOFT_013", "importance": "medium"},
-                    {"skill_name": "Risk Assessment", "to_key": "SK_BUS_RISK", "importance": "medium"},
+                    {"skill_name": "Stakeholder Management", "to_key": "stakeholder_management", "importance": "medium"},
+                    {"skill_name": "Risk Assessment", "to_key": "risk_assessment", "importance": "medium"},
                 ]
             },
             "IC5": {  # Staff/Distinguished level
                 "required_skills": [
-                    {"skill_name": "Technical Vision", "to_key": "SK_LEAD_002", "importance": "critical"},
-                    {"skill_name": "Industry Expertise", "to_key": "SK_DOM_EXPERT", "importance": "critical"},
-                    {"skill_name": "Innovation Leadership", "to_key": "SK_LEAD_INNOV", "importance": "critical"},
-                    {"skill_name": "Organizational Impact", "to_key": "SK_LEAD_ORG", "importance": "high"},
+                    {"skill_name": "Technical Vision", "to_key": "technical_vision", "importance": "critical"},
+                    {"skill_name": "Industry Expertise", "to_key": "industry_expertise", "importance": "critical"},
+                    {"skill_name": "Innovation Leadership", "to_key": "innovation_leadership", "importance": "critical"},
+                    {"skill_name": "Organizational Impact", "to_key": "organizational_impact", "importance": "high"},
                 ],
                 "preferred_skills": [
-                    {"skill_name": "Thought Leadership", "to_key": "SK_LEAD_THOUGHT", "importance": "medium"},
-                    {"skill_name": "External Relations", "to_key": "SK_BUS_EXTERN", "importance": "medium"},
+                    {"skill_name": "Thought Leadership", "to_key": "thought_leadership", "importance": "medium"},
+                    {"skill_name": "External Relations", "to_key": "external_relations", "importance": "medium"},
                 ]
             },
             "M1": {  # Team Lead/First-line Manager
                 "required_skills": [
-                    {"skill_name": "People Management", "to_key": "SK_MGT_001", "importance": "critical"},
-                    {"skill_name": "Team Leadership", "to_key": "SK_SOFT_001", "importance": "critical"},
-                    {"skill_name": "Performance Management", "to_key": "SK_HR_PERF", "importance": "high"},
-                    {"skill_name": "Hiring & Interviewing", "to_key": "SK_HR_HIRE", "importance": "high"},
-                    {"skill_name": "Conflict Resolution", "to_key": "SK_SOFT_CONFLICT", "importance": "high"},
+                    {"skill_name": "People Management", "to_key": "people_management", "importance": "critical"},
+                    {"skill_name": "Team Leadership", "to_key": "emotional_intelligence", "importance": "critical"},
+                    {"skill_name": "Performance Management", "to_key": "performance_management", "importance": "high"},
+                    {"skill_name": "Hiring & Interviewing", "to_key": "hiring_interviewing", "importance": "high"},
+                    {"skill_name": "Conflict Resolution", "to_key": "conflict_resolution", "importance": "high"},
                 ],
                 "preferred_skills": [
-                    {"skill_name": "Budget Management", "to_key": "SK_FIN_BUDGET", "importance": "medium"},
-                    {"skill_name": "Process Improvement", "to_key": "SK_BUS_PROCESS", "importance": "medium"},
+                    {"skill_name": "Budget Management", "to_key": "budget_management", "importance": "medium"},
+                    {"skill_name": "Process Improvement", "to_key": "process_improvement", "importance": "medium"},
                 ]
             }
         }
@@ -254,7 +254,7 @@ class Sprint1Fixer:
 
         python_skill = {
             "skill_name": "Python",
-            "to_key": "SK001",
+            "to_key": "python",
             "importance": "high"
         }
 
@@ -268,7 +268,7 @@ class Sprint1Fixer:
                         required = career_levels[level].get("required_skills", [])
                         existing_keys = {s.get("to_key") for s in required}
 
-                        if "SK001" not in existing_keys:
+                        if "python" not in existing_keys:
                             required.append(python_skill.copy())
                             self.changes["python_added"] += 1
 

@@ -117,7 +117,7 @@ def resolve_skill(skill_ref: str, skills_index: dict) -> tuple[str, str]:
     Returns (resolved_key, source).
     source = "id" if resolved by ID, "name_fallback" if by name
     """
-    # Try ID first (e.g., "SK001", "SK_CERT_AWS_001")
+    # Try ID first (e.g., "python", "machine_learning")
     if skill_ref in skills_index["by_id"]:
         return skills_index["by_id"][skill_ref], "id"
 

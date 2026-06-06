@@ -155,10 +155,9 @@ class TestTransitionPaths:
 # ─── Audit-driven: Skill collision & industry key resolution ─────────
 
 class TestSkillCollisionResolution:
-    """Verify that colliding skill names resolve to ALL matching node IDs.
+    """Verify that skill names resolve to the correct graph node IDs.
 
-    94 skill names map to 2+ graph nodes (e.g. "docker" -> SK051 + SK310)
-    with different profession edges. Dropping one silently loses edges.
+    After dedup migration, each skill name maps to exactly one slug ID.
     """
 
     def test_docker_resolves_to_multiple_nodes(self, svc, require_skill_resolution):
@@ -186,7 +185,7 @@ class TestSkillCollisionResolution:
         for skill_id in resolved:
             edges = kg.get_neighbors(skill_id, edge_type=EdgeType.SKILL_PROFESSION)
             all_profs.update(e.dst for e in edges)
-        # SK051 has 4 edges, SK310 has 1 — combined should be > 4
+        # After dedup, docker has one node — check it reaches professions
         assert len(all_profs) >= 4, (
             f"Docker (both nodes) should reach >=4 professions, got {len(all_profs)}"
         )
