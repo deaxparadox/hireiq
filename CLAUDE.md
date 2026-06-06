@@ -39,6 +39,17 @@ Naming: `SPEC_0NN_short_description.md` — current next number: **SPEC-063**
 **Applies to:** bugs, improvements, features, refactors — anything touching >1 file or
 with a non-obvious root cause.
 
+**ONE SPEC PER BUG — MANDATORY:**
+Never batch multiple bugs or changes into a single SPEC. Each bug, each change, each
+improvement gets its own SPEC. Reasons:
+1. Full flow must be traced independently for each bug before writing any fix
+2. Batching hides what was actually fixed and what wasn't
+3. One SPEC per commit — clean audit trail, clean revert if needed
+4. Do not rush to fix everything at once — deep analysis of one thing beats
+   shallow analysis of five things
+
+Order bugs by priority, write one SPEC, implement, commit, then move to the next.
+
 **ENGINEERING RULES — NON-NEGOTIABLE:**
 
 1. **No patch fixes. Find the root cause.**
