@@ -33,7 +33,6 @@ class DiscoverySearchRequest(BaseModel):
     role_id: str
     limit: int = Field(default=10, ge=1, le=50)
     exclude_hashes: List[str] = Field(default_factory=list)
-    skip_verification: bool = False
 
 
 class CandidateCardData(BaseModel):
@@ -107,7 +106,6 @@ async def discovery_search(
         enriched_jd=enriched_jd,
         limit=body.limit,
         exclude_hashes=body.exclude_hashes,
-        skip_verification=body.skip_verification,
     )
 
     if not match_results:

@@ -69,12 +69,7 @@ export default function CandidatesPage() {
       const data = await apiClient<DiscoveryResponse>('/api/employer/discovery/search', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          role_id: roleId,
-          limit: 10,
-          exclude_hashes: exclude,
-          skip_verification: isVerified === false,
-        }),
+        body: JSON.stringify({ role_id: roleId, limit: 10, exclude_hashes: exclude }),
       });
       setCandidates((data as DiscoveryResponse).candidates || []);
     } catch (e: unknown) {
@@ -84,7 +79,7 @@ export default function CandidatesPage() {
     } finally {
       setLoading(false);
     }
-  }, [isVerified]);
+  }, []);
 
   useEffect(() => {
     if (selectedRoleId && isVerified !== null) {
