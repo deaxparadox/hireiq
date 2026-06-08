@@ -33,7 +33,7 @@ interface AnonymizedCandidate {
   experience_years: number | null;
   seniority: string | null;
   location: string | null;
-  languages: string | null;
+  languages: string[] | null;
   assessment_summary: string | null;
   industry: string | null;
   work_mode: string | null;

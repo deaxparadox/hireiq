@@ -4,6 +4,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Send, X, Bot } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 import { debugError } from '@/lib/debugLog';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -101,13 +103,15 @@ export default function ArikaChatPanel({
           <Bot size={14} className="text-primary" />
           <span className="text-xs font-semibold text-foreground">Ask Arika about this candidate</span>
         </div>
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={onClose}
-          className="p-1 text-muted-foreground hover:text-foreground transition-colors"
+          className="h-auto w-auto p-1 text-muted-foreground hover:text-foreground [&_svg]:size-auto"
           aria-label="Close"
         >
           <X size={14} />
-        </button>
+        </Button>
       </div>
 
       {/* Messages */}
@@ -145,23 +149,24 @@ export default function ArikaChatPanel({
 
       {/* Input */}
       <div className="flex items-center gap-2 px-3 py-2 border-t border-border-light bg-card">
-        <input
+        <Input
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && send()}
           placeholder="e.g. Why is this candidate a good fit?"
-          className="flex-1 text-xs bg-muted/50 border border-border-light rounded-md px-2.5 py-1.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
+          className="flex-1 h-auto text-xs bg-muted/50 border-border-light px-2.5 py-1.5"
           disabled={loading}
         />
-        <button
+        <Button
+          size="icon"
           onClick={send}
           disabled={!input.trim() || loading}
-          className="p-1.5 bg-primary text-primary-foreground rounded-md disabled:opacity-40 transition-opacity"
+          className="h-auto w-auto p-1.5 disabled:opacity-40 [&_svg]:size-auto"
           aria-label="Send"
         >
           <Send size={13} />
-        </button>
+        </Button>
       </div>
     </div>
   );

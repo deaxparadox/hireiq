@@ -67,13 +67,15 @@ export function EmployerArikaOverlay() {
             <p className="font-semibold text-foreground">Talk to Arika</p>
             <p className="text-xs text-muted-foreground">Define this role's requirements</p>
           </div>
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={handleClose}
-            className="text-muted-foreground hover:text-foreground transition-colors"
+            className="h-auto w-auto text-muted-foreground hover:text-foreground [&_svg]:size-auto"
             aria-label="Close"
           >
             <X size={18} />
-          </button>
+          </Button>
         </div>
 
         {/* Session ended — show EnrichedJD summary */}
