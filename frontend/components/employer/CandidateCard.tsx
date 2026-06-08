@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { X, CheckCircle, AlertCircle, MinusCircle, Bot } from 'lucide-react';
+import { X, CheckCircle, AlertCircle, MinusCircle, Bot, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import SkipReasonDropdown from './SkipReasonDropdown';
@@ -53,6 +53,7 @@ interface CandidateCardProps {
   onSave: (hash: string) => void;
   onAskArika: (hash: string) => void;
   isActioned?: boolean;
+  isVerificationGated?: boolean;
 }
 
 function VerdictIcon({ verdict }: { verdict: RequirementVerdict['verdict'] }) {
@@ -83,6 +84,7 @@ export default function CandidateCard({
   onSave,
   onAskArika,
   isActioned = false,
+  isVerificationGated = false,
 }: CandidateCardProps) {
   const [showSkipDropdown, setShowSkipDropdown] = useState(false);
   const [showArikaChat, setShowArikaChat] = useState(false);
@@ -211,13 +213,25 @@ export default function CandidateCard({
 
       {/* Actions */}
       <div className="border-t border-border px-5 py-3 flex items-center gap-2">
-        <Button
-          size="sm"
-          onClick={() => onExpressInterest(hash)}
-          className="text-xs h-8"
-        >
-          Express interest
-        </Button>
+        {isVerificationGated ? (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled
+            className="text-xs h-8 gap-1 opacity-60 cursor-not-allowed"
+          >
+            <ShieldCheck size={13} />
+            Verify to connect
+          </Button>
+        ) : (
+          <Button
+            size="sm"
+            onClick={() => onExpressInterest(hash)}
+            className="text-xs h-8"
+          >
+            Express interest
+          </Button>
+        )}
 
         <Button
           size="sm"
