@@ -135,12 +135,15 @@ async def employer_signup(body: EmployerSignupRequest):
             industry=body.industry,
             company_size=body.company_size,
         )
-        # Store domain for future collision detection
+        # Store domain + trigger async company enrichment
         if domain not in GENERIC_DOMAINS:
             try:
                 await db.table("employer_orgs").update({"verified_domain": domain}).eq("id", org.id).execute()
             except Exception as _de:
                 logger.warning("employer_signup: domain store failed: %s", _de)
+            import asyncio
+            from employer.services.company_enrichment_service import enrich_org_by_domain
+            asyncio.ensure_future(enrich_org_by_domain(org.id, domain))
     except Exception as e:
         logger.error("employer_signup: org creation failed for user=%s: %s", user_id[:8], e)
         try:

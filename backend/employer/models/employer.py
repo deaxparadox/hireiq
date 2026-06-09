@@ -16,6 +16,7 @@ class EmployerOrg(BaseModel):
     require_role_approval: bool = False
     default_approver_id: Optional[str] = None
     verified_domain: Optional[str] = None
+    enriched_company: Optional[Dict[str, Any]] = None
 
 
 class EmployerTeamMember(BaseModel):

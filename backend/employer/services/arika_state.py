@@ -48,7 +48,7 @@ async def load_org_context(org_id: str) -> Dict[str, Any]:
         org_result = await (
             db_auth_manager.supabase
             .table("employer_orgs")
-            .select("name, industry, company_size, location, culture_signals")
+            .select("name, industry, company_size, location, culture_signals, enriched_company")
             .eq("id", org_id)
             .limit(1)
             .execute()
@@ -60,6 +60,7 @@ async def load_org_context(org_id: str) -> Dict[str, Any]:
             "company_size": org.get("company_size", ""),
             "location": org.get("location", ""),
             "culture_signals": org.get("culture_signals", []),
+            "enriched_company": org.get("enriched_company") or {},
             "previous_roles": [r.get("title") for r in (roles_result.data or [])],
         }
     except Exception:
