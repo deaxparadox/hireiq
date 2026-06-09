@@ -26,6 +26,8 @@ _TEMPLATES = {
     "review_requested":       "{reviewer} has been asked to review {role_title}.",
     "approval_requested":     "{role_title} is ready for your approval.",
     "recalibration_suggested":"{skip_count} skips on {role_title} — talk to Arika to recalibrate?",
+    "intake_complete_no_search": "Your role '{role_title}' is ready — start browsing matched candidates.",
+    "join_request":              "{role_title}",  # role_title used as message body for join notifications
 }
 
 

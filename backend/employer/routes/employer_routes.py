@@ -9,6 +9,7 @@ from employer.models.employer import (
     EmployerRole,
     EmployerSignupRequest,
     EmployerSignupResponse,
+    HiringBriefRequest,
     RolePatchRequest,
 )
 from employer.services.org_service import OrgService
@@ -82,7 +83,51 @@ async def employer_signup(body: EmployerSignupRequest):
     except Exception as e:
         logger.error("employer_signup: app_metadata update failed for user=%s: %s", user_id[:8], e)
 
-    # 3. Create org and add owner
+    # 3. Domain collision check (skip for generic email providers + force_create)
+    GENERIC_DOMAINS = {"gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "icloud.com", "protonmail.com"}
+    domain = body.email.split("@")[-1].lower().strip()
+    if not body.force_create and domain not in GENERIC_DOMAINS:
+        existing = await OrgService().find_org_by_domain(domain)
+        if existing:
+            # Create join request server-side — identity is from Supabase auth, not client body
+            try:
+                await db_auth_manager.supabase.table("employer_join_requests").insert({
+                    "org_id": existing.id,
+                    "requesting_email": body.email,
+                    "requesting_user_id": user_id,
+                    "status": "pending",
+                }).execute()
+                # Notify org owner
+                owner = await db_auth_manager.supabase \
+                    .table("employer_team_members") \
+                    .select("user_id") \
+                    .eq("org_id", existing.id) \
+                    .eq("role", "owner") \
+                    .limit(1) \
+                    .execute()
+                if owner.data:
+                    from employer.services.notification_service import create_employer_notification
+                    await create_employer_notification(
+                        org_id=existing.id,
+                        user_id=owner.data[0]["user_id"],
+                        notification_type="join_request",
+                        role_id=None,
+                        role_title=f"{body.email} wants to join {existing.name} on Trajectry",
+                    )
+            except Exception as _je:
+                logger.warning("employer_signup: join_request insert failed: %s", _je)
+
+            access_token = sign_up_result.session.access_token if sign_up_result.session else None
+            logger.info("employer_signup_domain_collision user=%s domain=%s existing_org=%s", user_id[:8], domain, existing.id[:8])
+            # Return only domain_collision flag — do not expose org name/id to avoid enumeration
+            return EmployerSignupResponse(
+                access_token=access_token,
+                user_id=user_id,
+                org_id="",
+                domain_collision=True,
+            )
+
+    # 4. Create org and add owner
     try:
         org = await OrgService().create_org(
             user_id=user_id,
@@ -90,6 +135,12 @@ async def employer_signup(body: EmployerSignupRequest):
             industry=body.industry,
             company_size=body.company_size,
         )
+        # Store domain for future collision detection
+        if domain not in GENERIC_DOMAINS:
+            try:
+                await db.table("employer_orgs").update({"verified_domain": domain}).eq("id", org.id).execute()
+            except Exception as _de:
+                logger.warning("employer_signup: domain store failed: %s", _de)
     except Exception as e:
         logger.error("employer_signup: org creation failed for user=%s: %s", user_id[:8], e)
         try:
@@ -365,6 +416,30 @@ async def patch_role(
         return await RoleService().patch_role(role_id, body)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.patch("/roles/{role_id}/brief", response_model=EmployerRole)
+async def save_hiring_brief(
+    role_id: str,
+    body: HiringBriefRequest,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """Store pre-role hiring context (reason, type, priority, salary band, urgency note)."""
+    from utils.db_auth import db_auth_manager
+    org = await OrgService().get_org_for_user(user.id)
+    role = await RoleService().get_role(role_id)
+    if role is None or org is None or role.org_id != org.id:
+        raise HTTPException(status_code=404, detail="Role not found")
+    brief = {k: v for k, v in body.model_dump().items() if v is not None}
+    await (
+        db_auth_manager.supabase
+        .table("employer_roles")
+        .update({"hiring_brief": brief})
+        .eq("id", role_id)
+        .execute()
+    )
+    role.hiring_brief = brief
+    return role
 
 
 # ─── Role lifecycle (Story 15) ────────────────────────────────────────────────

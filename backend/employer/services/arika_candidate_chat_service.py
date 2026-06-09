@@ -15,7 +15,7 @@ from typing import Any, Dict, List, Optional
 
 from core.llm import llm_no_think
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(f"{__name__}.ArikaCandidateChatService")
 
 _SYSTEM_PROMPT = """\
 You are Arika, an AI hiring advisor helping a hiring manager evaluate an anonymous candidate.

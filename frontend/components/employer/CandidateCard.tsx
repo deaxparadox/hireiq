@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { X, CheckCircle, AlertCircle, MinusCircle, Bot } from 'lucide-react';
+import { X, CheckCircle, AlertCircle, MinusCircle, Bot, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import SkipReasonDropdown from './SkipReasonDropdown';
@@ -53,6 +53,7 @@ interface CandidateCardProps {
   onSave: (hash: string) => void;
   onAskArika: (hash: string) => void;
   isActioned?: boolean;
+  isVerificationGated?: boolean;
 }
 
 function VerdictIcon({ verdict }: { verdict: RequirementVerdict['verdict'] }) {
@@ -83,6 +84,7 @@ export default function CandidateCard({
   onSave,
   onAskArika,
   isActioned = false,
+  isVerificationGated = false,
 }: CandidateCardProps) {
   const [showSkipDropdown, setShowSkipDropdown] = useState(false);
   const [showArikaChat, setShowArikaChat] = useState(false);
@@ -97,11 +99,6 @@ export default function CandidateCard({
   const topSkills = (candidate.skills ?? []).slice(0, 5);
   const compAlignment = brief.compensation_alignment;
   const compStyle = compAlignment ? compAlignmentStyle(compAlignment) : null;
-
-  const scoreColor =
-    score >= 75 ? 'bg-green-100 text-green-800' :
-    score >= 55 ? 'bg-amber-100 text-amber-800' :
-    'bg-muted text-muted-foreground';
 
   return (
     <div className={cn(
@@ -124,9 +121,6 @@ export default function CandidateCard({
               </div>
             </div>
           </div>
-          <span className={cn('text-xs font-semibold px-2.5 py-1 rounded-full shrink-0', scoreColor)}>
-            {Math.round(score)}% match
-          </span>
         </div>
 
         {/* Why relevant — always visible one-liner */}
@@ -211,13 +205,25 @@ export default function CandidateCard({
 
       {/* Actions */}
       <div className="border-t border-border px-5 py-3 flex items-center gap-2">
-        <Button
-          size="sm"
-          onClick={() => onExpressInterest(hash)}
-          className="text-xs h-8"
-        >
-          Express interest
-        </Button>
+        {isVerificationGated ? (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled
+            className="text-xs h-8 gap-1 opacity-60 cursor-not-allowed"
+          >
+            <ShieldCheck size={13} />
+            Verify to connect
+          </Button>
+        ) : (
+          <Button
+            size="sm"
+            onClick={() => onExpressInterest(hash)}
+            className="text-xs h-8"
+          >
+            Express interest
+          </Button>
+        )}
 
         <Button
           size="sm"

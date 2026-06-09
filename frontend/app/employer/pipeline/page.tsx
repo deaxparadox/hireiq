@@ -152,6 +152,19 @@ export default function PipelinePage() {
         <div className="flex justify-center py-8">
           <div className="auth-spinner w-5 h-5" />
         </div>
+      ) : entries.length === 0 ? (
+        <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
+          <div className="w-14 h-14 rounded-full bg-muted flex items-center justify-center">
+            <Users size={24} className="text-muted-foreground" />
+          </div>
+          <p className="text-sm font-medium text-foreground">No candidates in pipeline yet</p>
+          <p className="text-xs text-muted-foreground max-w-xs">
+            Express interest in candidates to start tracking them here.
+          </p>
+          <a href="/employer/candidates" className="mt-1 text-xs text-primary hover:underline">
+            Browse candidates →
+          </a>
+        </div>
       ) : (
         <div className="bg-card border border-border rounded-xl overflow-hidden">
           {STAGES.map((stage, idx) => {

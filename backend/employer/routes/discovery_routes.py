@@ -33,7 +33,6 @@ class DiscoverySearchRequest(BaseModel):
     role_id: str
     limit: int = Field(default=10, ge=1, le=50)
     exclude_hashes: List[str] = Field(default_factory=list)
-    skip_verification: bool = False
 
 
 class CandidateCardData(BaseModel):
@@ -107,7 +106,6 @@ async def discovery_search(
         enriched_jd=enriched_jd,
         limit=body.limit,
         exclude_hashes=body.exclude_hashes,
-        skip_verification=body.skip_verification,
     )
 
     if not match_results:
@@ -137,6 +135,25 @@ async def discovery_search(
     except Exception as e:
         logger.error("discovery_search: profile fetch failed: %s", e)
         raise HTTPException(status_code=500, detail="Failed to fetch candidate profiles")
+
+    # Attach assessment data so anonymize_profile() can populate assessment_summary
+    try:
+        uids = list(profile_map.keys())
+        for i in range(0, len(uids), _BATCH):
+            chunk = uids[i : i + _BATCH]
+            a_result = await (
+                db_auth_manager.supabase
+                .table("user_assessments")
+                .select("user_id, overall_credibility")
+                .in_("user_id", chunk)
+                .execute()
+            )
+            for a in (a_result.data or []):
+                uid = a["user_id"]
+                if uid in profile_map:
+                    profile_map[uid]["assessment_data"] = a
+    except Exception as e:
+        logger.warning("discovery_search: assessment fetch failed: %s", e)
 
     # Anonymize + generate briefs
     brief_svc = get_candidate_brief_service()

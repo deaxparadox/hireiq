@@ -15,6 +15,7 @@ class EmployerOrg(BaseModel):
     verification_status: str = "pending_review"
     require_role_approval: bool = False
     default_approver_id: Optional[str] = None
+    verified_domain: Optional[str] = None
 
 
 class EmployerTeamMember(BaseModel):
@@ -69,6 +70,16 @@ class EmployerRole(BaseModel):
     )
     alignment_status: str = "unreviewed"
     approval_status: str = "not_required"
+    hiring_brief: Optional[Dict[str, Any]] = None
+
+
+class HiringBriefRequest(BaseModel):
+    hiring_reason: Optional[str] = None        # new_headcount | backfill | contractor_conversion | team_expansion
+    employment_type: Optional[str] = None      # permanent | contract | contract_to_hire
+    priority: Optional[str] = None             # critical | high | normal
+    target_start_date: Optional[str] = None
+    salary_band: Optional[str] = None
+    hiring_urgency_note: Optional[str] = None
 
 
 class RolePatchRequest(BaseModel):
@@ -154,6 +165,7 @@ class EmployerSignupRequest(BaseModel):
     org_name: str
     industry: str
     company_size: str
+    force_create: bool = False   # skip domain collision check and create a new org
 
 
 class EmployerSignupResponse(BaseModel):
@@ -161,3 +173,4 @@ class EmployerSignupResponse(BaseModel):
     token_type: str = "bearer"
     user_id: str
     org_id: str
+    domain_collision: bool = False

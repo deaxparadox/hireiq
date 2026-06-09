@@ -4,11 +4,13 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft, FileText } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronUp, FileText } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import { debugError } from '@/lib/debugLog';
 
 interface EmployerRole {
@@ -17,11 +19,24 @@ interface EmployerRole {
   status: string;
 }
 
+interface HiringBrief {
+  hiring_reason?: string;
+  employment_type?: string;
+  priority?: string;
+  target_start_date?: string;
+  salary_band?: string;
+  hiring_urgency_note?: string;
+}
+
 export default function NewRolePage() {
   const router = useRouter();
   const [title, setTitle] = useState('');
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [briefOpen, setBriefOpen] = useState(false);
+  const [brief, setBrief] = useState<HiringBrief>({});
+
+  const briefFilled = Object.values(brief).some((v) => v && v.trim());
 
   const handleCreate = async (withArika: boolean) => {
     if (!title.trim()) {
@@ -35,6 +50,12 @@ export default function NewRolePage() {
         method: 'POST',
         body: JSON.stringify({ title: title.trim() }),
       });
+      if (briefFilled) {
+        await apiClient(`/api/employer/roles/${role.id}/brief`, {
+          method: 'PATCH',
+          body: JSON.stringify(brief),
+        }).catch((e) => debugError('brief save failed', e));
+      }
       router.push(`/employer/roles/${role.id}`);
     } catch (e) {
       debugError('role create', e);
@@ -43,6 +64,9 @@ export default function NewRolePage() {
       setCreating(false);
     }
   };
+
+  const setBriefField = (field: keyof HiringBrief, value: string) =>
+    setBrief((prev) => ({ ...prev, [field]: value }));
 
   return (
     <div className="flex flex-col flex-1 p-6 w-full h-full overflow-y-auto">
@@ -77,6 +101,104 @@ export default function NewRolePage() {
             autoFocus
           />
           {error && <p className="text-sm text-destructive">{error}</p>}
+        </div>
+
+        {/* Optional hiring context */}
+        <div className="border border-border rounded-xl overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setBriefOpen((v) => !v)}
+            className="w-full flex items-center justify-between px-4 py-3 text-sm text-muted-foreground hover:text-foreground hover:bg-muted/20 transition-colors"
+          >
+            <span className="font-medium">
+              Add hiring context{briefFilled ? ' ✓' : ' (optional)'}
+            </span>
+            {briefOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+          </button>
+
+          {briefOpen && (
+            <div className="px-4 pb-5 pt-1 flex flex-col gap-4 border-t border-border bg-muted/5">
+              <p className="text-xs text-muted-foreground">
+                Helps Arika ask smarter questions. All fields optional — skip what doesn't apply.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <Label className="text-xs">Why are you hiring?</Label>
+                  <Select onValueChange={(v) => setBriefField('hiring_reason', v)}>
+                    <SelectTrigger className="h-9 text-sm">
+                      <SelectValue placeholder="Select reason" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="new_headcount">New headcount</SelectItem>
+                      <SelectItem value="backfill">Backfill</SelectItem>
+                      <SelectItem value="contractor_conversion">Contractor conversion</SelectItem>
+                      <SelectItem value="team_expansion">Team expansion</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <Label className="text-xs">Employment type</Label>
+                  <Select onValueChange={(v) => setBriefField('employment_type', v)}>
+                    <SelectTrigger className="h-9 text-sm">
+                      <SelectValue placeholder="Select type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="permanent">Permanent</SelectItem>
+                      <SelectItem value="contract">Contract</SelectItem>
+                      <SelectItem value="contract_to_hire">Contract to hire</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <Label className="text-xs">Priority</Label>
+                  <Select onValueChange={(v) => setBriefField('priority', v)}>
+                    <SelectTrigger className="h-9 text-sm">
+                      <SelectValue placeholder="Select priority" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="critical">Critical — blocking projects</SelectItem>
+                      <SelectItem value="high">High — next quarter</SelectItem>
+                      <SelectItem value="normal">Normal — pipeline building</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="salary_band" className="text-xs">Salary band</Label>
+                  <Input
+                    id="salary_band"
+                    placeholder="e.g. EUR 70–90K"
+                    className="h-9 text-sm"
+                    onChange={(e) => setBriefField('salary_band', e.target.value)}
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="target_start" className="text-xs">Target start date</Label>
+                  <Input
+                    id="target_start"
+                    type="date"
+                    className="h-9 text-sm"
+                    onChange={(e) => setBriefField('target_start_date', e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="urgency_note" className="text-xs">Urgency note (optional)</Label>
+                <Textarea
+                  id="urgency_note"
+                  placeholder='e.g. "Lost 2 engineers last month, team is at 60% capacity"'
+                  className="text-sm resize-none"
+                  rows={2}
+                  onChange={(e) => setBriefField('hiring_urgency_note', e.target.value)}
+                />
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Start with Arika */}

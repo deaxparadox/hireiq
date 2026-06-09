@@ -32,6 +32,7 @@ export default function EmployerSignupPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [showIntro, setShowIntro] = useState(true);
+  const [domainCollision, setDomainCollision] = useState(false);
 
   const router = useRouter();
 
@@ -55,7 +56,10 @@ export default function EmployerSignupPage() {
 
     setIsSubmitting(true);
     try {
-      const data = await apiClient<{ access_token: string; user_id: string; org_id: string }>(
+      const data = await apiClient<{
+        access_token?: string; user_id: string; org_id: string;
+        domain_collision?: boolean;
+      }>(
         '/api/employer/signup',
         {
           method: 'POST',
@@ -69,7 +73,9 @@ export default function EmployerSignupPage() {
         }
       );
 
-      if (data.access_token) {
+      if (data.domain_collision) {
+        setDomainCollision(true);
+      } else if (data.access_token) {
         await syncBackendSessionCookie(data.access_token);
         router.replace('/employer/dashboard');
       } else {
@@ -88,6 +94,60 @@ export default function EmployerSignupPage() {
       setIsSubmitting(false);
     }
   };
+
+  if (domainCollision) {
+    const handleForceCreate = async () => {
+      setIsSubmitting(true);
+      setFormError(null);
+      try {
+        const data = await apiClient<{ access_token?: string; user_id: string }>(
+          '/api/employer/signup',
+          {
+            method: 'POST',
+            body: JSON.stringify({
+              email: email.trim(), password, org_name: orgName.trim(),
+              industry, company_size: companySize, force_create: true,
+            }),
+          }
+        );
+        if (data.access_token) {
+          await syncBackendSessionCookie(data.access_token);
+          router.replace('/employer/dashboard');
+        } else {
+          setDone(true);
+        }
+      } catch {
+        setFormError('Could not create account. Please try again.');
+      } finally {
+        setIsSubmitting(false);
+      }
+    };
+
+    return (
+      <AuthPageShell logoHref="/for-employers">
+        <div className="w-full max-w-sm flex flex-col gap-4">
+          <div className="bg-card rounded-2xl border border-border p-6 shadow-sm flex flex-col gap-4">
+            <h1 className="text-auth-heading text-base font-semibold">Your company is already on Trajectry</h1>
+            <p className="text-auth-body text-sm">
+              Someone from your company domain has already created an account. We've sent a join request to the org owner — they'll add you once approved.
+            </p>
+            <p className="text-auth-body text-sm">
+              Alternatively, you can create a separate org for your team.
+            </p>
+            {formError && <p className="text-sm text-destructive">{formError}</p>}
+            <button
+              onClick={handleForceCreate}
+              disabled={isSubmitting}
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors text-center underline underline-offset-2"
+            >
+              {isSubmitting ? 'Creating…' : 'Create my own org instead'}
+            </button>
+          </div>
+          <Link href="/employer/auth/login" className="text-sm text-primary hover:underline text-center">Back to sign in</Link>
+        </div>
+      </AuthPageShell>
+    );
+  }
 
   if (done) {
     return (

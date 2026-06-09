@@ -4,7 +4,7 @@ from typing import Optional
 
 from employer.models.employer import EmployerRole, EnrichedJD, RolePatchRequest
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(f"{__name__}.RoleService")
 
 # Forward-only status transitions (ISSUE-09 fix)
 _VALID_TRANSITIONS: dict[str, set[str]] = {
@@ -130,3 +130,9 @@ class RoleService:
             role_id, new_status, enriched_jd.confidence,
         )
         return self._row_to_role(result.data[0])
+
+
+
+def get_role_service() -> "RoleService":
+    """Return a RoleService instance. Follows the same pattern as get_reverse_matching_service()."""
+    return RoleService()

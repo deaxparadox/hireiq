@@ -158,6 +158,12 @@ async def express_interest(
     if org is None:
         raise HTTPException(status_code=400, detail="No org found")
 
+    if org.verification_status != "verified":
+        raise HTTPException(
+            status_code=403,
+            detail="Account verification required before expressing interest in candidates.",
+        )
+
     role = await RoleService().get_role(body.role_id)
     if role is None or role.org_id != org.id:
         raise HTTPException(status_code=404, detail="Role not found")

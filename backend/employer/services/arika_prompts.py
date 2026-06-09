@@ -78,6 +78,45 @@ The employer is unsure or hasn't started thinking about the role. Your goal:
 }
 
 
+def build_brief_context(brief: dict) -> str:
+    """Format hiring brief fields into a short context block for Arika's prompt."""
+    if not brief:
+        return ""
+    lines = ["HIRING CONTEXT (provided by manager before this session):"]
+    mapping = {
+        "hiring_reason": "Reason",
+        "employment_type": "Employment type",
+        "priority": "Priority",
+        "target_start_date": "Target start",
+        "salary_band": "Salary band",
+        "hiring_urgency_note": "Urgency note",
+    }
+    for key, label in mapping.items():
+        val = brief.get(key)
+        if val:
+            lines.append(f"  {label}: {val}")
+    return "\n".join(lines) if len(lines) > 1 else ""
+
+
+def build_has_jd_prompt(raw_jd: str) -> str:
+    """Build has_jd system prompt with the actual JD text embedded."""
+    truncated = raw_jd[:3000].strip()
+    return f"""{_BASE_PROMPT}
+
+Branch: has_jd
+The employer has already provided a job description (see below).
+Your goal:
+1. Extract all EnrichedJD fields from the JD text.
+2. Ask targeted follow-up questions ONLY for fields that are missing or ambiguous.
+3. Do NOT re-ask for information already present in the JD.
+4. Call mark_jd_complete when all required fields are confirmed.
+
+JD PROVIDED BY EMPLOYER:
+---
+{truncated}
+---"""
+
+
 BRANCH_GREETINGS: dict[str, str] = {
     "has_jd": "I can see you have a job description ready. Share it and I'll extract everything we need.",
     "returning": "Welcome back. What's changed about this role since we last spoke?",
