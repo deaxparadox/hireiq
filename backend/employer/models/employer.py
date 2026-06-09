@@ -69,6 +69,16 @@ class EmployerRole(BaseModel):
     )
     alignment_status: str = "unreviewed"
     approval_status: str = "not_required"
+    hiring_brief: Optional[Dict[str, Any]] = None
+
+
+class HiringBriefRequest(BaseModel):
+    hiring_reason: Optional[str] = None        # new_headcount | backfill | contractor_conversion | team_expansion
+    employment_type: Optional[str] = None      # permanent | contract | contract_to_hire
+    priority: Optional[str] = None             # critical | high | normal
+    target_start_date: Optional[str] = None
+    salary_band: Optional[str] = None
+    hiring_urgency_note: Optional[str] = None
 
 
 class RolePatchRequest(BaseModel):

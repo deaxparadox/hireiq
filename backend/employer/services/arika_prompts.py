@@ -78,6 +78,26 @@ The employer is unsure or hasn't started thinking about the role. Your goal:
 }
 
 
+def build_brief_context(brief: dict) -> str:
+    """Format hiring brief fields into a short context block for Arika's prompt."""
+    if not brief:
+        return ""
+    lines = ["HIRING CONTEXT (provided by manager before this session):"]
+    mapping = {
+        "hiring_reason": "Reason",
+        "employment_type": "Employment type",
+        "priority": "Priority",
+        "target_start_date": "Target start",
+        "salary_band": "Salary band",
+        "hiring_urgency_note": "Urgency note",
+    }
+    for key, label in mapping.items():
+        val = brief.get(key)
+        if val:
+            lines.append(f"  {label}: {val}")
+    return "\n".join(lines) if len(lines) > 1 else ""
+
+
 def build_has_jd_prompt(raw_jd: str) -> str:
     """Build has_jd system prompt with the actual JD text embedded."""
     truncated = raw_jd[:3000].strip()

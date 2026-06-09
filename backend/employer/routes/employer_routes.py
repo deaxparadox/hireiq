@@ -9,6 +9,7 @@ from employer.models.employer import (
     EmployerRole,
     EmployerSignupRequest,
     EmployerSignupResponse,
+    HiringBriefRequest,
     RolePatchRequest,
 )
 from employer.services.org_service import OrgService
@@ -365,6 +366,30 @@ async def patch_role(
         return await RoleService().patch_role(role_id, body)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.patch("/roles/{role_id}/brief", response_model=EmployerRole)
+async def save_hiring_brief(
+    role_id: str,
+    body: HiringBriefRequest,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """Store pre-role hiring context (reason, type, priority, salary band, urgency note)."""
+    from utils.db_auth import db_auth_manager
+    org = await OrgService().get_org_for_user(user.id)
+    role = await RoleService().get_role(role_id)
+    if role is None or org is None or role.org_id != org.id:
+        raise HTTPException(status_code=404, detail="Role not found")
+    brief = {k: v for k, v in body.model_dump().items() if v is not None}
+    await (
+        db_auth_manager.supabase
+        .table("employer_roles")
+        .update({"hiring_brief": brief})
+        .eq("id", role_id)
+        .execute()
+    )
+    role.hiring_brief = brief
+    return role
 
 
 # ─── Role lifecycle (Story 15) ────────────────────────────────────────────────
