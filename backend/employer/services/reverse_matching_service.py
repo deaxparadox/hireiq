@@ -29,7 +29,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(f"{__name__}.ReverseMatchingService")
 
 # Weight for each scoring dimension (sums to 1.0)
 _WEIGHTS = {

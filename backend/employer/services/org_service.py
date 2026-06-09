@@ -3,7 +3,7 @@ from typing import Optional
 
 from employer.models.employer import EmployerOrg
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(f"{__name__}.OrgService")
 
 
 class OrgService:

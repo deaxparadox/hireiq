@@ -4,7 +4,7 @@ from typing import Optional
 
 from employer.models.employer import EmployerRole, EnrichedJD, RolePatchRequest
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(f"{__name__}.RoleService")
 
 # Forward-only status transitions (ISSUE-09 fix)
 _VALID_TRANSITIONS: dict[str, set[str]] = {

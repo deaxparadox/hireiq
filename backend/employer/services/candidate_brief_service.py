@@ -25,7 +25,7 @@ from employer.models.employer import CandidateBrief, RequirementVerdict
 from employer.services.reverse_matching_service import CandidateMatchResult
 from core.llm import llm_no_think
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(f"{__name__}.CandidateBriefService")
 
 # Brief generation prompt template
 _BRIEF_PROMPT = """\
