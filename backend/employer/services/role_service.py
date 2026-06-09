@@ -130,3 +130,9 @@ class RoleService:
             role_id, new_status, enriched_jd.confidence,
         )
         return self._row_to_role(result.data[0])
+
+
+
+def get_role_service() -> "RoleService":
+    """Return a RoleService instance. Follows the same pattern as get_reverse_matching_service()."""
+    return RoleService()

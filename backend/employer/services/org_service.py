@@ -102,3 +102,9 @@ class OrgService:
             .eq("id", org_id) \
             .execute()
         return EmployerOrg(**result.data[0])
+
+
+
+def get_org_service() -> "OrgService":
+    """Return an OrgService instance. Follows the same pattern as get_reverse_matching_service()."""
+    return OrgService()
