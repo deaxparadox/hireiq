@@ -32,6 +32,10 @@ export default function EmployerSignupPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [showIntro, setShowIntro] = useState(true);
+  const [domainCollision, setDomainCollision] = useState<{
+    orgName: string; orgId: string; userId: string;
+  } | null>(null);
+  const [joinDone, setJoinDone] = useState(false);
 
   const router = useRouter();
 
@@ -55,7 +59,10 @@ export default function EmployerSignupPage() {
 
     setIsSubmitting(true);
     try {
-      const data = await apiClient<{ access_token: string; user_id: string; org_id: string }>(
+      const data = await apiClient<{
+        access_token?: string; user_id: string; org_id: string;
+        domain_collision?: boolean; existing_org_name?: string; existing_org_id?: string;
+      }>(
         '/api/employer/signup',
         {
           method: 'POST',
@@ -69,7 +76,13 @@ export default function EmployerSignupPage() {
         }
       );
 
-      if (data.access_token) {
+      if (data.domain_collision && data.existing_org_id && data.existing_org_name) {
+        setDomainCollision({
+          orgName: data.existing_org_name,
+          orgId: data.existing_org_id,
+          userId: data.user_id,
+        });
+      } else if (data.access_token) {
         await syncBackendSessionCookie(data.access_token);
         router.replace('/employer/dashboard');
       } else {
@@ -88,6 +101,91 @@ export default function EmployerSignupPage() {
       setIsSubmitting(false);
     }
   };
+
+  if (joinDone) {
+    return (
+      <AuthPageShell logoHref="/for-employers">
+        <div className="w-full max-w-sm flex flex-col items-center gap-4 text-center">
+          <div className="bg-card rounded-2xl border border-border p-6 shadow-sm flex flex-col gap-3">
+            <h1 className="text-auth-heading text-lg font-semibold">Request sent</h1>
+            <p className="text-auth-body text-sm">
+              Your request to join <strong>{domainCollision?.orgName}</strong> has been sent. The org owner will review it shortly.
+            </p>
+          </div>
+          <Link href="/employer/auth/login" className="text-sm text-primary hover:underline">Back to sign in</Link>
+        </div>
+      </AuthPageShell>
+    );
+  }
+
+  if (domainCollision) {
+    const handleJoin = async () => {
+      setIsSubmitting(true);
+      try {
+        await apiClient(`/api/employer/org/${domainCollision.orgId}/join-request`, {
+          method: 'POST',
+          body: JSON.stringify({ email: email.trim(), user_id: domainCollision.userId }),
+        });
+        setJoinDone(true);
+      } catch {
+        setFormError('Could not submit join request. Please try again.');
+      } finally {
+        setIsSubmitting(false);
+      }
+    };
+
+    const handleForceCreate = async () => {
+      setIsSubmitting(true);
+      try {
+        const data = await apiClient<{ access_token?: string; user_id: string }>(
+          '/api/employer/signup',
+          {
+            method: 'POST',
+            body: JSON.stringify({
+              email: email.trim(), password, org_name: orgName.trim(),
+              industry, company_size: companySize, force_create: true,
+            }),
+          }
+        );
+        if (data.access_token) {
+          await syncBackendSessionCookie(data.access_token);
+          router.replace('/employer/dashboard');
+        } else {
+          setDone(true);
+        }
+      } catch {
+        setFormError('Could not create account. Please try again.');
+      } finally {
+        setIsSubmitting(false);
+      }
+    };
+
+    return (
+      <AuthPageShell logoHref="/for-employers">
+        <div className="w-full max-w-sm flex flex-col gap-4">
+          <div className="bg-card rounded-2xl border border-border p-6 shadow-sm flex flex-col gap-4">
+            <h1 className="text-auth-heading text-base font-semibold">
+              {domainCollision.orgName} is already on Trajectry
+            </h1>
+            <p className="text-auth-body text-sm">
+              Someone from your company has already created an account. Would you like to join their org or create your own?
+            </p>
+            {formError && <p className="text-sm text-destructive">{formError}</p>}
+            <Button onClick={handleJoin} disabled={isSubmitting} className="w-full">
+              {isSubmitting ? 'Submitting…' : `Join ${domainCollision.orgName} →`}
+            </Button>
+            <button
+              onClick={handleForceCreate}
+              disabled={isSubmitting}
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors text-center"
+            >
+              Create my own org instead
+            </button>
+          </div>
+        </div>
+      </AuthPageShell>
+    );
+  }
 
   if (done) {
     return (

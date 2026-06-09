@@ -15,6 +15,7 @@ class EmployerOrg(BaseModel):
     verification_status: str = "pending_review"
     require_role_approval: bool = False
     default_approver_id: Optional[str] = None
+    verified_domain: Optional[str] = None
 
 
 class EmployerTeamMember(BaseModel):
@@ -164,6 +165,7 @@ class EmployerSignupRequest(BaseModel):
     org_name: str
     industry: str
     company_size: str
+    force_create: bool = False   # skip domain collision check and create a new org
 
 
 class EmployerSignupResponse(BaseModel):
@@ -171,3 +173,6 @@ class EmployerSignupResponse(BaseModel):
     token_type: str = "bearer"
     user_id: str
     org_id: str
+    domain_collision: bool = False
+    existing_org_name: Optional[str] = None
+    existing_org_id: Optional[str] = None

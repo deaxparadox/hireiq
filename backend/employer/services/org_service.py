@@ -39,6 +39,18 @@ class OrgService:
         logger.info("employer_org_created org_id=%s user=%s", org["id"], user_id[:8])
         return EmployerOrg(**org)
 
+    async def find_org_by_domain(self, domain: str) -> Optional[EmployerOrg]:
+        """Return the first org whose verified_domain matches, or None."""
+        db = await self._client()
+        result = await db.table("employer_orgs") \
+            .select("*") \
+            .eq("verified_domain", domain) \
+            .limit(1) \
+            .execute()
+        if not result.data:
+            return None
+        return EmployerOrg(**result.data[0])
+
     async def get_org_for_user(self, user_id: str) -> Optional[EmployerOrg]:
         db = await self._client()
 
