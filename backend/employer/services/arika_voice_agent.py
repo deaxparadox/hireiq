@@ -33,9 +33,9 @@ from livekit import agents, rtc
 from livekit.agents import AgentServer, AgentSession, room_io, function_tool
 from livekit.plugins import openai, cartesia, deepgram, noise_cancellation, silero, turn_detector
 
-from employer.services.arika_state import ArikaConversationState
+from employer.services.arika_state import ArikaConversationState, ArikaIntakeBranch
 from employer.services.arika_branch_detector import detect_branch
-from employer.services.arika_prompts import BRANCH_SYSTEM_PROMPTS, BRANCH_GREETINGS
+from employer.services.arika_prompts import BRANCH_SYSTEM_PROMPTS, BRANCH_GREETINGS, build_has_jd_prompt
 
 
 # ---------------------------------------------------------------------------
@@ -425,7 +425,9 @@ async def employer_arika_agent(ctx: agents.JobContext) -> None:
 
         # Build org context for branch detection
         from employer.services.org_service import OrgService
+        from employer.services.role_service import RoleService
         org = await OrgService().get_org_for_user(employer_user_id) if employer_user_id else None
+        role = await RoleService().get_role(role_id) if role_id else None
         org_context = {
             "org_name": org.name if org else "Unknown",
             "industry": org.industry if org else "Unknown",
@@ -516,9 +518,15 @@ async def employer_arika_agent(ctx: agents.JobContext) -> None:
             if not session_closed.done():
                 session_closed.set_result(True)
 
-        # Start — initial branch not yet detected, use new_role prompt as default
-        initial_prompt = BRANCH_SYSTEM_PROMPTS["new_role"]
-        initial_greeting = BRANCH_GREETINGS["new_role"]
+        # Use raw_jd-aware prompt when manager already pasted a JD
+        if role and role.intake_branch == "has_jd" and role.raw_jd:
+            initial_prompt = build_has_jd_prompt(role.raw_jd)
+            initial_greeting = BRANCH_GREETINGS["has_jd"]
+            state.intake_branch = ArikaIntakeBranch.HAS_JD
+            state.branch_detected = True
+        else:
+            initial_prompt = BRANCH_SYSTEM_PROMPTS["new_role"]
+            initial_greeting = BRANCH_GREETINGS["new_role"]
 
         from livekit.agents.llm import ChatMessage
 
