@@ -100,11 +100,6 @@ export default function CandidateCard({
   const compAlignment = brief.compensation_alignment;
   const compStyle = compAlignment ? compAlignmentStyle(compAlignment) : null;
 
-  const scoreColor =
-    score >= 75 ? 'bg-green-100 text-green-800' :
-    score >= 55 ? 'bg-amber-100 text-amber-800' :
-    'bg-muted text-muted-foreground';
-
   return (
     <div className={cn(
       'bg-card border border-border rounded-xl overflow-hidden transition-opacity',
@@ -126,9 +121,6 @@ export default function CandidateCard({
               </div>
             </div>
           </div>
-          <span className={cn('text-xs font-semibold px-2.5 py-1 rounded-full shrink-0', scoreColor)}>
-            {Math.round(score)}% match
-          </span>
         </div>
 
         {/* Why relevant — always visible one-liner */}
