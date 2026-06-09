@@ -174,5 +174,3 @@ class EmployerSignupResponse(BaseModel):
     user_id: str
     org_id: str
     domain_collision: bool = False
-    existing_org_name: Optional[str] = None
-    existing_org_id: Optional[str] = None

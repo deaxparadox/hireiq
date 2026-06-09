@@ -89,15 +89,42 @@ async def employer_signup(body: EmployerSignupRequest):
     if not body.force_create and domain not in GENERIC_DOMAINS:
         existing = await OrgService().find_org_by_domain(domain)
         if existing:
+            # Create join request server-side — identity is from Supabase auth, not client body
+            try:
+                await db_auth_manager.supabase.table("employer_join_requests").insert({
+                    "org_id": existing.id,
+                    "requesting_email": body.email,
+                    "requesting_user_id": user_id,
+                    "status": "pending",
+                }).execute()
+                # Notify org owner
+                owner = await db_auth_manager.supabase \
+                    .table("employer_team_members") \
+                    .select("user_id") \
+                    .eq("org_id", existing.id) \
+                    .eq("role", "owner") \
+                    .limit(1) \
+                    .execute()
+                if owner.data:
+                    from employer.services.notification_service import create_employer_notification
+                    await create_employer_notification(
+                        org_id=existing.id,
+                        user_id=owner.data[0]["user_id"],
+                        notification_type="join_request",
+                        role_id=None,
+                        role_title=f"{body.email} wants to join {existing.name} on Trajectry",
+                    )
+            except Exception as _je:
+                logger.warning("employer_signup: join_request insert failed: %s", _je)
+
             access_token = sign_up_result.session.access_token if sign_up_result.session else None
-            logger.info("employer_signup_domain_collision user=%s domain=%s existing_org=%s", user_id[:8], domain, existing.id)
+            logger.info("employer_signup_domain_collision user=%s domain=%s existing_org=%s", user_id[:8], domain, existing.id[:8])
+            # Return only domain_collision flag — do not expose org name/id to avoid enumeration
             return EmployerSignupResponse(
                 access_token=access_token,
                 user_id=user_id,
                 org_id="",
                 domain_collision=True,
-                existing_org_name=existing.name,
-                existing_org_id=existing.id,
             )
 
     # 4. Create org and add owner
@@ -389,58 +416,6 @@ async def patch_role(
         return await RoleService().patch_role(role_id, body)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
-
-
-class JoinRequestBody(BaseModel):
-    email: str
-    user_id: Optional[str] = None
-
-
-@router.post("/org/{org_id}/join-request")
-async def request_org_access(org_id: str, body: JoinRequestBody):
-    """Submit a request to join an existing org. Notifies the org owner."""
-    from utils.db_auth import db_auth_manager
-    try:
-        await db_auth_manager.supabase.table("employer_join_requests").insert({
-            "org_id": org_id,
-            "requesting_email": body.email,
-            "requesting_user_id": body.user_id,
-            "status": "pending",
-        }).execute()
-    except Exception as e:
-        logger.error("join_request: insert failed org=%s: %s", org_id[:8], e)
-        raise HTTPException(status_code=500, detail="Could not submit join request")
-
-    # Notify org owner
-    try:
-        owner = await db_auth_manager.supabase \
-            .table("employer_team_members") \
-            .select("user_id") \
-            .eq("org_id", org_id) \
-            .eq("role", "owner") \
-            .limit(1) \
-            .execute()
-        org_row = await db_auth_manager.supabase \
-            .table("employer_orgs") \
-            .select("name") \
-            .eq("id", org_id) \
-            .limit(1) \
-            .execute()
-        org_name = org_row.data[0]["name"] if org_row.data else "your organisation"
-        if owner.data:
-            from employer.services.notification_service import create_employer_notification
-            await create_employer_notification(
-                org_id=org_id,
-                user_id=owner.data[0]["user_id"],
-                notification_type="join_request",
-                role_id=None,
-                role_title=f"{body.email} wants to join {org_name} on Trajectry",
-            )
-    except Exception as _ne:
-        logger.warning("join_request: owner notification failed org=%s: %s", org_id[:8], _ne)
-
-    logger.info("join_request_created org=%s email=%s", org_id[:8], body.email)
-    return {"status": "pending", "message": "Request submitted. The org owner will review it."}
 
 
 @router.patch("/roles/{role_id}/brief", response_model=EmployerRole)
