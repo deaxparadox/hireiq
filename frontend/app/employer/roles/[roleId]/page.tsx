@@ -471,7 +471,7 @@ export default function RoleDetailPage() {
 
       {/* Edit brief modal */}
       <Dialog open={editBriefOpen} onOpenChange={setEditBriefOpen}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto data-[state=open]:slide-in-from-top-8 data-[state=closed]:slide-out-to-top-8 data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100">
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Edit role brief</DialogTitle>
           </DialogHeader>
