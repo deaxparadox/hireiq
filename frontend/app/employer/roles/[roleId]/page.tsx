@@ -526,7 +526,7 @@ export default function RoleDetailPage() {
                   min={0} max={30}
                   value={briefDraft.required_experience_years ?? 0}
                   onChange={(e) => setBriefDraft((p) => ({ ...p, required_experience_years: parseInt(e.target.value) || 0 }))}
-                  className="h-9 text-sm"
+                  className="h-9 text-sm rounded-md"
                 />
               </div>
             </div>
@@ -548,7 +548,7 @@ export default function RoleDetailPage() {
                   onChange={(e) => setSkillInput(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addSkill('required'); } }}
                   placeholder="Add skill, press Enter"
-                  className="h-8 text-sm"
+                  className="h-8 text-sm rounded-md"
                 />
                 <Button variant="outline" size="sm" onClick={() => addSkill('required')} className="h-8">Add</Button>
               </div>
@@ -571,7 +571,7 @@ export default function RoleDetailPage() {
                   onChange={(e) => setPrefSkillInput(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addSkill('preferred'); } }}
                   placeholder="Add skill, press Enter"
-                  className="h-8 text-sm"
+                  className="h-8 text-sm rounded-md"
                 />
                 <Button variant="outline" size="sm" onClick={() => addSkill('preferred')} className="h-8">Add</Button>
               </div>
