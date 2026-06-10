@@ -68,7 +68,6 @@ export default function NewRolePage() {
   };
 
   const handleCreateFromJD = async () => {
-    if (!title.trim()) { setError('Please enter a role title.'); return; }
     if (!rawJd.trim()) { setError('Please paste your job description.'); return; }
     setError(null);
     setCreating(true);
@@ -256,7 +255,7 @@ export default function NewRolePage() {
               />
               <Button
                 onClick={handleCreateFromJD}
-                disabled={creating || !title.trim() || !rawJd.trim()}
+                disabled={creating || !rawJd.trim()}
                 className="self-start"
               >
                 {creating ? 'Creating…' : 'Create from JD'}
