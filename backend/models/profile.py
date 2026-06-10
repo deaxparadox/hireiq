@@ -261,6 +261,7 @@ class CandidateProfile(BaseModel):
     resume_full_name: Optional[str] = Field(None, max_length=100)
     resume_email: Optional[str] = Field(None, max_length=255)
     working_language_pref: Optional[str] = Field(None, max_length=500)
+    years_experience: Optional[int] = Field(None, ge=0, le=50, description="Years of professional experience (0-50)")
 
     @validator("resume_email")
     def validate_resume_email(cls, v):
@@ -378,7 +379,7 @@ class PrivateFactSheet(BaseModel):
 CANDIDATE_PROFILE_KEYS = frozenset({
     "professional_summary", "current_role", "resume_work_experience", "resume_education",
     "resume_skills", "quantified_achievements", "resume_full_name", "resume_email",
-    "working_language_pref",
+    "working_language_pref", "years_experience",
 })
 
 SEARCH_BRIEF_KEYS = frozenset({
