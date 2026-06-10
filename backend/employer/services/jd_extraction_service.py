@@ -110,6 +110,18 @@ async def extract_enriched_jd_from_text(raw_jd: str, title: Optional[str] = None
         except (TypeError, ValueError):
             data["required_experience_years"] = 0
 
+        # EnrichedJD requires non-null strings for these fields — fill defaults if LLM returned null
+        _required_defaults = {
+            "title": title or "New role",
+            "seniority_level": "mid",
+            "employment_type": "full_time",
+            "location": "Not specified",
+            "remote_policy": "onsite",
+        }
+        for field, default in _required_defaults.items():
+            if not data.get(field):
+                data[field] = default
+
         # Always mark as has_jd branch
         data["intake_branch"] = "has_jd"
 
