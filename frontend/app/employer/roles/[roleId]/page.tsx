@@ -91,6 +91,7 @@ export default function RoleDetailPage() {
   const [statusUpdating, setStatusUpdating] = useState(false);
   const [editBriefOpen, setEditBriefOpen] = useState(false);
   const [briefDraft, setBriefDraft] = useState<Partial<EnrichedJD>>({});
+  const [roleTitleDraft, setRoleTitleDraft] = useState('');
   const [skillInput, setSkillInput] = useState('');
   const [prefSkillInput, setPrefSkillInput] = useState('');
   const [savingBrief, setSavingBrief] = useState(false);
@@ -173,6 +174,7 @@ export default function RoleDetailPage() {
 
   const openEditBrief = () => {
     if (!role?.enriched_jd) return;
+    setRoleTitleDraft(role.title);
     setBriefDraft({
       location: role.enriched_jd.location,
       seniority_level: role.enriched_jd.seniority_level,
@@ -193,7 +195,10 @@ export default function RoleDetailPage() {
     try {
       const updated = await apiClient<EmployerRole>(`/api/employer/roles/${roleId}`, {
         method: 'PATCH',
-        body: JSON.stringify({ enriched_jd_updates: briefDraft }),
+        body: JSON.stringify({
+          ...(roleTitleDraft.trim() && roleTitleDraft.trim() !== role?.title ? { title: roleTitleDraft.trim() } : {}),
+          enriched_jd_updates: briefDraft,
+        }),
       });
       setRole(updated);
       setEditBriefOpen(false);
@@ -466,12 +471,22 @@ export default function RoleDetailPage() {
 
       {/* Edit brief modal */}
       <Dialog open={editBriefOpen} onOpenChange={setEditBriefOpen}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto data-[state=open]:slide-in-from-top-8 data-[state=closed]:slide-out-to-top-8 data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100">
           <DialogHeader>
             <DialogTitle>Edit role brief</DialogTitle>
           </DialogHeader>
 
           <div className="flex flex-col gap-4 mt-2">
+            {/* Role title */}
+            <div className="flex flex-col gap-1.5">
+              <Label className="text-xs">Role title</Label>
+              <Input
+                value={roleTitleDraft}
+                onChange={(e) => setRoleTitleDraft(e.target.value)}
+                placeholder="e.g. Senior Backend Engineer"
+              />
+            </div>
+
             {/* Location */}
             <div className="flex flex-col gap-1.5">
               <Label className="text-xs">Location</Label>
