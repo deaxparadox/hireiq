@@ -88,7 +88,7 @@ async def extract_enriched_jd_from_text(raw_jd: str, title: Optional[str] = None
     On failure returns a placeholder with confidence=0.0 — never raises.
     """
     from employer.models.employer import EnrichedJD
-    from core.llm import structured_llm
+    from core.llm import llm_no_think  # no thinking budget, no output token cap — best for JSON extraction
 
     if not raw_jd or len(raw_jd.strip()) < 50:
         logger.warning("jd_extraction: raw_jd too short, returning placeholder")
@@ -97,7 +97,10 @@ async def extract_enriched_jd_from_text(raw_jd: str, title: Optional[str] = None
     prompt = _PROMPT.format(raw_jd=raw_jd[:12000])
 
     try:
-        response = await structured_llm.ainvoke(prompt, called_from="jd_extraction")
+        response = await llm_no_think.ainvoke(prompt, called_from="jd_extraction")
+        if not response or not response.content or not response.content.strip():
+            logger.warning("jd_extraction: LLM returned empty response")
+            return _placeholder(title or "New role")
         content = response.content.strip()
         data = _parse_json(content)
 
