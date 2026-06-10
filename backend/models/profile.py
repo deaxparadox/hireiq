@@ -269,7 +269,7 @@ class CandidateProfile(BaseModel):
             return v
         s = str(v).strip()
         if "@" not in s or len(s) > 255:
-            raise ValueError("Invalid email")
+            return None  # coerce bad DB values to None rather than crashing the read path
         return s
 
     @validator("resume_work_experience", "resume_education")
@@ -320,7 +320,7 @@ class SearchBrief(BaseModel):
             return v
         allowed = ("remote", "hybrid", "onsite", "flexible")
         if str(v).strip().lower() not in allowed:
-            raise ValueError(f"Must be one of: {allowed}")
+            return None  # coerce stale/non-conforming DB values to None
         return str(v).strip().lower()
 
     @validator("visa_sponsorship_required")
@@ -328,7 +328,7 @@ class SearchBrief(BaseModel):
         if v is None or not str(v).strip():
             return v
         if str(v).strip().lower() not in ("yes", "no"):
-            raise ValueError("Must be 'yes' or 'no'")
+            return None  # coerce stale/non-conforming DB values to None
         return str(v).strip().lower()
 
     @validator("availability_to_start")
@@ -337,7 +337,7 @@ class SearchBrief(BaseModel):
             return v
         allowed = ("immediately", "2_weeks", "1_month", "2_months", "3_months")
         if str(v).strip().lower() not in allowed:
-            raise ValueError(f"Must be one of: {allowed}")
+            return None  # coerce stale/non-conforming DB values to None
         return str(v).strip().lower()
 
     @validator("deal_breakers")
