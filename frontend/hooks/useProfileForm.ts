@@ -163,6 +163,16 @@ export function useProfileForm({
     };
   }, [isOpen, startWithVoice, userToken]);
 
+  // Fast-path: if ProfileContext already has data when we open, skip the API check entirely.
+  // The effect above misses this case because currentProfile is not in its dep array.
+  useEffect(() => {
+    if (!isOpen || !startWithVoice || profileCheckDone) return;
+    if (currentProfile && Object.keys(currentProfile).length > 0) {
+      setProfileCheckDone(true);
+      setShowFormView(true);
+    }
+  }, [isOpen, startWithVoice, profileCheckDone, currentProfile]);
+
   // Poll GET /user/profile while Akira is active
   useEffect(() => {
     if (!isOpen || !userToken || !startWithVoice || akira.ui === 'closed' || !profileCheckDone) return;

@@ -12,11 +12,20 @@ interface EmployerRole {
   status: 'draft' | 'pending_review' | 'active' | 'paused' | 'filled' | 'closed';
 }
 
+interface EnrichedCompany {
+  size_band?: string;
+  industry?: string;
+  funding_stage?: string;
+  location?: string;
+  tech_stack?: string[];
+}
+
 interface EmployerOrg {
   id: string;
   name: string;
   verification_status: string;
   verified_at?: string | null;
+  enriched_company?: EnrichedCompany | null;
 }
 
 interface TeamMember {
@@ -161,6 +170,27 @@ export default function EmployerDashboard() {
             <span className="text-sm font-semibold text-amber-800">Verification pending</span>
             <p className="text-xs text-amber-700 mt-0.5">
               Candidate introductions are unlocked once your account is verified. Contact us to complete verification.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Company enrichment banner */}
+      {org?.enriched_company && (org.enriched_company.size_band || org.enriched_company.funding_stage || (org.enriched_company.tech_stack?.length ?? 0) > 0) && (
+        <div className="flex items-start gap-3 px-4 py-3 bg-primary/5 border border-primary/20 rounded-lg">
+          <CheckCircle2 size={16} className="text-primary shrink-0 mt-0.5" />
+          <div className="flex flex-col gap-0.5">
+            <span className="text-sm font-semibold text-foreground">Company profile found</span>
+            <p className="text-xs text-muted-foreground">
+              {[
+                org.enriched_company.funding_stage,
+                org.enriched_company.size_band ? `${org.enriched_company.size_band} employees` : null,
+                org.enriched_company.location,
+                org.enriched_company.tech_stack?.slice(0, 3).join(', '),
+              ].filter(Boolean).join(' · ')}
+            </p>
+            <p className="text-xs text-muted-foreground/70 mt-0.5">
+              Arika will use this context during role intake sessions.
             </p>
           </div>
         </div>

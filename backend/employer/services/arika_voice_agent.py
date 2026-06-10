@@ -35,7 +35,7 @@ from livekit.plugins import openai, cartesia, deepgram, noise_cancellation, sile
 
 from employer.services.arika_state import ArikaConversationState, ArikaIntakeBranch
 from employer.services.arika_branch_detector import detect_branch
-from employer.services.arika_prompts import BRANCH_SYSTEM_PROMPTS, BRANCH_GREETINGS, build_has_jd_prompt, build_brief_context
+from employer.services.arika_prompts import BRANCH_SYSTEM_PROMPTS, BRANCH_GREETINGS, build_has_jd_prompt, build_brief_context, build_enriched_org_context
 
 
 # ---------------------------------------------------------------------------
@@ -527,6 +527,12 @@ async def employer_arika_agent(ctx: agents.JobContext) -> None:
         else:
             initial_prompt = BRANCH_SYSTEM_PROMPTS["new_role"]
             initial_greeting = BRANCH_GREETINGS["new_role"]
+
+        # Inject company enrichment context (from PredictLeads DB lookup)
+        if org and getattr(org, 'enriched_company', None):
+            enriched_ctx = build_enriched_org_context(org.enriched_company)
+            if enriched_ctx:
+                initial_prompt += f"\n\n{enriched_ctx}"
 
         # Inject hiring brief context if manager filled it in pre-session
         if role and role.hiring_brief:

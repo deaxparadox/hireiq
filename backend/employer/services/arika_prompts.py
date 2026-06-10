@@ -78,6 +78,25 @@ The employer is unsure or hasn't started thinking about the role. Your goal:
 }
 
 
+def build_enriched_org_context(enriched: dict) -> str:
+    """Format enriched company data into a context block for Arika's prompt."""
+    if not enriched:
+        return ""
+    lines = ["COMPANY CONTEXT (from public data — confirm or correct if wrong):"]
+    if enriched.get("size_band"):
+        lines.append(f"  Size: {enriched['size_band']} employees")
+    if enriched.get("industry"):
+        lines.append(f"  Industry: {enriched['industry']}")
+    if enriched.get("funding_stage"):
+        lines.append(f"  Stage: {enriched['funding_stage']}")
+    if enriched.get("location"):
+        lines.append(f"  Location: {enriched['location']}")
+    tech = enriched.get("tech_stack") or []
+    if tech:
+        lines.append(f"  Tech stack: {', '.join(tech[:5])}")
+    return "\n".join(lines) if len(lines) > 1 else ""
+
+
 def build_brief_context(brief: dict) -> str:
     """Format hiring brief fields into a short context block for Arika's prompt."""
     if not brief:
