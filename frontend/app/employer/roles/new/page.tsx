@@ -37,6 +37,7 @@ export default function NewRolePage() {
   const [brief, setBrief] = useState<HiringBrief>({});
   const [jdOpen, setJdOpen] = useState(false);
   const [rawJd, setRawJd] = useState('');
+  const [extracting, setExtracting] = useState(false);
 
   const briefFilled = Object.values(brief).some((v) => v && v.trim());
 
@@ -88,6 +89,32 @@ export default function NewRolePage() {
       setError('Could not create role. Please try again.');
     } finally {
       setCreating(false);
+    }
+  };
+
+  const handleExtractAndActivate = async () => {
+    if (!rawJd.trim()) { setError('Please paste your job description.'); return; }
+    setError(null);
+    setExtracting(true);
+    try {
+      const role = await apiClient<EmployerRole>('/api/employer/roles/from-jd', {
+        method: 'POST',
+        body: JSON.stringify({ title: title.trim(), raw_jd: rawJd.trim() }),
+      });
+      if (briefFilled) {
+        await apiClient(`/api/employer/roles/${role.id}/brief`, {
+          method: 'PATCH',
+          body: JSON.stringify(brief),
+        }).catch((e) => debugError('brief save failed', e));
+      }
+      // Auto-extract enriched_jd from the raw JD text
+      await apiClient(`/api/employer/roles/${role.id}/extract-jd`, { method: 'POST' });
+      router.push(`/employer/roles/${role.id}`);
+    } catch (e) {
+      debugError('extract and activate failed', e);
+      setError('Could not extract role details. Please try again.');
+    } finally {
+      setExtracting(false);
     }
   };
 
@@ -253,13 +280,26 @@ export default function NewRolePage() {
                 onChange={(e) => setRawJd(e.target.value)}
                 disabled={creating}
               />
-              <Button
-                onClick={handleCreateFromJD}
-                disabled={creating || !rawJd.trim()}
-                className="self-start"
-              >
-                {creating ? 'Creating…' : 'Create from JD'}
-              </Button>
+              <div className="flex items-center gap-3 flex-wrap">
+                <Button
+                  onClick={handleExtractAndActivate}
+                  disabled={extracting || creating || !rawJd.trim()}
+                  className="gap-1.5"
+                >
+                  <Sparkles size={14} />
+                  {extracting ? 'Extracting… (~10s)' : 'Extract & activate'}
+                </Button>
+                <button
+                  onClick={handleCreateFromJD}
+                  disabled={creating || extracting || !rawJd.trim()}
+                  className="text-sm text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
+                >
+                  {creating ? 'Creating…' : "Just create, I'll talk to Arika →"}
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Extract & activate uses AI to fill the role brief automatically (~10s). No voice session needed.
+              </p>
             </div>
           )}
         </div>

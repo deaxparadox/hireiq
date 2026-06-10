@@ -421,6 +421,27 @@ async def patch_role(
         raise HTTPException(status_code=400, detail=str(e))
 
 
+@router.post("/roles/{role_id}/extract-jd", response_model=EmployerRole)
+async def extract_jd_for_role(
+    role_id: str,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """
+    Extract structured EnrichedJD from the role's stored raw_jd via LLM.
+    Activates the role if confidence >= 0.7. No voice session required.
+    """
+    org = await OrgService().get_org_for_user(user.id)
+    role = await RoleService().get_role(role_id)
+    if role is None or org is None or role.org_id != org.id:
+        raise HTTPException(status_code=404, detail="Role not found")
+    if not role.raw_jd:
+        raise HTTPException(status_code=400, detail="Role has no raw_jd — paste a JD first")
+
+    from employer.services.jd_extraction_service import extract_enriched_jd_from_text
+    enriched_jd = await extract_enriched_jd_from_text(role.raw_jd, title=role.title)
+    return await RoleService().update_enriched_jd(role_id, enriched_jd)
+
+
 @router.patch("/roles/{role_id}/brief", response_model=EmployerRole)
 async def save_hiring_brief(
     role_id: str,
