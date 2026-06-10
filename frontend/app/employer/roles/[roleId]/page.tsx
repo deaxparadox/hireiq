@@ -542,16 +542,13 @@ export default function RoleDetailPage() {
                   </span>
                 ))}
               </div>
-              <div className="flex gap-2">
-                <Input
-                  value={skillInput}
-                  onChange={(e) => setSkillInput(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addSkill('required'); } }}
-                  placeholder="Add skill, press Enter"
-                  className="h-8 text-sm rounded-md"
-                />
-                <Button variant="outline" size="sm" onClick={() => addSkill('required')} className="h-8">Add</Button>
-              </div>
+              <Input
+                value={skillInput}
+                onChange={(e) => setSkillInput(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addSkill('required'); } }}
+                placeholder="Type a skill and press Enter"
+                className="h-8 text-sm rounded-md"
+              />
             </div>
 
             {/* Preferred skills */}
@@ -565,16 +562,13 @@ export default function RoleDetailPage() {
                   </span>
                 ))}
               </div>
-              <div className="flex gap-2">
-                <Input
-                  value={prefSkillInput}
-                  onChange={(e) => setPrefSkillInput(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addSkill('preferred'); } }}
-                  placeholder="Add skill, press Enter"
-                  className="h-8 text-sm rounded-md"
-                />
-                <Button variant="outline" size="sm" onClick={() => addSkill('preferred')} className="h-8">Add</Button>
-              </div>
+              <Input
+                value={prefSkillInput}
+                onChange={(e) => setPrefSkillInput(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addSkill('preferred'); } }}
+                placeholder="Type a skill and press Enter"
+                className="h-8 text-sm rounded-md"
+              />
             </div>
 
             {/* Actions */}
