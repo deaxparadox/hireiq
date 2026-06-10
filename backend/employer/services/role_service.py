@@ -89,6 +89,16 @@ class RoleService:
                 )
             updates["status"] = patch.status
 
+        # Merge enriched_jd field overrides (manual edit — preserves confidence/status)
+        if patch.enriched_jd_updates:
+            current_for_jd = await self.get_role(role_id)
+            if current_for_jd and current_for_jd.enriched_jd:
+                existing = current_for_jd.enriched_jd.model_dump()
+                existing.update({k: v for k, v in patch.enriched_jd_updates.items() if v is not None})
+                updates["enriched_jd"] = existing
+            else:
+                updates["enriched_jd"] = patch.enriched_jd_updates
+
         if not updates:
             role = await self.get_role(role_id)
             if role is None:
