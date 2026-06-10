@@ -11,7 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { AnimatePresence, motion } from 'framer-motion';
 import { debugError } from '@/lib/debugLog';
 import { TalkToArikaButton } from '@/components/employer/TalkToArikaButton';
 
@@ -470,13 +470,34 @@ export default function RoleDetailPage() {
       )}
 
       {/* Edit brief modal */}
-      <Dialog open={editBriefOpen} onOpenChange={setEditBriefOpen}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Edit role brief</DialogTitle>
-          </DialogHeader>
+      <AnimatePresence>
+        {editBriefOpen && (
+          <>
+            {/* Backdrop */}
+            <motion.div
+              className="fixed inset-0 z-50 bg-black/60"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setEditBriefOpen(false)}
+            />
+            {/* Panel */}
+            <motion.div
+              className="fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg bg-background border border-border rounded-xl p-6 shadow-xl max-h-[90vh] overflow-y-auto"
+              initial={{ opacity: 0, y: -28 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -28 }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-lg font-semibold text-foreground">Edit role brief</h2>
+                <button onClick={() => setEditBriefOpen(false)} className="text-muted-foreground hover:text-foreground transition-colors">
+                  <X size={18} />
+                </button>
+              </div>
 
-          <div className="flex flex-col gap-4 mt-2">
+          <div className="flex flex-col gap-4">
             {/* Role title */}
             <div className="flex flex-col gap-1.5">
               <Label className="text-xs">Role title</Label>
@@ -592,8 +613,10 @@ export default function RoleDetailPage() {
               <Button onClick={saveBrief} disabled={savingBrief}>{savingBrief ? 'Saving…' : 'Save changes'}</Button>
             </div>
           </div>
-        </DialogContent>
-      </Dialog>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
