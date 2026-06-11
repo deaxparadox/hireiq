@@ -90,10 +90,10 @@ VAD_PREFIX_PADDING_MS = settings.AKIRA_VAD_PREFIX_MS
 VAD_SILENCE_DURATION_MS = settings.AKIRA_VAD_SILENCE_MS
 
 SESSION_TIMEOUT_SECONDS = 15 * 60  # 15 min hard cap
-IDLE_AFTER_SAVE_TIMEOUT = 60  # disconnect 60s after profile save
-WALL_CLOCK_CAP_FIRST = 8 * 60  # 8 min for new users (need ~6-8 min for 8 fields)
-WALL_CLOCK_CAP_RETURN = 5 * 60  # 5 min for returning users
-WALL_CLOCK_WARN_BEFORE = 60  # warn 60s before cap
+IDLE_SILENCE_TIMEOUT = 90          # disconnect after 90s of no user speech
+WALL_CLOCK_CAP_FIRST = 12 * 60    # 12 min: ~5 min fields + ~7 min depth
+WALL_CLOCK_CAP_RETURN = 8 * 60    # 8 min: ~2 min catch-up + ~6 min depth
+WALL_CLOCK_WARN_BEFORE = 60       # warn 60s before cap
 
 VOICE_SESSION_LOG_DIR = BASE_DIR.parent / "logs" / "voice_sessions"
 
@@ -198,13 +198,13 @@ async def _idle_watchdog(
     state: ConversationState,
     slog: SessionLogger,
 ) -> None:
-    """Disconnect 60s after profile save if session hasn't ended."""
+    """Disconnect after sustained silence — conversation is done, not form."""
     while True:
         await asyncio.sleep(10)
-        if state.profile_saved and state.profile_saved_at is not None:
-            idle = time.monotonic() - state.profile_saved_at
-            if idle >= IDLE_AFTER_SAVE_TIMEOUT:
-                slog.system("idle_watchdog", idle_sec=round(idle))
+        if state.last_user_speech_at is not None:
+            silence = time.monotonic() - state.last_user_speech_at
+            if silence >= IDLE_SILENCE_TIMEOUT:
+                slog.system("idle_watchdog", silence_sec=round(silence))
                 await ctx.room.disconnect()
                 return
 
@@ -229,15 +229,15 @@ async def _wall_clock_watchdog(
 
             if missing_display:
                 wrap_up = (
-                    f"We're running short on time. I've saved {fields_collected} "
-                    f"{'field' if fields_collected == 1 else 'fields'} so far. "
-                    f"We still need your {', '.join(missing_display)}. "
-                    f"We can pick up where we left off next time you call."
+                    f"We're coming up on time. Before we wrap up, I still want to "
+                    f"grab your {', '.join(missing_display)} -- quick-fire style. "
+                    f"We can always go deeper next time."
                 )
             else:
                 wrap_up = (
-                    f"We're running short on time. I've saved everything we discussed. "
-                    f"Thanks for your time! Feel free to call back any time."
+                    "We're coming up on time. This has been a great conversation -- "
+                    "I've got a solid picture of where you're at and what you're "
+                    "looking for. We can always pick up again if anything changes."
                 )
 
             slog.system(
@@ -679,6 +679,7 @@ async def my_agent(ctx: agents.JobContext) -> None:
             text = transcript.handle_user_input(event)
             if text:
                 state.conversation_turns += 1
+                state.last_user_speech_at = time.monotonic()
                 _turn_start[0] = time.monotonic()
 
         @session.on("agent_speech_started")

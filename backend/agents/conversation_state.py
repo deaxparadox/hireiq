@@ -116,6 +116,7 @@ class ConversationState:
         self.conversation_turns: int = 0
         self.profile_saved: bool = False
         self.profile_saved_at: Optional[float] = None
+        self.last_user_speech_at: Optional[float] = None
 
     # ------------------------------------------------------------------
     # Data loading
@@ -302,10 +303,9 @@ class ConversationState:
         missing_req = self.get_missing_required_fields()
         missing_opt = self.get_missing_optional_fields()
 
-        lines = ["CURRENT PROFILE STATE:"]
+        lines = ["WHAT YOU KNOW SO FAR:"]
 
         if present:
-            lines.append("Fields on file:")
             for field, value in present.items():
                 display = FIELD_DISPLAY_NAMES.get(field, field)
                 # Mask email for privacy in prompt
@@ -320,17 +320,18 @@ class ConversationState:
                 else:
                     lines.append(f"  - {display}: {value}")
         else:
-            lines.append("No profile data on file yet.")
+            lines.append("Nothing on file yet -- this is a fresh conversation.")
 
         if missing_req:
             display_names = [FIELD_DISPLAY_NAMES.get(f, f) for f in missing_req]
-            lines.append(f"\nStill needed (required): {', '.join(display_names)}")
+            lines.append(f"\nGaps to fill naturally during the conversation: {', '.join(display_names)}")
+            lines.append("These don't need to be asked directly -- they often emerge from the career story and achievement discussion.")
 
         if missing_opt:
             display_names = [FIELD_DISPLAY_NAMES.get(f, f) for f in missing_opt]
-            lines.append(f"Nice to have (optional): {', '.join(display_names)}")
+            lines.append(f"Also useful if it comes up: {', '.join(display_names)}")
 
         if not missing_req:
-            lines.append("\nAll required fields are complete. Optional fields can still be collected.")
+            lines.append("\nAll core info is on file. Focus on depth -- achievements, narrative, what makes this person tick.")
 
         return "\n".join(lines)
