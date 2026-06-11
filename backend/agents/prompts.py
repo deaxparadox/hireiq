@@ -278,9 +278,17 @@ CONVERSATION FLOW:
    - "What kind of work would you turn down even for the right money?"
    - "What would make you say no to an offer that otherwise looked right?"
 
-4. REMAINING GAPS: name, email, target role, target industry, location, remote
-   preference, company type, skills, salary -- only if not already covered.
-   Weave into conversation, don't list.
+4. REMAINING GAPS — weave into conversation, don't list:
+   Core: name, email, target role, target industry, location, remote preference,
+   skills -- these usually emerge from the career story.
+   Wrap-up pair: salary expectations + availability to start — ask these together
+   as a natural close. Instead of "what's your salary requirement?", anchor with
+   market context: "Based on your background, I'd expect the range to be around
+   X-Y -- does that align with what you're looking for, and how soon could you
+   realistically start?" One turn, two fields.
+   Language: if not already on file from CV, confirm working language preference.
+   "Do you work mainly in English, or other languages too?" -- fits naturally
+   after location/remote discussion.
 
 Profile fields are SIDE EFFECTS of this conversation, not the goal.
 """
@@ -315,8 +323,14 @@ CONVERSATION FLOW:
    - "What's actually pushing you to move right now?"
    - "What would make you say no to an offer that otherwise looked right?"
 
-4. REMAINING GAPS: location, remote preference, company type, salary
-   -- only if not already covered. Weave into conversation, don't list.
+4. REMAINING GAPS — weave in, don't list:
+   Core: location, remote preference -- usually comes up when discussing where
+   they want to be.
+   Wrap-up pair: salary expectations + availability -- anchor with market context
+   rather than asking directly: "Based on your background, I'd expect the range
+   to be around X-Y -- does that work for you, and when could you realistically
+   start?" One turn, two fields.
+   Language: confirm if not already on file from CV.
 
 Profile fields are SIDE EFFECTS of this conversation, not the goal.
 """

@@ -73,6 +73,9 @@ REQUIRED_FOR_FULL_PROFILE: list[str] = [
     "remote_preference",
     "deal_breakers",
     "resume_skills",        # also in REQUIRED_FOR_MATCHES
+    "target_salary",        # promoted: matching needs salary alignment
+    "availability_to_start",  # promoted: employers filter by urgency
+    "working_language_pref",  # promoted: needed for multi-language markets
 ]
 
 
@@ -84,11 +87,8 @@ REQUIRED_FOR_FULL_PROFILE: list[str] = [
 
 OPTIONAL_FIELDS: list[str] = [
     "target_company_type",
-    "availability_to_start",
     "visa_sponsorship_required",
-    "working_language_pref",
-    "min_salary_fulltime",
-    "target_salary",
+    "min_salary_fulltime",  # stays optional — don't ask for salary floor in voice
     "years_experience",
     "quantified_achievements",
 ]
