@@ -517,6 +517,15 @@ class AkiraAgent(Agent):
             self._slog.system("tool_called", tool="save_profile_fields", result="error", reason=str(e))
             return json.dumps({"status": "error", "message": str(e)})
 
+        # Log CV vs voice conflicts (phase 1: log only, voice wins)
+        conflicts = {}
+        for field, new_val in clean.items():
+            existing = self._state.profile.get(field)
+            if existing and existing != new_val and field not in ("resume_skills", "quantified_achievements"):
+                conflicts[field] = {"was": existing, "now": new_val}
+        if conflicts:
+            self._slog.system("profile_conflict_detected", conflicts=conflicts)
+
         # Save to DB
         try:
             from agents.database import async_upsert_profile

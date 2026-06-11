@@ -296,19 +296,32 @@ async def _run_post_session_tasks(
     if not user_id or not transcript_text:
         return
 
-    # Run assessment and summary concurrently with individual timeouts.
-    # Each gets its own try/except so one failure doesn't block the other.
+    # Run assessment and narrative extraction in parallel — both need the
+    # transcript before GDPR cleanup nulls it. Summary, fact_sheet, and
+    # field_extraction_fallback run sequentially after.
 
-    async def _assessment() -> None:
+    async def _assessment_and_narrative() -> None:
         from agents.background_assessment import run_background_assessment
+        from agents.narrative_extractor import extract_candidate_narrative
         from datetime import datetime, timezone
 
-        success = await run_background_assessment(user_id, transcript_text)
-        slog.system("background_task_completed", task="assessment", success=success)
+        assessment_ok, narrative_ok = await asyncio.gather(
+            run_background_assessment(user_id, transcript_text),
+            extract_candidate_narrative(user_id, transcript_text, session_id),
+            return_exceptions=True,
+        )
+        if isinstance(assessment_ok, Exception):
+            slog.system("background_task_error", task="assessment", error=str(assessment_ok))
+            assessment_ok = False
+        if isinstance(narrative_ok, Exception):
+            slog.system("background_task_error", task="narrative", error=str(narrative_ok))
+            narrative_ok = False
 
-        if success and session_id:
-            # GDPR Art 5(1)(e): transcript served its purpose — null it out.
-            # Keep on failure so assessment can be retried with the transcript.
+        slog.system("background_task_completed", task="assessment", success=bool(assessment_ok))
+        slog.system("background_task_completed", task="narrative", success=bool(narrative_ok))
+
+        # GDPR cleanup only after BOTH tasks complete (both had a chance to read transcript)
+        if assessment_ok and session_id:
             try:
                 from agents.database import _get_supabase_client
                 db = await _get_supabase_client()
@@ -344,13 +357,19 @@ async def _run_post_session_tasks(
             return
         await _extract_fields_from_transcript(user_id, transcript_text, slog)
 
-    # Run all four concurrently -- each with 12s timeout
-    for name, coro in [("assessment", _assessment()), ("summary", _summary()), ("fact_sheet", _fact_sheet()), ("field_extraction_fallback", _field_extraction_fallback())]:
+    # assessment_and_narrative runs first (parallel internally) — GDPR cleanup
+    # fires inside it after both complete. Other tasks follow sequentially.
+    for name, coro in [
+        ("assessment_and_narrative", _assessment_and_narrative()),
+        ("summary", _summary()),
+        ("fact_sheet", _fact_sheet()),
+        ("field_extraction_fallback", _field_extraction_fallback()),
+    ]:
         try:
-            await asyncio.wait_for(coro, timeout=12)
+            await asyncio.wait_for(coro, timeout=30 if name == "assessment_and_narrative" else 12)
         except asyncio.TimeoutError:
-            slog.system("background_task_timeout", task=name, timeout_sec=12)
-        except Exception as e:  # noqa: BLE001 — background task wrapper; surface via slog so the live session keeps going
+            slog.system("background_task_timeout", task=name, timeout_sec=30 if name == "assessment_and_narrative" else 12)
+        except Exception as e:  # noqa: BLE001
             slog.system("background_task_error", task=name, error=str(e))
 
     # NOTE: post_voice_tasks (persona, LMR) intentionally NOT run here.
@@ -653,11 +672,21 @@ async def my_agent(ctx: agents.JobContext) -> None:
         )
 
         # 6. Wire up transcript events
+        _turn_start: list[float] = [0.0]  # mutable container so closure can write
+
         @session.on("user_input_transcribed")
         def _on_user_input(event: Any) -> None:
             text = transcript.handle_user_input(event)
             if text:
                 state.conversation_turns += 1
+                _turn_start[0] = time.monotonic()
+
+        @session.on("agent_speech_started")
+        def _on_agent_speech_started(event: Any) -> None:
+            if _turn_start[0] > 0:
+                latency_ms = round((time.monotonic() - _turn_start[0]) * 1000, 1)
+                slog.system("turn_latency", turn=state.conversation_turns, latency_ms=latency_ms)
+                _turn_start[0] = 0.0
 
         @session.on("conversation_item_added")
         def _on_agent_output(event: Any) -> None:

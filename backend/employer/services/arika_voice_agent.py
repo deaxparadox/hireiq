@@ -324,7 +324,14 @@ async def handle_session_end(state: ArikaConversationState) -> None:
         # 2. Write enriched_jd + intake_branch + status atomically (ISSUE-06)
         await RoleService().update_enriched_jd(state.role_id, enriched_jd)
 
-        # 3. Mark session row as extracted, clear transcript (GDPR Art 5(1)(e))
+        # 3. Extract role narrative before GDPR cleanup (narrative needs the messages)
+        try:
+            from employer.services.role_narrative_extractor import extract_role_narrative
+            await extract_role_narrative(state.role_id, state.messages, state.session_id or "")
+        except Exception as e:
+            logger.warning("arika_role_narrative_failed role=%s: %s", state.role_id, e)
+
+        # 4. Mark session row as extracted, clear transcript (GDPR Art 5(1)(e))
         db, err = await get_shared_supabase_service_role()
         if db and not err:
             await db.table("employer_voice_sessions").update({

@@ -77,6 +77,26 @@ The employer is unsure or hasn't started thinking about the role. Your goal:
 4. Call mark_jd_complete when all required fields are confirmed.""",
 }
 
+EMPLOYER_NARRATIVE_GOALS = """
+NARRATIVE EXTRACTION GOALS:
+
+Before ending the conversation, make sure you understand these 6 things about
+the role. They usually emerge naturally from the intake conversation.
+
+1. SYSTEMS — what tech stack, tools, or platforms will this person work with
+2. SCALE — how big is the scope (team size, user base, revenue, volume)
+3. CONTEXT — what's the operating environment (regulated, startup, enterprise)
+4. STAKEHOLDERS — who will this person work with beyond their direct team
+5. SUCCESS — what does success look like in the first 6-12 months
+6. BUSINESS PROBLEMS — what specific problems is this hire expected to solve
+   (e.g. "rebuild merchant onboarding for EU expansion", "reduce churn in
+   mid-market segment", "migrate from monolith to microservices")
+
+If any are unclear after the core JD fields are confirmed, ask one natural
+follow-up before ending. "What's the main business problem this hire solves?"
+is always a valid closing question.
+"""
+
 
 def build_enriched_org_context(enriched: dict) -> str:
     """Format enriched company data into a context block for Arika's prompt."""
