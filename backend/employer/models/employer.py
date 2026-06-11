@@ -129,6 +129,7 @@ class CandidateBrief(BaseModel):
     communication_quality: Optional[str] = None
     timeline_fit: Optional[str] = None
     urgency: Optional[str] = None
+    narrative_available: bool = False
 
 
 class CandidateSignal(BaseModel):

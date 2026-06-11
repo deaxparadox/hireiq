@@ -17,6 +17,7 @@ evidence. Shown to employer in expandable "See requirement breakdown".
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 from typing import Any, Dict, List, Optional
@@ -88,13 +89,15 @@ def _build_prompt(
     enriched_jd: Dict[str, Any],
     match_result: CandidateMatchResult,
     candidate: Dict[str, Any],
+    candidate_narrative: Optional[Dict[str, Any]] = None,
+    role_narrative: Optional[Dict[str, Any]] = None,
 ) -> str:
     salary = enriched_jd.get("salary_range")
     salary_str = (
         f"{salary.get('min', '?')}–{salary.get('max', '?')} {salary.get('currency', 'USD')}"
         if salary else "not specified"
     )
-    return _BRIEF_PROMPT.format(
+    base = _BRIEF_PROMPT.format(
         role_title=enriched_jd.get("title", ""),
         seniority_level=enriched_jd.get("seniority_level", ""),
         must_haves=", ".join(enriched_jd.get("required_skills") or []) or "none",
@@ -116,6 +119,37 @@ def _build_prompt(
         missing_must_haves=", ".join(match_result.missing_must_haves) or "none",
         match_score=match_result.score,
     )
+
+    # Append narrative blocks when available — enrich why_relevant and strengths
+    narrative_blocks: list[str] = []
+    if candidate_narrative:
+        parts = []
+        if candidate_narrative.get("systems"):
+            parts.append("Systems: " + ", ".join(candidate_narrative["systems"][:6]))
+        if candidate_narrative.get("scale"):
+            parts.append("Scale: " + ", ".join(candidate_narrative["scale"][:4]))
+        if candidate_narrative.get("context"):
+            parts.append("Context: " + candidate_narrative["context"])
+        if candidate_narrative.get("outcomes"):
+            parts.append("Outcomes: " + "; ".join(candidate_narrative["outcomes"][:4]))
+        if candidate_narrative.get("problems_solved"):
+            parts.append("Problems solved: " + "; ".join(candidate_narrative["problems_solved"][:4]))
+        if parts:
+            narrative_blocks.append("CANDIDATE NARRATIVE (from voice interview):\n" + "\n".join(parts))
+
+    if role_narrative:
+        parts = []
+        if role_narrative.get("business_problems"):
+            parts.append("Business problems to solve: " + "; ".join(role_narrative["business_problems"][:3]))
+        if role_narrative.get("success_metrics"):
+            parts.append("Success metrics: " + "; ".join(role_narrative["success_metrics"][:3]))
+        if parts:
+            narrative_blocks.append("ROLE NARRATIVE (from hiring manager intake):\n" + "\n".join(parts))
+
+    if narrative_blocks:
+        base = base + "\n\n" + "\n\n".join(narrative_blocks)
+
+    return base
 
 
 def _parse_brief_response(
@@ -184,11 +218,46 @@ class CandidateBriefService:
     LLM call goes through core/llm.py.
     """
 
+    async def _fetch_narratives(
+        self,
+        user_id: str,
+        role_id: str,
+    ) -> tuple[Optional[Dict[str, Any]], Optional[Dict[str, Any]]]:
+        """Fetch most-recent candidate and role narratives. Returns (None, None) on any failure."""
+        try:
+            from utils.db_auth import db_auth_manager
+            client = db_auth_manager.supabase
+            if not client:
+                return None, None
+
+            cn_result, rn_result = await asyncio.gather(
+                client.table("candidate_narratives")
+                    .select("systems,scale,context,stakeholders,outcomes,problems_solved")
+                    .eq("user_id", user_id)
+                    .order("created_at", desc=True)
+                    .limit(1)
+                    .execute(),
+                client.table("role_narratives")
+                    .select("systems,scale,context,stakeholders,success_metrics,business_problems")
+                    .eq("role_id", role_id)
+                    .order("created_at", desc=True)
+                    .limit(1)
+                    .execute(),
+                return_exceptions=True,
+            )
+
+            cn = (cn_result.data[0] if not isinstance(cn_result, Exception) and cn_result.data else None)
+            rn = (rn_result.data[0] if not isinstance(rn_result, Exception) and rn_result.data else None)
+            return cn, rn
+        except Exception:
+            return None, None
+
     async def generate_brief(
         self,
         enriched_jd: Dict[str, Any],
         match_result: CandidateMatchResult,
         anonymized_candidate: Dict[str, Any],
+        role_id: str = "",
     ) -> CandidateBrief:
         """
         Generate a CandidateBrief for one candidate.
@@ -197,11 +266,21 @@ class CandidateBriefService:
             enriched_jd: EnrichedJD as dict from employer_roles.
             match_result: scoring result from ReverseMatchingService.
             anonymized_candidate: AnonymizedCandidate as dict (no PII).
+            role_id: employer_roles.id — used to fetch role narrative.
 
         Returns:
             CandidateBrief — safe to surface directly to employer UI.
         """
-        prompt = _build_prompt(enriched_jd, match_result, anonymized_candidate)
+        candidate_narrative, role_narrative = await self._fetch_narratives(
+            match_result.user_id, role_id
+        )
+        narrative_available = candidate_narrative is not None or role_narrative is not None
+
+        prompt = _build_prompt(
+            enriched_jd, match_result, anonymized_candidate,
+            candidate_narrative=candidate_narrative,
+            role_narrative=role_narrative,
+        )
 
         try:
             response = await llm_no_think.ainvoke(prompt, called_from="candidate_brief")
@@ -213,19 +292,21 @@ class CandidateBriefService:
             )
             return CandidateBrief(
                 candidate_hash=match_result.candidate_hash,
-                role_id="",
+                role_id=role_id,
                 why_relevant="Brief generation failed — review profile directly.",
                 strengths=[],
                 risks=[],
                 match_score=match_result.score,
             )
 
-        return _parse_brief_response(
+        brief = _parse_brief_response(
             raw,
             candidate_hash=match_result.candidate_hash,
-            role_id="",
+            role_id=role_id,
             match_score=match_result.score,
         )
+        brief.narrative_available = narrative_available
+        return brief
 
     async def generate_briefs_bulk(
         self,
