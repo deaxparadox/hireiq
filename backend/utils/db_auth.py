@@ -489,23 +489,27 @@ class DatabaseAuthManager:
                 # Soft optimistic lock: only apply if row hasn't been updated
                 # since we read it. If 0 rows returned, a concurrent write
                 # landed first — log and let the more recent write win.
+                # .select('user_id') forces PostgREST to return the updated row
+                # (Prefer: return=representation); without it supabase-py 2.x
+                # returns 204 No Content and result.data is always [].
                 update_query = self.supabase.table('user_profiles').update(
                     cleaned_profile_data
-                ).eq('user_id', user_id)
+                ).eq('user_id', user_id).select('user_id')
                 if _existing_updated_at:
                     update_query = update_query.eq('updated_at', _existing_updated_at)
                 result = await update_query.execute()
                 if _existing_updated_at and not result.data:
                     logger.warning(
-                        "profile update skipped — concurrent modification detected for user=%s",
+                        "profile update skipped — concurrent modification detected for user=%s; earlier write wins",
                         (user_id or "")[:8],
                     )
+                    return True
             else:
                 # Insert new profile
                 result = await self.supabase.table('user_profiles').insert(
                     cleaned_profile_data
-                ).execute()
-            
+                ).select('user_id').execute()
+
             if result.data and len(result.data) > 0:
                 logger.info(
                     "Successfully synced expanded profile with %s fields for user=%s",

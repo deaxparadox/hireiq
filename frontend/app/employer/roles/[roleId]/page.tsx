@@ -4,10 +4,14 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, Pencil, XCircle, DollarSign, Target, TrendingUp, FileText, MapPin, Rocket, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Pencil, XCircle, DollarSign, Target, TrendingUp, FileText, MapPin, Rocket, CheckCircle2, X } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { AnimatePresence, motion } from 'framer-motion';
 import { debugError } from '@/lib/debugLog';
 import { TalkToArikaButton } from '@/components/employer/TalkToArikaButton';
 
@@ -85,6 +89,12 @@ export default function RoleDetailPage() {
   const [titleDraft, setTitleDraft] = useState('');
   const [saving, setSaving] = useState(false);
   const [statusUpdating, setStatusUpdating] = useState(false);
+  const [editBriefOpen, setEditBriefOpen] = useState(false);
+  const [briefDraft, setBriefDraft] = useState<Partial<EnrichedJD>>({});
+  const [roleTitleDraft, setRoleTitleDraft] = useState('');
+  const [skillInput, setSkillInput] = useState('');
+  const [prefSkillInput, setPrefSkillInput] = useState('');
+  const [savingBrief, setSavingBrief] = useState(false);
 
   useEffect(() => {
     if (!roleId) return;
@@ -162,6 +172,57 @@ export default function RoleDetailPage() {
     }
   };
 
+  const openEditBrief = () => {
+    if (!role?.enriched_jd) return;
+    setRoleTitleDraft(role.title);
+    setBriefDraft({
+      location: role.enriched_jd.location,
+      seniority_level: role.enriched_jd.seniority_level,
+      employment_type: role.enriched_jd.employment_type,
+      remote_policy: role.enriched_jd.remote_policy,
+      required_skills: [...role.enriched_jd.required_skills],
+      preferred_skills: [...role.enriched_jd.preferred_skills],
+      required_experience_years: role.enriched_jd.required_experience_years,
+    });
+    setSkillInput('');
+    setPrefSkillInput('');
+    setEditBriefOpen(true);
+  };
+
+  const saveBrief = async () => {
+    if (!role) return;
+    setSavingBrief(true);
+    try {
+      const updated = await apiClient<EmployerRole>(`/api/employer/roles/${roleId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          ...(roleTitleDraft.trim() && roleTitleDraft.trim() !== role?.title ? { title: roleTitleDraft.trim() } : {}),
+          enriched_jd_updates: briefDraft,
+        }),
+      });
+      setRole(updated);
+      setEditBriefOpen(false);
+    } catch (e) {
+      debugError('brief save', e);
+    } finally {
+      setSavingBrief(false);
+    }
+  };
+
+  const addSkill = (list: 'required' | 'preferred') => {
+    const val = list === 'required' ? skillInput.trim() : prefSkillInput.trim();
+    if (!val) return;
+    const key = list === 'required' ? 'required_skills' : 'preferred_skills';
+    const current = (briefDraft[key] as string[]) ?? [];
+    if (!current.includes(val)) setBriefDraft((p) => ({ ...p, [key]: [...current, val] }));
+    list === 'required' ? setSkillInput('') : setPrefSkillInput('');
+  };
+
+  const removeSkill = (list: 'required' | 'preferred', skill: string) => {
+    const key = list === 'required' ? 'required_skills' : 'preferred_skills';
+    setBriefDraft((p) => ({ ...p, [key]: ((p[key] as string[]) ?? []).filter((s) => s !== skill) }));
+  };
+
   if (loading) {
     return (
       <div className="flex flex-1 items-center justify-center">
@@ -226,9 +287,17 @@ export default function RoleDetailPage() {
           )}
         </div>
 
-        <span className={`inline-flex items-center text-xs font-medium px-2.5 py-1 rounded-full shrink-0 ${statusCfg.badgeClass}`}>
-          {statusCfg.label}
-        </span>
+        <div className="flex items-center gap-2 shrink-0">
+          {jd && (
+            <Button variant="outline" size="sm" onClick={openEditBrief} className="gap-1.5 text-xs h-8">
+              <Pencil size={12} />
+              Edit brief
+            </Button>
+          )}
+          <span className={`inline-flex items-center text-xs font-medium px-2.5 py-1 rounded-full ${statusCfg.badgeClass}`}>
+            {statusCfg.label}
+          </span>
+        </div>
       </div>
 
       {/* Pre-intake state */}
@@ -399,6 +468,155 @@ export default function RoleDetailPage() {
 
         </div>
       )}
+
+      {/* Edit brief modal */}
+      <AnimatePresence>
+        {editBriefOpen && (
+          <>
+            {/* Backdrop */}
+            <motion.div
+              className="fixed inset-0 z-50 bg-black/60"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setEditBriefOpen(false)}
+            />
+            {/* Panel */}
+            <motion.div
+              className="fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg bg-background border border-border rounded-xl p-6 shadow-xl max-h-[90vh] overflow-y-auto"
+              initial={{ opacity: 0, y: -28 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -28 }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-lg font-semibold text-foreground">Edit role brief</h2>
+                <button onClick={() => setEditBriefOpen(false)} className="text-muted-foreground hover:text-foreground transition-colors">
+                  <X size={18} />
+                </button>
+              </div>
+
+          <div className="flex flex-col gap-4">
+            {/* Role title */}
+            <div className="flex flex-col gap-1.5">
+              <Label className="text-xs">Role title</Label>
+              <Input
+                value={roleTitleDraft}
+                onChange={(e) => setRoleTitleDraft(e.target.value)}
+                placeholder="e.g. Senior Backend Engineer"
+              />
+            </div>
+
+            {/* Location */}
+            <div className="flex flex-col gap-1.5">
+              <Label className="text-xs">Location</Label>
+              <Input
+                value={briefDraft.location ?? ''}
+                onChange={(e) => setBriefDraft((p) => ({ ...p, location: e.target.value }))}
+                placeholder="e.g. Amsterdam, Netherlands"
+              />
+            </div>
+
+            {/* Seniority + Employment type */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1.5">
+                <Label className="text-xs">Seniority</Label>
+                <Select value={briefDraft.seniority_level} onValueChange={(v) => setBriefDraft((p) => ({ ...p, seniority_level: v }))}>
+                  <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {['junior','mid','senior','lead','head'].map(v => <SelectItem key={v} value={v} className="capitalize">{v}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label className="text-xs">Employment type</Label>
+                <Select value={briefDraft.employment_type} onValueChange={(v) => setBriefDraft((p) => ({ ...p, employment_type: v }))}>
+                  <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="full_time">Full time</SelectItem>
+                    <SelectItem value="part_time">Part time</SelectItem>
+                    <SelectItem value="contract">Contract</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {/* Remote policy + Experience */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1.5">
+                <Label className="text-xs">Remote policy</Label>
+                <Select value={briefDraft.remote_policy} onValueChange={(v) => setBriefDraft((p) => ({ ...p, remote_policy: v }))}>
+                  <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="onsite">Onsite</SelectItem>
+                    <SelectItem value="hybrid">Hybrid</SelectItem>
+                    <SelectItem value="remote">Remote</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <Label className="text-xs">Min. years experience</Label>
+                <Input
+                  type="number"
+                  min={0} max={30}
+                  value={briefDraft.required_experience_years ?? 0}
+                  onChange={(e) => setBriefDraft((p) => ({ ...p, required_experience_years: parseInt(e.target.value) || 0 }))}
+                  className="h-9 text-sm rounded-md"
+                />
+              </div>
+            </div>
+
+            {/* Required skills */}
+            <div className="flex flex-col gap-1.5">
+              <Label className="text-xs">Required skills</Label>
+              <div className="flex flex-wrap gap-1.5 mb-1">
+                {(briefDraft.required_skills ?? []).map((s) => (
+                  <span key={s} className="inline-flex items-center gap-1 text-xs bg-muted px-2 py-0.5 rounded-full">
+                    {s}
+                    <button onClick={() => removeSkill('required', s)} className="hover:text-destructive"><X size={11} /></button>
+                  </span>
+                ))}
+              </div>
+              <Input
+                value={skillInput}
+                onChange={(e) => setSkillInput(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addSkill('required'); } }}
+                placeholder="Type a skill and press Enter"
+                className="h-8 text-sm rounded-md"
+              />
+            </div>
+
+            {/* Preferred skills */}
+            <div className="flex flex-col gap-1.5">
+              <Label className="text-xs">Nice-to-have skills</Label>
+              <div className="flex flex-wrap gap-1.5 mb-1">
+                {(briefDraft.preferred_skills ?? []).map((s) => (
+                  <span key={s} className="inline-flex items-center gap-1 text-xs bg-muted/50 border border-border px-2 py-0.5 rounded-full">
+                    {s}
+                    <button onClick={() => removeSkill('preferred', s)} className="hover:text-destructive"><X size={11} /></button>
+                  </span>
+                ))}
+              </div>
+              <Input
+                value={prefSkillInput}
+                onChange={(e) => setPrefSkillInput(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addSkill('preferred'); } }}
+                placeholder="Type a skill and press Enter"
+                className="h-8 text-sm rounded-md"
+              />
+            </div>
+
+            {/* Actions */}
+            <div className="flex justify-end gap-2 pt-2 border-t border-border">
+              <Button variant="outline" onClick={() => setEditBriefOpen(false)} disabled={savingBrief}>Cancel</Button>
+              <Button onClick={saveBrief} disabled={savingBrief}>{savingBrief ? 'Saving…' : 'Save changes'}</Button>
+            </div>
+          </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

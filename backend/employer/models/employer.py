@@ -87,6 +87,7 @@ class RolePatchRequest(BaseModel):
     title: Optional[str] = None
     status: Optional[Literal['draft', 'pending_review', 'active', 'paused', 'filled', 'closed']] = None
     raw_jd: Optional[str] = None
+    enriched_jd_updates: Optional[Dict[str, Any]] = None  # partial enriched_jd overrides for manual edit
 
 
 # ── E-MVP-2 models ────────────────────────────────────────────────────────────

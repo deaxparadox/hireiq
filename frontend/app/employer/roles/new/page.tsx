@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft, ChevronDown, ChevronUp, FileText } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronUp, FileText, Sparkles, LayoutTemplate } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,6 +35,9 @@ export default function NewRolePage() {
   const [error, setError] = useState<string | null>(null);
   const [briefOpen, setBriefOpen] = useState(false);
   const [brief, setBrief] = useState<HiringBrief>({});
+  const [jdOpen, setJdOpen] = useState(false);
+  const [rawJd, setRawJd] = useState('');
+  const [extracting, setExtracting] = useState(false);
 
   const briefFilled = Object.values(brief).some((v) => v && v.trim());
 
@@ -62,6 +65,56 @@ export default function NewRolePage() {
       setError('Could not create role. Please try again.');
     } finally {
       setCreating(false);
+    }
+  };
+
+  const handleCreateFromJD = async () => {
+    if (!rawJd.trim()) { setError('Please paste your job description.'); return; }
+    setError(null);
+    setCreating(true);
+    try {
+      const role = await apiClient<EmployerRole>('/api/employer/roles/from-jd', {
+        method: 'POST',
+        body: JSON.stringify({ title: title.trim(), raw_jd: rawJd.trim() }),
+      });
+      if (briefFilled) {
+        await apiClient(`/api/employer/roles/${role.id}/brief`, {
+          method: 'PATCH',
+          body: JSON.stringify(brief),
+        }).catch((e) => debugError('brief save failed', e));
+      }
+      router.push(`/employer/roles/${role.id}`);
+    } catch (e) {
+      debugError('create from JD failed', e);
+      setError('Could not create role. Please try again.');
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const handleExtractAndActivate = async () => {
+    if (!rawJd.trim()) { setError('Please paste your job description.'); return; }
+    setError(null);
+    setExtracting(true);
+    try {
+      const role = await apiClient<EmployerRole>('/api/employer/roles/from-jd', {
+        method: 'POST',
+        body: JSON.stringify({ title: title.trim(), raw_jd: rawJd.trim() }),
+      });
+      if (briefFilled) {
+        await apiClient(`/api/employer/roles/${role.id}/brief`, {
+          method: 'PATCH',
+          body: JSON.stringify(brief),
+        }).catch((e) => debugError('brief save failed', e));
+      }
+      // Auto-extract enriched_jd from the raw JD text
+      await apiClient(`/api/employer/roles/${role.id}/extract-jd`, { method: 'POST' });
+      router.push(`/employer/roles/${role.id}`);
+    } catch (e) {
+      debugError('extract and activate failed', e);
+      setError('Could not extract role details. Please try again.');
+    } finally {
+      setExtracting(false);
     }
   };
 
@@ -201,15 +254,65 @@ export default function NewRolePage() {
           )}
         </div>
 
-        {/* Start with Arika */}
+        {/* Path A — I have a JD */}
+        <div className="border border-border rounded-xl overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setJdOpen((v) => !v)}
+            className="w-full flex items-center gap-3 px-5 py-4 text-left hover:bg-muted/20 transition-colors"
+          >
+            <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-muted shrink-0">
+              <FileText size={18} className="text-muted-foreground" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-foreground">I have a JD</p>
+              <p className="text-xs text-muted-foreground mt-0.5">Paste an existing job description — Arika will fill the gaps</p>
+            </div>
+            {jdOpen ? <ChevronUp size={16} className="text-muted-foreground shrink-0" /> : <ChevronDown size={16} className="text-muted-foreground shrink-0" />}
+          </button>
+
+          {jdOpen && (
+            <div className="px-5 pb-5 pt-1 flex flex-col gap-3 border-t border-border bg-muted/5">
+              <Textarea
+                placeholder="Paste your job description here…"
+                className="text-sm resize-none min-h-[160px]"
+                value={rawJd}
+                onChange={(e) => setRawJd(e.target.value)}
+                disabled={creating}
+              />
+              <div className="flex items-center gap-3 flex-wrap">
+                <Button
+                  onClick={handleExtractAndActivate}
+                  disabled={extracting || creating || !rawJd.trim()}
+                  className="gap-1.5"
+                >
+                  <Sparkles size={14} />
+                  {extracting ? 'Extracting… (~10s)' : 'Extract & activate'}
+                </Button>
+                <button
+                  onClick={handleCreateFromJD}
+                  disabled={creating || extracting || !rawJd.trim()}
+                  className="text-sm text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
+                >
+                  {creating ? 'Creating…' : "Just create, I'll talk to Arika →"}
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Extract & activate uses AI to fill the role brief automatically (~10s). No voice session needed.
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Path B — Help me figure it out (Arika) */}
         <div className="bg-primary/5 border border-primary/20 rounded-2xl p-7 flex flex-col items-center gap-5 text-center">
           <div className="h-20 w-20 rounded-full overflow-hidden border-2 border-primary/20 ring-4 ring-primary/10 shadow-md shrink-0">
             <Image src="/akira.png" alt="Arika" width={80} height={80} className="object-cover" />
           </div>
           <div className="flex flex-col gap-1">
-            <p className="text-base font-semibold text-foreground">Start with Arika ✦</p>
+            <p className="text-base font-semibold text-foreground">Help me figure it out ✦</p>
             <p className="text-sm text-muted-foreground max-w-xs">
-              Our AI hiring partner will guide you through a few questions to build a high-quality role brief.
+              Talk to Arika — she'll guide you through a few questions to build a high-quality role brief.
             </p>
           </div>
           <Button
@@ -228,18 +331,18 @@ export default function NewRolePage() {
           <div className="flex-1 h-px bg-border" />
         </div>
 
-        {/* Manual start */}
+        {/* Path C — Use a template */}
         <button
           onClick={() => handleCreate(false)}
           disabled={creating || !title.trim()}
           className="flex items-center gap-3 p-4 rounded-xl border border-border bg-card hover:border-primary/40 transition-colors text-left disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-muted shrink-0">
-            <FileText size={18} className="text-muted-foreground" />
+            <LayoutTemplate size={18} className="text-muted-foreground" />
           </div>
           <div>
-            <p className="text-sm font-medium text-foreground">Start from a template</p>
-            <p className="text-xs text-muted-foreground mt-0.5">Create the role manually and fill in requirements yourself.</p>
+            <p className="text-sm font-medium text-foreground">Use a template</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Start from a pre-built role — customise to your needs.</p>
           </div>
         </button>
       </div>

@@ -261,6 +261,7 @@ class CandidateProfile(BaseModel):
     resume_full_name: Optional[str] = Field(None, max_length=100)
     resume_email: Optional[str] = Field(None, max_length=255)
     working_language_pref: Optional[str] = Field(None, max_length=500)
+    years_experience: Optional[int] = Field(None, ge=0, le=50, description="Years of professional experience (0-50)")
 
     @validator("resume_email")
     def validate_resume_email(cls, v):
@@ -268,7 +269,7 @@ class CandidateProfile(BaseModel):
             return v
         s = str(v).strip()
         if "@" not in s or len(s) > 255:
-            raise ValueError("Invalid email")
+            return None  # coerce bad DB values to None rather than crashing the read path
         return s
 
     @validator("resume_work_experience", "resume_education")
@@ -319,7 +320,7 @@ class SearchBrief(BaseModel):
             return v
         allowed = ("remote", "hybrid", "onsite", "flexible")
         if str(v).strip().lower() not in allowed:
-            raise ValueError(f"Must be one of: {allowed}")
+            return None  # coerce stale/non-conforming DB values to None
         return str(v).strip().lower()
 
     @validator("visa_sponsorship_required")
@@ -327,7 +328,7 @@ class SearchBrief(BaseModel):
         if v is None or not str(v).strip():
             return v
         if str(v).strip().lower() not in ("yes", "no"):
-            raise ValueError("Must be 'yes' or 'no'")
+            return None  # coerce stale/non-conforming DB values to None
         return str(v).strip().lower()
 
     @validator("availability_to_start")
@@ -336,7 +337,7 @@ class SearchBrief(BaseModel):
             return v
         allowed = ("immediately", "2_weeks", "1_month", "2_months", "3_months")
         if str(v).strip().lower() not in allowed:
-            raise ValueError(f"Must be one of: {allowed}")
+            return None  # coerce stale/non-conforming DB values to None
         return str(v).strip().lower()
 
     @validator("deal_breakers")
@@ -378,7 +379,7 @@ class PrivateFactSheet(BaseModel):
 CANDIDATE_PROFILE_KEYS = frozenset({
     "professional_summary", "current_role", "resume_work_experience", "resume_education",
     "resume_skills", "quantified_achievements", "resume_full_name", "resume_email",
-    "working_language_pref",
+    "working_language_pref", "years_experience",
 })
 
 SEARCH_BRIEF_KEYS = frozenset({

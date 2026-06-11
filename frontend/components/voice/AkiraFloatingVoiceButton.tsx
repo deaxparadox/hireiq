@@ -51,13 +51,21 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
   }, [postVoiceStatus]);
 
   // Hide on Landing (/), About (/about), Auth pages, Explore pages (/app and /app/chat), Profile page, and Onboarding
-  const isExcludedPage = 
-    pathname === "/" || 
-    pathname === "/about" || 
+  const isExcludedPage =
+    pathname === "/" ||
+    pathname === "/about" ||
     (pathname?.startsWith("/auth") ?? false) ||
-    pathname === "/app" || 
-    pathname === "/app/chat" || 
+    pathname === "/app" ||
+    pathname === "/app/chat" ||
     pathname === "/app/onboarding";
+
+  // Disconnect LiveKit when navigating to an excluded page — keeps the
+  // browser mic indicator from persisting on the landing page.
+  useEffect(() => {
+    if (isExcludedPage && isConnected) {
+      disconnect().catch(() => {});
+    }
+  }, [isExcludedPage, isConnected, disconnect]);
 
   // Only show for logged in users on non-excluded pages
   if (!user || isExcludedPage) {

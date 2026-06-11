@@ -2,15 +2,14 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ShieldCheck, AlertCircle, ArrowRight, CheckCircle2, Circle } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { ShieldCheck, AlertCircle, CheckCircle2, Plus, Users } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 import { useAuth } from '@/hooks/useAuth';
 import { debugError } from '@/lib/debugLog';
-
-interface EmployerRole {
-  id: string;
-  status: 'draft' | 'pending_review' | 'active' | 'paused' | 'filled' | 'closed';
-}
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import RoleCard, { type EmployerRole } from '@/components/employer/RoleCard';
 
 interface EnrichedCompany {
   size_band?: string;
@@ -24,12 +23,7 @@ interface EmployerOrg {
   id: string;
   name: string;
   verification_status: string;
-  verified_at?: string | null;
   enriched_company?: EnrichedCompany | null;
-}
-
-interface TeamMember {
-  id: string;
 }
 
 interface RoleStats {
@@ -53,13 +47,13 @@ function getFirstName(email: string | undefined): string {
   return raw.charAt(0).toUpperCase() + raw.slice(1);
 }
 
-function computeRoleStats(roles: EmployerRole[]): RoleStats {
+function computeStats(roles: EmployerRole[]): RoleStats {
   return {
-    draft: roles.filter((r) => r.status === 'draft').length,
-    live: roles.filter((r) => r.status === 'active' || r.status === 'paused').length,
-    inReview: roles.filter((r) => r.status === 'pending_review').length,
-    hires: roles.filter((r) => r.status === 'filled').length,
-    total: roles.length,
+    draft:    roles.filter((r) => r.status === 'draft').length,
+    live:     roles.filter((r) => r.status === 'active').length,
+    inReview: roles.filter((r) => (r.status as string) === 'pending_review').length,
+    hires:    roles.filter((r) => r.status === 'filled').length,
+    total:    roles.length,
   };
 }
 
@@ -72,40 +66,25 @@ function StatPill({ label, value }: { label: string; value: number }) {
   );
 }
 
-function ChecklistRow({ done, label }: { done: boolean; label: string }) {
-  return (
-    <li className="flex items-center gap-3 py-2.5 border-b border-border last:border-0">
-      {done ? (
-        <CheckCircle2 size={18} className="text-green-500 shrink-0" />
-      ) : (
-        <Circle size={18} className="text-border shrink-0" />
-      )}
-      <span className={`text-sm ${done ? 'text-muted-foreground line-through' : 'text-foreground'}`}>
-        {label}
-      </span>
-      {!done && <ArrowRight size={14} className="ml-auto text-muted-foreground shrink-0" />}
-    </li>
-  );
-}
-
 export default function EmployerDashboard() {
   const { user } = useAuth();
+  const router = useRouter();
   const [roles, setRoles] = useState<EmployerRole[]>([]);
   const [org, setOrg] = useState<EmployerOrg | null>(null);
-  const [teamCount, setTeamCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [roleTitle, setRoleTitle] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
 
   useEffect(() => {
     async function load() {
       try {
-        const [rolesData, orgData, teamData] = await Promise.all([
+        const [rolesData, orgData] = await Promise.all([
           apiClient<EmployerRole[]>('/api/employer/roles'),
           apiClient<EmployerOrg>('/api/employer/org/profile'),
-          apiClient<TeamMember[]>('/api/employer/team').catch(() => []),
         ]);
         setRoles(Array.isArray(rolesData) ? rolesData : []);
         setOrg(orgData as EmployerOrg);
-        setTeamCount(Array.isArray(teamData) ? (teamData as TeamMember[]).length : 0);
       } catch (e) {
         debugError('Dashboard load failed:', e);
       } finally {
@@ -115,19 +94,34 @@ export default function EmployerDashboard() {
     load();
   }, []);
 
-  const stats = computeRoleStats(roles);
+  const handleCreateRole = async () => {
+    if (!roleTitle.trim()) { setCreateError('Enter a role title.'); return; }
+    setCreateError(null);
+    setCreating(true);
+    try {
+      const role = await apiClient<{ id: string }>('/api/employer/roles', {
+        method: 'POST',
+        body: JSON.stringify({ title: roleTitle.trim() }),
+      });
+      router.push(`/employer/roles/${role.id}`);
+    } catch (e) {
+      debugError('Create role failed:', e);
+      setCreateError('Could not create role. Please try again.');
+    } finally {
+      setCreating(false);
+    }
+  };
+
   const isVerified = org?.verification_status === 'verified';
   const firstName = getFirstName(user?.email);
+  const stats = computeStats(roles);
+  const isFirstTime = !loading && roles.length === 0;
 
-  const checklist = [
-    { label: 'Create your employer account', done: true },
-    { label: 'Invite teammates', done: teamCount > 1 },
-    { label: 'Create your first role', done: stats.total > 0 },
-    { label: 'Review privacy settings', done: false },
-    { label: 'Add billing information', done: false },
-  ];
-  const completedCount = checklist.filter((c) => c.done).length;
-  const progressPct = Math.round((completedCount / checklist.length) * 100);
+  // Sort roles: active first, then draft, then others
+  const sortedRoles = [...roles].sort((a, b) => {
+    const order: Record<string, number> = { active: 0, draft: 1, pending_review: 2, filled: 3, closed: 4 };
+    return (order[a.status] ?? 5) - (order[b.status] ?? 5);
+  });
 
   if (loading) {
     return (
@@ -140,7 +134,7 @@ export default function EmployerDashboard() {
   return (
     <div className="flex flex-col gap-5 p-6 w-full h-full overflow-y-auto">
 
-      {/* Greeting + org */}
+      {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-foreground">
@@ -150,6 +144,14 @@ export default function EmployerDashboard() {
             <p className="text-sm text-muted-foreground mt-0.5">{org.name}</p>
           )}
         </div>
+        {!isFirstTime && (
+          <Link href="/employer/roles/new">
+            <Button size="sm" className="gap-1.5 shrink-0">
+              <Plus size={14} />
+              New role
+            </Button>
+          </Link>
+        )}
       </div>
 
       {/* Verification banner */}
@@ -158,9 +160,7 @@ export default function EmployerDashboard() {
           <ShieldCheck size={16} className="text-green-600 shrink-0" />
           <div>
             <span className="text-sm font-semibold text-green-800">Verified organization</span>
-            <p className="text-xs text-green-700 mt-0.5">
-              Your organization is verified. Candidate introductions are unlocked.
-            </p>
+            <p className="text-xs text-green-700 mt-0.5">Candidate introductions are unlocked.</p>
           </div>
         </div>
       ) : (
@@ -169,7 +169,8 @@ export default function EmployerDashboard() {
           <div>
             <span className="text-sm font-semibold text-amber-800">Verification pending</span>
             <p className="text-xs text-amber-700 mt-0.5">
-              Candidate introductions are unlocked once your account is verified. Contact us to complete verification.
+              Candidate introductions unlock once verified.{' '}
+              <a href="mailto:founders@trajectry.com" className="underline">Contact us</a> to complete.
             </p>
           </div>
         </div>
@@ -190,71 +191,88 @@ export default function EmployerDashboard() {
               ].filter(Boolean).join(' · ')}
             </p>
             <p className="text-xs text-muted-foreground/70 mt-0.5">
-              Arika will use this context during role intake sessions.
+              Arika will use this during role intake sessions.
             </p>
           </div>
         </div>
       )}
 
-      {/* Active roles breakdown */}
-      <div className="bg-card border border-border rounded-xl overflow-hidden">
-        <div className="flex items-center justify-between px-5 pt-4 pb-2">
-          <h2 className="text-sm font-semibold text-foreground">Active roles</h2>
-          <Link href="/employer/roles" className="text-xs text-primary hover:underline font-medium">
-            View all
+      {/* ── FIRST-TIME VIEW (S1-01) ── */}
+      {isFirstTime ? (
+        <div className="flex flex-col gap-4 py-4">
+          <div>
+            <h2 className="text-lg font-semibold text-foreground">Who are you looking to hire?</h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              Enter a job title to get started. Arika will help you define the role.
+            </p>
+          </div>
+          <div className="flex gap-3">
+            <Input
+              value={roleTitle}
+              onChange={(e) => setRoleTitle(e.target.value)}
+              placeholder="e.g. Senior Backend Engineer"
+              className="flex-1"
+              onKeyDown={(e) => { if (e.key === 'Enter') handleCreateRole(); }}
+              autoFocus
+              disabled={creating}
+            />
+            <Button onClick={handleCreateRole} disabled={creating || !roleTitle.trim()}>
+              {creating ? 'Creating…' : 'Start with Arika'}
+            </Button>
+          </div>
+          {createError && <p className="text-sm text-destructive">{createError}</p>}
+          <Link
+            href="/employer/roles/new"
+            className="text-sm text-muted-foreground hover:text-foreground transition-colors self-start"
+          >
+            Or browse templates →
           </Link>
         </div>
-        <div className="flex divide-x divide-border border-t border-border">
-          <StatPill label="Draft" value={stats.draft} />
-          <StatPill label="Live" value={stats.live} />
-          <StatPill label="In review" value={stats.inReview} />
-          <StatPill label="Hires" value={stats.hires} />
-        </div>
-      </div>
+      ) : (
+        /* ── RETURNING USER VIEW (S1-02) ── */
+        <>
+          {/* Stats strip */}
+          <div className="bg-card border border-border rounded-xl overflow-hidden">
+            <div className="flex items-center justify-between px-5 pt-4 pb-2">
+              <h2 className="text-sm font-semibold text-foreground">Active roles</h2>
+              <Link href="/employer/roles" className="text-xs text-primary hover:underline font-medium">
+                View all
+              </Link>
+            </div>
+            <div className="flex divide-x divide-border border-t border-border">
+              <StatPill label="Draft"     value={stats.draft} />
+              <StatPill label="Live"      value={stats.live} />
+              <StatPill label="In review" value={stats.inReview} />
+              <StatPill label="Hires"     value={stats.hires} />
+            </div>
+          </div>
 
-      {/* Onboarding checklist */}
-      <div className="bg-card border border-border rounded-xl p-5">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-semibold text-foreground">Onboarding checklist</h2>
-          <span className="text-xs text-muted-foreground font-medium">
-            {completedCount}/{checklist.length} completed
-          </span>
-        </div>
+          {/* Role cards */}
+          <div className="flex flex-col gap-3">
+            {sortedRoles.slice(0, 5).map((role) => (
+              <RoleCard key={role.id} role={role} />
+            ))}
+            {roles.length > 5 && (
+              <Link
+                href="/employer/roles"
+                className="text-sm text-primary hover:underline text-center py-1"
+              >
+                View all {roles.length} roles →
+              </Link>
+            )}
+          </div>
 
-        {/* Progress bar */}
-        <div className="w-full h-1.5 bg-border rounded-full mb-4 overflow-hidden">
-          <div
-            className="h-full bg-primary rounded-full transition-all duration-500"
-            style={{ width: `${progressPct}%` }}
-          />
-        </div>
-
-        <ul className="flex flex-col">
-          {checklist.map((item) => (
-            <ChecklistRow key={item.label} done={item.done} label={item.label} />
-          ))}
-        </ul>
-      </div>
-
-      {/* Continue hiring CTA */}
-      <div className="bg-primary rounded-xl p-5 flex items-center justify-between gap-4">
-        <div>
-          <h2 className="text-sm font-semibold text-primary-foreground">Continue hiring</h2>
-          <p className="text-xs text-primary-foreground/70 mt-0.5">
-            {stats.total > 0
-              ? 'Pick up where you left off or create a new role.'
-              : 'Create your first role to start hiring.'}
-          </p>
-        </div>
-        <Link
-          href="/employer/roles"
-          className="flex items-center gap-2 px-4 py-2 bg-white text-primary text-sm font-semibold rounded-lg hover:bg-white/90 transition-colors shrink-0"
-        >
-          Go to roles
-          <ArrowRight size={14} />
-        </Link>
-      </div>
-
+          {/* No active roles nudge */}
+          {stats.live === 0 && stats.draft > 0 && (
+            <div className="flex items-center gap-3 px-4 py-3 bg-muted/50 border border-border rounded-lg">
+              <Users size={16} className="text-muted-foreground shrink-0" />
+              <p className="text-sm text-muted-foreground">
+                You have {stats.draft} draft role{stats.draft !== 1 ? 's' : ''} — complete the Arika intake to activate them.
+              </p>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }
