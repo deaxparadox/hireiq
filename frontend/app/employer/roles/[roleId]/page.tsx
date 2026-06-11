@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, Pencil, XCircle, DollarSign, Target, TrendingUp, FileText, MapPin, Rocket, CheckCircle2, X } from 'lucide-react';
+import { ArrowLeft, Pencil, XCircle, DollarSign, Target, TrendingUp, FileText, MapPin, Rocket, CheckCircle2, X, Users, Star, ArrowRight } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -95,6 +95,8 @@ export default function RoleDetailPage() {
   const [skillInput, setSkillInput] = useState('');
   const [prefSkillInput, setPrefSkillInput] = useState('');
   const [savingBrief, setSavingBrief] = useState(false);
+  const [poolPreview, setPoolPreview] = useState<{ total_matches: number; strong_matches: number; average_experience_years: number; top_skills: string[] } | null>(null);
+  const [poolPreviewLoading, setPoolPreviewLoading] = useState(false);
 
   useEffect(() => {
     if (!roleId) return;
@@ -103,6 +105,18 @@ export default function RoleDetailPage() {
       .catch((e) => { debugError('role fetch', e); router.replace('/employer/roles'); })
       .finally(() => setLoading(false));
   }, [roleId, router]);
+
+  // Fetch pool preview when JD exists; re-fetch after edit brief save (S2-01/S2-03)
+  useEffect(() => {
+    if (!role?.enriched_jd || !roleId) return;
+    setPoolPreviewLoading(true);
+    apiClient<{ total_matches: number; strong_matches: number; average_experience_years: number; top_skills: string[] }>(
+      `/api/employer/roles/${roleId}/pool-preview`
+    )
+      .then(setPoolPreview)
+      .catch(() => setPoolPreview(null))
+      .finally(() => setPoolPreviewLoading(false));
+  }, [roleId, role?.enriched_jd]);
 
   const saveTitle = async () => {
     if (!role || !titleDraft.trim() || titleDraft === role.title) {
@@ -202,6 +216,16 @@ export default function RoleDetailPage() {
       });
       setRole(updated);
       setEditBriefOpen(false);
+      // Re-fetch pool preview after JD changes (S2-03 real-time calibration)
+      if (updated.enriched_jd && roleId) {
+        setTimeout(() => {
+          apiClient<{ total_matches: number; strong_matches: number; average_experience_years: number; top_skills: string[] }>(
+            `/api/employer/roles/${roleId}/pool-preview`
+          )
+            .then(setPoolPreview)
+            .catch(() => {});
+        }, 500);
+      }
     } catch (e) {
       debugError('brief save', e);
     } finally {
@@ -299,6 +323,53 @@ export default function RoleDetailPage() {
           </span>
         </div>
       </div>
+
+      {/* Pool preview (S2-02) — shown when enriched_jd exists */}
+      {jd && (
+        <div className="bg-card border border-border rounded-xl p-5">
+          {poolPreviewLoading ? (
+            <div className="space-y-2 animate-pulse">
+              <div className="h-4 w-1/3 rounded bg-muted" />
+              <div className="h-6 w-1/2 rounded bg-muted" />
+              <div className="h-4 w-2/3 rounded bg-muted" />
+            </div>
+          ) : poolPreview ? (
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center gap-4">
+                  <div>
+                    <p className="text-2xl font-bold text-foreground">{poolPreview.total_matches}</p>
+                    <p className="text-xs text-muted-foreground">candidates match</p>
+                  </div>
+                  <div>
+                    <p className="text-2xl font-bold text-primary">{poolPreview.strong_matches}</p>
+                    <p className="text-xs text-muted-foreground">strong matches (85%+)</p>
+                  </div>
+                  {poolPreview.average_experience_years > 0 && (
+                    <div>
+                      <p className="text-2xl font-bold text-foreground">{poolPreview.average_experience_years}</p>
+                      <p className="text-xs text-muted-foreground">avg years exp</p>
+                    </div>
+                  )}
+                </div>
+                {poolPreview.top_skills.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {poolPreview.top_skills.map((s) => (
+                      <Badge key={s} variant="secondary" className="text-xs">{s}</Badge>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <Link
+                href={`/employer/candidates?role=${roleId}`}
+                className="flex items-center gap-1 text-sm text-primary hover:underline shrink-0"
+              >
+                See top candidates <ArrowRight size={14} />
+              </Link>
+            </div>
+          ) : null}
+        </div>
+      )}
 
       {/* Pre-intake state */}
       {!jd && (

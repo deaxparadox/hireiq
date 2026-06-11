@@ -446,6 +446,122 @@ class ReverseMatchingService:
         results.sort(key=lambda r: r.score, reverse=True)
         return results[:limit]
 
+    async def get_title_preview(self, title: str) -> Dict[str, Any]:
+        """
+        Fast approximate count from job title alone — no JD needed, < 1 second.
+        Counts opted-in candidates whose target_role or resume_skills contains
+        words from the title (simple text overlap, no scoring).
+        """
+        if not title or not title.strip():
+            return {"approximate_matches": 0, "confidence": "rough"}
+
+        title_lower = title.strip().lower()
+        title_words = {w for w in title_lower.split() if len(w) > 2}
+
+        try:
+            result = await (
+                self._db.table("user_profiles")
+                .select("user_id, target_role, resume_skills")
+                .neq("employer_discovery_opt_out", True)
+                .not_.is_("target_role", "null")
+                .limit(1000)
+                .execute()
+            )
+            candidates = result.data or []
+        except Exception:
+            return {"approximate_matches": 0, "confidence": "rough"}
+
+        count = 0
+        for profile in candidates:
+            target = (profile.get("target_role") or "").lower()
+            skills = " ".join(profile.get("resume_skills") or []).lower()
+            text = f"{target} {skills}"
+            if any(w in text for w in title_words):
+                count += 1
+
+        return {"approximate_matches": count, "confidence": "rough"}
+
+    async def get_pool_preview(
+        self, role_id: str, enriched_jd: Dict[str, Any]
+    ) -> Dict[str, Any]:
+        """
+        Aggregate match stats once enriched_jd exists. Reuses scoring logic
+        but returns counts/distributions instead of full candidate profiles.
+        Response < 3 seconds.
+        """
+        from datetime import datetime, timezone, timedelta
+
+        org_result = await (
+            self._db.table("employer_roles")
+            .select("org_id")
+            .eq("id", role_id)
+            .limit(1)
+            .execute()
+        )
+        org_id = (org_result.data or [{}])[0].get("org_id", "")
+
+        results = await self.score_candidates_for_role(
+            role_id=role_id,
+            org_id=org_id,
+            enriched_jd=enriched_jd,
+            limit=200,
+        )
+
+        if not results:
+            return {
+                "total_matches": 0,
+                "strong_matches": 0,
+                "average_experience_years": 0,
+                "top_skills": [],
+                "actively_exploring_count": 0,
+            }
+
+        strong_threshold = 85
+        strong = [r for r in results if r.score >= strong_threshold]
+
+        # Average experience from matched profiles
+        exp_values = [r.score for r in results]  # use score as proxy if no exp
+        candidates_raw = await self._fetch_candidates(limit=500)
+        uid_to_exp = {
+            c["user_id"]: int(c.get("years_experience") or 0)
+            for c in candidates_raw
+        }
+
+        from employer.services.anonymization_service import _make_candidate_hash
+        total_exp = 0
+        exp_count = 0
+        skill_counter: Dict[str, int] = {}
+        thirty_days_ago = datetime.now(timezone.utc) - timedelta(days=30)
+
+        for r in results:
+            # Extract user_id from hash is not possible — use raw candidates
+            pass
+
+        # Compute top skills from all matched candidate_hashes via raw candidate data
+        matched_hashes = {r.candidate_hash for r in results}
+        for c in candidates_raw:
+            h = _make_candidate_hash(c["user_id"], org_id)
+            if h in matched_hashes:
+                exp = int(c.get("years_experience") or 0)
+                if exp > 0:
+                    total_exp += exp
+                    exp_count += 1
+                for skill in (c.get("resume_skills") or []):
+                    s = skill.strip()
+                    if s:
+                        skill_counter[s] = skill_counter.get(s, 0) + 1
+
+        avg_exp = round(total_exp / exp_count, 1) if exp_count else 0
+        top_skills = sorted(skill_counter, key=lambda s: skill_counter[s], reverse=True)[:4]
+
+        return {
+            "total_matches": len(results),
+            "strong_matches": len(strong),
+            "average_experience_years": avg_exp,
+            "top_skills": top_skills,
+            "actively_exploring_count": len(results),  # all fetched are opt-in
+        }
+
 
 async def get_reverse_matching_service() -> ReverseMatchingService:
     """Return shared ReverseMatchingService instance."""

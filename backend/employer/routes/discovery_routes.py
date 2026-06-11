@@ -483,3 +483,42 @@ async def record_candidate_signal(
         body.signal, body.skip_reason or "",
     )
     return {"ok": True, "signal": body.signal}
+
+
+@router.get("/pool-preview/title")
+async def get_title_pool_preview(
+    title: str,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """
+    Fast approximate candidate count from job title alone — no JD needed.
+    Returns rough count in < 1 second. Used to show demand signal before
+    the manager commits to any role creation path.
+    """
+    svc = await get_reverse_matching_service()
+    result = await svc.get_title_preview(title)
+    return result
+
+
+@router.get("/roles/{role_id}/pool-preview")
+async def get_role_pool_preview(
+    role_id: str,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """
+    Aggregate match stats once enriched_jd exists: total_matches, strong_matches,
+    average_experience_years, top_skills. Response < 3 seconds.
+    Works for both verified and unverified orgs — no PII in response.
+    """
+    org = await _get_org_or_raise(user.id)
+    role = await _get_role_or_raise(role_id, org.id)
+
+    enriched_jd = role.enriched_jd
+    if not enriched_jd:
+        raise HTTPException(status_code=400, detail="Role has no enriched JD yet")
+
+    enriched_jd_dict = enriched_jd.dict() if hasattr(enriched_jd, "dict") else enriched_jd
+
+    svc = await get_reverse_matching_service()
+    result = await svc.get_pool_preview(role_id, enriched_jd_dict)
+    return result
