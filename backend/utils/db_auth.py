@@ -489,36 +489,34 @@ class DatabaseAuthManager:
                 # Soft optimistic lock: only apply if row hasn't been updated
                 # since we read it. If 0 rows returned, a concurrent write
                 # landed first — log and let the more recent write win.
-                # .select('user_id') forces PostgREST to return the updated row
-                # (Prefer: return=representation); without it supabase-py 2.x
-                # returns 204 No Content and result.data is always [].
+                # Note: AsyncQueryRequestBuilder.update() does NOT support
+                # .select() chaining in supabase-py 2.16.0 — treat no-exception
+                # as success for the update path.
                 update_query = self.supabase.table('user_profiles').update(
                     cleaned_profile_data
-                ).eq('user_id', user_id).select('user_id')
+                ).eq('user_id', user_id)
                 if _existing_updated_at:
                     update_query = update_query.eq('updated_at', _existing_updated_at)
-                result = await update_query.execute()
-                if _existing_updated_at and not result.data:
-                    logger.warning(
-                        "profile update skipped — concurrent modification detected for user=%s; earlier write wins",
-                        (user_id or "")[:8],
-                    )
-                    return True
-            else:
-                # Insert new profile
-                result = await self.supabase.table('user_profiles').insert(
-                    cleaned_profile_data
-                ).select('user_id').execute()
-
-            if result.data and len(result.data) > 0:
+                await update_query.execute()
                 logger.info(
                     "Successfully synced expanded profile with %s fields for user=%s",
                     len(cleaned_profile_data), (user_id or "")[:8],
                 )
                 return True
             else:
-                logger.error("Failed to sync profile for user=%s", (user_id or "")[:8])
-                return False
+                # Insert new profile
+                result = await self.supabase.table('user_profiles').insert(
+                    cleaned_profile_data
+                ).execute()
+                if result.data and len(result.data) > 0:
+                    logger.info(
+                        "Successfully synced expanded profile with %s fields for user=%s",
+                        len(cleaned_profile_data), (user_id or "")[:8],
+                    )
+                    return True
+                else:
+                    logger.error("Failed to sync profile for user=%s", (user_id or "")[:8])
+                    return False
 
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
             logger.error("Failed to sync expanded profile for user=%s: %s", (user_id or "")[:8], e)
