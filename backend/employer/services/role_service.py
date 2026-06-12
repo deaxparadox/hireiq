@@ -143,6 +143,49 @@ class RoleService:
 
 
 
+    async def analyze_jd_gaps(self, role_id: str) -> "JDGapAnalysis":
+        """
+        Run LLM gap analysis on a role's raw_jd. Returns structured missing fields
+        and concerns. Raises ValueError if role has no raw_jd.
+        """
+        import json
+        from core.llm import structured_llm
+        from employer.models.employer import JDGapAnalysis, GapItem, JDConcern
+        from employer.services.arika_prompts import JD_GAP_ANALYSIS_PROMPT
+
+        role = await self.get_role(role_id)
+        if not role or not role.raw_jd:
+            raise ValueError("Role has no raw JD to analyze")
+
+        prompt = JD_GAP_ANALYSIS_PROMPT.format(raw_jd=role.raw_jd[:6000])
+        try:
+            response = await structured_llm.ainvoke(prompt, called_from="jd_gap_analysis")
+            raw = response.content if hasattr(response, "content") else str(response)
+            data = json.loads(raw.strip())
+        except Exception:
+            return JDGapAnalysis()
+
+        missing = [
+            GapItem(
+                field=g.get("field", ""),
+                importance=g.get("importance", "medium"),
+                suggestion=g.get("suggestion", ""),
+            )
+            for g in (data.get("missing_fields") or [])
+            if g.get("field")
+        ]
+        concerns = [
+            JDConcern(issue=c.get("issue", ""), suggestion=c.get("suggestion", ""))
+            for c in (data.get("concerns") or [])
+            if c.get("issue")
+        ]
+        return JDGapAnalysis(
+            missing_fields=missing,
+            concerns=concerns,
+            extracted_fields=data.get("extracted_fields") or [],
+        )
+
+
 def get_role_service() -> "RoleService":
     """Return a RoleService instance. Follows the same pattern as get_reverse_matching_service()."""
     return RoleService()

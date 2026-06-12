@@ -105,6 +105,23 @@ class AnonymizedCandidate(BaseModel):
     work_mode: Optional[str] = None
 
 
+class GapItem(BaseModel):
+    field: str
+    importance: Literal["high", "medium", "low"] = "medium"
+    suggestion: str = ""
+
+
+class JDConcern(BaseModel):
+    issue: str
+    suggestion: str = ""
+
+
+class JDGapAnalysis(BaseModel):
+    missing_fields: List[GapItem] = Field(default_factory=list)
+    concerns: List[JDConcern] = Field(default_factory=list)
+    extracted_fields: List[str] = Field(default_factory=list)
+
+
 class RequirementVerdict(BaseModel):
     requirement: str
     verdict: Literal['full_match', 'partial_match', 'no_match']

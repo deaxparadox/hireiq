@@ -97,6 +97,7 @@ export default function RoleDetailPage() {
   const [savingBrief, setSavingBrief] = useState(false);
   const [poolPreview, setPoolPreview] = useState<{ total_matches: number; strong_matches: number; average_experience_years: number; top_skills: string[] } | null>(null);
   const [poolPreviewLoading, setPoolPreviewLoading] = useState(false);
+  const [gapAnalysis, setGapAnalysis] = useState<{ missing_fields: {field:string;importance:string;suggestion:string}[]; concerns: {issue:string;suggestion:string}[] } | null>(null);
 
   useEffect(() => {
     if (!roleId) return;
@@ -105,6 +106,16 @@ export default function RoleDetailPage() {
       .catch((e) => { debugError('role fetch', e); router.replace('/employer/roles'); })
       .finally(() => setLoading(false));
   }, [roleId, router]);
+
+  // Fetch gap analysis once when JD first exists (S3-03)
+  useEffect(() => {
+    if (!role?.raw_jd || !roleId || gapAnalysis) return;
+    apiClient<{ missing_fields: {field:string;importance:string;suggestion:string}[]; concerns: {issue:string;suggestion:string}[] }>(
+      `/api/employer/roles/${roleId}/gap-analysis`
+    )
+      .then(setGapAnalysis)
+      .catch(() => {});
+  }, [roleId, role?.raw_jd, gapAnalysis]);
 
   // Fetch pool preview when JD exists; re-fetch after edit brief save (S2-01/S2-03)
   useEffect(() => {
@@ -368,6 +379,41 @@ export default function RoleDetailPage() {
               </Link>
             </div>
           ) : null}
+        </div>
+      )}
+
+      {/* Gap analysis (S3-03) — shown when there are findings */}
+      {jd && gapAnalysis && (gapAnalysis.missing_fields.length > 0 || gapAnalysis.concerns.length > 0) && (
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-5">
+          <p className="text-sm font-semibold text-amber-800 mb-3">JD gaps detected</p>
+          <div className="flex flex-col gap-2">
+            {gapAnalysis.missing_fields.map((g, i) => (
+              <div key={i} className="flex items-start gap-2">
+                <span className={`text-xs font-medium px-1.5 py-0.5 rounded shrink-0 ${
+                  g.importance === 'high' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'
+                }`}>{g.importance}</span>
+                <div>
+                  <span className="text-xs font-medium text-foreground capitalize">{g.field.replace(/_/g, ' ')}</span>
+                  {g.suggestion && <p className="text-xs text-muted-foreground mt-0.5">{g.suggestion}</p>}
+                </div>
+                <button
+                  onClick={openEditBrief}
+                  className="ml-auto text-xs text-primary hover:underline shrink-0"
+                >
+                  Fill
+                </button>
+              </div>
+            ))}
+            {gapAnalysis.concerns.map((c, i) => (
+              <div key={`c${i}`} className="flex items-start gap-2">
+                <span className="text-xs font-medium px-1.5 py-0.5 rounded shrink-0 bg-orange-100 text-orange-700">concern</span>
+                <div>
+                  <p className="text-xs text-foreground">{c.issue}</p>
+                  {c.suggestion && <p className="text-xs text-muted-foreground mt-0.5">{c.suggestion}</p>}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 

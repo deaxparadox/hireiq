@@ -10,6 +10,7 @@ from employer.models.employer import (
     EmployerSignupRequest,
     EmployerSignupResponse,
     HiringBriefRequest,
+    JDGapAnalysis,
     RolePatchRequest,
 )
 from employer.services.org_service import OrgService
@@ -1079,3 +1080,28 @@ async def admin_seed_role_matches(role_id: str, request: Request):
 
     logger.info("ADMIN_SEED_MATCHES role=%s matched=%d cached=%s", role_id[:8], len(cards), cached)
     return SeedMatchesResponse(role_id=role_id, candidates_matched=len(cards), cached=cached)
+
+
+@router.get("/roles/{role_id}/gap-analysis", response_model=JDGapAnalysis)
+async def get_jd_gap_analysis(
+    role_id: str,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """
+    S3-01/02: Analyze a role's raw JD for missing fields and concerns.
+    Returns structured gap analysis — missing salary, remote policy, unrealistic requirements, etc.
+    Requires enriched_jd to exist (role must have been created via paste-JD or Arika intake).
+    Response < 5 seconds.
+    """
+    org = await OrgService().get_org_for_user(user.id)
+    if org is None:
+        raise HTTPException(status_code=400, detail="No org found")
+
+    try:
+        analysis = await RoleService().analyze_jd_gaps(role_id)
+        return analysis
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        logger.error("gap_analysis failed role=%s: %s", role_id[:8], e)
+        raise HTTPException(status_code=500, detail="Gap analysis failed")

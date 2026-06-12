@@ -162,3 +162,38 @@ BRANCH_GREETINGS: dict[str, str] = {
     "new_role": "Let's build out this role together. What's the title, and who's the hire for?",
     "cold_start": "No problem — let's figure out what you need. What problem are you trying to solve with this hire?",
 }
+
+
+JD_GAP_ANALYSIS_PROMPT = """\
+Analyze this job description and identify gaps that could reduce the quality of candidate matching.
+
+Job Description:
+{raw_jd}
+
+Return JSON with this exact shape:
+{{
+  "missing_fields": [
+    {{"field": "salary_range", "importance": "high", "suggestion": "Add a salary band to attract candidates with aligned expectations"}}
+  ],
+  "concerns": [
+    {{"issue": "'10+ years Kubernetes' — Kubernetes is only 10 years old, this may exclude strong candidates", "suggestion": "Consider '5+ years' or 'extensive Kubernetes experience'"}}
+  ],
+  "extracted_fields": ["title", "location", "required_skills"]
+}}
+
+Fields to check for (flag as missing_fields if absent or vague):
+- salary_range (high): specific range or band — critical for matching salary expectations
+- remote_policy (high): onsite / hybrid / remote — required for location filtering
+- required_experience_years (medium): minimum years — helps seniority matching
+- team_context (medium): team size, reporting line — helps candidates assess fit
+- employment_type (low): full_time / contract / part_time
+
+For concerns, flag:
+- Experience requirements that seem unrealistic (e.g. "10+ years" for a technology < 10 years old)
+- Skill lists that are overly broad or contradictory
+- Vague seniority signals ("experienced", "senior level") without specific criteria
+
+For extracted_fields, list which EnrichedJD fields were clearly present in the JD.
+
+Return ONLY the JSON object. No other text.
+"""
