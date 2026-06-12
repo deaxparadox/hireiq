@@ -79,15 +79,15 @@ async def submit_evaluation(
 
     db = await _db()
 
-    # Verify the evaluator has a pending assignment for this candidate
+    # Verify the evaluator has a PENDING assignment — prevents replay on completed assignments
     assignment = await db.table("evaluation_assignments").select("id").eq(
         "role_id", role_id
     ).eq("candidate_hash", candidate_hash).eq(
         "evaluator_id", evaluator_team_member_id
-    ).limit(1).execute()
+    ).eq("status", "pending").limit(1).execute()
 
     if not assignment.data:
-        raise ValueError("No assignment found for this evaluator and candidate")
+        raise ValueError("No pending assignment found for this evaluator and candidate")
 
     # Store evaluation
     result = await db.table("candidate_evaluations").insert({

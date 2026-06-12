@@ -61,6 +61,19 @@ async def assign_evaluators_endpoint(
 ):
     """S4-02: Assign team members to evaluate a candidate. Auth: role owner or org admin."""
     org, role = await _get_org_and_verify_role(body.role_id, user.id)
+
+    # Verify all evaluator_ids belong to the caller's org (prevent cross-tenant assignment)
+    from utils.db_auth import get_shared_supabase_service_role
+    db, _ = await get_shared_supabase_service_role()
+    if db:
+        valid_result = await db.table("employer_team_members").select("id").in_(
+            "id", body.evaluator_ids
+        ).eq("org_id", org.id).execute()
+        valid_ids = {m["id"] for m in (valid_result.data or [])}
+        invalid = [eid for eid in body.evaluator_ids if eid not in valid_ids]
+        if invalid:
+            raise HTTPException(status_code=400, detail="evaluator_ids must belong to your org")
+
     try:
         result = await assign_evaluators(
             role_id=body.role_id,
