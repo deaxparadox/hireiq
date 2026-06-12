@@ -51,6 +51,8 @@ from employer.routes.discovery_routes import router as employer_discovery_router
 from employer.routes.jd_review_routes import router as jd_review_router
 from employer.routes.alignment_routes import router as alignment_router
 from employer.routes.evaluation_routes import router as evaluation_router
+from employer.routes.interview_routes import router as interview_router
+from employer.routes.offer_routes import router as offer_router
 from employer.routes.interest_routes import router as employer_interest_router
 from employer.routes.arika_chat_routes import router as employer_arika_router
 from employer.routes.pipeline_routes import router as employer_pipeline_router
@@ -281,6 +283,8 @@ api_v1_router.include_router(employer_discovery_router)  # E-MVP-2: candidate di
 api_v1_router.include_router(jd_review_router)           # S3: JD review workflow
 api_v1_router.include_router(alignment_router)           # S3-08: Role alignment review (Enterprise Pack)
 api_v1_router.include_router(evaluation_router)          # S4: Team evaluation
+api_v1_router.include_router(interview_router)           # S5: Interview workflow
+api_v1_router.include_router(offer_router)               # S5: Offers + debriefs + prep packs
 api_v1_router.include_router(employer_interest_router)   # E-MVP-2: express interest + consent
 api_v1_router.include_router(employer_arika_router)      # E-MVP-2: Ask Arika about candidate
 api_v1_router.include_router(employer_pipeline_router)   # E-MVP-3: Candidate pipeline

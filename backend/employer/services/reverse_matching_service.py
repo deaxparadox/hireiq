@@ -446,6 +446,48 @@ class ReverseMatchingService:
         results.sort(key=lambda r: r.score, reverse=True)
         return results[:limit]
 
+    def explain_ranking(
+        self,
+        match_result: CandidateMatchResult,
+        enriched_jd: Dict[str, Any],
+        candidate: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        """
+        S5-11: Rule-based explainability — no LLM, no latency.
+        Returns top_reasons (green) and potential_risks (amber).
+        """
+        top_reasons: List[str] = []
+        potential_risks: List[str] = []
+
+        # Skill match
+        matched = match_result.matched_skills
+        required = enriched_jd.get("required_skills") or []
+        if matched and required:
+            pct = round(len(matched) / len(required) * 100)
+            top_reasons.append(f"{pct}% skill match — {len(matched)} of {len(required)} required skills")
+        for missing in match_result.missing_must_haves[:3]:
+            potential_risks.append(f"No experience with {missing} (required)")
+
+        # Experience
+        req_years = int(enriched_jd.get("required_experience_years") or 0)
+        cand_years = candidate.get("experience_years") or candidate.get("years_experience")
+        if req_years and cand_years:
+            if cand_years >= req_years:
+                top_reasons.append(f"{cand_years} years experience (role asks {req_years}+)")
+            else:
+                potential_risks.append(f"{cand_years} years experience (role asks {req_years}+)")
+
+        # Location
+        role_loc = enriched_jd.get("location", "")
+        cand_loc = candidate.get("location", "")
+        role_mode = enriched_jd.get("remote_policy", "")
+        if role_mode == "remote":
+            top_reasons.append("Role is fully remote")
+        elif cand_loc and role_loc and cand_loc.lower() in role_loc.lower():
+            top_reasons.append(f"Based in {cand_loc} — matches role location")
+
+        return {"top_reasons": top_reasons[:4], "potential_risks": potential_risks[:3]}
+
     async def get_title_preview(self, title: str) -> Dict[str, Any]:
         """
         Fast approximate count from job title alone — no JD needed, < 1 second.

@@ -2,6 +2,17 @@ from typing import Any, Dict, List, Optional, Literal
 from pydantic import BaseModel, Field
 
 
+class InterviewRound(BaseModel):
+    id: Optional[str] = None
+    role_id: str
+    candidate_hash: str
+    round_number: int = 1
+    round_type: str = "phone_screen"
+    interviewer_id: Optional[str] = None
+    status: str = "assigned"
+    flagged_gaps: List[str] = Field(default_factory=list)
+
+
 class EmployerOrg(BaseModel):
     id: str
     name: str
