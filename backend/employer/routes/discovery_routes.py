@@ -522,3 +522,90 @@ async def get_role_pool_preview(
     svc = await get_reverse_matching_service()
     result = await svc.get_pool_preview(role_id, enriched_jd_dict)
     return result
+
+
+@router.get("/roles/{role_id}/shortlist")
+async def get_shortlist(
+    role_id: str,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """
+    S4-08: Return candidates shortlisted for this role (signal='saved').
+    Ordered by match score descending.
+    """
+    org = await _get_org_or_raise(user.id)
+    await _get_role_or_raise(role_id, org.id)
+
+    signals = await (
+        db_auth_manager.supabase
+        .table("employer_candidate_signals")
+        .select("candidate_hash, created_at")
+        .eq("role_id", role_id)
+        .eq("org_id", org.id)
+        .eq("signal", "saved")
+        .execute()
+    )
+    return {"shortlist": [s["candidate_hash"] for s in (signals.data or [])]}
+
+
+@router.delete("/roles/{role_id}/shortlist/{candidate_hash}")
+async def remove_from_shortlist(
+    role_id: str,
+    candidate_hash: str,
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """S4-08: Remove a candidate from the shortlist. Cancels pending evaluation assignments."""
+    org = await _get_org_or_raise(user.id)
+    await _get_role_or_raise(role_id, org.id)
+
+    # Remove saved signal
+    await (
+        db_auth_manager.supabase
+        .table("employer_candidate_signals")
+        .delete()
+        .eq("role_id", role_id)
+        .eq("org_id", org.id)
+        .eq("candidate_hash", candidate_hash)
+        .eq("signal", "saved")
+        .execute()
+    )
+
+    # Cancel pending evaluation assignments for this candidate
+    try:
+        from utils.db_auth import get_shared_supabase_service_role
+        db, _ = await get_shared_supabase_service_role()
+        if db:
+            await db.table("evaluation_assignments").delete().eq(
+                "role_id", role_id
+            ).eq("candidate_hash", candidate_hash).eq("status", "pending").execute()
+    except Exception as e:
+        logger.warning("remove_from_shortlist: assignment cleanup failed: %s", e)
+
+    return {"ok": True}
+
+
+@router.get("/roles/{role_id}/compare")
+async def compare_candidates(
+    role_id: str,
+    candidates: str,  # comma-separated candidate_hashes
+    user: AuthenticatedUser = Depends(require_employer),
+):
+    """
+    S4-09: Side-by-side comparison data for 2-5 shortlisted candidates.
+    candidates = comma-separated candidate_hash values.
+    """
+    org = await _get_org_or_raise(user.id)
+    await _get_role_or_raise(role_id, org.id)
+
+    hashes = [h.strip() for h in candidates.split(",") if h.strip()]
+    if len(hashes) < 2 or len(hashes) > 5:
+        raise HTTPException(status_code=400, detail="Comparison requires 2-5 candidate hashes")
+
+    from employer.services.comparison_service import get_comparison
+    try:
+        return await get_comparison(role_id, org.id, hashes)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        logger.error("compare_candidates failed: %s", e)
+        raise HTTPException(status_code=500, detail="Comparison failed")
