@@ -40,6 +40,20 @@ async def _get_org_and_verify_role(role_id: str, user_id: str):
     return org, role
 
 
+async def _assert_manager_role(org_id: str, user_id: str) -> None:
+    """Restrict action to org owners/admins. Members and pure evaluators are rejected."""
+    from utils.db_auth import get_shared_supabase_service_role
+    db, _ = await get_shared_supabase_service_role()
+    if not db:
+        raise HTTPException(status_code=503, detail="DB unavailable")
+    result = await db.table("employer_team_members").select("role").eq(
+        "org_id", org_id
+    ).eq("user_id", user_id).limit(1).execute()
+    member_role = (result.data or [{}])[0].get("role", "")
+    if member_role not in ("owner", "admin"):
+        raise HTTPException(status_code=403, detail="Only org owners and admins can perform this action")
+
+
 class AssignEvaluatorsRequest(BaseModel):
     role_id: str
     candidate_hash: str
@@ -61,6 +75,7 @@ async def assign_evaluators_endpoint(
 ):
     """S4-02: Assign team members to evaluate a candidate. Auth: role owner or org admin."""
     org, role = await _get_org_and_verify_role(body.role_id, user.id)
+    await _assert_manager_role(org.id, user.id)
 
     # Verify all evaluator_ids belong to the caller's org (prevent cross-tenant assignment)
     from utils.db_auth import get_shared_supabase_service_role
@@ -117,8 +132,9 @@ async def get_evaluations_endpoint(
     candidate_hash: str,
     user: AuthenticatedUser = Depends(require_employer),
 ):
-    """S4-06: Manager view of all evaluations for a candidate. Evaluators cannot see each other's scores."""
-    await _get_org_and_verify_role(role_id, user.id)
+    """S4-06: Manager/admin view of all evaluations. Evaluators cannot see each other's scores."""
+    org, _ = await _get_org_and_verify_role(role_id, user.id)
+    await _assert_manager_role(org.id, user.id)
     return await get_evaluations(role_id, candidate_hash)
 
 
@@ -142,6 +158,7 @@ async def get_consensus_endpoint(
     candidate_hash: str,
     user: AuthenticatedUser = Depends(require_employer),
 ):
-    """S4-06: Aggregated scores, average verdict, disagreement flags."""
-    await _get_org_and_verify_role(role_id, user.id)
+    """S4-06: Aggregated scores, average verdict, disagreement flags. Restricted to managers."""
+    org, _ = await _get_org_and_verify_role(role_id, user.id)
+    await _assert_manager_role(org.id, user.id)
     return await get_consensus(role_id, candidate_hash)
