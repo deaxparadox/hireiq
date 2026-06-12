@@ -48,6 +48,7 @@ from routes import (
 from routes.chat_routes import router as chat_router
 from employer.routes.employer_routes import router as employer_router, admin_router as employer_admin_router
 from employer.routes.discovery_routes import router as employer_discovery_router
+from employer.routes.jd_review_routes import router as jd_review_router
 from employer.routes.interest_routes import router as employer_interest_router
 from employer.routes.arika_chat_routes import router as employer_arika_router
 from employer.routes.pipeline_routes import router as employer_pipeline_router
@@ -275,6 +276,7 @@ api_v1_router.include_router(retention_routes.router)
 api_v1_router.include_router(employer_router)          # Employer bounded context
 api_v1_router.include_router(employer_admin_router)    # Admin: employer verification
 api_v1_router.include_router(employer_discovery_router)  # E-MVP-2: candidate discovery
+api_v1_router.include_router(jd_review_router)           # S3: JD review workflow
 api_v1_router.include_router(employer_interest_router)   # E-MVP-2: express interest + consent
 api_v1_router.include_router(employer_arika_router)      # E-MVP-2: Ask Arika about candidate
 api_v1_router.include_router(employer_pipeline_router)   # E-MVP-3: Candidate pipeline

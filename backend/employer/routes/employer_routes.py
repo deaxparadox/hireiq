@@ -1097,6 +1097,10 @@ async def get_jd_gap_analysis(
     if org is None:
         raise HTTPException(status_code=400, detail="No org found")
 
+    role = await RoleService().get_role(role_id)
+    if role is None or role.org_id != org.id:
+        raise HTTPException(status_code=404, detail="Role not found")
+
     try:
         analysis = await RoleService().analyze_jd_gaps(role_id)
         return analysis

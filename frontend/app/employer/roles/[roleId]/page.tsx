@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, Pencil, XCircle, DollarSign, Target, TrendingUp, FileText, MapPin, Rocket, CheckCircle2, X, Users, Star, ArrowRight } from 'lucide-react';
+import { ArrowLeft, Pencil, XCircle, DollarSign, Target, TrendingUp, FileText, MapPin, Rocket, CheckCircle2, X, Users, Star, ArrowRight, Share2, History, Check } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -98,6 +98,12 @@ export default function RoleDetailPage() {
   const [poolPreview, setPoolPreview] = useState<{ total_matches: number; strong_matches: number; average_experience_years: number; top_skills: string[] } | null>(null);
   const [poolPreviewLoading, setPoolPreviewLoading] = useState(false);
   const [gapAnalysis, setGapAnalysis] = useState<{ missing_fields: {field:string;importance:string;suggestion:string}[]; concerns: {issue:string;suggestion:string}[] } | null>(null);
+  const [suggestions, setSuggestions] = useState<{id:string;field_name:string;suggested_value:string;note:string;suggested_by_email:string;status:string}[]>([]);
+  const [changeLog, setChangeLog] = useState<{id:string;field_name:string;old_value:string;new_value:string;change_type:string;user_email:string;created_at:string}[]>([]);
+  const [showChangeLog, setShowChangeLog] = useState(false);
+  const [shareEmail, setShareEmail] = useState('');
+  const [sharing, setSharing] = useState(false);
+  const [showShareInput, setShowShareInput] = useState(false);
 
   useEffect(() => {
     if (!roleId) return;
@@ -116,6 +122,45 @@ export default function RoleDetailPage() {
       .then(setGapAnalysis)
       .catch(() => {});
   }, [roleId, role?.raw_jd, gapAnalysis]);
+
+  // Fetch suggestions + change log when JD exists (S3-05/S3-06)
+  useEffect(() => {
+    if (!role?.enriched_jd || !roleId) return;
+    apiClient<typeof suggestions>(`/api/employer/roles/${roleId}/suggestions`)
+      .then(setSuggestions).catch(() => {});
+    apiClient<typeof changeLog>(`/api/employer/roles/${roleId}/change-log`)
+      .then(setChangeLog).catch(() => {});
+  }, [roleId, role?.enriched_jd]);
+
+  const handleShareForReview = async () => {
+    if (!shareEmail.trim() || !role) return;
+    setSharing(true);
+    try {
+      await apiClient(`/api/employer/roles/${roleId}/share-for-review`, {
+        method: 'POST',
+        body: JSON.stringify({ reviewer_emails: [shareEmail.trim()], role_title: role.title }),
+      });
+      setRole((r) => r ? { ...r, status: 'pending_review' } : r);
+      setShareEmail('');
+      setShowShareInput(false);
+    } catch { } finally { setSharing(false); }
+  };
+
+  const handleFinalize = async () => {
+    if (!confirm('Finalize this JD and go active?')) return;
+    try {
+      await apiClient(`/api/employer/roles/${roleId}/finalize`, { method: 'POST', body: '{}' });
+      setRole((r) => r ? { ...r, status: 'active' } : r);
+    } catch { }
+  };
+
+  const handleResolveSuggestion = async (id: string, action: 'accept' | 'reject') => {
+    await apiClient(`/api/employer/roles/${roleId}/suggestions/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ action }),
+    });
+    setSuggestions((prev) => prev.map((s) => s.id === id ? { ...s, status: action === 'accept' ? 'accepted' : 'rejected' } : s));
+  };
 
   // Fetch pool preview when JD exists; re-fetch after edit brief save (S2-01/S2-03)
   useEffect(() => {
@@ -322,11 +367,23 @@ export default function RoleDetailPage() {
           )}
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0 flex-wrap">
           {jd && (
             <Button variant="outline" size="sm" onClick={openEditBrief} className="gap-1.5 text-xs h-8">
               <Pencil size={12} />
               Edit brief
+            </Button>
+          )}
+          {jd && role.status !== 'pending_review' && (
+            <Button variant="outline" size="sm" onClick={() => setShowShareInput((v) => !v)} className="gap-1.5 text-xs h-8">
+              <Share2 size={12} />
+              Share for review
+            </Button>
+          )}
+          {role.status === 'pending_review' && (
+            <Button size="sm" onClick={handleFinalize} className="gap-1.5 text-xs h-8">
+              <Check size={12} />
+              Finalize JD
             </Button>
           )}
           <span className={`inline-flex items-center text-xs font-medium px-2.5 py-1 rounded-full ${statusCfg.badgeClass}`}>
@@ -414,6 +471,72 @@ export default function RoleDetailPage() {
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* Share for review inline input (S3-04) */}
+      {showShareInput && (
+        <div className="bg-card border border-border rounded-xl p-4 flex items-center gap-2">
+          <input
+            type="email"
+            placeholder="Reviewer email address"
+            value={shareEmail}
+            onChange={(e) => setShareEmail(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') void handleShareForReview(); }}
+            className="flex-1 text-sm bg-background border border-border rounded-lg px-3 py-2 outline-none focus:border-primary"
+          />
+          <Button size="sm" onClick={handleShareForReview} disabled={sharing || !shareEmail.trim()}>
+            {sharing ? '…' : 'Send'}
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => setShowShareInput(false)}>Cancel</Button>
+        </div>
+      )}
+
+      {/* Pending suggestions from reviewers (S3-05) */}
+      {suggestions.filter((s) => s.status === 'pending').length > 0 && (
+        <div className="bg-card border border-border rounded-xl p-5">
+          <p className="text-sm font-semibold text-foreground mb-3">Reviewer suggestions</p>
+          <div className="flex flex-col gap-2">
+            {suggestions.filter((s) => s.status === 'pending').map((s) => (
+              <div key={s.id} className="flex items-start gap-3 border border-border rounded-lg p-3">
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-medium text-muted-foreground capitalize">{s.field_name.replace(/_/g, ' ')}</p>
+                  <p className="text-sm text-foreground mt-0.5">{s.suggested_value}</p>
+                  {s.note && <p className="text-xs text-muted-foreground mt-0.5 italic">{s.note}</p>}
+                  <p className="text-xs text-muted-foreground mt-1">by {s.suggested_by_email}</p>
+                </div>
+                <div className="flex gap-1.5 shrink-0">
+                  <Button size="sm" className="h-7 text-xs" onClick={() => handleResolveSuggestion(s.id, 'accept')}>Accept</Button>
+                  <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => handleResolveSuggestion(s.id, 'reject')}>Reject</Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Change history (S3-06) */}
+      {changeLog.length > 0 && (
+        <div className="bg-card border border-border rounded-xl p-5">
+          <button
+            className="flex items-center gap-2 text-sm font-semibold text-foreground w-full text-left"
+            onClick={() => setShowChangeLog((v) => !v)}
+          >
+            <History size={14} />
+            Change history ({changeLog.length})
+          </button>
+          {showChangeLog && (
+            <div className="mt-3 flex flex-col gap-1.5">
+              {changeLog.map((c) => (
+                <div key={c.id} className="text-xs text-muted-foreground flex gap-2">
+                  <span className="shrink-0">{new Date(c.created_at).toLocaleDateString()}</span>
+                  <span className="capitalize font-medium text-foreground">{c.field_name.replace(/_/g, ' ')}</span>
+                  <span>→ {c.new_value}</span>
+                  <span className="ml-auto shrink-0 capitalize">{c.change_type.replace(/_/g, ' ')}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
