@@ -25,6 +25,30 @@ async def _verify_role(role_id: str, user_id: str):
     return org, role
 
 
+async def _assert_manager(org_id: str, user_id: str) -> None:
+    from utils.db_auth import get_shared_supabase_service_role
+    db, _ = await get_shared_supabase_service_role()
+    if not db:
+        raise HTTPException(status_code=503, detail="DB unavailable")
+    r = await db.table("employer_team_members").select("role").eq("org_id", org_id).eq("user_id", user_id).limit(1).execute()
+    if not r.data or r.data[0].get("role") not in ("owner", "admin"):
+        raise HTTPException(status_code=403, detail="Only org owners and admins can perform this action")
+
+
+async def _load_round_and_verify(round_id: str, user_id: str):
+    """Load interview round and verify org ownership."""
+    from utils.db_auth import get_shared_supabase_service_role
+    db, _ = await get_shared_supabase_service_role()
+    if not db:
+        raise HTTPException(status_code=503, detail="DB unavailable")
+    r = await db.table("interview_rounds").select("*").eq("id", round_id).limit(1).execute()
+    if not r.data:
+        raise HTTPException(status_code=404, detail="Interview round not found")
+    round_ = r.data[0]
+    org, _ = await _verify_role(round_["role_id"], user_id)
+    return round_, org
+
+
 class AssignInterviewerRequest(BaseModel):
     role_id: str
     candidate_hash: str
@@ -53,7 +77,7 @@ class DecisionRequest(BaseModel):
 async def assign_interview(body: AssignInterviewerRequest, user: AuthenticatedUser = Depends(require_employer)):
     """S5-02: Manager assigns an interview round to a team member."""
     org, _ = await _verify_role(body.role_id, user.id)
-    # Verify interviewer belongs to org
+    await _assert_manager(org.id, user.id)
     from utils.db_auth import get_shared_supabase_service_role
     db, _ = await get_shared_supabase_service_role()
     if db:
@@ -63,8 +87,7 @@ async def assign_interview(body: AssignInterviewerRequest, user: AuthenticatedUs
             raise HTTPException(status_code=400, detail="Interviewer not in your org")
     try:
         return await assign_interviewer(
-            role_id=body.role_id,
-            candidate_hash=body.candidate_hash,
+            role_id=body.role_id, candidate_hash=body.candidate_hash,
             round_type=body.round_type,
             interviewer_team_member_id=body.interviewer_team_member_id,
             created_by=user.id,
@@ -75,7 +98,8 @@ async def assign_interview(body: AssignInterviewerRequest, user: AuthenticatedUs
 
 @router.patch("/interviews/{round_id}/respond")
 async def respond_to_interview(round_id: str, body: RespondRequest, user: AuthenticatedUser = Depends(require_employer)):
-    """S5-02: Interviewer accepts or declines an assignment."""
+    """S5-02: Interviewer accepts or declines. Verifies org ownership."""
+    round_, org = await _load_round_and_verify(round_id, user.id)
     try:
         await respond_to_assignment(round_id, body.response)
         return {"ok": True, "response": body.response}
@@ -85,7 +109,17 @@ async def respond_to_interview(round_id: str, body: RespondRequest, user: Authen
 
 @router.post("/interviews/{round_id}/feedback")
 async def post_feedback(round_id: str, body: FeedbackRequest, user: AuthenticatedUser = Depends(require_employer)):
-    """S5-03: Interviewer submits structured feedback after conducting the interview."""
+    """S5-03: Interviewer submits feedback. Verifies org + assigned interviewer."""
+    round_, org = await _load_round_and_verify(round_id, user.id)
+    # Verify the caller is the assigned interviewer
+    from utils.db_auth import get_shared_supabase_service_role
+    db, _ = await get_shared_supabase_service_role()
+    if db and round_.get("interviewer_id"):
+        m = await db.table("employer_team_members").select("id").eq(
+            "id", round_["interviewer_id"]).eq("user_id", user.id).limit(1).execute()
+        if not m.data:
+            # Allow managers/admins to submit feedback on behalf (e.g. proxy)
+            await _assert_manager(org.id, user.id)
     try:
         return await submit_feedback(round_id, body.scores, body.recommendation, body.notes)
     except ValueError as e:
@@ -94,8 +128,9 @@ async def post_feedback(round_id: str, body: FeedbackRequest, user: Authenticate
 
 @router.post("/interviews/decision")
 async def interview_decision(body: DecisionRequest, user: AuthenticatedUser = Depends(require_employer)):
-    """S5-04: Manager advances, rejects, holds, or offers after feedback."""
-    await _verify_role(body.role_id, user.id)
+    """S5-04: Manager advances, rejects, holds, or offers. Restricted to owners/admins."""
+    org, _ = await _verify_role(body.role_id, user.id)
+    await _assert_manager(org.id, user.id)
     try:
         await make_decision(body.role_id, body.candidate_hash, body.action, user.id, body.reason)
         return {"ok": True, "action": body.action}
@@ -115,3 +150,15 @@ async def get_candidate_rounds(role_id: str, candidate_hash: str, user: Authenti
     """S5-04: Full round history + feedback for a candidate."""
     await _verify_role(role_id, user.id)
     return await get_rounds_for_candidate(role_id, candidate_hash)
+
+
+@router.get("/interviews/{round_id}/prep-pack")
+async def get_prep_pack(round_id: str, user: AuthenticatedUser = Depends(require_employer)):
+    """S5-12: Interview prep pack. Verifies org ownership of the round."""
+    from employer.services.interview_intelligence_service import generate_pack
+    await _load_round_and_verify(round_id, user.id)
+    try:
+        return await generate_pack(round_id)
+    except Exception as e:
+        logger.error("prep_pack failed round=%s: %s", round_id[:8], e)
+        raise HTTPException(status_code=500, detail="Failed to generate prep pack")
