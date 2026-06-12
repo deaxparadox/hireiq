@@ -67,6 +67,7 @@ async def _send_review_invitation(
     invited_by_email: str,
 ) -> None:
     """Send a simple review invitation via Resend."""
+    from html import escape
     from config.settings import settings
     import httpx
 
@@ -74,10 +75,11 @@ async def _send_review_invitation(
         logger.info("share_for_review: no RESEND_API_KEY, skipping email to %s", to_email)
         return
 
+    # role_id is a UUID from the DB — safe for URL. Escape all user-controlled strings.
     review_url = f"https://staging.trajectry.com/employer/roles/{role_id}"
     body = f"""
-<p>You've been invited to review the job description for <strong>{role_title}</strong>.</p>
-<p>Invited by: {invited_by_email}</p>
+<p>You've been invited to review the job description for <strong>{escape(role_title)}</strong>.</p>
+<p>Invited by: {escape(invited_by_email)}</p>
 <p><a href="{review_url}">View the role and leave suggestions →</a></p>
 <p style="color:#666;font-size:12px">This is an automated message from Trajectry.</p>
 """
@@ -120,24 +122,22 @@ async def accept_suggestion(
     resolver_id: str,
     role_id: str,
 ) -> None:
-    """Accept a suggestion — update enriched_jd field and log the change."""
+    """Accept a suggestion — scoped to role_id to prevent cross-role IDOR."""
     from datetime import datetime, timezone
     db = await _db()
 
-    # Get the suggestion
-    result = await db.table("jd_suggestions").select("*").eq("id", suggestion_id).limit(1).execute()
+    # Scope the lookup to both id AND role_id — prevents accepting a suggestion from another role
+    result = await db.table("jd_suggestions").select("*").eq("id", suggestion_id).eq("role_id", role_id).limit(1).execute()
     if not result.data:
         raise ValueError("Suggestion not found")
     suggestion = result.data[0]
 
-    # Mark accepted
     await db.table("jd_suggestions").update({
         "status": "accepted",
         "resolved_by": resolver_id,
         "resolved_at": datetime.now(timezone.utc).isoformat(),
-    }).eq("id", suggestion_id).execute()
+    }).eq("id", suggestion_id).eq("role_id", role_id).execute()
 
-    # Log the change
     await log_change(
         role_id=role_id,
         user_id=resolver_id,
@@ -147,14 +147,15 @@ async def accept_suggestion(
     )
 
 
-async def reject_suggestion(suggestion_id: str, resolver_id: str) -> None:
+async def reject_suggestion(suggestion_id: str, resolver_id: str, role_id: str) -> None:
+    """Reject a suggestion — scoped to role_id to prevent cross-role IDOR."""
     from datetime import datetime, timezone
     db = await _db()
     await db.table("jd_suggestions").update({
         "status": "rejected",
         "resolved_by": resolver_id,
         "resolved_at": datetime.now(timezone.utc).isoformat(),
-    }).eq("id", suggestion_id).execute()
+    }).eq("id", suggestion_id).eq("role_id", role_id).execute()
 
 
 async def log_change(
@@ -205,8 +206,8 @@ async def finalize_jd(role_id: str, manager_id: str) -> None:
                     json={
                         "from": "Trajectry <notifications@trajectry.com>",
                         "to": [r["email"]],
-                        "subject": f"JD finalized: {title}",
-                        "html": f"<p>The job description for <strong>{title}</strong> has been finalized and is now active.</p>",
+                        "subject": f"JD finalized: {__import__('html').escape(title)}",
+                        "html": f"<p>The job description for <strong>{__import__('html').escape(title)}</strong> has been finalized and is now active.</p>",
                     },
                 )
         except Exception as e:

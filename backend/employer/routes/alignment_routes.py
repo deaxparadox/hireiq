@@ -1,12 +1,7 @@
 """
 Role Alignment Review Routes — Plan 2a Sprint 3 S3-08 (Enterprise Pack).
 
-Endpoints hidden from orgs with < 50 employees (require_role_approval = false).
-
-POST /api/employer/roles/{role_id}/alignment-review          — send to stakeholders
-PATCH /api/employer/roles/{role_id}/alignment-review/{id}   — approve or flag
-POST /api/employer/roles/{role_id}/alignment-override        — manager overrides
-GET  /api/employer/roles/{role_id}/alignment-review          — get all responses
+All handlers verify role ownership before any DB mutation.
 """
 
 import logging
@@ -22,10 +17,22 @@ from employer.services.alignment_review_service import (
     override_alignment,
     send_alignment_review,
 )
+from employer.services.org_service import OrgService
+from employer.services.role_service import RoleService
 from middleware.auth import AuthenticatedUser, require_employer
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/employer", tags=["alignment-review"])
+
+
+async def _assert_role_ownership(role_id: str, user_id: str):
+    org = await OrgService().get_org_for_user(user_id)
+    if org is None:
+        raise HTTPException(status_code=400, detail="No org found")
+    role = await RoleService().get_role(role_id)
+    if role is None or role.org_id != org.id:
+        raise HTTPException(status_code=404, detail="Role not found")
+    return org, role
 
 
 class SendAlignmentReviewRequest(BaseModel):
@@ -51,10 +58,11 @@ async def create_alignment_review(
     user: AuthenticatedUser = Depends(require_employer),
 ):
     """S3-08: Send hiring scope review to stakeholders (Enterprise Pack)."""
+    org, role = await _assert_role_ownership(role_id, user.id)
     await send_alignment_review(
         role_id=role_id,
         reviewer_emails=body.reviewer_emails,
-        role_title=body.role_title,
+        role_title=role.title,  # use DB title, not user-supplied
         invited_by_user_id=user.id,
     )
     return {"ok": True}
@@ -68,6 +76,13 @@ async def respond_to_alignment(
     user: AuthenticatedUser = Depends(require_employer),
 ):
     """S3-08: Stakeholder approves or flags a concern."""
+    await _assert_role_ownership(role_id, user.id)
+
+    # Verify the review belongs to this role
+    reviews = await get_alignment_reviews(role_id)
+    if not any(r["id"] == review_id for r in reviews):
+        raise HTTPException(status_code=404, detail="Review not found")
+
     if body.action == "approve":
         await approve_review(review_id)
     elif body.action == "flag":
@@ -86,6 +101,7 @@ async def override_alignment_concerns(
     user: AuthenticatedUser = Depends(require_employer),
 ):
     """S3-08: Manager overrides flagged concerns with written justification."""
+    await _assert_role_ownership(role_id, user.id)
     if not body.override_reason.strip():
         raise HTTPException(status_code=400, detail="override_reason required")
     await override_alignment(role_id, user.id, body.override_reason)
@@ -98,4 +114,5 @@ async def list_alignment_reviews(
     user: AuthenticatedUser = Depends(require_employer),
 ):
     """S3-08: Get all alignment review responses for a role."""
+    await _assert_role_ownership(role_id, user.id)
     return await get_alignment_reviews(role_id)

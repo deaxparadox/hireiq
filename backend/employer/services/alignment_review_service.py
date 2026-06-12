@@ -30,17 +30,22 @@ async def send_alignment_review(
     invited_by_user_id: str,
 ) -> None:
     """Send alignment review requests to stakeholders."""
+    import re
     from datetime import datetime, timezone
     db = await _db()
 
+    email_re = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    valid_emails = list({
+        e.strip().lower()
+        for e in reviewer_emails[:10]  # cap at 10
+        if e.strip() and email_re.match(e.strip())
+    })
+    if not valid_emails:
+        return
+
     rows = [
-        {
-            "role_id": role_id,
-            "reviewer_email": email.strip(),
-            "status": "pending",
-        }
-        for email in reviewer_emails
-        if email.strip()
+        {"role_id": role_id, "reviewer_email": email, "status": "pending"}
+        for email in valid_emails
     ]
     if rows:
         await db.table("role_alignment_reviews").insert(rows).execute()
@@ -54,11 +59,14 @@ async def send_alignment_review(
 
 
 async def _send_review_request(to_email: str, role_title: str, role_id: str) -> None:
+    from html import escape
     from config.settings import settings
     import httpx
     if not settings.resend_api_key:
         return
+    # role_id is a validated UUID from the DB — safe for URL interpolation
     url = f"https://staging.trajectry.com/employer/roles/{role_id}"
+    safe_title = escape(role_title)
     async with httpx.AsyncClient(timeout=10) as client:
         await client.post(
             "https://api.resend.com/emails",
@@ -66,8 +74,8 @@ async def _send_review_request(to_email: str, role_title: str, role_id: str) -> 
             json={
                 "from": "Trajectry <notifications@trajectry.com>",
                 "to": [to_email],
-                "subject": f"Hiring scope review: {role_title}",
-                "html": f"<p>You've been asked to review the hiring scope for <strong>{role_title}</strong> before the search starts.</p><p><a href='{url}'>Review and approve or flag a concern →</a></p>",
+                "subject": f"Hiring scope review: {safe_title}",
+                "html": f"<p>You've been asked to review the hiring scope for <strong>{safe_title}</strong> before the search starts.</p><p><a href='{url}'>Review and approve or flag a concern →</a></p>",
             },
         )
 
